@@ -63,6 +63,7 @@ pip install scipy statsmodels && python scripts/reference.py
 | C10    | Bấm biểu tượng SPC Tracker                                                        | Về Trang chủ                                                                                            |
 | C11    | Mở tìm kiếm                                                                       | Giãn trên hàng tab, không che dải lệnh; Esc đóng                                                        |
 | C12    | Bấm nút thư viện lần hai                                                          | Thư viện đóng                                                                                           |
+| C13    | So từng cặp icon đồ thị ở cỡ 24 × 18 px                                           | Không thiếu icon; cặp giống nhau nhất vẫn khác ít nhất 30% điểm ảnh có nét                              |
 | **D**  | **Thiết lập, trình bày**                                                          |                                                                                                         |
 | D1     | Đổi số điểm tính giới hạn                                                         | Kết quả cập nhật ngay                                                                                   |
 | D2     | Thứ tự các ô                                                                      | Cột → giới hạn → quy tắc                                                                                |
@@ -207,6 +208,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.3.0     | 2027-01-01 | Claude     | 113/113            | Chưa làm            | U5, U6  | Đã sửa ở 0.3.1    |
 | 0.3.1     | 2027-01-01 | Claude     | 115/115            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.0     | 2027-01-01 | Claude     | 126/126            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.4.1     | 2027-01-01 | Claude     | 127/127            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

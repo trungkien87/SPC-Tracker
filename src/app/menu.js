@@ -5,214 +5,6 @@
   const byId = (id) => document.getElementById(id);
   const SPCUI = window.SPCUI;
   const SPCApp = window.SPCApp;
-  const AXES_ICON = '<path class="k" d="M4 3v22h27"/>';
-  const LIMITS_ICON = '<path class="r" d="M6 7h24M6 21h24"/>';
-  const CHART_ICONS = {
-    imr:
-      LIMITS_ICON +
-      '<path class="k" d="M6 14l4-3 4 5 4-4 4 3 4-6 4 5"/><circle class="g" cx="26" cy="9" r="2"/>',
-    xbar:
-      LIMITS_ICON +
-      '<path class="k" d="M7 10v8M13 9v7M19 12v7M25 9v8"/><path class="g2" d="M7 14l6-2 6 4 6-3"/>',
-    attr: '<path class="r" d="M5 8h5v-2h6v3h6v-2h8"/><path class="k" d="M6 19l5-4 5 3 5-6 5 4 4-2"/><path class="g2" d="M5 24h25"/>',
-    capreport:
-      '<path class="f" d="M9 24v-5h4v-7h4v-4h4v6h4v10z"/><path class="k" d="M4 24h28"/><path class="r" d="M6 4v20M30 4v20"/>',
-    capsummary:
-      '<path class="k" d="M4 4h12v6H4zM20 4h12v6H20zM4 13h12v6H4zM20 13h12v6H20zM4 22h12v4H4zM20 22h12v4H20z"/><path class="g2" d="M6 8l3-2 3 2 2-1M22 18v-3h3v-1h3v4"/>',
-    cmk: '<path class="k" d="M5 24h26M9 24v-6h18v6M14 18V9h8v9"/><path class="r" d="M18 3v6"/><path class="g2" d="M12 21h12"/>',
-    gage: '<path class="k" d="M4 7h28v5H4zM8 12v9l4 3v-12M20 12v9l-4 3v-12"/><path class="g2" d="M9 7v3M14 7v2M19 7v3M24 7v2M29 7v3"/>',
-    gagetype1:
-      '<circle class="k" cx="18" cy="14" r="10"/><path class="g2" d="M18 14l5-5"/><path class="r" d="M18 4v3M28 14h-3M8 14h3"/>',
-    line: AXES_ICON + '<path class="g2" d="M7 20l6-7 6 4 10-11"/>',
-    bar: AXES_ICON + '<path class="f" d="M8 25V14h5v11zM16 25V8h5v17zM24 25v-8h5v8z"/>',
-    hist: AXES_ICON + '<path class="f" d="M6 25v-4h5v-7h5V8h5v5h5v7h4v5z"/>',
-    scatter:
-      AXES_ICON +
-      '<g class="d"><circle cx="9" cy="20" r="1.8"/><circle cx="13" cy="15" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="22" cy="10" r="1.8"/><circle cx="28" cy="8" r="1.8"/></g><path class="r" d="M7 21L30 6"/>',
-    box: '<path class="k" d="M11 3v5M11 19v6M25 6v5M25 21v4"/><path class="f" d="M6 8h10v11H6zM20 11h10v10H20z"/><path class="r" d="M6 14h10M20 15h10"/>',
-    pareto:
-      AXES_ICON +
-      '<path class="f" d="M7 25V11h5v14zM13 25v-9h5v9zM19 25v-5h5v5zM25 25v-3h5v3z"/><path class="g2" d="M9 11l7-4 7-2 6-1"/>',
-    ttest2:
-      '<path class="k" d="M4 24h28"/><path class="f" d="M5 24c5 0 5-15 9-15s4 15 9 15z"/><path class="g2" d="M13 24c5 0 5-15 9-15s4 15 9 15"/>',
-    anova1:
-      '<path class="k" d="M8 5v16M18 9v15M28 4v13"/><g class="d"><circle cx="8" cy="13" r="2.6"/><circle cx="18" cy="17" r="2.6"/><circle cx="28" cy="10" r="2.6"/></g><path class="r" d="M4 14h28"/>',
-    regress:
-      AXES_ICON +
-      '<path class="g2" d="M6 23C14 22 20 16 30 5"/><g class="d"><circle cx="10" cy="19" r="1.8"/><circle cx="19" cy="18" r="1.8"/><circle cx="25" cy="9" r="1.8"/></g>',
-    doe: '<path class="f" d="M7 12h12v12H7z"/><path class="k" d="M7 12l5-5h12v12l-5 5M19 12l5-5M19 24l5-5"/>',
-    weibullan: AXES_ICON + '<path class="g2" d="M7 6C11 6 12 21 31 23"/>',
-    surf: '<path class="k" d="M18 5l13 7-13 7-13-7z"/><path class="g2" d="M5 19l13 7 13-7M10 9v7M26 9v7M18 5v17"/>',
-  };
-  /* glyphs for the other tabs: k = ink, r = reference, g2 = accent, f = filled */
-  const PAGE_ICON = '<path class="k" d="M8 3h20v23H8z"/>';
-  const BASELINE_ICON = '<path class="k" d="M4 24h28"/>';
-  const bell = '<path class="k" d="M4 24h28"/><path class="f" d="M7 24c6 0 6-17 11-17s5 17 11 17z"/>';
-  Object.assign(CHART_ICONS, {
-    threeway:
-      '<path class="r" d="M5 9h26M5 18h26M5 27h26"/><path class="g2" d="M6 5l6-2 6 4 6-3 6 2M6 14l6-2 6 3 6-3 6 1M6 23l6-1 6 2 6-3 6 2"/>',
-    ma:
-      LIMITS_ICON +
-      '<path class="k" d="M6 17l4-7 4 9 4-8 4 7 4-8 4 5"/><path class="g2" d="M6 14c8 2 14-1 24-2"/>',
-    ewma: '<path class="r" d="M5 12h4V9h5V7h16M5 16h4v3h5v2h16"/><path class="g2" d="M6 14c7 3 13 3 24-5"/>',
-    cusum: LIMITS_ICON + '<path class="g2" d="M6 15l5 1 5-2 4-4 5-3 5-4"/>',
-    shortrun:
-      LIMITS_ICON +
-      '<path class="k" d="M13 4v20M22 4v20"/><path class="g2" d="M6 14l4-3M15 16l4-4M25 11l4 4"/>',
-    acceptchart:
-      '<path class="r" d="M5 5h26M5 23h26"/><path class="k" d="M5 9h26M5 19h26"/><path class="g2" d="M6 17l24-5"/>',
-    runchart: AXES_ICON + '<path class="r" d="M5 14h26"/><path class="g2" d="M7 17l4-7 4 6 4-4 4 7 6-9"/>',
-    report: PAGE_ICON + '<path class="f" d="M11 6h14v4H11z"/><path class="g2" d="M11 21l4-5 4 3 6-6"/>',
-    month:
-      '<path class="k" d="M6 6h24v19H6zM6 11h24M12 3v5M24 3v5"/><path class="g2" d="M10 21l5-4 4 2 7-5"/>',
-    many: PAGE_ICON + '<path class="g2" d="M12 8h12M12 13h9M12 18h12M12 23h6"/>',
-    machine: PAGE_ICON + '<path class="f" d="M12 14h12v8H12z"/><path class="g2" d="M12 8l2 2 4-4"/>',
-    skew:
-      BASELINE_ICON +
-      '<path class="f" d="M6 24c3 0 3-17 7-17s6 17 17 17z"/><path class="g2" d="M22 8h8M27 5l3 3-3 3"/>',
-    batch: AXES_ICON + '<path class="g2" d="M7 20h6v-6h6v4h6V8h6"/>',
-    sigma: bell + '<path class="r" d="M10 4v20M26 4v20"/>',
-    stack:
-      '<path class="f" d="M5 8h8v7H5zM13 8h10v7H13zM23 8h8v7h-8z"/><path class="g2" d="M5 21h26M5 18v6M31 18v6"/>',
-    tol: bell + '<path class="g2" d="M9 27h18M9 25v3M27 25v3"/>',
-    gauge: PAGE_ICON + '<circle class="g2" cx="18" cy="13" r="5"/><path class="k" d="M18 13l3-3M12 22h12"/>',
-    stable:
-      '<circle class="k" cx="11" cy="14" r="7"/><path class="k" d="M11 14V10"/><path class="g2" d="M20 14h4l2-4 3 8 2-4h2"/>',
-    linear:
-      AXES_ICON +
-      '<path class="r" d="M6 14h25"/><path class="g2" d="M7 9l23 9"/><g class="d"><circle cx="11" cy="10" r="1.8"/><circle cx="18" cy="13" r="1.8"/><circle cx="26" cy="17" r="1.8"/></g>',
-    grid6:
-      '<path class="k" d="M4 4h12v6H4zM20 4h12v6H20zM4 13h12v6H4zM20 13h12v6H20zM4 22h12v4H4zM20 22h12v4H20z"/><path class="f" d="M6 8h2v2H6zM10 6h2v4h-2z"/><path class="g2" d="M22 17l4-2 4 1"/>',
-    nested:
-      '<path class="k" d="M18 4v6M8 16v-6h20v6"/><path class="f" d="M4 16h8v8H4zM14 16h8v8h-8zM24 16h8v8h-8z"/>',
-    repeat:
-      '<path class="f" d="M5 9h7v7H5zM15 9h7v7h-7zM25 9h7v7h-7z"/><path class="g2" d="M6 22h25M27 19l4 3-4 3"/>',
-    person:
-      '<circle class="k" cx="13" cy="8" r="4"/><path class="k" d="M5 24c0-6 3-9 8-9s8 3 8 9"/><path class="g2" d="M23 11l3 3 6-7"/>',
-    budget:
-      '<path class="f" d="M6 18h6v7H6zM15 12h6v13h-6zM24 5h6v20h-6z"/><path class="g2" d="M5 14L28 3"/>',
-    table:
-      '<path class="k" d="M5 5h26v18H5zM5 11h26M5 17h26M14 5v18"/><path class="g2" d="M18 8h9M18 14h6M18 20h9"/>',
-    guard:
-      BASELINE_ICON +
-      '<path class="r" d="M7 4v20M29 4v20"/><path class="g2" d="M11 6v18M25 6v18"/><path class="k" d="M14 14h8"/>',
-    calib: AXES_ICON + '<path class="g2" d="M6 23L30 5"/><path class="r" d="M5 13h15v12"/>',
-    labs: '<path class="r" d="M4 14h28"/><path class="k" d="M9 7v10M18 10v11M27 5v9"/><g class="d"><circle cx="9" cy="12" r="2.4"/><circle cx="18" cy="16" r="2.4"/><circle cx="27" cy="9" r="2.4"/></g>',
-    zscore:
-      '<path class="r" d="M4 8h28M4 20h28"/><path class="k" d="M4 14h28"/><path class="f" d="M8 11h4v3H8zM16 14h4v5h-4zM24 6h4v8h-4z"/>',
-    one: bell + '<path class="g2" d="M24 4v20"/>',
-    paired: '<path class="k" d="M10 4v20M26 4v20"/><path class="g2" d="M10 9l16-3M10 15l16-4M10 21l16-5"/>',
-    two: '<path class="k" d="M4 24h28"/><path class="g2" d="M8 19l10-9 10-3"/><path class="r" d="M8 9l10 4 10 8"/>',
-    vari: '<path class="k" d="M9 5v18M18 10v8M27 3v22M6 5h6M6 23h6M15 10h6M15 18h6M24 3h6M24 25h6"/><g class="d"><circle cx="9" cy="14" r="2.4"/><circle cx="18" cy="14" r="2.4"/><circle cx="27" cy="14" r="2.4"/></g>',
-    prop: '<path class="k" d="M4 24h28"/><path class="f" d="M8 13h7v11H8zM21 6h7v18h-7z"/><path class="g2" d="M8 9h7M21 3h7"/>',
-    chisq:
-      '<path class="k" d="M5 5h26v19H5zM5 14h26M18 5v19"/><path class="f" d="M5 5h13v9H5zM18 14h13v10H18z"/>',
-    rank: '<path class="f" d="M5 18h6v6H5zM12 14h6v10h-6zM19 10h6v14h-6zM26 5h6v19h-6z"/>',
-    sign: '<path class="r" d="M4 14h28"/><path class="g2" d="M8 14V6M14 14V9M20 14v7M26 14V5"/>',
-    corr: '<path class="f" d="M5 4h8v7H5zM14 11h8v7h-8zM23 18h8v7h-8z"/><path class="k" d="M14 4h8v7h-8zM5 11h8v7H5zM23 11h8v7h-8zM14 18h8v7h-8zM23 4h8v7h-8zM5 18h8v7H5z"/>',
-    sum:
-      PAGE_ICON +
-      '<path class="g2" d="M12 8h5M12 13h5M12 18h5"/><path class="k" d="M20 8h4M20 13h4M20 18h4"/>',
-    outlier:
-      AXES_ICON +
-      '<g class="d"><circle cx="9" cy="19" r="1.8"/><circle cx="14" cy="17" r="1.8"/><circle cx="19" cy="19" r="1.8"/><circle cx="24" cy="17" r="1.8"/></g><circle class="g" cx="26" cy="7" r="2.4"/>',
-    power: AXES_ICON + '<path class="g2" d="M6 23c8-1 9-16 25-17"/><path class="r" d="M5 9h26"/>',
-    plan: '<path class="k" d="M5 4h26v21H5zM5 10h26M12 4v21"/><path class="g2" d="M15 15h4M23 15h4M15 20h4M23 20h4"/>',
-    ccd: '<path class="k" d="M10 7h16v14H10z"/><g class="d"><circle cx="10" cy="7" r="2"/><circle cx="26" cy="7" r="2"/><circle cx="10" cy="21" r="2"/><circle cx="26" cy="21" r="2"/><circle cx="18" cy="14" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="32" cy="14" r="2"/></g>',
-    tri: '<path class="k" d="M18 3l13 22H5z"/><g class="d"><circle cx="18" cy="4" r="2"/><circle cx="6" cy="24" r="2"/><circle cx="30" cy="24" r="2"/><circle cx="18" cy="17" r="2"/></g>',
-    trif: '<path class="f" d="M18 3l13 22H5z"/><path class="g2" d="M12 24c0-6 3-9 9-14M20 25c0-4 2-6 5-8"/>',
-    rsm: '<path class="k" d="M4 4h28v21H4z"/><path class="g2" d="M10 18c0-9 14-11 16-4s-14 11-16 4zM15 16c1-4 7-4 7-1s-6 4-7 1z"/>',
-    split:
-      '<path class="k" d="M4 4h13v21H4zM19 4h13v21H19z"/><path class="f" d="M7 7h7v6H7zM22 7h7v6h-7z"/><path class="g2" d="M7 18h7M22 18h7"/>',
-    main: '<path class="r" d="M4 14h28"/><path class="g2" d="M6 20l8-12M21 17l9-6"/><path class="k" d="M18 4v21"/>',
-    cross: AXES_ICON + '<path class="g2" d="M8 20L29 7"/><path class="k" d="M8 8l21 12"/>',
-    target:
-      '<circle class="k" cx="18" cy="14" r="11"/><circle class="r" cx="18" cy="14" r="6"/><circle class="g" cx="18" cy="14" r="2.2"/>',
-    surv: AXES_ICON + '<path class="g2" d="M6 5h6v5h6v5h6v5h7"/>',
-    heat: AXES_ICON + '<path class="g2" d="M7 22L20 5M13 22L26 5"/><path class="r" d="M5 14h26"/>',
-    factor:
-      '<path class="k" d="M4 22a14 14 0 0 1 28 0"/><path class="g2" d="M18 22l7-9"/><path class="r" d="M18 8v3M8 13l2 2M28 13l-2 2"/>',
-    check: '<path class="k" d="M7 4h22v21H7z"/><path class="g2" d="M12 14l4 5 8-10"/>',
-    seq: AXES_ICON + '<path class="r" d="M6 19L31 9M6 12L25 4"/><path class="g2" d="M6 24h5v-4h6v-4h6v-3"/>',
-    fit:
-      AXES_ICON +
-      '<path class="f" d="M7 25v-6h5v-8h5V7h5v9h5v9z"/><path class="g2" d="M6 23c7 0 6-18 12-18s6 18 13 18"/>',
-    best: '<path class="k" d="M6 6h12M6 13h16M6 20h9"/><path class="g2" d="M22 19l3 4 7-9"/>',
-    qq:
-      AXES_ICON +
-      '<path class="r" d="M6 23L30 5"/><g class="d"><circle cx="9" cy="23" r="1.7"/><circle cx="14" cy="17" r="1.7"/><circle cx="19" cy="13" r="1.7"/><circle cx="24" cy="10" r="1.7"/><circle cx="29" cy="4" r="1.7"/></g>',
-    tail:
-      BASELINE_ICON +
-      '<path class="k" d="M10 20c5-1 4-14 8-14s3 13 8 14"/><path class="f" d="M4 24c3 0 5-1 6-4v4zM32 24c-3 0-5-1-6-4v4z"/>',
-    curve: BASELINE_ICON + '<path class="g2" d="M5 24c7 0 7-18 13-18s6 18 13 18"/>',
-    kde: BASELINE_ICON + '<path class="f" d="M5 24c4 0 3-13 8-13 4 0 3 5 6 5s2-10 5-10 3 18 8 18z"/>',
-    ecdf: AXES_ICON + '<path class="g2" d="M6 24h4v-4h4v-6h4V9h5V6h8"/>',
-    gmm:
-      BASELINE_ICON +
-      '<path class="r" d="M4 24c5 0 4-15 9-15s4 15 9 15M14 24c5 0 4-10 9-10s4 10 9 10"/><path class="g2" d="M4 23C9 22 8 8 13 8s4 6 6 6 1-1 4-1 4 10 9 10"/>',
-    prob:
-      BASELINE_ICON +
-      '<path class="k" d="M5 24c7 0 7-18 13-18s6 18 13 18"/><path class="f" d="M5 24c6 0 7-10 10-15v15z"/>',
-    bivar:
-      '<path class="k" d="M4 4h28v21H4z"/><path class="g2" d="M9 21c-3-4 11-17 17-14S13 25 9 21zM15 17c-1-2 4-7 7-6s-4 9-7 6z"/>',
-    fish: '<path class="k" d="M4 14h23"/><path class="g2" d="M9 5l5 9M18 5l5 9M9 23l5-9M18 23l5-9"/><path class="f" d="M27 9l6 5-6 5z"/>',
-    oc: AXES_ICON + '<path class="g2" d="M6 5c10 0 10 18 25 19"/>',
-    oee: '<path class="k" d="M5 23h26"/><path class="f" d="M7 5h5v18H7zM15 9h5v14h-5zM23 15h5v8h-5z"/><path class="r" d="M12 5h16"/>',
-    shift: PAGE_ICON + '<circle class="g2" cx="18" cy="12" r="5"/><path class="k" d="M18 9v3l2 2M12 22h12"/>',
-    form:
-      PAGE_ICON + '<path class="k" d="M12 8h12M12 12h12"/><path class="g2" d="M12 21c3-5 4 3 6 0s3-2 6-1"/>',
-    train: '<path class="k" d="M3 10l15-6 15 6-15 6z"/><path class="g2" d="M10 14v7c5 3 11 3 16 0v-7"/>',
-    cap: '<path class="f" d="M5 12h7v12H5zM15 12h7v12h-7z"/><path class="r" d="M25 12h7v12h-7z"/><path class="g2" d="M5 7h27"/>',
-    score: '<path class="k" d="M6 6h8M6 13h8M6 20h8"/><path class="g2" d="M18 6h13M18 13h8M18 20h10"/>',
-    cost: '<path class="f" d="M7 17h6v8H7zM15 12h6v13h-6zM23 7h6v18h-6z"/><path class="g2" d="M6 10l8-6 8 2 9-4"/>',
-    risk: '<path class="k" d="M18 4l14 21H4z"/><path class="g2" d="M18 11v6M18 21v.2"/>',
-    line3:
-      '<path class="f" d="M3 10h7v8H3zM15 10h7v8h-7zM27 10h7v8h-7z"/><path class="g2" d="M10 14h5M22 14h5"/>',
-    play: '<path class="k" d="M5 4h26v17H5zM12 25h12"/><path class="f" d="M15 8l7 4.5-7 4.5z"/>',
-    gate: '<path class="g2" d="M4 14h28"/><g class="d"><circle cx="6" cy="14" r="3"/><circle cx="18" cy="14" r="3"/></g><circle class="k" cx="30" cy="14" r="3"/>',
-    list: '<path class="k" d="M14 6h17M14 14h17M14 22h17"/><path class="g2" d="M5 6l2 2 4-4M5 14l2 2 4-4"/><path class="k" d="M6 20h4v4H6z"/>',
-    pm: '<path class="k" d="M29 9A12 11 0 1 0 30 17"/><path class="g2" d="M29 3v6h-6M18 9v6l4 2"/>',
-    bubble:
-      AXES_ICON +
-      '<circle class="f" cx="12" cy="18" r="3.5"/><circle class="f" cx="19" cy="11" r="5"/><circle class="f" cx="28" cy="17" r="2.6"/>',
-    barh: '<path class="k" d="M5 3v23"/><path class="f" d="M5 5h22v5H5zM5 12h15v5H5zM5 19h9v5H5z"/>',
-    barstack:
-      AXES_ICON +
-      '<path class="f" d="M8 14h5v11H8zM16 10h5v15h-5zM24 17h5v8h-5z"/><path class="g2" d="M8 9h5v5H8zM16 5h5v5h-5zM24 11h5v6h-5z"/>',
-    pie: '<circle class="k" cx="18" cy="14" r="11"/><path class="f" d="M18 14V3a11 11 0 0 1 9.5 16.5z"/>',
-    violin:
-      BASELINE_ICON +
-      '<path class="f" d="M11 3c0 6 5 6 5 11s-5 4-5 8c0-4-5-3-5-8s5-5 5-11zM25 5c0 5 4 5 4 9s-4 4-4 7c0-3-4-3-4-7s4-4 4-9z"/>',
-    heatmap:
-      '<path class="f" d="M5 4h8v7H5zM22 11h9v7h-9zM13 18h9v7h-9z"/><path class="k" d="M5 4h26v21H5zM5 11h26M5 18h26M13 4v21M22 4v21"/>',
-    plotmatrix:
-      '<path class="k" d="M4 3h13v10H4zM19 3h13v10H19zM4 15h13v10H4zM19 15h13v10H19z"/><g class="d"><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7" r="1.3"/><circle cx="23" cy="7" r="1.3"/><circle cx="28" cy="10" r="1.3"/><circle cx="8" cy="19" r="1.3"/><circle cx="13" cy="22" r="1.3"/><circle cx="23" cy="22" r="1.3"/><circle cx="28" cy="18" r="1.3"/></g>',
-    parallel:
-      '<path class="k" d="M6 3v22M14 3v22M22 3v22M30 3v22"/><path class="g2" d="M6 8l8 9 8-10 8 6"/><path class="r" d="M6 19l8-9 8 9 8 3"/>',
-    polar:
-      '<circle class="k" cx="18" cy="14" r="11"/><path class="r" d="M7 14h22M18 3v22"/><path class="g2" d="M18 14c3-9 9-4 5 0s-3 6-5 0-8-2-5-5 3 2 5 5z"/>',
-    func: '<path class="r" d="M4 14h28M18 3v23"/><path class="g2" d="M5 20c5-22 10-16 13-6s8 14 13-8"/>',
-    fft: AXES_ICON + '<path class="g2" d="M8 25V17M12 25V6M16 25v-5M20 25V13M24 25v-4M28 25v-2"/>',
-    image:
-      '<path class="k" d="M4 4h28v21H4z"/><path class="f" d="M4 25l9-10 6 6 5-4 8 8z"/><circle class="g2" cx="24" cy="10" r="2.5"/>',
-    surfc:
-      '<path class="k" d="M18 3l13 6-13 6L5 9z"/><path class="g2" d="M10 21c3-3 13-3 16 0s-13 4-16 0z"/><path class="r" d="M5 21h26"/>',
-    surfl:
-      '<path class="f" d="M18 7l13 6-13 7L5 13z"/><path class="g2" d="M5 21l13 6 13-6M28 3l2 2M31 7h2M24 2v2"/>',
-    mesh: '<path class="k" d="M18 5l14 8-14 8-14-8zM11 9l14 8M25 9l-14 8M14.500 7l14 8M21.500 7l-14 8"/>',
-    scatter3:
-      '<path class="k" d="M12 3v14l18 6M12 17l-8 8"/><g class="d"><circle cx="17" cy="9" r="2"/><circle cx="23" cy="13" r="2"/><circle cx="27" cy="7" r="2"/><circle cx="16" cy="20" r="2"/></g>',
-    plot3:
-      '<path class="k" d="M12 3v14l18 6M12 17l-8 8"/><path class="g2" d="M14 20c12 2 14-5 5-6s-2-8 11-8"/>',
-    bubble3:
-      '<path class="k" d="M12 3v14l18 6M12 17l-8 8"/><circle class="f" cx="18" cy="9" r="4"/><circle class="f" cx="27" cy="13" r="3"/>',
-    bar3: '<path class="f" d="M7 13h6v11H7zM17 7h6v17h-6z"/><path class="k" d="M7 13l3-3h6l-3 3M13 24l3-3V10M17 7l3-3h6l-3 3M23 24l3-3V4"/>',
-    slice:
-      '<path class="k" d="M6 9l6-5h18v15l-6 6H6zM6 9h18v16M24 9l6-5"/><path class="f" d="M12 9l5-5v15l-5 6z"/>',
-    arrows: '<path class="g2" d="M5 9l7-3M9 5l3 1-1 3M17 14l8-3M22 10l3 1-1 3M7 23l8-3M12 19l3 1-1 3"/>',
-    ai: '<path class="g2" d="M18 4l2.500 7.500L28 14l-7.500 2.500L18 24l-2.500-7.500L8 14l7.500-2.500z"/><path class="k" d="M29 4v5M26.500 6.500h5M6 20v4M4 22h4"/>',
-    task: '<path class="k" d="M6 5h24v20H6zM14 5V3h8v2"/><path class="g2" d="M11 13l2 2 4-4M11 20l2 2 4-4"/><path class="k" d="M21 13h5M21 20h5"/>',
-  });
   const TABS = [
     [
       "home",
@@ -223,9 +15,9 @@
           "Control charts",
           "Kiểm soát",
           [
-            ["imr", "I-MR", "I-MR", "imr"],
-            ["xbar", "Xbar-R", "Xbar-R", "xbar"],
-            ["attr", "p / np / c / u", "p / np / c / u", "attr"],
+            ["imr", "I-MR", "I-MR"],
+            ["xbar", "Xbar-R", "Xbar-R"],
+            ["attr", "p / np / c / u", "p / np / c / u"],
           ],
           [],
         ],
@@ -233,9 +25,9 @@
           "Capability",
           "Năng lực",
           [
-            ["capreport", "Cpk report", "Báo cáo Cpk", "capreport"],
-            ["capsummary", "Cpk summary", "Cpk tổng hợp", "capsummary"],
-            ["cmk", "Machine Cmk", "Cmk máy", "cmk"],
+            ["capreport", "Cpk report", "Báo cáo Cpk"],
+            ["capsummary", "Cpk summary", "Cpk tổng hợp"],
+            ["cmk", "Machine Cmk", "Cmk máy"],
           ],
           [],
         ],
@@ -243,8 +35,8 @@
           "Gauge",
           "Hệ thống đo",
           [
-            ["gage", "Gage R&R", "Gage R&R", "gage"],
-            ["gagetype1", "Cg / Cgk", "Cg / Cgk", "gagetype1"],
+            ["gage", "Gage R&R", "Gage R&R"],
+            ["gagetype1", "Cg / Cgk", "Cg / Cgk"],
           ],
           [],
         ],
@@ -252,12 +44,12 @@
           "Charts",
           "Đồ thị",
           [
-            ["line", "Line", "Đường", "line"],
-            ["bar", "Bar", "Cột", "bar"],
-            ["hist", "Histogram", "Phân bố", "hist"],
-            ["scatter", "Scatter", "Điểm", "scatter"],
-            ["box", "Boxplot", "Hộp", "box"],
-            ["pareto", "Pareto", "Pareto", "pareto"],
+            ["line", "Line", "Đường"],
+            ["bar", "Bar", "Cột"],
+            ["hist", "Histogram", "Phân bố"],
+            ["scatter", "Scatter", "Điểm"],
+            ["box", "Boxplot", "Hộp"],
+            ["pareto", "Pareto", "Pareto"],
           ],
           [],
         ],
@@ -265,9 +57,9 @@
           "Compare",
           "So sánh",
           [
-            ["ttest2", "t-test", "Hai mẫu", "ttest2"],
-            ["anova1", "ANOVA", "ANOVA", "anova1"],
-            ["regress", "Regression", "Hồi quy", "regress"],
+            ["ttest2", "t-test", "Hai mẫu"],
+            ["anova1", "ANOVA", "ANOVA"],
+            ["regress", "Regression", "Hồi quy"],
           ],
           [],
         ],
@@ -275,9 +67,9 @@
           "Other",
           "Khác",
           [
-            ["doe", "DOE", "DOE", "doe"],
-            ["weibullan", "Weibull", "Weibull", "weibullan"],
-            ["surf", "3D surface", "Mặt 3D", "surf"],
+            ["doe", "DOE", "DOE"],
+            ["weibullan", "Weibull", "Weibull"],
+            ["surf", "3D surface", "Mặt 3D"],
           ],
           [],
         ],
@@ -285,8 +77,8 @@
           "Suggestions",
           "Gợi ý",
           [
-            ["@tasks", "By task", "Công việc", "task"],
-            ["@ai", "AI", "AI", "ai"],
+            ["@tasks", "By task", "Công việc"],
+            ["@ai", "AI", "AI"],
           ],
           [],
         ],
@@ -303,9 +95,9 @@
           "Measured data",
           "Dữ liệu đo",
           [
-            ["imr", "I-MR", "I-MR", "imr"],
-            ["xbar", "Xbar-R", "Xbar-R", "xbar"],
-            ["threeway", "Three-way", "Three-way", "threeway"],
+            ["imr", "I-MR", "I-MR"],
+            ["xbar", "Xbar-R", "Xbar-R"],
+            ["threeway", "Three-way", "Three-way"],
           ],
           [],
         ],
@@ -313,20 +105,20 @@
           "Small shifts",
           "Độ lệch nhỏ",
           [
-            ["ma", "Moving average", "Trung bình trượt", "ma"],
-            ["ewma", "EWMA", "EWMA", "ewma"],
-            ["cusum", "CUSUM", "CUSUM", "cusum"],
+            ["ma", "Moving average", "Trung bình trượt"],
+            ["ewma", "EWMA", "EWMA"],
+            ["cusum", "CUSUM", "CUSUM"],
           ],
           [],
         ],
-        ["Defects", "Dữ liệu lỗi", [["attr", "p / np / c / u", "p / np / c / u", "attr"]], []],
+        ["Defects", "Dữ liệu lỗi", [["attr", "p / np / c / u", "p / np / c / u"]], []],
         [
           "Special cases",
           "Trường hợp riêng",
           [
-            ["shortrun", "Short run", "Loạt ngắn", "shortrun"],
-            ["acceptchart", "Acceptance", "Chấp nhận", "acceptchart"],
-            ["runchart", "Run chart", "Run chart", "runchart"],
+            ["shortrun", "Short run", "Loạt ngắn"],
+            ["acceptchart", "Acceptance", "Chấp nhận"],
+            ["runchart", "Run chart", "Run chart"],
           ],
           [],
         ],
@@ -343,10 +135,10 @@
           "Reports",
           "Báo cáo",
           [
-            ["capreport", "Cpk report", "Báo cáo Cpk", "capreport"],
-            ["capsummary", "Cpk summary", "Cpk tổng hợp", "capsummary"],
-            ["procreport", "Monthly report", "Báo cáo tháng", "month"],
-            ["charreport", "Multi-feature", "Nhiều đặc tính", "many"],
+            ["capreport", "Cpk report", "Báo cáo Cpk"],
+            ["capsummary", "Cpk summary", "Cpk tổng hợp"],
+            ["procreport", "Monthly report", "Báo cáo tháng"],
+            ["charreport", "Multi-feature", "Nhiều đặc tính"],
           ],
           [],
         ],
@@ -354,8 +146,8 @@
           "Machine",
           "Máy",
           [
-            ["cmk", "Machine Cmk", "Cmk máy", "cmk"],
-            ["relreport", "Release", "Release máy", "machine"],
+            ["cmk", "Machine Cmk", "Cmk máy"],
+            ["relreport", "Release", "Release máy"],
           ],
           [],
         ],
@@ -363,8 +155,8 @@
           "Period & sigma",
           "Kỳ & mức sigma",
           [
-            ["cpkmonth", "By period", "Theo kỳ", "month"],
-            ["capsigma", "Sigma level", "Mức sigma", "sigma"],
+            ["cpkmonth", "By period", "Theo kỳ"],
+            ["capsigma", "Sigma level", "Mức sigma"],
           ],
           [],
         ],
@@ -372,9 +164,9 @@
           "Special data",
           "Dữ liệu đặc biệt",
           [
-            ["boxcox", "Box-Cox", "Box-Cox", "skew"],
-            ["johnson", "Johnson", "Johnson", "curve"],
-            ["capbatch", "Batches", "Nhiều lô", "batch"],
+            ["boxcox", "Box-Cox", "Box-Cox"],
+            ["johnson", "Johnson", "Johnson"],
+            ["capbatch", "Batches", "Nhiều lô"],
           ],
           [],
         ],
@@ -382,8 +174,8 @@
           "Tolerance",
           "Dung sai",
           [
-            ["tolstack", "Stack-up", "Chuỗi dung sai", "stack"],
-            ["tolint", "Interval", "Khoảng dung sai", "tol"],
+            ["tolstack", "Stack-up", "Chuỗi dung sai"],
+            ["tolint", "Interval", "Khoảng dung sai"],
           ],
           [],
         ],
@@ -400,10 +192,10 @@
           "Gauge",
           "Thiết bị đo",
           [
-            ["gagetype1", "Cg / Cgk", "Cg / Cgk", "gagetype1"],
-            ["gaugesheet", "Cgk report", "Báo cáo Cgk", "gauge"],
-            ["linearity", "Linearity", "Tuyến tính", "linear"],
-            ["gaugestable", "Stability", "Độ ổn định", "stable"],
+            ["gagetype1", "Cg / Cgk", "Cg / Cgk"],
+            ["gaugesheet", "Cgk report", "Báo cáo Cgk"],
+            ["linearity", "Linearity", "Tuyến tính"],
+            ["gaugestable", "Stability", "Độ ổn định"],
           ],
           [],
         ],
@@ -411,10 +203,10 @@
           "Gage R&R",
           "Gage R&R",
           [
-            ["gage", "Gage R&R", "Gage R&R", "gage"],
-            ["grrsheet", "R&R report", "Báo cáo R&R", "grid6"],
-            ["gagetype3", "Type 3", "Type 3", "repeat"],
-            ["gagenested", "Nested", "Lồng", "nested"],
+            ["gage", "Gage R&R", "Gage R&R"],
+            ["grrsheet", "R&R report", "Báo cáo R&R"],
+            ["gagetype3", "Type 3", "Type 3"],
+            ["gagenested", "Nested", "Lồng"],
           ],
           [],
         ],
@@ -422,8 +214,8 @@
           "Inspectors",
           "Người kiểm",
           [
-            ["agreement", "Agreement", "Đồng thuận", "person"],
-            ["agreesheet", "Report", "Báo cáo", "many"],
+            ["agreement", "Agreement", "Đồng thuận"],
+            ["agreesheet", "Report", "Báo cáo"],
           ],
           [],
         ],
@@ -431,9 +223,9 @@
           "Uncertainty",
           "Độ không đảm bảo",
           [
-            ["uncert", "Budget", "Ngân sách U", "budget"],
-            ["gumbudget", "GUM table", "Bảng GUM", "table"],
-            ["guardband", "Guard band", "Vùng bảo vệ", "guard"],
+            ["uncert", "Budget", "Ngân sách U"],
+            ["gumbudget", "GUM table", "Bảng GUM"],
+            ["guardband", "Guard band", "Vùng bảo vệ"],
           ],
           [],
         ],
@@ -441,9 +233,9 @@
           "Calibration & labs",
           "Hiệu chuẩn & liên phòng",
           [
-            ["calib", "Calibration", "Hiệu chuẩn", "calib"],
-            ["enscore", "En score", "Số En", "labs"],
-            ["zscore", "z-score", "Điểm z", "zscore"],
+            ["calib", "Calibration", "Hiệu chuẩn"],
+            ["enscore", "En score", "Số En"],
+            ["zscore", "z-score", "Điểm z"],
           ],
           [],
         ],
@@ -460,9 +252,9 @@
           "Means",
           "Trung bình",
           [
-            ["ttest1", "1 sample", "Một mẫu", "one"],
-            ["ttest2", "2 samples", "Hai mẫu", "ttest2"],
-            ["paired", "Paired", "Ghép cặp", "paired"],
+            ["ttest1", "1 sample", "Một mẫu"],
+            ["ttest2", "2 samples", "Hai mẫu"],
+            ["paired", "Paired", "Ghép cặp"],
           ],
           ["sumtest"],
         ],
@@ -470,8 +262,8 @@
           "ANOVA",
           "ANOVA",
           [
-            ["anova1", "One-way", "Một yếu tố", "anova1"],
-            ["anova2", "Two-way", "Hai yếu tố", "two"],
+            ["anova1", "One-way", "Một yếu tố"],
+            ["anova2", "Two-way", "Hai yếu tố"],
           ],
           ["nestedanova", "rmanova", "ancova", "glm"],
         ],
@@ -479,9 +271,9 @@
           "Variance & proportion",
           "Phương sai & tỉ lệ",
           [
-            ["vartest", "Variances", "Phương sai", "vari"],
-            ["prop", "Proportions", "Tỉ lệ", "prop"],
-            ["chisq", "Chi-square", "Khi bình phương", "chisq"],
+            ["vartest", "Variances", "Phương sai"],
+            ["prop", "Proportions", "Tỉ lệ"],
+            ["chisq", "Chi-square", "Khi bình phương"],
           ],
           ["var1", "gof"],
         ],
@@ -489,8 +281,8 @@
           "Nonparametric",
           "Phi tham số",
           [
-            ["nonpar", "Groups", "Nhiều nhóm", "rank"],
-            ["wilcoxon", "Wilcoxon", "Wilcoxon", "sign"],
+            ["nonpar", "Groups", "Nhiều nhóm"],
+            ["wilcoxon", "Wilcoxon", "Wilcoxon"],
           ],
           [],
         ],
@@ -498,8 +290,8 @@
           "Relation",
           "Mối liên hệ",
           [
-            ["regress", "Regression", "Hồi quy", "regress"],
-            ["corr", "Correlation", "Tương quan", "corr"],
+            ["regress", "Regression", "Hồi quy"],
+            ["corr", "Correlation", "Tương quan"],
           ],
           ["logistic", "refcurve"],
         ],
@@ -507,9 +299,9 @@
           "Data",
           "Dữ liệu",
           [
-            ["describe", "Summary", "Mô tả", "sum"],
-            ["grubbs", "Outlier", "Ngoại lai", "outlier"],
-            ["power", "Sample size", "Cỡ mẫu", "power"],
+            ["describe", "Summary", "Mô tả"],
+            ["grubbs", "Outlier", "Ngoại lai"],
+            ["power", "Sample size", "Cỡ mẫu"],
           ],
           [],
         ],
@@ -517,9 +309,9 @@
           "DOE design",
           "Thiết kế DOE",
           [
-            ["doeplan", "2-level", "2 mức", "plan"],
-            ["rsmplan", "CCD / BBD", "CCD / BBD", "ccd"],
-            ["mixplan", "Mixture", "Hỗn hợp", "tri"],
+            ["doeplan", "2-level", "2 mức"],
+            ["rsmplan", "CCD / BBD", "CCD / BBD"],
+            ["mixplan", "Mixture", "Hỗn hợp"],
           ],
           [],
         ],
@@ -527,10 +319,10 @@
           "DOE analysis",
           "Phân tích DOE",
           [
-            ["doe", "2-level", "2 mức", "doe"],
-            ["rsm", "Response surface", "Mặt đáp ứng", "rsm"],
-            ["mixture", "Mixture", "Hỗn hợp", "trif"],
-            ["splitplot", "Split-plot", "Split-plot", "split"],
+            ["doe", "2-level", "2 mức"],
+            ["rsm", "Response surface", "Mặt đáp ứng"],
+            ["mixture", "Mixture", "Hỗn hợp"],
+            ["splitplot", "Split-plot", "Split-plot"],
           ],
           [],
         ],
@@ -538,13 +330,13 @@
           "DOE effects",
           "Hiệu ứng DOE",
           [
-            ["maineffects", "Main effects", "Hiệu ứng chính", "main"],
-            ["interaction", "Interaction", "Tương tác", "cross"],
-            ["multivari", "Multi-vari", "Multi-vari", "vari"],
+            ["maineffects", "Main effects", "Hiệu ứng chính"],
+            ["interaction", "Interaction", "Tương tác"],
+            ["multivari", "Multi-vari", "Multi-vari"],
           ],
           [],
         ],
-        ["DOE optimisation", "Tối ưu DOE", [["optimizer", "Multi-response", "Nhiều đáp ứng", "target"]], []],
+        ["DOE optimisation", "Tối ưu DOE", [["optimizer", "Multi-response", "Nhiều đáp ứng"]], []],
       ],
       "Check whether a difference is real, and plan experiments to find the best settings.",
       "Kiểm tra khác biệt có thật hay không và lập thí nghiệm tìm điều kiện tốt nhất.",
@@ -558,9 +350,9 @@
           "Life data",
           "Dữ liệu tuổi thọ",
           [
-            ["weibullan", "Weibull", "Weibull", "weibullan"],
-            ["weibayes", "Weibayes", "Weibayes", "surv"],
-            ["lifesheet", "Life report", "Báo cáo tuổi thọ", "report"],
+            ["weibullan", "Weibull", "Weibull"],
+            ["weibayes", "Weibayes", "Weibayes"],
+            ["lifesheet", "Life report", "Báo cáo tuổi thọ"],
           ],
           [],
         ],
@@ -568,8 +360,8 @@
           "Accelerated test",
           "Thử gia tốc",
           [
-            ["altplan", "Analysis", "Phân tích", "heat"],
-            ["accfactor", "Factor", "Hệ số", "factor"],
+            ["altplan", "Analysis", "Phân tích"],
+            ["accfactor", "Factor", "Hệ số"],
           ],
           [],
         ],
@@ -577,8 +369,8 @@
           "Test plan",
           "Kế hoạch thử",
           [
-            ["demoplan", "Pass / fail", "Đạt / hỏng", "check"],
-            ["sprtplan", "SPRT", "SPRT", "seq"],
+            ["demoplan", "Pass / fail", "Đạt / hỏng"],
+            ["sprtplan", "SPRT", "SPRT"],
           ],
           [],
         ],
@@ -586,10 +378,10 @@
           "Fit",
           "Khớp phân bố",
           [
-            ["distfit", "Fit", "Khớp", "fit"],
-            ["distrank", "Best fit", "Khớp nhất", "best"],
-            ["qq", "Q-Q", "Q-Q", "qq"],
-            ["paretotails", "Pareto tails", "Đuôi Pareto", "tail"],
+            ["distfit", "Fit", "Khớp"],
+            ["distrank", "Best fit", "Khớp nhất"],
+            ["qq", "Q-Q", "Q-Q"],
+            ["paretotails", "Pareto tails", "Đuôi Pareto"],
           ],
           [],
         ],
@@ -597,9 +389,9 @@
           "Density",
           "Mật độ",
           [
-            ["kde", "Kernel", "Hạt nhân", "kde"],
-            ["ecdf", "ECDF", "ECDF", "ecdf"],
-            ["gmm", "Gaussian mix", "Hỗn hợp Gauss", "gmm"],
+            ["kde", "Kernel", "Hạt nhân"],
+            ["ecdf", "ECDF", "ECDF"],
+            ["gmm", "Gaussian mix", "Hỗn hợp Gauss"],
           ],
           [],
         ],
@@ -607,10 +399,10 @@
           "Theory",
           "Lý thuyết",
           [
-            ["distplot", "Curve", "Đường phân bố", "curve"],
-            ["probcalc", "Probability", "Tính xác suất", "prob"],
-            ["bivar", "Bivariate", "Hai biến", "bivar"],
-            ["copula", "Copula", "Copula", "heatmap"],
+            ["distplot", "Curve", "Đường phân bố"],
+            ["probcalc", "Probability", "Tính xác suất"],
+            ["bivar", "Bivariate", "Hai biến"],
+            ["copula", "Copula", "Copula"],
           ],
           [],
         ],
@@ -627,8 +419,8 @@
           "Problem solving",
           "Phân tích lỗi",
           [
-            ["pareto", "Pareto", "Pareto", "pareto"],
-            ["fishbone", "Fishbone", "Xương cá", "fish"],
+            ["pareto", "Pareto", "Pareto"],
+            ["fishbone", "Fishbone", "Xương cá"],
           ],
           [],
         ],
@@ -636,9 +428,9 @@
           "Production",
           "Sản xuất",
           [
-            ["aql", "AQL", "AQL", "oc"],
-            ["oee", "OEE", "OEE", "oee"],
-            ["shiftreport", "Shift start", "Đầu ca", "shift"],
+            ["aql", "AQL", "AQL"],
+            ["oee", "OEE", "OEE"],
+            ["shiftreport", "Shift start", "Đầu ca"],
           ],
           ["concession", "trainsheet"],
         ],
@@ -646,10 +438,10 @@
           "Machine planning",
           "Lập kế hoạch máy",
           [
-            ["@project", "Project", "Dự án", "task"],
-            ["machneed", "Capacity", "Số máy", "cap"],
-            ["vendorscore", "Suppliers", "Nhà thầu", "score"],
-            ["fmeasheet", "FMEA", "FMEA", "risk"],
+            ["@project", "Project", "Dự án"],
+            ["machneed", "Capacity", "Số máy"],
+            ["vendorscore", "Suppliers", "Nhà thầu"],
+            ["fmeasheet", "FMEA", "FMEA"],
           ],
           ["tco", "linesim"],
         ],
@@ -657,10 +449,10 @@
           "Acceptance & release",
           "Nghiệm thu & release",
           [
-            ["runtest", "FAT / SAT", "FAT / SAT", "play"],
-            ["gatereport", "Gates", "Theo chặng", "gate"],
-            ["punchlist", "Open items", "Việc tồn", "list"],
-            ["pminterval", "PM interval", "Chu kỳ PM", "pm"],
+            ["runtest", "FAT / SAT", "FAT / SAT"],
+            ["gatereport", "Gates", "Theo chặng"],
+            ["punchlist", "Open items", "Việc tồn"],
+            ["pminterval", "PM interval", "Chu kỳ PM"],
           ],
           [],
         ],
@@ -677,9 +469,9 @@
           "Line & point",
           "Đường & điểm",
           [
-            ["line", "Line", "Đường", "line"],
-            ["scatter", "Scatter", "Điểm", "scatter"],
-            ["bubble", "Bubble", "Bong bóng", "bubble"],
+            ["line", "Line", "Đường"],
+            ["scatter", "Scatter", "Điểm"],
+            ["bubble", "Bubble", "Bong bóng"],
           ],
           ["stairs", "area", "stem", "gscatter", "swarm", "binscatter", "comet"],
         ],
@@ -687,10 +479,10 @@
           "Bar & share",
           "Cột & tỉ trọng",
           [
-            ["bar", "Bar", "Cột", "bar"],
-            ["barh", "Bar (h)", "Cột ngang", "barh"],
-            ["barstack", "Stacked", "Cột chồng", "barstack"],
-            ["pie", "Pie", "Tròn", "pie"],
+            ["bar", "Bar", "Cột"],
+            ["barh", "Bar (h)", "Cột ngang"],
+            ["barstack", "Stacked", "Cột chồng"],
+            ["pie", "Pie", "Tròn"],
           ],
           ["donut"],
         ],
@@ -698,9 +490,9 @@
           "Spread",
           "Phân tán",
           [
-            ["hist", "Histogram", "Histogram", "hist"],
-            ["box", "Boxplot", "Hộp", "box"],
-            ["violin", "Violin", "Violin", "violin"],
+            ["hist", "Histogram", "Histogram"],
+            ["box", "Boxplot", "Hộp"],
+            ["violin", "Violin", "Violin"],
           ],
           ["hist2", "scatterhist", "raincloud", "variability"],
         ],
@@ -708,9 +500,9 @@
           "Many variables",
           "Nhiều biến",
           [
-            ["heatmap", "Heatmap", "Heatmap", "heatmap"],
-            ["plotmatrix", "Matrix", "Ma trận", "plotmatrix"],
-            ["parallel", "Parallel", "Song song", "parallel"],
+            ["heatmap", "Heatmap", "Heatmap"],
+            ["plotmatrix", "Matrix", "Ma trận"],
+            ["parallel", "Parallel", "Song song"],
           ],
           ["andrews", "glyph", "biplot", "wordcloud", "bubblecloud"],
         ],
@@ -718,8 +510,8 @@
           "Contour & image",
           "Đường mức & ảnh",
           [
-            ["contour", "Contour", "Đường mức", "rsm"],
-            ["imagesc", "Image", "Ảnh", "image"],
+            ["contour", "Contour", "Đường mức"],
+            ["imagesc", "Image", "Ảnh"],
           ],
           ["contourline", "fcontour", "pcolor", "spy", "quiver", "feather", "streamline"],
         ],
@@ -727,9 +519,9 @@
           "Polar & function",
           "Toạ độ cực & hàm số",
           [
-            ["polarplot", "Polar", "Cực", "polar"],
-            ["func", "y = f(x)", "y = f(x)", "func"],
-            ["fft", "FFT", "FFT", "fft"],
+            ["polarplot", "Polar", "Cực"],
+            ["func", "y = f(x)", "y = f(x)"],
+            ["fft", "FFT", "FFT"],
           ],
           ["polarscatter", "polarbubble", "polarhist", "compass", "fpolar", "fimplicit"],
         ],
@@ -737,9 +529,9 @@
           "3D surface & mesh",
           "Mặt & lưới 3D",
           [
-            ["surf", "Surface", "Mặt", "surf"],
-            ["mesh", "Mesh", "Lưới", "mesh"],
-            ["surfc", "With contour", "Kèm đường mức", "surfc"],
+            ["surf", "Surface", "Mặt"],
+            ["mesh", "Mesh", "Lưới"],
+            ["surfc", "With contour", "Kèm đường mức"],
           ],
           ["surfl", "fsurf", "fimplicit3", "waterfall", "ribbon", "contour3", "meshc", "meshz", "fmesh"],
         ],
@@ -747,10 +539,10 @@
           "3D points & volume",
           "Điểm & khối 3D",
           [
-            ["scatter3", "Scatter", "Phân tán", "scatter3"],
-            ["plot3", "Line", "Đường", "plot3"],
-            ["bar3", "3D bar", "Cột 3D", "bar3"],
-            ["slice", "Slices", "Lát cắt", "slice"],
+            ["scatter3", "Scatter", "Phân tán"],
+            ["plot3", "Line", "Đường"],
+            ["bar3", "3D bar", "Cột 3D"],
+            ["slice", "Slices", "Lát cắt"],
           ],
           ["bubble3", "swarm3", "fplot3", "comet3", "bar3h", "stem3", "quiver3", "coneplot", "streamtube"],
         ],
@@ -976,14 +768,10 @@
       peek(false);
     }
   });
-  const iconOf = {};
-  TABS.forEach((tab) => tab[3].forEach((row) => row[2].forEach((item) => (iconOf[item[0]] ??= item[3]))));
-  const iconSvg = (type, fallback) =>
-    `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[iconOf[type]] || CHART_ICONS[type] || CHART_ICONS[fallback]}</svg>`;
   const pageIds = (row) => [...row[2].map((item) => item[0]), ...row[3]];
-  function ribbonButton([id, english, vietnamese, icon]) {
+  function ribbonButton([id, english, vietnamese]) {
     const button = createElement("button", { type: "button" });
-    button.innerHTML = `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[icon]}</svg>`;
+    button.innerHTML = window.SPCIcons.svg(id);
     button.append(createElement("span", { textContent: one(english, vietnamese) }));
     if (id[0] === "@") {
       button.dataset.tool = id.slice(1);
@@ -1066,7 +854,7 @@
               tool ? SPCUI.tool(id.slice(1)) : openChart(id);
             },
           });
-          button.innerHTML = iconSvg(id, entry ? entry[3] : "line");
+          button.innerHTML = window.SPCIcons.svg(id);
           const question = tool ? null : SPCInfo.question(id);
           const needs = tool ? null : SPCInfo.needs(id);
           button.append(

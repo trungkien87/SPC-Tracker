@@ -2,6 +2,10 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.4.1 – 2027-01-01
+
+- **Icon đồ thị vẽ lại:** mỗi đồ thị một hình riêng (trước đây 60 đồ thị trong thư viện dùng chung icon đường). Mỗi icon có một hình chính lớn; cả bộ chung độ dày nét, đầu nét tròn và năm vai trò màu.
+
 ## 0.4.0 – 2027-01-01
 
 - **Tìm kiếm tới đúng nơi:** chọn một kết quả là mở đúng tab và đánh dấu nút lệnh, ô nhập, lệnh trong menu Xuất, Báo cáo, hoặc mở Trợ giúp tại đúng mục. Khi chưa có đồ thị, lệnh vẫn tìm thấy kèm lời báo cần mở đồ thị. Hết các kết quả không liên quan do khớp giữa từ.

@@ -495,28 +495,72 @@ pre {
   stroke: none;
   stroke-width: 1.8;
 }
-:is(#ribbon, #ribbonPop, #emptyIcon) .k {
-  stroke: #404040;
+/* Roles of colour in the chart icons, see chart-icons.js */
+.chartIcon {
+  --icBlue: #0b63ce;
+  --icOrange: #c96a00;
+  --icInk: #404040;
 }
-:is(#ribbon, #ribbonPop, #emptyIcon) .r {
-  stroke: #8f8f8f;
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2.5;
+.icInk {
+  stroke: var(--icInk);
 }
-:is(#ribbon, #ribbonPop, #emptyIcon) .f {
-  fill: #c2e6ff;
-  stroke: #404040;
-  stroke-width: 1.4;
-}
-:is(#ribbon, #ribbonPop, #emptyIcon) .g2 {
-  stroke: var(--act);
+.icBlue {
+  stroke: var(--icBlue);
   stroke-width: 2;
 }
-:is(#ribbon, #ribbonPop, #emptyIcon) .g {
+.icOrange {
+  stroke: var(--icOrange);
+  stroke-width: 2;
+}
+.icGrey {
+  stroke: #9a9a9a;
+  stroke-width: 1.5;
+}
+.icGuide {
+  stroke: #7d7d7d;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.8;
+}
+.icTint {
+  fill: #c2e0ff;
+  stroke: var(--icBlue);
+  stroke-width: 1.6;
+}
+.icWarm {
+  fill: #ffe1b8;
+  stroke: var(--icOrange);
+  stroke-width: 1.6;
+}
+.icSolid {
+  fill: var(--icBlue);
+}
+.icSolidWarm {
+  fill: var(--icOrange);
+}
+.icSolidInk {
+  fill: var(--icInk);
+}
+.icRed {
   fill: var(--err);
 }
-:is(#ribbon, #ribbonPop, #emptyIcon) .d {
-  fill: var(--act);
+.icPaper {
+  fill: #fff;
+}
+.icWide {
+  stroke-width: 2.8;
+}
+.icThick {
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+.icTube {
+  stroke-width: 9;
+  stroke-linecap: butt;
+}
+.icTubeInside {
+  stroke: #c2e0ff;
+  stroke-width: 6;
+  stroke-linecap: butt;
 }
 #ribbonPop,
 #chartHits {

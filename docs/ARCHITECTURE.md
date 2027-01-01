@@ -88,6 +88,14 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 - Định dạng của tiêu đề, trục, chú giải, đường giới hạn nằm trong `SPCEditor` với khoá `@phần.tên`, ví dụ `@y.step`. Ô nhập ở tab Định dạng được tạo từ `SPCLook.GROUPS`: thêm một dòng ở đó là có ô mới.
 - Chuỗi `all` là định dạng chung; chuỗi riêng được ưu tiên.
 
+## Icon đồ thị
+
+`app/chart-icons.js` chứa icon theo mã đồ thị, trên lưới 36 × 28 như ghi ở đầu file. Thêm đồ thị thì thêm một hình ở đó; test C13 báo lỗi nếu thiếu hoặc quá giống hình đã có.
+
+- Một hình chính phủ gần hết lưới. Chỉ vẽ trục khi trục là một phần của đồ thị.
+- Màu theo vai trò: đậm (khung, trục), xanh (dữ liệu), cam (nhóm thứ hai hoặc kết quả), xám (tham chiếu), đỏ (chỉ cho điểm vi phạm).
+- Họ đồ thị dùng chung dấu hiệu: `formula` (chữ f) cho đồ thị của hàm số, `report` (tờ giấy) cho báo cáo.
+
 ## Tìm kiếm
 
 `app/search.js` đọc nút, ô nhập, menu đang có trên màn hình và các mục của Trợ giúp, nên không cần khai báo lệnh mới. Từ đồng nghĩa nằm trong `ALSO`. Kết quả chỉ dẫn tới nơi cần tìm, không tự chạy lệnh.

@@ -633,6 +633,62 @@ const pageErrors = [],
         );
         if (result) counter++;
       }
+      // every pair of icons at the size of the small ribbon buttons: the share of the ink that differs
+      const icons = await page.evaluate(async () => {
+        const ids = SPCMenu.TABS.slice(1).flatMap((tab) =>
+          tab[3].flatMap((group) => [...group[2].map((item) => item[0]), ...group[3]]),
+        );
+        const missing = [...document.querySelectorAll("#type option")]
+          .map((option) => option.value)
+          .concat(ids, "@tasks", "@ai")
+          .filter((id) => !SPCIcons.types.includes(id));
+        const rules = [...document.styleSheets]
+          .flatMap((sheet) => [...sheet.cssRules])
+          .map((rule) => rule.cssText)
+          .filter((text) => /^\.(ic|chartIcon)/.test(text))
+          .join("")
+          .replace(/var\(--err\)/g, "#cf272d");
+        const [width, height] = [24, 18];
+        const canvas = Object.assign(document.createElement("canvas"), { width, height });
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        const draw = async (id) => {
+          const image = new Image();
+          const source = SPCIcons.svg(id).replace(
+            "<svg",
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`,
+          );
+          image.src =
+            "data:image/svg+xml," + encodeURIComponent(source.replace(">", `><style>${rules}</style>`));
+          await image.decode();
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, width, height);
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, width, height).data.filter((_, index) => index % 4 < 3);
+        };
+        const types = SPCIcons.types;
+        const pictures = [];
+        for (const id of types) pictures.push(await draw(id));
+        const empty = types.filter((_, index) => pictures[index].every((value) => value > 250));
+        const pairs = [];
+        pictures.forEach((first, one) =>
+          pictures.slice(one + 1).forEach((second, step) => {
+            let [apart, ink] = [0, 0];
+            first.forEach((value, index) => {
+              apart += Math.abs(value - second[index]);
+              ink += 255 - Math.min(value, second[index]);
+            });
+            pairs.push([Math.round((100 * apart) / ink), types[one] + "/" + types[one + step + 1]]);
+          }),
+        );
+        pairs.sort((first, second) => first[0] - second[0]);
+        return { missing, empty, count: types.length, near: pairs.slice(0, 12) };
+      });
+      check(
+        "C13",
+        "Every chart has an icon of its own, clearly different from every other one at 24 × 18 px",
+        icons.count >= 184 && !icons.missing.length && !icons.empty.length && icons.near[0][0] >= 30,
+        [icons.missing, icons.empty, icons.near.map((pair) => pair.join(" % "))],
+      );
       check("C2", "Every tab has labels and icons", counter === 8, counter + "/8");
       await page.click("#ribbonTabs [data-tab=plots]");
       const groups = await page.locator("#ribbon .rg").count();
