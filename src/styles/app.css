@@ -1807,7 +1807,8 @@ details[open] > summary::after {
     gap: 8px;
   }
   #sideOpen {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    white-space: nowrap;
     justify-content: center;
   }
   .helpBody {
@@ -1844,7 +1845,19 @@ details[open] > summary::after {
 }
 /* Presentation */
 .presenting
-  :is(header.app, .picker, .side, #sampleBar, #sources, #code, .bar .menu, #present, #chartHelp, #sideOpen) {
+  :is(
+    header.app,
+    .picker,
+    .side,
+    #sampleBar,
+    #sources,
+    #code,
+    .bar .menu,
+    #saveChart,
+    #present,
+    #chartHelp,
+    #sideOpen
+  ) {
   display: none !important;
 }
 .presenting main {
@@ -1882,5 +1895,584 @@ details[open] > summary::after {
   }
   .stage {
     border: 0;
+  }
+}
+
+/* ---- 0.2.0: compact header, two-row ribbon, search window, format tab */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+header.app {
+  position: relative;
+  z-index: 31;
+  gap: 4px;
+  padding: 0 12px;
+}
+.logo {
+  margin-right: 4px;
+}
+.rtop {
+  gap: 4px;
+}
+#langBox > .menuBtn {
+  min-width: 36px;
+  padding: 3px 6px;
+  justify-content: center;
+}
+#helpOpen {
+  min-width: 32px;
+  padding: 3px 8px;
+}
+#helpOpen span {
+  display: none;
+}
+#findOpen {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border-color: transparent;
+}
+#ribbon {
+  --edge: 12px;
+  min-height: 0;
+  padding: 4px 40px 4px var(--edge);
+}
+#ribbon .rg {
+  padding: 0 8px;
+}
+#ribbon .rg:first-child {
+  padding-left: 0;
+}
+#ribbon .rr {
+  flex: none;
+  height: 56px;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+}
+#ribbon .rr > button {
+  justify-content: flex-start;
+  gap: 0;
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  padding: 3px 1px 0;
+}
+#ribbon .rr > button.wide {
+  width: 80px;
+}
+#ribbon .rr > button.widest {
+  width: 104px;
+}
+#ribbon .rr > button span {
+  line-height: 16px;
+}
+#ribbon .rr > button svg {
+  width: 32px;
+  height: 26px;
+  margin: 0 0 4px;
+}
+#ribbon .rr > .ticon svg {
+  padding: 3px 6px;
+}
+#ribbon .stackCol {
+  display: grid;
+  grid-template-rows: 28px 28px;
+}
+#ribbon .stackCol button {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 8px 0 4px;
+}
+#ribbon .stackCol svg {
+  flex: none;
+  width: 24px;
+  height: 18px;
+  margin: 0;
+}
+#ribbon .stackCol .ticon svg {
+  width: 24px;
+  padding: 0 3px;
+}
+#ribbon .foot {
+  margin: 0 -2px 0 0;
+}
+#ribbon.dense .foot {
+  grid-template-columns: minmax(0, 1fr) 24px;
+}
+#ribbon.dense .foot .rc {
+  grid-column: 1;
+}
+.picker {
+  position: relative;
+}
+#ribbonFold {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-color: transparent;
+  background: var(--card);
+  color: var(--ink2);
+}
+#ribbonFold:hover {
+  background: var(--hover);
+}
+#ribbonFold svg {
+  width: 16px;
+  height: 16px;
+}
+.folded .picker {
+  display: none;
+}
+.folded.peek .picker {
+  display: block;
+  position: absolute;
+  z-index: 30;
+  top: var(--ribbonTop, 40px);
+  left: 0;
+  right: 0;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+.folded:not(.peek) #ribbonTabs button[aria-selected="true"] {
+  color: inherit;
+  font-weight: 400;
+  border-bottom-color: transparent;
+}
+#chartHits .hitHead {
+  padding: 8px 12px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+main:has(#empty:not([hidden])) #sample {
+  display: none;
+}
+main:has(#empty:not([hidden])) #dataInput .row.two {
+  grid-template-columns: 1fr;
+}
+#advAxes[hidden] ~ .fmt .range {
+  display: none;
+}
+.fmt {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.fmt[hidden] {
+  display: none;
+}
+.fmt > *,
+.fmt .row {
+  margin: 0;
+}
+.fmt :is(#advLine, #advRefs) {
+  display: grid;
+  gap: 12px;
+}
+.fmt :is(#advLine, #advRefs)[hidden] {
+  display: none;
+}
+#helpOpen svg {
+  width: 20px;
+  height: 20px;
+}
+.popSize {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+  padding: 4px 12px 8px;
+}
+.fmtBox > .fmt.found {
+  outline-offset: 6px;
+}
+.popSize :is(input, select) {
+  width: 100%;
+}
+
+@media (pointer: coarse), (max-width: 1000px) {
+  #ribbon .stackCol {
+    display: contents;
+  }
+  #ribbon .stackCol button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: auto;
+    min-height: 44px;
+    padding: 4px 6px 3px;
+  }
+  #ribbon .stackCol svg {
+    width: 32px;
+    height: 25px;
+  }
+  #ribbon .stackCol .ticon svg {
+    width: 20px;
+    height: 20px;
+    margin: 3px 0 2px;
+  }
+  #ribbonFold {
+    display: none;
+  }
+  #ribbon {
+    padding-right: 8px;
+  }
+  #findOpen {
+    width: 44px;
+    height: 44px;
+  }
+  #ribbon .rr {
+    height: auto;
+  }
+  #ribbon .rr > button,
+  #ribbon .rr > button.wide,
+  #ribbon .rr > button.widest,
+  #ribbon .stackCol button {
+    width: auto;
+    min-width: 72px;
+    height: 56px;
+    gap: 0;
+    padding: 3px 8px 0;
+    justify-content: flex-start;
+    line-height: 16px;
+  }
+  #ribbon .stackCol svg,
+  #ribbon .stackCol .ticon svg {
+    width: 32px;
+    height: 26px;
+    margin: 0 0 3px;
+  }
+  #ribbon .stackCol .ticon svg {
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 700px) {
+  header.app {
+    padding: 0 8px;
+  }
+  .rtop {
+    display: contents;
+  }
+  #ribbonTabs {
+    order: 9;
+    flex: 1 0 100%;
+  }
+  #findOpen {
+    margin-left: auto;
+  }
+}
+
+/* ---- round two: brand, chart tab colour, search in the tab row, menu layers, current values */
+:root {
+  --ctx: #12687a;
+  --ctxBg: #e8f3f5;
+}
+header.app {
+  gap: 4px;
+  padding: 0 12px;
+}
+header.app h1 {
+  flex: none;
+  margin-right: 8px;
+}
+#brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+#brand:hover span {
+  color: var(--act2);
+}
+#brand .logo {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+}
+#brand .logo rect {
+  fill: var(--act3);
+  stroke: none;
+}
+#ribbonTabs button.ctx {
+  margin-left: 8px;
+  border-left: 0;
+  background: var(--ctxBg);
+  color: var(--ctx);
+  font-weight: 600;
+}
+#ribbonTabs button.ctx[aria-selected="true"],
+.folded:not(.peek) #ribbonTabs button.ctx[aria-selected="true"] {
+  color: var(--ctx);
+  font-weight: 600;
+}
+#ribbonTabs button.ctx[aria-selected="true"] {
+  border-bottom-color: var(--ctx);
+}
+.iconBtn[hidden] {
+  display: none !important;
+}
+#finder {
+  flex: none;
+  position: relative;
+  align-self: center;
+}
+#finder[hidden] {
+  display: none;
+}
+#finder.over {
+  position: absolute;
+  right: 124px;
+  top: 4px;
+  background: var(--card);
+  box-shadow: -12px 0 12px var(--card);
+}
+#finder #chartFind {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding-right: 36px;
+  font-size: 13px;
+}
+#chartFind::-webkit-search-cancel-button {
+  display: none;
+}
+#findClose {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-color: transparent;
+}
+#chartHits {
+  left: auto;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(60vh, 480px);
+}
+#outMenu {
+  overflow: visible;
+  min-width: 232px;
+}
+.pop .subBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pop .subBtn[aria-expanded="true"] {
+  background: var(--hover);
+}
+.pop .subBack {
+  display: none;
+}
+.popSub {
+  position: absolute;
+  right: calc(100% + 2px);
+  min-width: 264px;
+  padding: 4px;
+  background: var(--card);
+  border-radius: 8px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--line2);
+}
+.popSub[hidden] {
+  display: none;
+}
+.fmt label {
+  position: relative;
+}
+.fmt {
+  margin: 8px -8px 0;
+  padding: 16px 8px 8px;
+}
+.fmt [hidden] {
+  display: none;
+}
+.fmt .row:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.fmt ::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.autoTag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--act2);
+  font-size: 12px;
+  line-height: 18px;
+}
+.autoTag:disabled {
+  background: none;
+  color: var(--ink2);
+}
+.side #paste {
+  height: 220px;
+  white-space: pre;
+  overflow: auto;
+  font-size: 13px;
+  tab-size: 16;
+}
+main:has(#empty:not([hidden])) #paste {
+  height: 76px;
+  white-space: pre-wrap;
+}
+@media (min-width: 1501px) {
+  header.app {
+    padding: 0 16px;
+  }
+  #ribbon {
+    --edge: 16px;
+  }
+  #ribbonFold {
+    right: 16px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1380px) {
+  #ribbon .rg {
+    padding: 0 4px;
+  }
+  #ribbon .rr {
+    gap: 0;
+  }
+  #ribbon .rr > button.widest {
+    width: 96px;
+  }
+  #ribbon .stackCol button {
+    gap: 4px;
+    padding: 0 6px 0 2px;
+  }
+}
+@media (max-width: 1279px) {
+  #brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (pointer: coarse), (max-width: 1000px) {
+  .autoTag {
+    min-height: 24px;
+    top: -4px;
+  }
+  #finder.over {
+    right: 148px;
+  }
+  #finder #chartFind {
+    min-height: 44px;
+  }
+  #findClose {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 700px) {
+  #brand span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  #finder.over {
+    left: 8px;
+    right: 8px;
+    width: auto !important;
+    z-index: 2;
+  }
+  #chartHits {
+    right: 8px !important;
+  }
+  .inSub > :not(.popSub) {
+    display: none !important;
+  }
+  .bar {
+    position: relative;
+  }
+  .bar .menu {
+    position: static;
+  }
+  .bar .pop {
+    left: 16px;
+    right: 16px;
+    top: calc(100% - 4px);
+  }
+  .popSub {
+    position: static;
+    padding: 0;
+    box-shadow: none;
+  }
+  .pop .subBack {
+    display: block;
+    color: var(--act2);
+  }
+}
+
+/* Saving */
+#saveChart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#saveChart[aria-disabled="true"] {
+  color: var(--mut);
+  background: var(--sub);
+  border-color: var(--line2);
+  cursor: default;
+}
+#saveChart:not([aria-disabled="true"]) {
+  border-color: var(--act);
+  color: var(--act2);
+  font-weight: 600;
+}
+.dlg.small {
+  width: min(440px, calc(100vw - 32px));
+}
+.dlgActs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+@media (pointer: coarse), (max-width: 1000px) {
+  #brand {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

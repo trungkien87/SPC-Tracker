@@ -6,7 +6,6 @@
   const plotlyReact = window.Plotly.react.bind(window.Plotly);
   let seriesEdits = {};
   let layoutEdits = {};
-  let editedType = "";
   let seriesIndexes = [];
   function resetEdits() {
     seriesEdits = {};
@@ -52,7 +51,9 @@
   };
   /* texts that have their own input are kept there, so each option lives in one place */
   const TEXT_INPUTS = { "title.text": "title", "xaxis.title.text": "xLabel", "yaxis.title.text": "yLabel" };
+  const announce = (changes) => document.dispatchEvent(new CustomEvent("spc:plot", { detail: changes }));
   function rememberLayoutEdits(value) {
+    announce(byId("chart").quiet ? undefined : value);
     if (byId("chart").quiet) {
       return;
     }
@@ -76,6 +77,7 @@
           ? item.name[index]
           : item.name;
       });
+      announce();
     }
   }
   const labelText = (value) => (typeof value === "number" ? String(Number(value.toPrecision(5))) : "");
@@ -98,11 +100,6 @@
     return trace;
   }
   window.Plotly.react = (value, values, amount, value2) => {
-    const typeValue = byId("type").value;
-    if (typeValue !== editedType) {
-      editedType = typeValue;
-      resetEdits();
-    }
     let flag = false;
     let mapped = values.map((amount) => {
       const value = byId("edSmooth").checked
@@ -312,7 +309,16 @@
     })(mapped);
     byId("editor").hidden = false;
     const plotGlPixelRatio = Math.min(4, Math.max(3, (window.devicePixelRatio || 1) * 2));
+    if (window.SPCView && result.scene) {
+      result.scene = Object.assign({}, result.scene, {
+        dragmode: window.SPCView === "pan" ? "pan" : "turntable",
+      });
+    } else if (window.SPCView) {
+      result.dragmode = window.SPCView;
+    }
     const result2 = Object.assign({}, value2, {
+      displayModeBar: false,
+      showTips: false,
       plotGlPixelRatio,
       edits: {
         titleText: true,
@@ -324,7 +330,19 @@
         colorbarTitleText: true,
       },
     });
-    const plotlyReactResult = plotlyReact(value, mapped, result, result2);
+    /* Plotly.react and resize drop a range with one open end: draw anew, then fix the end Plotly found */
+    const openAxes = Object.keys(result).filter(
+      (key) =>
+        /^[xy]axis\d*$/.test(key) && Array.isArray(result[key].range) && result[key].range.includes(null),
+    );
+    const plotlyReactResult = openAxes.length
+      ? window.Plotly.newPlot(value, mapped, result, result2).then((drawn) =>
+          window.Plotly.relayout(
+            drawn,
+            Object.fromEntries(openAxes.map((key) => [key + ".range", drawn._fullLayout[key].range.slice()])),
+          ),
+        )
+      : plotlyReact(value, mapped, result, result2);
     const element = typeof value == "string" ? byId(value) : value;
     if (element.on) {
       element.removeListener("plotly_relayout", rememberLayoutEdits);
@@ -332,7 +350,10 @@
       element.on("plotly_relayout", rememberLayoutEdits);
       element.on("plotly_restyle", rememberTraceNames);
     }
-    return plotlyReactResult;
+    return plotlyReactResult.then((drawn) => {
+      announce();
+      return drawn;
+    });
   };
   const redraw = () => window.SPCApp.draw();
   const editSeries = (index, value) => {
@@ -367,6 +388,19 @@
     }
   }
   byId("edSeries").onchange = showSeries;
+  /* a moved note is remembered by its place in the list: forget the places when a note goes */
+  const countNotes = () =>
+    byId("annot")
+      .value.split("\n")
+      .filter((row) => row.trim()).length;
+  let noteCount = 0;
+  byId("annot").addEventListener("input", () => {
+    const count = countNotes();
+    if (count < noteCount) {
+      window.SPCEditor.forgetNotes();
+    }
+    noteCount = count;
+  });
   window.SPCEditor = {
     get: (index, key) => (seriesEdits[index] || {})[key],
     set: (index, key, value) => {
@@ -381,11 +415,35 @@
       redraw();
     },
     reset: () => byId("edReset").click(),
+    clear: clearEdits,
+    /* without empty entries, so that going back to automatic equals never having changed it */
+    state: () => {
+      const series = {};
+      for (const [index, edits] of Object.entries(seriesEdits)) {
+        const filled = Object.entries(edits).filter(([, value]) => value !== undefined && value !== "");
+        if (filled.length) {
+          series[index] = Object.fromEntries(filled.sort());
+        }
+      }
+      return { series, layout: Object.fromEntries(Object.entries(layoutEdits).sort()) };
+    },
+    load: (state) => {
+      seriesEdits = structuredClone(state.series);
+      layoutEdits = structuredClone(state.layout);
+      showSeries();
+    },
+    forgetNotes: () => {
+      for (const key of Object.keys(layoutEdits)) {
+        if (key.startsWith("annotations[")) {
+          delete layoutEdits[key];
+        }
+      }
+    },
   };
   for (const item of ["edFont", "edGrid", "edLegend", "edLabels", "edSmooth"]) {
     byId(item).onchange = redraw;
   }
-  byId("edReset").onclick = () => {
+  function clearEdits() {
     resetEdits();
     for (const item of [
       "edWidth",
@@ -401,10 +459,9 @@
     }
     byId("edSmooth").checked = false;
     byId("edLabels").checked = false;
+  }
+  byId("edReset").onclick = () => {
+    clearEdits();
     redraw();
   };
-  ["paste", "file", "sheet"].forEach(
-    (item) => byId(item) && byId(item).addEventListener(item === "paste" ? "input" : "change", resetEdits),
-  );
-  byId("sample").addEventListener("click", resetEdits);
 })();

@@ -14,13 +14,19 @@
     repList: ["Xem và sắp xếp", "View and reorder"],
     repSave: ["Tải báo cáo (HTML, in được PDF)", "Download report (HTML, prints to PDF)"],
     export: ["Xuất", "Export"],
+    oImg: ["Ảnh khác, kích thước", "Other images, size"],
+    back: ["Quay lại", "Back"],
+    save: ["Lưu", "Save"],
+    saveT: ["Lưu thay đổi?", "Save the changes?"],
+    drop: ["Loại bỏ", "Discard"],
+    cancel: ["Huỷ", "Cancel"],
     gDoc: ["Tài liệu", "Documents"],
     gImg: ["Hình ảnh", "Images"],
     gData: ["Dữ liệu và mã", "Data and code"],
     exit: ["Thoát trình chiếu", "Exit presentation"],
     tData: ["Dữ liệu", "Data"],
     tSet: ["Thiết lập", "Setup"],
-    tLook: ["Trình bày", "Appearance"],
+    tLook: ["Định dạng", "Format"],
     edit: ["Đổi", "Change"],
     sCol: ["Cột dữ liệu", "Data columns"],
     sSpec: ["Giới hạn và yêu cầu", "Limits and requirements"],
@@ -39,7 +45,6 @@
   };
   /* labels of icon buttons: tooltip and accessible name */
   const TIP = {
-    sideHelp: ["Hướng dẫn cho tab này", "Help for this tab"],
     sideClose: ["Đóng khung thiết lập", "Close the panel"],
     chartHelp: ["Hướng dẫn cho đồ thị này", "Help for this chart"],
     toolHelp: ["Hướng dẫn", "Help"],
@@ -133,6 +138,9 @@
       .querySelectorAll("p")
       .forEach((element) => element.classList.toggle("caution", element.textContent.startsWith("⚠")));
   }
+  /* at once, so that no export button belongs to the chart before */
+  document.addEventListener("spc:stats", sync);
+  document.addEventListener("spc:plot", sync);
   let resizeTimer = 0;
   const KEYROW =
     /kết luận|conclusion|verdict|xếp hạng|grade|trạng thái|status|ngoài giới hạn \(|điểm ngoài giới hạn|out of limits|tín hiệu|signal|cùng một phía|on one side|điều kiện tốt nhất|best setting/i;
@@ -320,6 +328,62 @@
     repItems();
     byId("repDlg").showModal();
   };
+  /* second layer of a menu: beside the first one, or in its place on a narrow screen */
+  function openLayer(popup, button) {
+    popup.classList.toggle("inSub", !!button);
+    popup.querySelectorAll(".subBtn").forEach((item) => {
+      const on = item === button;
+      item.setAttribute("aria-expanded", String(on));
+      byId(item.getAttribute("aria-controls")).hidden = !on;
+      if (on) {
+        byId(item.getAttribute("aria-controls")).style.top = item.offsetTop - 4 + "px";
+      }
+    });
+  }
+  document.querySelectorAll(".pop:has(.subBtn)").forEach((popup) => {
+    popup.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "mouse" || matchMedia("(max-width: 700px)").matches) {
+        return;
+      }
+      const button = event.target.closest(".pop > button");
+      if (button) {
+        openLayer(popup, button.matches(".subBtn") ? button : null);
+      }
+    });
+    popup.addEventListener("click", (event) => {
+      const button = event.target.closest(".subBtn");
+      if (button) {
+        openLayer(popup, button);
+      } else if (event.target.closest(".subBack")) {
+        openLayer(popup, null);
+      }
+    });
+    popup.addEventListener("keydown", (event) => {
+      const layer = event.target.closest(".popSub");
+      const opener = event.target.closest(".subBtn");
+      if (opener && ["ArrowLeft", "ArrowRight", "Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        openLayer(popup, opener);
+        byId(opener.getAttribute("aria-controls")).querySelector("button:not(.subBack)").focus();
+      } else if (
+        layer &&
+        (event.key === "Escape" || (event.key === "ArrowRight" && event.target.tagName === "BUTTON"))
+      ) {
+        event.stopPropagation();
+        const back = popup.querySelector(`[aria-controls="${layer.id}"]`);
+        openLayer(popup, null);
+        back.focus();
+      } else if (layer && /^Arrow(Up|Down)$/.test(event.key) && event.target.tagName !== "SELECT") {
+        event.preventDefault();
+        event.stopPropagation();
+        const items = [...layer.querySelectorAll("button:not(:disabled), input, select")].filter(
+          (item) => item.offsetParent,
+        );
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
+      }
+    });
+  });
   /* menus */
   const menus = [...document.querySelectorAll(".menu")].map((item) => ({
     m: item,
@@ -329,6 +393,7 @@
   const show = (topic, keepScroll) => {
     topic.p.hidden = !keepScroll;
     topic.b.setAttribute("aria-expanded", String(keepScroll));
+    openLayer(topic.p, null);
   };
   menus.forEach((item) => {
     item.b.onclick = () => {
@@ -338,7 +403,7 @@
     };
     item.p.addEventListener("click", (event) => {
       const element = event.target.closest("button");
-      if (element && !["copy", "tblCopy"].includes(element.id)) {
+      if (element && !element.matches("#copy, #tblCopy, .subBtn, .subBack")) {
         show(item, false);
       }
     });
@@ -642,10 +707,7 @@
         shown(byId("specWrap")) ? byId("specWrap").closest(".part") : header("sSpec") || header("sOpt"),
       rules: () =>
         shown(byId("rulesWrap")) ? byId("rulesWrap").closest(".part") : header("sRule") || header("sOpt"),
-      axes: () => byId("secAxes"),
-      show: () => byId("secShow"),
-      style: () => byId("secStyle"),
-      add: () => byId("secAdd"),
+      format: () => document.querySelector(".fmt:not([hidden])"),
     }[name]();
     side(true);
     tab(tabs[["limits", "rules"].includes(name) ? 1 : 2]);
@@ -676,6 +738,18 @@
     help: () => {},
     currentTab: () =>
       ["data", "setup", "look"][tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true")],
+  };
+  /* a popup button works as a switch: the press that closes its popup must not open it again */
+  let pressedOpen = null;
+  window.addEventListener(
+    "pointerdown",
+    (event) => (pressedOpen = event.target.closest?.('[aria-expanded="true"]') || null),
+    true,
+  );
+  window.SPCUI.closes = (button) => {
+    const open = pressedOpen === button || button.getAttribute("aria-expanded") === "true";
+    pressedOpen = null;
+    return open;
   };
   let reportLanguage = "vi";
   try {

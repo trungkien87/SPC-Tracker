@@ -136,6 +136,10 @@
   let sampleType = "";
   let savedOwnData = null;
   let isLoadingSample = false;
+  let isEditingTable = false;
+  /* an action that replaces the chart or its data asks first when there are unsaved changes */
+  const guarded = (action, cancel, harmless) =>
+    window.SPCSave ? window.SPCSave.guard(action, cancel, harmless) : action();
   let hasLoadFailed = false;
   function loadTable(table, source, keepHeader) {
     try {
@@ -194,8 +198,10 @@
         byId("fit").value = "1";
         byId("agg").value = "sum";
         byId("answer").textContent = "";
-        clearAxisLimits();
-        byId("movmean").value = "";
+        if (!isEditingTable) {
+          resetFormat();
+          document.dispatchEvent(new Event("spc:loaded"));
+        }
         for (const item of [byId("x"), byId("y")]) {
           item.replaceChildren(...head.map((item, index) => new Option(item, index)));
         }
@@ -418,12 +424,15 @@
     dataset.head = dataset.head.concat(
       byId("calcName").value.trim() || flat(translate("colN", dataset.head.length + 1)),
     );
-    refreshColumnInputs();
-    byId("y").value = String(dataset.head.length - 1);
-    byId("title").value = "";
-    byId("yLabel").value = "";
-    clearAxisLimits();
-    applyFilter();
+    const showColumn = () => {
+      refreshColumnInputs();
+      byId("y").value = String(dataset.head.length - 1);
+      byId("title").value = "";
+      byId("yLabel").value = "";
+      clearAxisLimits();
+      applyFilter();
+    };
+    window.SPCSave.preset(showColumn);
   };
   byId("file2").onchange = async (event) => {
     const firstFile = event.target.files[0];
@@ -1202,6 +1211,28 @@
       byId(axisLimitInput).value = "";
     }
   };
+  /* each chart starts from its own look: nothing set on one chart leaks to the next */
+  const FORMAT_START = {
+    title: "",
+    xLabel: "",
+    yLabel: "",
+    annot: "",
+    movmean: "",
+    color: "#2f6cb6",
+    lineStyle: "auto",
+    lineWidth: "2",
+    layoutMode: "same",
+  };
+  let drawnType = "";
+  function resetFormat() {
+    clearAxisLimits();
+    for (const [id, value] of Object.entries(FORMAT_START)) {
+      byId(id).value = value;
+    }
+    byId("logx").checked = false;
+    byId("logy").checked = false;
+    window.SPCEditor.clear();
+  }
   const imageSize = (id, fallback) => {
     const rounded = Math.round(Number(byId(id).value));
     if (rounded >= 200 && rounded <= 6000) {
@@ -1455,10 +1486,11 @@
         values3.push(translate("badAdv"));
       }
       item.range = [toRangeValue(amount), toRangeValue(value)];
-      item.autorange =
-        toRangeValue(amount) === null
-          ? toRangeValue(value) === null || "min"
-          : toRangeValue(value) === null && "max";
+      if (item.range.includes(null)) {
+        delete item.autorange;
+      } else {
+        item.autorange = false;
+      }
     };
     setAxisRange(settings.xaxis, item.xmin, item.xmax);
     setAxisRange(settings.yaxis, item.ymin, item.ymax);
@@ -3167,7 +3199,7 @@
           button.textContent = flat(
             pair("Full capability report (Cp, Cpk, Pp, Ppk, PPM)", "Báo cáo năng lực đầy đủ"),
           );
-          button.onclick = () => {
+          const openReport = () => {
             open("capreport");
             for (const [key, entry] of Object.entries(settings)) {
               const element = byId("extraCtl").querySelector(`[data-k="${key}"]`);
@@ -3181,11 +3213,14 @@
               }
             }
           };
+          button.onclick = () => guarded(openReport);
           byId("stats").prepend(button);
         })();
       }
     })();
     updateSampleBar();
+    drawnType = byId("type").value;
+    document.dispatchEvent(new Event("spc:drawn"));
   }
   /* "custom" uses the eight Nelson rules that are ticked */
   const RULE_NAMES = [
@@ -3208,6 +3243,7 @@
         const box = document.createElement("input");
         label.className = "check";
         box.type = "checkbox";
+        box.id = "rule" + (index + 1);
         box.checked = chosenRules.has(index + 1);
         box.onchange = () => {
           chosenRules[box.checked ? "add" : "delete"](index + 1);
@@ -3342,6 +3378,9 @@
         const isColumnIndex = (value) => Number.isInteger(value) && value >= 0 && value < dataset.head.length;
         for (const item of ["title", "xLabel", "yLabel", "lsl", "usl"]) {
           byId(item).value = "";
+        }
+        if (byId("type").value !== askResult.type) {
+          resetFormat();
         }
         byId("type").value = askResult.type;
         if (isColumnIndex(askResult.x) || askResult.x === -1) {
@@ -3484,10 +3523,28 @@
     openWorkbook = null;
     byId("sheetWrap").hidden = true;
   };
-  byId("sheet").onchange = () => openWorkbook && loadSheet(byId("sheet").value);
+  let sheetBefore = "";
+  byId("sheet").onchange = () => {
+    const wanted = byId("sheet").value;
+    if (openWorkbook) {
+      guarded(
+        () => {
+          byId("sheet").value = sheetBefore = wanted;
+          loadSheet(wanted);
+        },
+        () => (byId("sheet").value = sheetBefore),
+      );
+    }
+  };
   let loadSequence = 0;
-  byId("file").onchange = async (event) => {
+  byId("file").onchange = (event) => {
     const firstFile = event.target.files[0];
+    guarded(
+      () => openFile(firstFile),
+      () => (byId("file").value = ""),
+    );
+  };
+  async function openFile(firstFile) {
     const value = ++loadSequence;
     if (firstFile) {
       try {
@@ -3504,7 +3561,8 @@
             ...workbook.SheetNames.map((sheetName) => new Option(sheetName, sheetName)),
           );
           byId("sheetWrap").hidden = workbook.SheetNames.length < 2;
-          loadSheet(workbook.SheetNames[0]);
+          sheetBefore = workbook.SheetNames[0];
+          loadSheet(sheetBefore);
         } else {
           const textFile = await readTextFile(firstFile);
           if (value !== loadSequence) {
@@ -3520,15 +3578,80 @@
         }
       }
       if (value === loadSequence) {
-        event.target.value = "";
+        byId("file").value = "";
       }
     }
-  };
+  }
   let pasteTimer = 0;
   let isPastePending = false;
   let pasteSequence = 0;
+  /* the example stands in the paste box as a table to copy or edit */
+  let sampleHead = "";
+  let sampleEdited = false;
+  const SAMPLE_ROWS = 200;
+  function showSampleTable(table) {
+    const text = table
+      .slice(0, SAMPLE_ROWS + 1)
+      .map((row) => row.join("\t"))
+      .join("\n");
+    sampleHead = text.split("\n")[0];
+    sampleOrigin = table;
+    sampleText = text;
+    sampleEdited = false;
+    byId("paste").value = text;
+    byId("paste").readOnly = table.length > SAMPLE_ROWS + 1;
+    byId("paste").scrollTop = 0;
+    byId("paste").style.tabSize =
+      Math.min(168, Math.max(...table[0].map((name) => String(name).length)) * 7 + 16) + "px";
+  }
+  let sampleText = "";
+  let sampleOrigin = null;
+  /* corrections typed into the table keep everything that was set on the chart */
+  function editTable() {
+    const keep = {
+      kind: sampleKind,
+      val: Object.fromEntries(SAVED_INPUTS.map((name) => [name, byId(name).value])),
+      extra: extraInputValues(),
+      more: [...byId("more").selectedOptions].map((item) => item.value),
+      logs: [byId("logx").checked, byId("logy").checked],
+    };
+    isLoadingSample = isEditingTable = true;
+    loadTable(Core.parseDelimited(byId("paste").value), translate(sampleKind ? "sampleName" : "pasted"));
+    for (const [name, value] of Object.entries(keep.val)) {
+      byId(name).value = value;
+    }
+    for (const option of byId("more").options) {
+      option.selected = keep.more.includes(option.value);
+    }
+    [byId("logx").checked, byId("logy").checked] = keep.logs;
+    detectColumnStyles();
+    for (const control of byId("extraCtl").querySelectorAll("[data-k]")) {
+      if (keep.extra[control.dataset.k] !== undefined) {
+        control.value = keep.extra[control.dataset.k];
+      }
+    }
+    isLoadingSample = isEditingTable = false;
+    sampleEdited = !!sampleKind && byId("paste").value !== sampleText;
+    if (!sampleKind) {
+      document.dispatchEvent(new Event("spc:edited"));
+    }
+    draw();
+    updateSampleBar();
+  }
+  let pastedHead = "";
+  let isTyping = false;
+  const isCorrection = () => {
+    const head = byId("paste").value.split("\n")[0];
+    return sampleKind
+      ? !!sampleHead && head === sampleHead
+      : isTyping && !!dataset && !openWorkbook && !!pastedHead && head === pastedHead;
+  };
   const loadPastedText = () => {
+    if (isCorrection()) {
+      return editTable();
+    }
     closeWorkbook();
+    pastedHead = byId("paste").value.split("\n")[0];
     const pasteValue = byId("paste").value;
     const table = Core.parseDelimited(pasteValue);
     commaInfo = {
@@ -3552,6 +3675,7 @@
     byId("paste").value = "";
     closeWorkbook();
     loadTable(example.table, translate("sampleName"));
+    showSampleTable(example.table);
     byId("lsl").value = example.lsl;
     byId("usl").value = example.usl;
     byId("agg").value = "count";
@@ -3560,7 +3684,25 @@
     sampleType = byId("type").value;
     draw();
   }
-  byId("paste").oninput = () => {
+  byId("file").addEventListener("change", () => (byId("paste").readOnly = false));
+  let textBefore = "";
+  byId("paste").addEventListener("beforeinput", () => (textBefore = byId("paste").value));
+  byId("paste").oninput = (event) => {
+    isTyping = !!event.inputType && !/^insertFrom/.test(event.inputType);
+    if (isCorrection()) {
+      return takePaste();
+    }
+    const text = byId("paste").value;
+    const before = textBefore;
+    guarded(
+      () => {
+        byId("paste").value = text;
+        takePaste();
+      },
+      () => (byId("paste").value = before),
+    );
+  };
+  const takePaste = () => {
     pasteSequence = ++loadSequence;
     if (pasteTimer) {
       isPastePending = true;
@@ -3568,11 +3710,12 @@
       loadPastedText();
     }
   };
-  byId("sample").onclick = () => {
-    if (byId("type").value === "line" || !loadTypeExample(byId("type").value)) {
-      loadBasicExample();
-    }
-  };
+  byId("sample").onclick = () =>
+    guarded(() => {
+      if (byId("type").value === "line" || !loadTypeExample(byId("type").value)) {
+        loadBasicExample();
+      }
+    });
   const SAVED_INPUTS = [
     "paste",
     "decimal",
@@ -3675,11 +3818,16 @@
     text.length > 50 ? text.replace(/ \([^()]*[%/°µμ²³Ωa-zA-Z][^()]*\)/g, "") : text;
   const needsData = (type) => type !== "func" && (!chartType(type) || !chartType(type).noData);
   const hasExample = (type) => needsData(type) || !!(window.SPCExampleFor && window.SPCExampleFor(type));
-  const showExample = (type) => {
-    if (!loadTypeExample(type)) {
-      loadBasicExample();
-    }
-  };
+  const showExample = (type) =>
+    guarded(() => {
+      if (!loadTypeExample(type)) {
+        loadBasicExample();
+      }
+    });
+  function setSampleTable(text) {
+    byId("paste").value = text ?? sampleText;
+    editTable();
+  }
   const createSampleButton = (labelVi, labelEn, onclick) =>
     Object.assign(document.createElement("button"), {
       type: "button",
@@ -3697,7 +3845,9 @@
       const condition = own && sampleKind === "type" && window.SPCExampleFor(typeValue);
       const span = document.createElement("span");
       span.textContent =
-        pair("Sample data (made up)", "Dữ liệu mẫu (giả định)") +
+        (sampleEdited
+          ? pair("Sample data (edited)", "Dữ liệu mẫu (đã sửa)")
+          : pair("Sample data (made up)", "Dữ liệu mẫu (giả định)")) +
         (condition && condition.caption ? ": " + flat(pair(...condition.caption)) : "");
       sampleBarElement.append(span);
       if (!own && hasExample(typeValue)) {
@@ -3707,9 +3857,14 @@
         button.className = "see";
         sampleBarElement.append(button);
       }
+      if (sampleEdited) {
+        sampleBarElement.append(
+          createSampleButton("Back to the original sample", "Về dữ liệu mẫu gốc", () => setSampleTable(null)),
+        );
+      }
       if (savedOwnData) {
         sampleBarElement.append(
-          createSampleButton("Back to my data", "Quay lại dữ liệu của tôi", restoreOwnData),
+          createSampleButton("Back to my data", "Quay lại dữ liệu của tôi", () => guarded(restoreOwnData)),
         );
       }
       sampleBarElement.hidden = false;
@@ -3729,7 +3884,7 @@
       sampleBarElement.hidden = false;
     }
   }
-  byId("headRow").onchange = () => lastLoad && loadTable(...lastLoad, true);
+  byId("headRow").onchange = () => lastLoad && guarded(() => loadTable(...lastLoad, true));
   const TEMPLATE_KEY = "spc-tracker-template";
   const TEMPLATE_INPUTS = [
     "type",
@@ -3770,6 +3925,15 @@
     if (!item || !BASIC_TYPES.includes(item.type)) {
       return showTemplateInfo("tplNone");
     }
+    if (byId("type").value !== item.type) {
+      return guarded(() => {
+        open(item.type);
+        applyTemplate(item);
+      });
+    }
+    applyTemplate(item);
+  };
+  function applyTemplate(item) {
     for (const templateInput of TEMPLATE_INPUTS) {
       if (typeof item[templateInput] == "string") {
         byId(templateInput).value = item[templateInput];
@@ -3791,7 +3955,7 @@
     }
     showTemplateInfo("tplApplied");
     draw();
-  };
+  }
   byId("tplClear").onclick = () => {
     try {
       localStorage.removeItem(TEMPLATE_KEY);
@@ -3809,7 +3973,12 @@
   };
   for (const item of ["type", "x", "y", "fit", "color", "err", "agg", "z", "more", "logx", "logy"]) {
     byId(item).onchange = () => {
-      if (["type", "x", "y", "z"].includes(item)) {
+      if (item === "type") {
+        /* the button of the chart on the screen changes nothing */
+        if (drawnType !== byId("type").value) {
+          resetFormat();
+        }
+      } else if (["x", "y", "z"].includes(item)) {
         clearAxisLimits();
         byId("title").value = "";
         byId("xLabel").value = "";
@@ -3917,41 +4086,51 @@
       draw();
     }
   };
+  const openSample = (csv, name, type, inputs) => {
+    if (csv) {
+      keepOwnData();
+    }
+    isLoadingSample = true;
+    loadSequence++;
+    byId("paste").value = "";
+    closeWorkbook();
+    const clearExtraInputs = () => {
+      extraInputsKey = "";
+      byId("extraCtl").replaceChildren();
+    };
+    clearExtraInputs();
+    if (csv) {
+      loadTable(Core.parseDelimited(csv), name);
+      showSampleTable(Core.parseDelimited(csv));
+      byId("decimal").value = "dot";
+      hasLoadFailed = true;
+      detectColumnStyles();
+      if (dataset) {
+        showDataInfo();
+      }
+    }
+    clearExtraInputs();
+    open(type);
+    isLoadingSample = false;
+    if (csv) {
+      sampleKind = "case";
+      sampleType = type;
+    }
+    fillInputs(inputs);
+    updateSampleBar();
+  };
+  /* inputs that a task or a project fills in belong to the start of the chart, not to the user's changes */
+  const presetInputs = (inputs) =>
+    window.SPCSave ? window.SPCSave.preset(() => fillInputs(inputs)) : fillInputs(inputs);
   window.SPCApp = {
     showExample,
-    sample: (csv, name, type, inputs) => {
-      if (csv) {
-        keepOwnData();
-      }
-      isLoadingSample = true;
-      loadSequence++;
-      byId("paste").value = "";
-      closeWorkbook();
-      const clearExtraInputs = () => {
-        extraInputsKey = "";
-        byId("extraCtl").replaceChildren();
-      };
-      clearExtraInputs();
-      if (csv) {
-        loadTable(Core.parseDelimited(csv), name);
-        byId("decimal").value = "dot";
-        hasLoadFailed = true;
-        detectColumnStyles();
-        if (dataset) {
-          showDataInfo();
-        }
-      }
-      clearExtraInputs();
-      open(type);
-      isLoadingSample = false;
-      if (csv) {
-        sampleKind = "case";
-        sampleType = type;
-      }
-      fillInputs(inputs);
-      updateSampleBar();
-    },
-    fillInputs,
+    sample: (...example) => guarded(() => openSample(...example)),
+    fillInputs: presetInputs,
+    isLoading: () => isLoadingSample,
+    /* the table that the saved changes belong to */
+    sourceTable: () => (dataset ? (sampleKind ? sampleOrigin : lastLoad[0]) : null),
+    sampleTable: () => (sampleKind && sampleEdited ? byId("paste").value : null),
+    setSampleTable,
     rowOfPoint,
     pointDetails,
     leaveOut,
@@ -3964,7 +4143,7 @@
     flat,
     tr: translate,
     pair,
-    open,
+    open: (type) => guarded(() => open(type), null, type === byId("type").value),
     table: () =>
       dataset
         ? (() => {

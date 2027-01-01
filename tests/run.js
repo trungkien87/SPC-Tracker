@@ -154,7 +154,7 @@ const pageErrors = [],
       await callback();
       if (process.env.TIME) console.log(value, Math.round((Date.now() - started) / 1000) + " s");
     } catch (error) {
-      check(value, "Scenario stopped before the end", false, error.message.split("\n")[0]);
+      check(value, "Scenario stopped before the end", false, error.message.split("\n").slice(0, 4).join(" "));
     }
   };
   const see = (page, value) =>
@@ -191,6 +191,7 @@ const pageErrors = [],
           src: document.getElementById("sources").textContent,
           look: window.lookFaults(chartElement),
           menu: window.menuFaults(chartElement),
+          dirty: SPCSave.isDirty(),
         };
       });
       await page.evaluate(() => {
@@ -219,6 +220,7 @@ const pageErrors = [],
       delete out[key].ov;
       delete out[key].look;
       delete out[key].menu;
+      delete out[key].dirty;
       for (const item of ["stats", "notes", "title"]) out[key][item] = norm(out[key][item]);
     }
     fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + "\n");
@@ -274,6 +276,14 @@ const pageErrors = [],
       );
     });
   };
+  // the second layer of the export menu that holds a command
+  const openLayer = async (page, command) => {
+    const layer = await page.evaluate(
+      (command) => document.querySelector(command).closest(".popSub")?.id,
+      command,
+    );
+    if (layer) await page.click(`[aria-controls=${layer}]`);
+  };
   // ---- B, D, F
   const work = () =>
     suite("B", async () => {
@@ -327,11 +337,11 @@ const pageErrors = [],
         }),
       );
       await page.click("#tabLook");
-      for (const element of await page.$$("#pLook .sec:not([open]) > summary"))
-        if (await element.isVisible()) await element.click();
+      await page.selectOption("#fmtPart", "title");
       await page.fill("#title", "ABC");
       await page.waitForTimeout(300);
-      await page.selectOption("#edGrid", "off");
+      await page.click("#ribbonTabs [data-tab=chart]");
+      await page.click("#ribbon [data-command=grid]");
       await page.waitForTimeout(300);
       check(
         "D3",
@@ -345,6 +355,7 @@ const pageErrors = [],
       check("D4", "UCL/LCL/CL use a neutral colour", !/cf272d|red/i.test(result), result);
       const download = async (menu, value) => {
         await page.click(`[aria-controls=${menu}]`);
+        await openLayer(page, value);
         const [item] = await Promise.all([page.waitForEvent("download"), page.click(value)]);
         return { n: item.suggestedFilename(), b: fs.readFileSync(await item.path()) };
       };
@@ -352,6 +363,7 @@ const pageErrors = [],
       await page.click("#repAdd");
       await page.waitForFunction(() => repCount.textContent === "1");
       await page.evaluate(() => SPCApp.open("hist"));
+      await page.click("#saveDrop");
       await page.waitForTimeout(400);
       await page.click("[aria-controls=repMenu]");
       await page.click("#repAdd");
@@ -408,6 +420,7 @@ const pageErrors = [],
         );
       }
       await page.click("[aria-controls=outMenu]");
+      await openLayer(page, "#py");
       await page.click("#py");
       await page.waitForTimeout(200);
       check("F9", "Python code is shown", /matplotlib/.test(await page.textContent("#code")));
@@ -615,6 +628,7 @@ const pageErrors = [],
           (await page.isVisible("#sampleBar button.see")) &&
           (await page.evaluate(() => !SPCApp.hasData() && !chart.data?.length)),
       );
+      await page.click("#findOpen");
       await page.fill("#chartFind", "kiem soat");
       const countResult = await page.locator("#chartHits button").count();
       await page.fill("#chartFind", "three-way");
@@ -631,6 +645,7 @@ const pageErrors = [],
             [...ribbonTabs.querySelectorAll("[aria-selected=true]")].map((item) => item.dataset.tab),
           )),
       );
+      await page.click("#findOpen");
       await page.fill("#chartFind", "zzzz");
       check(
         "C5",
@@ -664,22 +679,27 @@ const pageErrors = [],
       await page.click("[aria-controls=langMenu]");
       await page.click("[data-lang=vi]");
       const opensTopic = async (value, amount) => {
-        await page.click(value);
+        await (value === "F1" ? page.keyboard.press(value) : page.click(value));
         const text = await page.textContent("#helpText h3");
         await page.keyboard.press("Escape");
         return text === amount;
       };
       const list2 = [];
       for (const [part, part2, part3] of [
-        ["#tabData", "#sideHelp", "Nạp và làm sạch dữ liệu"],
-        ["#tabSet", "#sideHelp", "Thiết lập phân tích"],
-        ["#tabLook", "#sideHelp", "Tùy chỉnh đồ thị"],
+        ["#tabData", "F1", "Nạp và làm sạch dữ liệu"],
+        ["#tabSet", "F1", "Thiết lập phân tích"],
+        ["#tabLook", "F1", "Tùy chỉnh đồ thị"],
         ["#tabSet", "#chartHelp", "Đồ thị đang mở"],
       ]) {
         await page.click(part);
         list2.push(await opensTopic(part2, part3));
       }
-      check("G2", "The ? buttons open the right topic", list2.every(Boolean), list2);
+      check(
+        "G2",
+        "F1 in each tab and the ? button of the chart open the right topic",
+        list2.every(Boolean),
+        list2,
+      );
       await page.click("#helpOpen");
       await page.fill("#helpFind", "thap phan");
       check(
@@ -967,14 +987,13 @@ const pageErrors = [],
         line,
       );
       await right([box[0] + 20, box[1] + 120]);
-      await choose("Đặt min, max");
-      await page.fill("#chartEdit [name=low]", String(level - 5));
-      await page.fill("#chartEdit [name=high]", String(level + 5));
-      await page.keyboard.press("Enter");
+      await choose("Định dạng trục Y");
+      await page.fill("#ymin", String(level - 5));
+      await page.fill("#ymax", String(level + 5));
       await wait();
       const range = await page.evaluate(() => chart._fullLayout.yaxis.range);
-      await page.click("#chartMore");
-      await choose("Đặt lại trình bày");
+      await page.click("#ribbonTabs [data-tab=chart]");
+      await page.click("#ribbon [data-command=reset]");
       await wait();
       check(
         "K5",
@@ -1003,13 +1022,13 @@ const pageErrors = [],
         byKey,
       );
       await page.click("#ribbonTabs [data-tab=chart]");
-      await page.fill("#ribbon [data-mirror=usl]", "99");
-      await page.press("#ribbon [data-mirror=usl]", "Tab");
+      await page.click("#ribbon [data-command=legend]");
       await wait();
-      const mirrored = await page.inputValue("#usl");
-      await page.click("#ribbon [data-section=rules]");
-      const focused = await page.evaluate(() => document.activeElement.id);
-      await page.selectOption("#ribbon [data-mirror=rules]", "custom");
+      const legend = await page.inputValue("#edLegend");
+      await page.click("#ribbon [data-command=format]");
+      const opened = [await page.isVisible("#pLook"), await page.inputValue("#fmtPart")];
+      await page.click("#tabSet");
+      await page.selectOption("#rules", "custom");
       await wait();
       await page.evaluate(() =>
         [...document.querySelectorAll("#ruleList input")].forEach((item) => item.checked && item.click()),
@@ -1018,14 +1037,15 @@ const pageErrors = [],
       const marked = await page.evaluate(() => chart.data[0].marker.color);
       check(
         "K7",
-        "Chart tab: fields write to the panel, launcher opens the right section, single rules work",
-        mirrored === "99" &&
-          focused === "rules" &&
+        "Chart tab: buttons write to the panel, Format opens the right section, single rules work",
+        legend === "off" &&
+          opened.join() === "true,chart" &&
           (await page.isVisible("#ruleList")) &&
           marked.filter((color) => color !== marked[0]).length === 1,
-        [mirrored, focused],
+        [legend, opened],
       );
       await see(page, "surf");
+      await page.click("#saveDrop");
       await wait(900);
       const middle = [box[0] + box[2] / 2, box[1] + 200];
       await page.mouse.move(...middle);
@@ -1049,6 +1069,288 @@ const pageErrors = [],
         scales,
       );
       check("K9", "3D: dragging opens no menu, a click does", !dragged && clicked > 3, [dragged, clicked]);
+      await page.context().close();
+    });
+  // ---- C9…C12, K10…K13: header, ribbon and menus of 0.2.0
+  const layout = () =>
+    suite("K-layout", async () => {
+      const page = await openPage(1366, 768);
+      const wait = (time = 300) => page.waitForTimeout(time);
+      await see(page, "imr");
+      await wait(500);
+      const edges = await page.evaluate(() => {
+        const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const labels = [...document.querySelectorAll("#ribbon .rg")].map((group) =>
+          [...group.querySelectorAll(".foot .rc")].map((item) =>
+            Math.round(item.getBoundingClientRect().top),
+          ),
+        );
+        return [
+          [bounds("#brand .logo").left, bounds("#ribbon button").left, bounds(".side").left],
+          [bounds(".stage").right, bounds("#ribbon").right],
+          new Set(labels.flat()).size,
+        ];
+      });
+      check(
+        "C9",
+        "Logo, first command and panel start on one line; group names stand on one line",
+        new Set(edges[0]).size === 1 && edges[2] === 1,
+        JSON.stringify(edges),
+      );
+      await page.click("#ribbonTabs [data-tab=spc]");
+      await page.click("#brand");
+      check(
+        "C10",
+        "The logo goes back to Home",
+        (await page.getAttribute("#ribbonTabs [data-tab=home]", "aria-selected")) === "true",
+      );
+      await page.click("#findOpen");
+      await wait(350);
+      const overlap = await page.evaluate(() => [
+        document.querySelector("#finder").getBoundingClientRect().bottom,
+        document.querySelector("#ribbon").getBoundingClientRect().top,
+      ]);
+      await page.keyboard.press("Escape");
+      check(
+        "C11",
+        "Search widens in the tab row and does not cover the ribbon; Esc closes it",
+        overlap[0] <= overlap[1] + 1 && !(await page.isVisible("#finder")),
+        overlap,
+      );
+      const launcher = page.locator("#ribbon [data-more]").first();
+      await launcher.click();
+      const shown = await page.isVisible("#ribbonPop");
+      await launcher.click();
+      await wait(100);
+      check(
+        "C12",
+        "A second press on the gallery button closes the gallery",
+        shown && !(await page.isVisible("#ribbonPop")),
+      );
+      const area = await page.locator("#chart .nsewdrag").first().boundingBox();
+      const empty = [area.x + 60, area.y + 12];
+      await page.mouse.click(...empty, { button: "right" });
+      const top = await page.locator("#chartMenu button").count();
+      await page.click('#chartMenu button:has-text("Thêm")');
+      await page.click('#chartSubmenu button:has-text("Ghi chú")');
+      const place = [
+        await page.inputValue("#chartEdit [name=x]"),
+        await page.inputValue("#chartEdit [name=y]"),
+      ];
+      await page.fill("#chartEdit [name=text]", "Đổi cuộn");
+      await page.keyboard.press("Enter");
+      await wait();
+      check(
+        "K10",
+        "A note needs only its text: the place is the one that was clicked",
+        place.every((value) => Number.isFinite(parseFloat(value))) &&
+          (await page.evaluate(() => chart.layout.annotations.some((item) => /Đổi cuộn/.test(item.text)))),
+        place,
+      );
+      await page.mouse.click(...empty, { button: "right" });
+      await page.click('#chartMenu button:has-text("Định dạng")');
+      await page.click('#chartSubmenu button:has-text("Trục Y")');
+      await wait(200);
+      const range = await page.evaluate(() => chart._fullLayout.yaxis.range);
+      const shownRange = [
+        +(await page.getAttribute("#ymin", "placeholder")),
+        +(await page.getAttribute("#ymax", "placeholder")),
+      ];
+      check(
+        "K11",
+        "Format shows the values that the chart uses now",
+        shownRange.every((value, index) => Math.abs(value - range[index]) < 0.1) &&
+          /Bề rộng mạch/.test(await page.getAttribute("#yLabel", "placeholder")),
+        shownRange,
+      );
+      await page.fill("#ymax", "70");
+      await wait();
+      const oneEnd = await page.evaluate(() => chart._fullLayout.yaxis.range);
+      check(
+        "K12",
+        "One limit of an axis alone is applied; the other end stays automatic",
+        oneEnd[1] === 70 && Math.abs(oneEnd[0] - range[0]) < 1,
+        oneEnd,
+      );
+      await page.click("[aria-controls=outMenu]");
+      const first = await page.locator("#outMenu button:visible").count();
+      await page.click("[aria-controls=outImg]");
+      check(
+        "K13",
+        "Menus have two layers with few commands in the first",
+        top <= 4 && first <= 5 && (await page.isVisible("#svg")),
+        [top, first],
+      );
+      await page.context().close();
+    });
+  // ---- S: saving the changes of a chart
+  const saving = () =>
+    suite("S", async () => {
+      const page = await openPage(1366, 768);
+      const wait = (time = 350) => page.waitForTimeout(time);
+      const goTo = async (type) => {
+        await page.evaluate((type) => SPCMenu.go(type), type);
+        await wait();
+      };
+      const asked = () => page.isVisible("#saveDlg");
+      const now = () =>
+        page.evaluate(() => ({
+          type: document.getElementById("type").value,
+          range: chart._fullLayout.yaxis.range,
+          axis: chart._fullLayout.yaxis.title.text,
+          notes: (chart.layout.annotations || []).filter((item) => item.showarrow).map((item) => item.text),
+          noteX: (chart.layout.annotations || []).filter((item) => item.showarrow).map((item) => item.x),
+          width: chart.data[0].line?.width,
+          points: chart.data[0].y.length,
+          dirty: SPCSave.isDirty(),
+          ready: saveChart.getAttribute("aria-disabled") === "false",
+        }));
+      await see(page, "imr");
+      await wait(500);
+      const start = await now();
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "y");
+      await page.fill("#ymin", "40");
+      await page.fill("#ymax", "60");
+      await page.fill("#yLabel", "Tên mới");
+      await page.selectOption("#fmtPart", "notes");
+      await page.fill("#annot", "8; 54; Thử");
+      await page.selectOption("#fmtPart", "series:0");
+      await page.fill("#edWidth", "5");
+      await page.press("#edWidth", "Tab");
+      await wait();
+      const edited = await now();
+      await goTo("box");
+      const question = (await asked()) && (await page.textContent("#saveText"));
+      await page.click("#saveCancel");
+      await wait(100);
+      const cancelled = await now();
+      check(
+        "S2",
+        "Leaving a changed chart asks, names the changes, and Cancel stays with everything kept",
+        !start.ready &&
+          edited.ready &&
+          /giới hạn trục/.test(question) &&
+          /ghi chú/.test(question) &&
+          cancelled.type === "imr" &&
+          cancelled.notes.join() === "Thử",
+        question,
+      );
+      const isKept = (state) =>
+        state.range.join() === "40,60" &&
+        state.axis === "Tên mới" &&
+        state.notes.join() === "Thử" &&
+        state.width === 5 &&
+        !state.dirty;
+      await goTo("box");
+      await page.click("#saveYes");
+      await wait();
+      const other = await now();
+      await goTo("imr");
+      check(
+        "S3",
+        "Save: axis, names, notes and series come back; nothing leaks to the other chart",
+        other.type === "box" && !other.notes.length && other.axis !== "Tên mới" && isKept(await now()),
+        other.notes,
+      );
+      await page.selectOption("#fmtPart", "y");
+      await page.fill("#ymax", "90");
+      await wait();
+      await goTo("box");
+      await page.click("#saveDrop");
+      await wait();
+      await goTo("imr");
+      check("S4", "Discard: the chart is as it was saved", isKept(await now()));
+      await page.reload();
+      await wait(600);
+      await see(page, "imr");
+      await wait(500);
+      check("S5", "Saved changes are there after the page was closed and opened", isKept(await now()));
+      const note = await page.locator("#chart .annotation").first().boundingBox();
+      await page.mouse.move(note.x + note.width / 2, note.y + note.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(note.x + 90, note.y + 20, { steps: 6 });
+      await page.mouse.up();
+      await wait();
+      const moved = await now();
+      await page.keyboard.press("Control+s");
+      await goTo("box");
+      await goTo("imr");
+      const movedKept = await now();
+      check(
+        "S6",
+        "A note moved by hand is saved at its new place with Ctrl+S",
+        moved.dirty && moved.noteX[0] !== 8 && movedKept.noteX[0] === moved.noteX[0] && !movedKept.dirty,
+        [moved.noteX, movedKept.noteX],
+      );
+      const area = await page.locator("#chart .nsewdrag").first().boundingBox();
+      await page.mouse.move(area.x + 40, area.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(area.x + 240, area.y + 90, { steps: 5 });
+      await page.mouse.up();
+      await wait(500);
+      const zoomed = await now();
+      await page.click("#saveChart");
+      await wait();
+      await goTo("box");
+      const quiet = !(await asked());
+      await goTo("imr");
+      const zoomKept = await now();
+      check(
+        "S7",
+        "A zoomed view can be saved; only zooming is no reason to ask",
+        zoomed.ready &&
+          !zoomed.dirty &&
+          quiet &&
+          zoomKept.range.every((value, index) => Math.abs(value - zoomed.range[index]) < 0.2),
+        zoomKept.range,
+      );
+      await page.click("#tabData");
+      const table = await page.inputValue("#paste");
+      await page.fill("#paste", table.replace("50.2", "45"));
+      await wait();
+      const corrected = await now();
+      await page.click("#saveChart");
+      await page.reload();
+      await wait(600);
+      await see(page, "imr");
+      await wait(500);
+      const value = await page.evaluate(() => chart.data[0].y[0]);
+      check(
+        "S8",
+        "Editing the sample table keeps the chart as it is set; the table is saved too",
+        corrected.type === "imr" && corrected.width === 5 && value === 45,
+        value,
+      );
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "title");
+      await page.fill("#title", "Chưa lưu");
+      await wait();
+      await page.setInputFiles("#file", CSV);
+      await wait();
+      const fileAsked = await asked();
+      await page.click("#saveDrop");
+      await wait(700);
+      const loaded = await page.evaluate(() => [
+        document.getElementById("title").value,
+        /40/.test(dataInfo.textContent),
+      ]);
+      check(
+        "S9",
+        "Opening a file asks first; after Discard the new data starts clean",
+        fileAsked && loaded[0] === "" && loaded[1] && !(await now()).dirty,
+        loaded,
+      );
+      let warned = "";
+      page.on("dialog", (dialog) => {
+        warned = dialog.type();
+        dialog.accept();
+      });
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "title");
+      await page.fill("#title", "Chưa lưu");
+      await page.reload();
+      check("S10", "Closing the page with unsaved changes warns", warned === "beforeunload", warned);
       await page.context().close();
     });
   // ---- H: screens
@@ -1236,6 +1538,8 @@ const pageErrors = [],
     (async () => {
       await part1();
       await commands();
+      await layout();
+      await saving();
     })(),
     (async () => {
       await group2();
@@ -1289,6 +1593,8 @@ const pageErrors = [],
     ids.length + " types",
   );
   check("A2", "Results match the baseline", !diff.length, diff.join(" "));
+  const dirtyBad = ids.filter((id) => out[id].dirty);
+  check("S1", "No chart type counts as changed before the user changes it", !dirtyBad.length, dirtyBad);
   check("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
   const menuBad = ids.filter((id) => out[id].menu.length).map((id) => id + ": " + out[id].menu);
   check(

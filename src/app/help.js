@@ -568,7 +568,14 @@
     byId("helpText").focus();
   };
   byId("helpOpen").onclick = () => SPCUI.help(cur === "chart" ? "start" : cur);
-  byId("sideHelp").onclick = () => SPCUI.help(SPCUI.currentTab());
+  /* F1: the article of the panel in use, otherwise the article of the chart */
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "F1" || event.ctrlKey || document.querySelector("dialog[open]")) {
+      return;
+    }
+    event.preventDefault();
+    SPCUI.help(document.activeElement.closest(".side") ? SPCUI.currentTab() : "chart");
+  });
   byId("chartHelp").onclick = () => SPCUI.help("chart");
   SPCUI.onPaint.push(() => {
     const sayResult = say("Tìm trong hướng dẫn", "Search help");

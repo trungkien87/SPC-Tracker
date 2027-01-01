@@ -33,6 +33,13 @@
     line: '<path d="M4 12h3M10.5 12h3M17 12h3M4 20V4M4 20h16"/>',
     note: '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>',
     name: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    zoom: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M10 7.500v5M7.500 10h5"/>',
+    pan: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+    home: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    format:
+      '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    template: '<path d="M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 3-6M4 4v4h4"/>',
     launcher: '<path d="M9 9l9 9M18 11v7h-7M5 15V5h10"/>',
     check: '<path d="m5 12 5 5L20 7"/>',
     arrow: '<path d="m9 6 6 6-6 6"/>',
@@ -87,38 +94,12 @@
     return !!axis && axis.showgrid !== false;
   };
   const legendShown = () => !!(chart()._fullLayout && chart()._fullLayout.showlegend);
-  const axesAutomatic = () => ["xmin", "xmax", "ymin", "ymax"].every((id) => !byId(id).value.trim());
-  const automaticAxes = () => {
-    ["xmin", "xmax", "ymin", "ymax"].forEach((id) => (byId(id).value = ""));
-    SPCApp.draw();
-  };
   const toggleGrid = () => setValue(byId("edGrid"), gridShown() ? "off" : "on");
   const toggleLegend = () => setValue(byId("edLegend"), legendShown() ? "off" : "on");
   const toggleLabels = () => setValue(byId("edLabels"), !byId("edLabels").checked);
   const has3d = () => !!(chart()._fullLayout && chart()._fullLayout.scene);
 
   /* ---- contextual ribbon tab */
-  function field(name, text) {
-    const source = input(name);
-    const control =
-      source.tagName === "SELECT" ? source.cloneNode(true) : element("input", { inputMode: "decimal" });
-    control.removeAttribute("id");
-    control.removeAttribute("data-k");
-    control.value = source.value;
-    control.dataset.mirror = name;
-    control.onchange = () => {
-      setValue(input(name), control.value);
-      if (name === "rules" && control.value === "custom") {
-        SPCUI.showOption("rules");
-      }
-    };
-    return element(
-      "label",
-      { className: name === "rules" ? "ruleSet" : "" },
-      element("span", { textContent: text }),
-      control,
-    );
-  }
   function toolButton(name, icon, text, pressed, run) {
     const button = element("button", { type: "button", className: "ticon" });
     button.innerHTML = svg(icon);
@@ -130,77 +111,57 @@
     button.onclick = () => run(button);
     return button;
   }
-  function group(name, section, ...controls) {
-    const launcher = element("button", { type: "button", className: "launch" });
-    const text = `${words("Tuỳ chọn nâng cao", "Advanced options")}: ${name}`;
-    launcher.innerHTML = svg("launcher");
-    launcher.title = text;
-    launcher.setAttribute("aria-label", text);
-    launcher.dataset.section = section;
-    launcher.onclick = () => SPCUI.showOption(section);
-    return element(
-      "div",
-      { className: "rg" },
-      element("div", { className: "rr" }, ...controls),
-      element(
-        "div",
-        { className: "foot" },
-        element("span", { className: "rc", textContent: name }),
-        launcher,
+  function group(name, large, small) {
+    return window.SPCMenu.groupBox(name, large, small);
+  }
+  const openFormat = (part) => window.SPCFormat.open(part);
+  const setView = (mode) => {
+    window.SPCView = mode;
+    window.Plotly.relayout(
+      chart(),
+      has3d()
+        ? { "scene.dragmode": mode === "pan" ? "pan" : "turntable" }
+        : { dragmode: mode === "pan" ? "pan" : "zoom" },
+    );
+    document.dispatchEvent(new Event("spc:view"));
+  };
+  function ribbonGroups() {
+    if (isSheet()) {
+      return [];
+    }
+    const groups = [];
+    const view = window.SPCView || (has3d() ? "turn" : "zoom");
+    groups.push(
+      group(
+        short("Xem", "View"),
+        [
+          toolButton(
+            "zoom",
+            "zoom",
+            has3d() ? short("Xoay", "Turn") : short("Phóng vùng", "Zoom"),
+            view !== "pan",
+            () => setView(has3d() ? "" : "zoom"),
+          ),
+          toolButton("pan", "pan", short("Di chuyển", "Pan"), view === "pan", () => setView("pan")),
+        ],
+        [],
       ),
     );
-  }
-  function ribbonGroups() {
-    const groups = [];
-    const limits = [
-      ["lsl", "LSL"],
-      ["usl", "USL"],
-      ["target", "Target"],
-    ].filter(([name]) => input(name));
-    if (limits.length) {
-      groups.push(
-        group(
-          short("Giới hạn", "Limits"),
-          "limits",
-          element("div", { className: "fields" }, ...limits.map(([name, text]) => field(name, text))),
+    groups
+      .at(-1)
+      .querySelector(".rr")
+      .append(
+        toolButton("home", "home", short("Xem toàn bộ", "Full view"), null, () =>
+          window.SPCFormat.fullView(),
         ),
       );
-    }
-    if (input("rules")) {
-      groups.push(
-        group(
-          short("Quy tắc", "Rules"),
-          "rules",
-          element("div", { className: "fields" }, field("rules", short("Bộ quy tắc", "Rule set"))),
-        ),
-      );
-    }
-    const axes = [];
-    if (canSetAxes()) {
-      axes.push(toolButton("auto", "auto", short("Tự động", "Automatic"), axesAutomatic(), automaticAxes));
-      for (const [name, text] of [
-        ["logx", "log X"],
-        ["logy", "log Y"],
-      ]) {
-        const source = input(name);
-        if (source) {
-          axes.push(toolButton(name, "auto", text, source.checked, () => setValue(source, !source.checked)));
-        }
-      }
-    }
-    if (!isSheet()) {
-      if (hasAxes()) {
-        axes.push(
-          toolButton("names", "name", short("Tên trục", "Axis names"), null, () => SPCUI.showOption("axes")),
-        );
-        groups.push(group(short("Trục", "Axes"), "axes", ...axes));
-      }
-      groups.push(
-        group(
-          short("Hiển thị", "Display"),
-          "show",
+    const logs = ["logx", "logy"].filter((name) => canSetAxes() && input(name));
+    groups.push(
+      group(
+        short("Hiển thị", "Show"),
+        [toolButton("legend", "legend", short("Chú giải", "Legend"), legendShown(), toggleLegend)],
+        [
           ...(hasAxes() ? [toolButton("grid", "grid", short("Lưới", "Grid"), gridShown(), toggleGrid)] : []),
-          toolButton("legend", "legend", short("Chú giải", "Legend"), legendShown(), toggleLegend),
           ...(canLabel()
             ? [
                 toolButton(
@@ -212,23 +173,66 @@
                 ),
               ]
             : []),
-        ),
-      );
-    }
+          ...logs.map((name) =>
+            toolButton(name, "auto", name === "logx" ? "log X" : "log Y", input(name).checked, () =>
+              setValue(input(name), !input(name).checked),
+            ),
+          ),
+        ],
+      ),
+    );
     if (canSetAxes()) {
+      const opens = (button) => {
+        button.setAttribute("aria-haspopup", "dialog");
+        button.setAttribute("aria-expanded", "false");
+        return button;
+      };
       groups.push(
         group(
           short("Thêm", "Add"),
-          "add",
-          toolButton("line", "line", short("Đường tham chiếu", "Reference line"), null, (button) =>
-            editLine(null, under(button)),
-          ),
-          toolButton("note", "note", short("Ghi chú", "Note"), null, (button) =>
-            editNote(null, under(button)),
-          ),
+          [
+            opens(
+              toolButton("line", "line", short("Tham chiếu", "Reference"), null, (button) =>
+                toggleEditor(button, () => editLine(null, under(button))),
+              ),
+            ),
+            opens(
+              toolButton("note", "note", short("Ghi chú", "Note"), null, (button) =>
+                toggleEditor(button, () => editNote(null, under(button))),
+              ),
+            ),
+          ],
+          [],
         ),
       );
     }
+    const template = toolButton("template", "template", short("Mẫu", "Style"), null, (button) =>
+      toggleEditor(button, () => {
+        returnTo = button;
+        const bounds = button.getBoundingClientRect();
+        openMenu(
+          words("Mẫu trình bày", "Saved style"),
+          ["tplSave", "tplApply", "tplClear"].map((id) => ({
+            text: byId(id).textContent || id,
+            run: () => byId(id).click(),
+          })),
+          bounds.left,
+          bounds.bottom + 4,
+        );
+      }),
+    );
+    byId("tplSave").textContent = words("Lưu mẫu", "Save the style");
+    byId("tplApply").textContent = words("Áp dụng mẫu", "Apply the style");
+    byId("tplClear").textContent = words("Xoá mẫu", "Delete the style");
+    template.setAttribute("aria-haspopup", "menu");
+    template.setAttribute("aria-expanded", "false");
+    groups.push(
+      group(
+        short("Trình bày", "Appearance"),
+        [toolButton("format", "format", short("Định dạng", "Format"), null, () => openFormat("chart"))],
+        [template, toolButton("reset", "reset", short("Đặt lại", "Reset"), null, resetLook)],
+      ),
+    );
     return groups;
   }
 
@@ -255,7 +259,18 @@
   };
   function hidePopups() {
     menu.hidden = submenu.hidden = editor.hidden = true;
+    document
+      .querySelectorAll('#ribbon .ticon[aria-expanded="true"]')
+      .forEach((button) => button.setAttribute("aria-expanded", "false"));
     byId("chartMore").setAttribute("aria-expanded", "false");
+  }
+  /* second press on the same button closes what the first press opened */
+  function toggleEditor(button, open) {
+    if (SPCUI.closes(button)) {
+      return hidePopups();
+    }
+    open();
+    button.setAttribute("aria-expanded", "true");
   }
   function closePopups() {
     const wasOpen = !menu.hidden || !editor.hidden;
@@ -391,6 +406,47 @@
   });
   window.addEventListener("resize", (event) => event.detail !== "chart" && hidePopups());
 
+  /* ---- values at a place on the main panel; without a place: its middle */
+  const tidy = (value, axis) => {
+    const [low, high] = axis.range.map((item) => axis.r2l(item));
+    const digits = Math.max(0, Math.min(12, 2 - Math.floor(Math.log10(Math.abs(high - low) || 1))));
+    return String(Number(value.toFixed(digits)));
+  };
+  function axisValue(axis, position) {
+    const value = axis.p2d(position);
+    if (axis.type === "category") {
+      return axis._categories[
+        Math.max(0, Math.min(axis._categories.length - 1, Math.round(axis.p2r(position))))
+      ];
+    }
+    return typeof value === "number" ? tidy(value, axis) : String(value).slice(0, 10);
+  }
+  function valueAt(at) {
+    const { xaxis, yaxis } = chart()._fullLayout || {};
+    if (!xaxis || !yaxis || !xaxis.p2d) {
+      return null;
+    }
+    const [x, y] = at
+      ? toChart(...at)
+      : [xaxis._offset + xaxis._length / 2, yaxis._offset + yaxis._length / 2];
+    const [left, top] = [x - xaxis._offset, y - yaxis._offset];
+    if (top < 0 || top > yaxis._length || left < 0 || left > xaxis._length) {
+      return null;
+    }
+    return { x: axisValue(xaxis, left), y: axisValue(yaxis, top) };
+  }
+  /* beside an axis only one of the two values is known */
+  function alongAxis(at, letter) {
+    const axis = at && chart()._fullLayout[letter + "axis"];
+    if (!axis || !axis.p2d) {
+      return "";
+    }
+    const position = toChart(...at)[letter === "x" ? 0 : 1] - axis._offset;
+    return position >= 0 && position <= axis._length && axis.type !== "category"
+      ? axisValue(axis, position)
+      : "";
+  }
+
   /* ---- small editors */
   let save = null;
   const numberIn = (text) => {
@@ -435,59 +491,6 @@
     }
   });
   const wrongNumber = () => words("Chỉ nhập số.", "Enter a number.");
-  function editRange(axis, position) {
-    const low = byId(axis + "min");
-    const high = byId(axis + "max");
-    openEditor(
-      words(`Khoảng trục ${axis.toUpperCase()}`, `${axis.toUpperCase()} axis range`),
-      `<div class="two2">${textField("low", "Min", low.value, true)}${textField("high", "Max", high.value, true)}</div>`,
-      (values) => {
-        const [first, second] = [numberIn(values.low), numberIn(values.high)];
-        if (Number.isNaN(first) || Number.isNaN(second)) {
-          return refuse(wrongNumber());
-        }
-        if (first !== null && second !== null && first >= second) {
-          return refuse(words("Min phải nhỏ hơn max.", "Min must be below max."));
-        }
-        low.value = values.low.trim();
-        high.value = values.high.trim();
-        SPCApp.draw();
-      },
-      position,
-    );
-  }
-  function editName(axis, position) {
-    const target = byId(axis + "Label");
-    const current = ((chart().layout[axis + "axis"] || {}).title || {}).text;
-    openEditor(
-      words(`Tên trục ${axis.toUpperCase()}`, `${axis.toUpperCase()} axis name`),
-      textField("name", words("Tên (đơn vị)", "Name (unit)"), target.value || plainText(current)),
-      (values) => {
-        setValue(target, values.name.trim());
-      },
-      position,
-    );
-  }
-  function editLimit(name, position) {
-    const target = input(name);
-    openEditor(
-      words("Giới hạn ", "Limit ") + name.toUpperCase(),
-      textField("value", words("Giá trị", "Value"), target.value, true),
-      (values) => {
-        const value = numberIn(values.value);
-        if (value === null || Number.isNaN(value)) {
-          return refuse(wrongNumber());
-        }
-        const other = input(name === "lsl" ? "usl" : "lsl");
-        const bound = other ? numberIn(other.value) : null;
-        if (bound !== null && (name === "lsl" ? value >= bound : value <= bound)) {
-          return refuse(words("LSL phải nhỏ hơn USL.", "LSL must be below USL."));
-        }
-        setValue(target, values.value.trim());
-      },
-      position,
-    );
-  }
   /* reference lines: one text input for each direction, "name = value; name = value" */
   const linesOf = (id) =>
     byId(id)
@@ -498,8 +501,10 @@
     const cut = text.lastIndexOf("=");
     return { name: text.slice(0, Math.max(0, cut)).trim(), value: text.slice(cut + 1).trim() };
   };
-  function editLine(line, position, direction = "href") {
-    const current = line ? splitLine(linesOf(line.id)[line.index]) : { name: "Target", value: "" };
+  function editLine(line, position, direction = "href", at = null) {
+    const current = line
+      ? splitLine(linesOf(line.id)[line.index])
+      : { name: "Target", value: alongAxis(at, direction === "href" ? "y" : "x") };
     openEditor(
       line
         ? words("Sửa đường tham chiếu", "Edit reference line")
@@ -535,7 +540,8 @@
     );
     SPCUI.toast(words("Đã xoá đường", "Line removed"));
   }
-  function editNote(point, position) {
+  function editNote(point, position, at = null) {
+    const spotValue = valueAt(at) || valueAt(null) || { x: "", y: "" };
     const rows = byId("annot")
       .value.split("\n")
       .filter((row) => row.trim());
@@ -543,14 +549,16 @@
     const existing = point ? rows.findIndex((row) => row.startsWith(head)) : -1;
     openEditor(
       words("Ghi chú trên đồ thị", "Note on the chart"),
-      (point ? "" : `<div class="two2">${textField("x", "X", "")}${textField("y", "Y", "", true)}</div>`) +
-        textField(
-          "text",
-          words("Nội dung", "Text"),
-          existing >= 0 ? rows[existing].slice(head.length) : "",
-          false,
-          120,
-        ),
+      textField(
+        "text",
+        words("Nội dung", "Text"),
+        existing >= 0 ? rows[existing].slice(head.length) : "",
+        false,
+        120,
+      ) +
+        (point
+          ? ""
+          : `<div class="two2">${textField("x", words("Tại X", "At X"), spotValue.x)}${textField("y", words("Tại Y", "At Y"), spotValue.y, true)}</div>`),
       (values) => {
         if (!values.text.trim()) {
           return refuse(words("Nhập nội dung ghi chú.", "Enter the note."));
@@ -734,63 +742,15 @@
     return { kind: "background" };
   }
 
-  /* ---- commands for each target: at most 12, one submenu level */
-  const COLORS = [
-    ["#2F6CB6", "Xanh dương", "Blue"],
-    ["#12687A", "Xanh cổ vịt", "Teal"],
-    ["#AC6D9A", "Tím hồng", "Mauve"],
-    ["#796640", "Nâu", "Brown"],
-    ["#545454", "Xám", "Grey"],
-  ];
-  const DASHES = [
-    ["solid", "Liền", "Solid"],
-    ["dash", "Gạch", "Dashed"],
-    ["dot", "Chấm", "Dotted"],
-  ];
-  const SYMBOLS = [
-    ["circle", "Tròn", "Circle"],
-    ["square", "Vuông", "Square"],
-    ["diamond", "Thoi", "Diamond"],
-    ["circle-open", "Tròn rỗng", "Open circle"],
-  ];
-  function seriesItems(index) {
-    const trace = chart()._fullData[index] || {};
-    const choose = (key, options) =>
-      options.map(([value, vietnamese, english]) => ({
-        text: words(vietnamese, english),
-        on: SPCEditor.get(index, key) === value,
-        run: () => SPCEditor.set(index, key, value),
-      }));
-    return [
-      {
-        text: words("Đổi màu", "Colour"),
-        items: COLORS.map(([color, vietnamese, english]) => ({
-          text: words(vietnamese, english),
-          swatch: color,
-          run: () => SPCEditor.set(index, "color", color),
-        })),
-      },
-      ...(/lines/.test(trace.mode || "")
-        ? [{ text: words("Kiểu đường", "Line style"), items: choose("dash", DASHES) }]
-        : []),
-      ...(/markers/.test(trace.mode || "")
-        ? [{ text: words("Kiểu điểm", "Marker"), items: choose("symbol", SYMBOLS) }]
-        : []),
-      ...(canLabel()
-        ? [{ text: words("Hiện nhãn số", "Show values"), on: byId("edLabels").checked, run: toggleLabels }]
-        : []),
-      ...((chart().data || []).length > 1
-        ? [
-            "-",
-            {
-              text: words("Ẩn chuỗi này", "Hide this series"),
-              run: () => SPCEditor.set(index, "hidden", true),
-            },
-          ]
-        : []),
-    ];
-  }
-  const gridItem = () => ({ text: words("Hiện lưới", "Show grid"), on: gridShown(), run: toggleGrid });
+  /* ---- commands for each target: what to do there; how it looks is set in the Format tab */
+  const formatItem = (vietnamese, english, part) => ({
+    text: words(`Định dạng ${vietnamese}…`, `Format ${english}…`),
+    run: () => openFormat(part),
+  });
+  const addLine = (direction, at) => ({
+    text: words("Thêm đường tham chiếu…", "Add a reference line…"),
+    run: () => editLine(null, null, direction, at),
+  });
   const legendPlace = (value) => () => setValue(byId("edLegend"), value);
   function commandsFor(target) {
     if (target.kind === "point") {
@@ -833,19 +793,29 @@
               ]
             : []),
           "-",
-          ...seriesItems(target.trace).filter((item) => item !== "-"),
+          formatItem("chuỗi", "series", "series:" + target.trace),
         ],
       ];
     }
     if (target.kind === "series") {
       return [
         plainText(chart()._fullData[target.trace].name) || words("Chuỗi dữ liệu", "Series"),
-        seriesItems(target.trace),
+        [
+          ...((chart().data || []).length > 1
+            ? [
+                {
+                  text: words("Ẩn chuỗi này", "Hide this series"),
+                  run: () => SPCEditor.set(target.trace, "hidden", true),
+                },
+                "-",
+              ]
+            : []),
+          formatItem("chuỗi", "series", "series:" + target.trace),
+        ],
       ];
     }
     if (target.kind === "axis") {
       const axis = target.axis;
-      const log = canSetAxes() && input("log" + axis);
       const filled = byId(axis + "min").value.trim() || byId(axis + "max").value.trim();
       const category = (chart()._fullLayout[axis + "axis"] || {}).type === "category";
       return [
@@ -853,7 +823,6 @@
         [
           ...(canSetAxes() && !category
             ? [
-                { text: words("Đặt min, max…", "Set min, max…"), run: () => editRange(axis) },
                 {
                   text: words("Khoảng tự động", "Automatic range"),
                   on: !filled,
@@ -864,26 +833,9 @@
                 },
               ]
             : []),
-          ...(log
-            ? [
-                {
-                  text: words("Thang log", "Log scale"),
-                  on: log.checked,
-                  run: () => setValue(log, !log.checked),
-                },
-              ]
-            : []),
-          gridItem(),
+          ...(canSetAxes() && !category ? [addLine(axis === "y" ? "href" : "vref", target.at)] : []),
           "-",
-          { text: words("Đổi tên trục…", "Rename the axis…"), run: () => editName(axis) },
-          ...(canSetAxes() && !category
-            ? [
-                {
-                  text: words("Thêm đường tham chiếu…", "Add a reference line…"),
-                  run: () => editLine(null, null, axis === "y" ? "href" : "vref"),
-                },
-              ]
-            : []),
+          formatItem("trục " + axis.toUpperCase(), axis.toUpperCase() + " axis", axis),
         ],
       ];
     }
@@ -892,9 +844,9 @@
         return [
           target.name || words("Đường tham chiếu", "Reference line"),
           [
-            { text: words("Sửa đường…", "Edit the line…"), run: () => editLine(target.own) },
-            "-",
             { text: words("Xoá đường", "Remove the line"), run: () => removeLine(target.own) },
+            "-",
+            formatItem("đường tham chiếu", "reference lines", "lines"),
           ],
         ];
       }
@@ -902,15 +854,9 @@
         return [
           target.name,
           [
-            { text: words("Sửa giá trị…", "Edit the value…"), run: () => editLimit(target.limit) },
             {
-              text: words("Mở nhóm Giới hạn", "Open Limits"),
+              text: words("Sửa trong Thiết lập", "Edit in Setup"),
               run: () => SPCUI.showOption("limits"),
-            },
-            "-",
-            {
-              text: words("Xoá giới hạn ", "Remove ") + target.name,
-              run: () => setValue(input(target.limit), ""),
             },
           ],
         ];
@@ -937,54 +883,64 @@
       ];
     }
     if (target.kind === "legend") {
-      const place = byId("edLegend").value;
       return [
         words("Chú giải", "Legend"),
         [
-          { text: words("Phía dưới", "Below"), on: place === "bottom", run: legendPlace("bottom") },
-          { text: words("Bên phải", "On the right"), on: place === "right", run: legendPlace("right") },
-          "-",
-          { text: words("Đổi tên chuỗi", "Rename a series"), run: () => SPCUI.showOption("show") },
           { text: words("Ẩn chú giải", "Hide the legend"), run: legendPlace("off") },
+          "-",
+          formatItem("chú giải", "legend", "legend"),
         ],
       ];
     }
-    return [byId("stageTitle").textContent, backgroundItems()];
+    return [byId("stageTitle").textContent, backgroundItems(target.at)];
   }
-  function backgroundItems() {
-    const limits = input("lsl") || input("usl") || input("target");
+  function backgroundItems(at) {
+    const series = (chart().data || []).slice(0, 6);
+    const look = (vietnamese, english, name) => ({
+      text: words(vietnamese, english),
+      run: () => openFormat(name),
+    });
     return [
       ...(canSetAxes()
         ? [
             {
               text: words("Thêm", "Add"),
               items: [
-                { text: words("Đường tham chiếu…", "Reference line…"), run: () => editLine(null) },
-                { text: words("Ghi chú…", "Note…"), run: () => editNote(null) },
+                {
+                  text: words("Ghi chú…", "Note…"),
+                  off: !!at && !valueAt(at),
+                  run: () => editNote(null, null, at),
+                },
+                {
+                  text: words("Đường tham chiếu…", "Reference line…"),
+                  run: () => editLine(null, null, "href", at),
+                },
               ],
             },
           ]
         : []),
-      ...(limits ? [{ text: words("Giới hạn", "Limits"), run: () => SPCUI.showOption("limits") }] : []),
-      ...(input("rules") ? [{ text: words("Quy tắc", "Rules"), run: () => SPCUI.showOption("rules") }] : []),
       ...(isSheet()
         ? []
         : [
-            ...(hasAxes() ? [{ text: words("Trục", "Axes"), run: () => SPCUI.showOption("axes") }] : []),
-            { text: words("Hiển thị", "Display"), run: () => SPCUI.showOption("show") },
-            ...(legendShown()
-              ? []
-              : [{ text: words("Hiện chú giải", "Show the legend"), on: false, run: toggleLegend }]),
+            {
+              text: words("Định dạng", "Format"),
+              items: [
+                look("Toàn đồ thị", "Whole chart", "chart"),
+                look("Tiêu đề", "Title", "title"),
+                ...(hasAxes() ? [look("Trục X", "X axis", "x"), look("Trục Y", "Y axis", "y")] : []),
+                look("Chú giải", "Legend", "legend"),
+                ...series.map((trace, index) => {
+                  const name = plainText(trace.name) || String(index + 1);
+                  return look("Chuỗi " + name, "Series " + name, "series:" + index);
+                }),
+              ],
+            },
           ]),
       ...(SPCEditor.anyHidden()
         ? [{ text: words("Hiện lại mọi chuỗi", "Show all series"), run: SPCEditor.showAll }]
         : []),
       "-",
       { text: words("Sao chép ảnh", "Copy the image"), run: () => byId("copy").click() },
-      { text: words("Xuất ảnh PNG", "Export as PNG"), run: () => byId("png").click() },
-      { text: words("Thêm vào báo cáo", "Add to the report"), run: () => byId("repAdd").click() },
-      "-",
-      { text: words("Đặt lại trình bày", "Reset the appearance"), run: resetLook },
     ];
   }
   function resetLook() {
@@ -1007,7 +963,11 @@
       return;
     }
     returnTo = plot;
-    openMenu(...commandsFor(targetAt(clientX, clientY, source)), clientX, clientY);
+    openMenu(
+      ...commandsFor({ ...targetAt(clientX, clientY, source), at: [clientX, clientY] }),
+      clientX,
+      clientY,
+    );
   }
   plot.addEventListener(
     "pointerdown",
@@ -1057,18 +1017,17 @@
       const target = targetAt(event.clientX, event.clientY, event.target);
       returnTo = plot;
       spot = [event.clientX, event.clientY];
-      if (target.kind === "axis" && canSetAxes()) {
-        const category = (chart()._fullLayout[target.axis + "axis"] || {}).type === "category";
-        category ? editName(target.axis) : editRange(target.axis);
+      if (target.kind === "axis") {
+        openFormat(target.axis);
       } else if (target.kind === "point") {
         const row = SPCApp.rowOfPoint(target.trace, target.index);
-        row ? showRow(SPCApp.pointDetails(row)) : SPCUI.showOption("show");
+        row ? showRow(SPCApp.pointDetails(row)) : openFormat("series:" + target.trace);
       } else if (target.kind === "series") {
-        SPCUI.showOption("show");
+        openFormat("series:" + target.trace);
       } else if (target.kind === "line" && target.own) {
-        editLine(target.own);
+        openFormat("lines");
       } else if (target.kind === "line" && target.limit) {
-        editLimit(target.limit);
+        SPCUI.showOption("limits");
       }
     },
     true,
@@ -1113,6 +1072,9 @@
   plot.addEventListener("blur", () => (cursor = null));
   byId("chartMore").onclick = () => {
     const button = byId("chartMore");
+    if (SPCUI.closes(button)) {
+      return hidePopups();
+    }
     const bounds = button.getBoundingClientRect();
     returnTo = button;
     openMenu(byId("stageTitle").textContent, backgroundItems(), bounds.right - 240, bounds.bottom + 4);
@@ -1124,5 +1086,220 @@
       words("Đồ thị. Nhấn Shift + F10 để mở lệnh.", "Chart. Press Shift + F10 for commands."),
     ),
   );
-  window.SPCChartTools = { hasChart, ribbonGroups, commandsFor, openAt, LAUNCHER: svg("launcher") };
+  /* ---- Format tab: one picker, only the options of the picked part */
+  const part = byId("fmtPart");
+  function paintFormat(wanted) {
+    const keep = wanted || part.value || "chart";
+    const series = (chart().data || []).slice(0, 40);
+    const option = (value, text) => new Option(text, value);
+    const seriesGroup = element("optgroup", { label: words("Chuỗi dữ liệu", "Series") });
+    series.forEach((trace, index) =>
+      seriesGroup.append(option("series:" + index, plainText(trace.name) || `${index + 1}`)),
+    );
+    part.replaceChildren(
+      option("chart", words("Toàn đồ thị", "Whole chart")),
+      option("title", words("Tiêu đề", "Title")),
+      ...(hasAxes() ? [option("x", words("Trục X", "X axis")), option("y", words("Trục Y", "Y axis"))] : []),
+      option("legend", words("Chú giải", "Legend")),
+      ...(canSetAxes()
+        ? [
+            option("lines", words("Đường tham chiếu", "Reference lines")),
+            option("notes", words("Ghi chú", "Notes")),
+          ]
+        : []),
+      ...(series.length && !isSheet() ? [seriesGroup] : []),
+    );
+    part.value = [...part.options].some((item) => item.value === keep) ? keep : "chart";
+    const kind = part.value.split(":")[0];
+    document.querySelectorAll(".fmt").forEach((section) => (section.hidden = section.dataset.part !== kind));
+    byId("smoothRow").hidden = !(chart().data || []).some((trace) => trace.type === "surface");
+    byId("fmtPick").textContent = words("Phần cần định dạng", "Part to format");
+    byId("fmtPlace").textContent = words("Vị trí", "Position");
+    if (kind === "series") {
+      byId("edSeries").value = part.value.split(":")[1];
+      byId("edSeries").onchange();
+    }
+    paintValues();
+  }
+  /* each option shows what the chart uses now; an empty input still means "automatic" */
+  const layoutNow = () => chart()._fullLayout || {};
+  const seriesNow = () => (chart()._fullData || [])[Number(byId("edSeries").value)] || {};
+  const single = (value) => (Array.isArray(value) ? value[0] : value);
+  const hex = (color) => {
+    const parts = /^rgba?\((\d+), ?(\d+), ?(\d+)/.exec(color || "");
+    return parts
+      ? "#" +
+          parts
+            .slice(1)
+            .map((item) => Number(item).toString(16).padStart(2, "0"))
+            .join("")
+      : /^#[0-9a-f]{6}$/i.test(color)
+        ? color
+        : "";
+  };
+  const limitNow = (letter, end) => () => {
+    const axis = layoutNow()[letter + "axis"];
+    if (!axis || !axis.range || !/^(linear|log)$/.test(axis.type)) {
+      return "";
+    }
+    const values = axis.range.map((item) => axis.r2c(item)).sort((first, second) => first - second);
+    return tidy(values[end], { range: values, r2l: Number });
+  };
+  const titleNow = (letter) => () => plainText(((layoutNow()[letter + "axis"] || {}).title || {}).text);
+  const look = (key) => ({
+    automatic: () => SPCEditor.get(Number(byId("edSeries").value), key) === undefined,
+    clear: () => SPCEditor.set(Number(byId("edSeries").value), key, undefined),
+  });
+  const FORMAT = {
+    title: { now: () => plainText((layoutNow().title || {}).text) },
+    xLabel: { now: titleNow("x") },
+    yLabel: { now: titleNow("y") },
+    xmin: { now: limitNow("x", 0), redraw: true },
+    xmax: { now: limitNow("x", 1), redraw: true },
+    ymin: { now: limitNow("y", 0), redraw: true },
+    ymax: { now: limitNow("y", 1), redraw: true },
+    edFont: { now: () => (layoutNow().font || {}).size },
+    edColor: {
+      now: () => hex(single((seriesNow().line || {}).color || (seriesNow().marker || {}).color)),
+      ...look("color"),
+    },
+    edWidth: { now: () => (seriesNow().line || {}).width, ...look("width"), shown: "lines" },
+    edDash: { now: () => (seriesNow().line || {}).dash, ...look("dash"), shown: "lines" },
+    edSymbol: { now: () => single((seriesNow().marker || {}).symbol), ...look("symbol"), shown: "markers" },
+    edSize: { now: () => single((seriesNow().marker || {}).size), ...look("size"), shown: "markers" },
+    edName: { now: () => plainText(seriesNow().name), ...look("name") },
+    edLegend: {
+      now: () => {
+        const legend = layoutNow().legend || {};
+        return !legendShown() ? "off" : legend.orientation === "h" ? "bottom" : "right";
+      },
+    },
+  };
+  for (const [id, rule] of Object.entries(FORMAT)) {
+    const control = byId(id);
+    rule.automatic ??= () => !control.value.trim() || control.dataset.peek === control.value;
+    rule.clear ??= () => {
+      control.value = "";
+      delete control.dataset.peek;
+      rule.redraw ? SPCApp.draw() : setValue(control, "");
+    };
+    const tag = element("button", { type: "button", className: "autoTag" });
+    tag.onclick = (event) => {
+      event.preventDefault();
+      if (!rule.automatic()) {
+        rule.clear();
+        setTimeout(paintFormat, 80);
+      }
+    };
+    control.parentElement.append(tag);
+    rule.tag = tag;
+    if (control.tagName === "INPUT" && control.type !== "color") {
+      /* the current value can be edited from where it is; leaving it as it was keeps it automatic */
+      control.addEventListener("focus", () => {
+        if (!control.value && control.placeholder) {
+          control.value = control.dataset.peek = control.placeholder;
+          control.select();
+        }
+      });
+      control.addEventListener("input", () => delete control.dataset.peek);
+      control.addEventListener("blur", () => {
+        if (control.dataset.peek !== undefined) {
+          delete control.dataset.peek;
+          control.value = "";
+        }
+      });
+    }
+  }
+  function paintValues() {
+    const mode =
+      seriesNow().type === "scatter" || seriesNow().type === "scatter3d" ? seriesNow().mode || "" : "";
+    for (const [id, rule] of Object.entries(FORMAT)) {
+      const control = byId(id);
+      const current = String(rule.now() ?? "");
+      const automatic = rule.automatic();
+      control.parentElement.hidden = !!rule.shown && !mode.includes(rule.shown);
+      if (control.type === "color") {
+        if (current) {
+          control.value = current;
+        }
+      } else if (control.tagName === "SELECT") {
+        const match = [...control.options].find((option) => option.value && option.value === current);
+        control.options[0].textContent =
+          words("Tự động", "Automatic") + (match ? `: ${match.textContent}` : "");
+      } else {
+        control.placeholder = current;
+      }
+      rule.tag.textContent = automatic ? words("Tự động", "Automatic") : "↺ " + words("Tự động", "Automatic");
+      rule.tag.disabled = automatic;
+      rule.tag.title = automatic ? "" : words("Trở về tự động", "Back to automatic");
+    }
+    for (const letter of ["x", "y"]) {
+      const row = byId(letter + "min").closest(".row");
+      row.hidden = !/^(linear|log)$/.test((layoutNow()[letter + "axis"] || {}).type || "");
+    }
+  }
+  document.addEventListener("spc:plot", () => setTimeout(paintValues, 0));
+  part.onchange = () => paintFormat();
+  document.addEventListener("spc:stats", () => setTimeout(() => paintFormat(), 50));
+  SPCUI.onPaint.push(() => paintFormat());
+  const HINTS = {
+    part: ["FPC-A012", "FPC-A012"],
+    mc: ["Máy số 02", "Machine 02"],
+    gauge: ["Kính hiển vi 01", "Microscope 01"],
+    who: ["Tên người lập", "Name"],
+    project: ["Tên dự án", "Project name"],
+    course: ["Tên khoá học", "Course name"],
+    customer: ["Tên khách hàng", "Customer"],
+    sg: ["Tính từ dữ liệu", "From the data"],
+  };
+  const LIMITS = { lsl: "40", usl: "60" };
+  function paintHints() {
+    const sample = SPCApp.isSample();
+    for (const control of byId("pSet").querySelectorAll(
+      'input:not([type="checkbox"]):not([type="file"]), textarea',
+    )) {
+      const key = control.dataset.k || control.id;
+      if (!sample) {
+        if (control.dataset.hint) {
+          control.placeholder = "";
+          delete control.dataset.hint;
+        }
+      } else if (!control.placeholder) {
+        const limit = ["imr", "xbar"].includes(typeNow()) && LIMITS[key];
+        const hint = limit ? [limit, limit] : HINTS[key];
+        control.placeholder = hint
+          ? words("ví dụ: ", "e.g. ") + (SPCUI.now() === "en" ? hint[1] : hint[0])
+          : words("Không bắt buộc", "Optional");
+        control.dataset.hint = "1";
+      }
+    }
+  }
+  document.addEventListener("spc:stats", () => setTimeout(paintHints, 30));
+  window.SPCFormat = {
+    open(wanted) {
+      paintFormat(wanted);
+      SPCUI.showOption("format");
+    },
+    fullView() {
+      if (has3d()) {
+        const own = (chart().layout.scene || {}).camera0;
+        window.Plotly.relayout(chart(), {
+          "scene.camera": own || {
+            eye: { x: 1.25, y: 1.25, z: 1.25 },
+            center: { x: 0, y: 0, z: 0 },
+            up: { x: 0, y: 0, z: 1 },
+          },
+        });
+      }
+      SPCApp.draw();
+    },
+  };
+  window.SPCChartTools = {
+    hasChart,
+    canSetAxes,
+    ribbonGroups,
+    commandsFor,
+    openAt,
+    LAUNCHER: svg("launcher"),
+  };
 })();

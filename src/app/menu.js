@@ -798,9 +798,16 @@
   const inHome = new Set(TABS[0][3].flatMap((row) => row[2].map((row) => row[0])));
   const nameOf = (type) => byId("type").querySelector(`option[value="${type}"]`)?.textContent || type;
   function openChart(type) {
-    SPCApp.open(type);
-    setTimeout(SPCUI.toSetup, 30);
-    mark();
+    SPCSave.guard(
+      () => {
+        SPCApp.open(type);
+        setTimeout(SPCUI.toSetup, 30);
+        remember(type);
+        mark();
+      },
+      null,
+      type === byId("type").value,
+    );
   }
   const wrap = createElement("div", {
     className: "picker",
@@ -820,6 +827,13 @@
   list.setAttribute("role", "tablist");
   nav.setAttribute("role", "tabpanel");
   pop.popover = "auto";
+  const finder = createElement("div", { id: "finder" });
+  const findOpen = createElement("button", { type: "button", id: "findOpen", className: "iconBtn" });
+  findOpen.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>';
+  findOpen.setAttribute("aria-haspopup", "dialog");
+  findOpen.setAttribute("aria-expanded", "false");
+  finder.hidden = true;
   const find = createElement("input", {
     id: "chartFind",
     type: "search",
@@ -828,16 +842,21 @@
   const hits = createElement("div", {
     id: "chartHits",
   });
-  hits.popover = "manual";
   hits.setAttribute("role", "listbox");
   find.setAttribute("role", "combobox");
   find.setAttribute("aria-controls", "chartHits");
   find.setAttribute("aria-expanded", "false");
-  bar.append(list, find);
+  const findClose = createElement("button", { type: "button", id: "findClose", className: "iconBtn" });
+  findClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  bar.append(list, finder, findOpen);
+  finder.append(find, findClose);
+  hits.popover = "manual";
   byId("langBox").before(bar);
   wrap.append(nav);
   document.querySelector("main").before(wrap);
   document.body.append(pop, hits);
+  const fold = createElement("button", { type: "button", id: "ribbonFold" });
+  wrap.append(fold);
   let cur = "home";
   let last = "";
   function put(popup, anchor, right) {
@@ -865,7 +884,7 @@
           textContent: one(tab[1], tab[2]),
           title: bilingual(tab[1], tab[2]),
           className: tab === CHART_TAB ? "ctx" : "",
-          onclick: () => pick(tab[0]),
+          onclick: () => pressTab(tab[0]),
         });
         button.setAttribute("role", "tab");
         button.dataset.tab = tab[0];
@@ -888,6 +907,75 @@
     pick(lastItem.dataset.tab);
     lastItem.focus();
   });
+  /* folding: double click on a tab, Ctrl + F1 or the arrow. While folded a tab shows the ribbon until a command runs */
+  let folded = false;
+  try {
+    folded = localStorage.getItem("spc-ribbon") === "folded";
+  } catch (error) {}
+  const isPeeking = () => document.body.classList.contains("peek");
+  function peek(on) {
+    document.body.classList.toggle("peek", folded && on);
+    list
+      .querySelectorAll("button")
+      .forEach((button) =>
+        folded
+          ? button.setAttribute("aria-expanded", String(on && button.dataset.tab === cur))
+          : button.removeAttribute("aria-expanded"),
+      );
+  }
+  function setFold(value) {
+    folded = value;
+    document.body.classList.toggle("folded", folded);
+    try {
+      localStorage.setItem("spc-ribbon", folded ? "folded" : "open");
+    } catch (error) {}
+    peek(false);
+    labelFold();
+    pick(cur);
+    window.dispatchEvent(new Event("resize"));
+  }
+  function labelFold() {
+    const text = folded
+      ? bilingual("Keep the ribbon open (Ctrl + F1)", "Ghim ribbon (Ctrl + F1)")
+      : bilingual("Collapse the ribbon (Ctrl + F1)", "Thu gọn ribbon (Ctrl + F1)");
+    fold.title = text;
+    fold.setAttribute("aria-label", text);
+    fold.innerHTML = folded
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+  }
+  fold.onclick = () => setFold(!folded);
+  function pressTab(name) {
+    const again = folded && isPeeking() && cur === name;
+    pick(name);
+    peek(!again);
+    if (folded && !again) {
+      pick(name);
+    }
+  }
+  list.addEventListener("dblclick", (event) => event.target.closest("button") && setFold(!folded));
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key === "F1") {
+      event.preventDefault();
+      setFold(!folded);
+    } else if (event.key === "Escape" && isPeeking() && !document.querySelector("dialog[open]")) {
+      peek(false);
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      finder.hidden ? openFinder() : closeFinder();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (isPeeking() && !event.target.closest(".picker, #ribbonTabs, #ribbonPop, #chartEdit, .ctxMenu")) {
+      peek(false);
+    }
+  });
+  nav.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button && !button.hasAttribute("aria-haspopup")) {
+      peek(false);
+    }
+  });
   const iconOf = {};
   TABS.forEach((tab) => tab[3].forEach((row) => row[2].forEach((item) => (iconOf[item[0]] ??= item[3]))));
   const iconSvg = (type, fallback) =>
@@ -907,6 +995,7 @@
     }
     return button;
   }
+  let dense = false;
   function ribbonGroup(row, count) {
     const [english, vietnamese, items] = row;
     const current = byId("type").value;
@@ -921,20 +1010,38 @@
     launcher.setAttribute("aria-label", title);
     launcher.setAttribute("aria-haspopup", "dialog");
     launcher.dataset.more = pageIds(row).join(" ");
-    launcher.onclick = () => openGallery(row, launcher);
+    launcher.onclick = () => {
+      if (SPCUI.closes(launcher)) {
+        return pop.matches(":popover-open") && pop.hidePopover();
+      }
+      openGallery(row, launcher);
+      launcher.setAttribute("aria-expanded", "true");
+    };
+    launcher.setAttribute("aria-expanded", "false");
+    const buttons = visible.map(ribbonButton);
+    const largeCount = dense ? 0 : buttons.length < 3 ? buttons.length : buttons.length % 2 ? 1 : 2;
+    return groupBox(
+      one(english, vietnamese),
+      buttons.slice(0, largeCount),
+      buttons.slice(largeCount),
+      launcher,
+    );
+  }
+  /* large commands first, the others small in two rows */
+  function groupBox(name, large, small, launcher) {
+    const columns = [];
+    for (let index = 0; index < small.length; index += 2) {
+      columns.push(createElement("div", { className: "stackCol" }, ...small.slice(index, index + 2)));
+    }
     return createElement(
       "div",
       { className: "rg" },
-      createElement("div", { className: "rr" }, ...visible.map(ribbonButton)),
+      createElement("div", { className: "rr" }, ...large, ...columns),
       createElement(
         "div",
         { className: "foot" },
-        createElement("span", {
-          className: "rc",
-          textContent: one(english, vietnamese),
-          title: bilingual(english, vietnamese),
-        }),
-        launcher,
+        createElement("span", { className: "rc", textContent: name, title: name }),
+        ...(launcher ? [launcher] : []),
       ),
     );
   }
@@ -955,6 +1062,7 @@
             className: "galItem",
             onclick: () => {
               pop.hidePopover();
+              peek(false);
               tool ? SPCUI.tool(id.slice(1)) : openChart(id);
             },
           });
@@ -983,13 +1091,41 @@
     put(pop, anchor.closest(".rg"));
     pop.querySelector("button").focus();
   }
+  pop.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "closed") {
+      nav
+        .querySelectorAll('.launch[aria-expanded="true"]')
+        .forEach((button) => button.setAttribute("aria-expanded", "false"));
+    }
+  });
+  /* large buttons come in three widths, so their centres stand on a grid */
+  function sizeButtons() {
+    const buttons = [...nav.querySelectorAll(".rr > button")];
+    buttons.forEach((button) => button.classList.remove("wide", "widest"));
+    const widths = buttons.map((button) => button.querySelector("span").getBoundingClientRect().width);
+    buttons.forEach((button, index) => {
+      if (widths[index] > 48) {
+        button.classList.add(widths[index] > 74 ? "widest" : "wide");
+      }
+    });
+  }
   /* a narrow window shows fewer buttons in the fullest groups; the launcher still holds all of them */
   function fitRibbon(rows) {
     const counts = rows.map((row) => row[2].length);
-    const paintGroups = () =>
-      nav.replaceChildren(...rows.map((row, index) => ribbonGroup(row, counts[index])));
+    const paintGroups = () => (
+      nav.replaceChildren(...rows.map((row, index) => ribbonGroup(row, counts[index]))),
+      sizeButtons()
+    );
     nav.classList.remove("tight");
+    dense = false;
+    nav.classList.remove("dense");
     paintGroups();
+    /* a full tab first turns every command into a small one, then hides the last ones */
+    if (nav.scrollWidth > nav.clientWidth + 1 && !matchMedia("(max-width: 1000px)").matches) {
+      dense = true;
+      nav.classList.add("dense");
+      paintGroups();
+    }
     for (let step = 0; step < 60 && nav.scrollWidth > nav.clientWidth + 1; step++) {
       const largest = Math.max(...counts);
       if (largest <= 1 || matchMedia("(max-width: 1000px)").matches) {
@@ -1005,8 +1141,10 @@
     cur = match[0];
     nav.setAttribute("aria-label", bilingual(match[1], match[2]));
     if (match === CHART_TAB) {
+      nav.classList.remove("dense");
       nav.classList.remove("tight");
       nav.replaceChildren(...SPCChartTools.ribbonGroups());
+      sizeButtons();
     } else {
       fitRibbon(match[3]);
     }
@@ -1035,6 +1173,7 @@
     const key = active && (active.dataset.mirror ? "mirror" : active.dataset.command ? "command" : "section");
     const value = key && active.dataset[key];
     nav.replaceChildren(...SPCChartTools.ribbonGroups());
+    sizeButtons();
     if (value) {
       nav.querySelector(`[data-${key}="${value}"]`)?.focus();
     }
@@ -1045,6 +1184,7 @@
     refreshTimer = setTimeout(refreshChartTab, 60);
   };
   document.addEventListener("spc:stats", refreshLater);
+  document.addEventListener("spc:view", refreshChartTab);
   byId("type").addEventListener("change", refreshLater);
   pop.addEventListener("keydown", (event) => {
     const buttons = [...pop.querySelectorAll("button")];
@@ -1114,92 +1254,241 @@
       ].join(" "),
     );
   };
-  function search() {
-    const validParts = plain(find.value).split(/\s+/).filter(Boolean);
-    if (!validParts.length) {
-      return close();
+  const HELP_ITEMS = () => [
+    ...window.SPCHelp.PAGES,
+    ...window.SPCHelp.METHODS.map((item) => [item.id, item.title]),
+  ];
+  const click = (id) => () => byId(id).click();
+  const format = (part) => () => window.SPCFormat.open(part);
+  const ribbonCommand = (name) => () => {
+    pick("chart");
+    peek(true);
+    setTimeout(() => nav.querySelector(`[data-command="${name}"]`)?.click(), 0);
+  };
+  const COMMANDS = [
+    ["Mở file", "Open a file", "Dữ liệu", "Data", click("file"), "excel csv"],
+    ["Tải ví dụ", "Load the example", "Dữ liệu", "Data", click("sample"), "mau sample"],
+    [
+      "LSL, USL, Target",
+      "LSL, USL, Target",
+      "Thiết lập",
+      "Setup",
+      () => SPCUI.showOption("limits"),
+      "gioi han limit",
+      1,
+    ],
+    ["Quy tắc bất thường", "Rules", "Thiết lập", "Setup", () => SPCUI.showOption("rules"), "nelson", 1],
+    ["Chú giải", "Legend", "Đồ thị", "Chart", ribbonCommand("legend"), "", 1],
+    ["Lưới", "Grid", "Đồ thị", "Chart", ribbonCommand("grid"), "", 1],
+    ["Nhãn số", "Values", "Đồ thị", "Chart", ribbonCommand("labels"), "label", 1],
+    ["Thêm đường tham chiếu", "Add a reference line", "Đồ thị", "Chart", ribbonCommand("line"), "target", 1],
+    ["Thêm ghi chú", "Add a note", "Đồ thị", "Chart", ribbonCommand("note"), "annotation", 1],
+    ["Định dạng đồ thị", "Format the chart", "Định dạng", "Format", format("chart"), "co chu font mau", 1],
+    ["Tiêu đề", "Title", "Định dạng", "Format", format("title"), "", 1],
+    [
+      "Trục X: tên, min, max",
+      "X axis: name, min, max",
+      "Định dạng",
+      "Format",
+      format("x"),
+      "khoang range",
+      1,
+    ],
+    [
+      "Trục Y: tên, min, max",
+      "Y axis: name, min, max",
+      "Định dạng",
+      "Format",
+      format("y"),
+      "khoang range",
+      1,
+    ],
+    [
+      "Màu, kiểu đường của chuỗi",
+      "Series colour and style",
+      "Định dạng",
+      "Format",
+      format("series:0"),
+      "line marker",
+      1,
+    ],
+    ["Xuất ảnh PNG", "Export as PNG", "Xuất", "Export", click("png"), "anh image", 1],
+    ["Xuất Excel", "Export to Excel", "Xuất", "Export", click("xlsOut"), "xlsx", 1],
+    ["Xuất Word", "Export to Word", "Xuất", "Export", click("docOut"), "docx", 1],
+    ["Xuất PowerPoint", "Export to PowerPoint", "Xuất", "Export", click("pptOut"), "pptx slide", 1],
+    ["Thêm vào báo cáo", "Add to the report", "Báo cáo", "Report", click("repAdd"), "", 1],
+    ["Trình chiếu", "Present", "Đồ thị", "Chart", click("present"), "toan man hinh fullscreen", 1],
+    [
+      "Thu gọn hoặc mở ribbon",
+      "Collapse or open the ribbon",
+      "Ctrl + F1",
+      "Ctrl + F1",
+      () => setFold(!folded),
+      "",
+    ],
+    ["Chọn theo công việc", "Choose by task", "Gợi ý", "Suggestions", () => SPCUI.tool("tasks"), ""],
+  ];
+  const RECENT = "spc-recent";
+  const recent = () => {
+    try {
+      return JSON.parse(localStorage.getItem(RECENT) || "[]").filter((id) => place[id]);
+    } catch (error) {
+      return [];
     }
+  };
+  function remember(type) {
+    try {
+      localStorage.setItem(
+        RECENT,
+        JSON.stringify([type, ...recent().filter((id) => id !== type)].slice(0, 6)),
+      );
+    } catch (error) {}
+  }
+  function search() {
+    const parts = plain(find.value).split(/\s+/).filter(Boolean);
+    const has = (text) => parts.every((item) => text.includes(item));
     const score = (type) => {
-      const plainResult = plain(nameOf(type));
+      const name = plain(nameOf(type));
       return (
-        (type === validParts[0]
+        (type === parts[0]
           ? 0
-          : plainResult.startsWith(validParts[0])
+          : name.startsWith(parts.join(" "))
             ? 1
-            : validParts.every((validPart) => plainResult.includes(validPart))
+            : name.includes(parts.join(" "))
               ? 2
-              : 3) *
+              : has(name)
+                ? 3
+                : 4) *
           100 +
-        plainResult.length / 10
+        name.length / 10
       );
     };
-    const sortedKeys = Object.keys(place)
-      .filter((key) => {
-        const keysResult = keys(key);
-        return validParts.every((validPart) => keysResult.includes(validPart));
-      })
-      .sort((first, second) => score(first) - score(second));
+    const charts = (
+      parts.length
+        ? Object.keys(place)
+            .filter((key) => has(keys(key)))
+            .sort((first, second) => score(first) - score(second))
+        : recent()
+    ).slice(0, 8);
+    const ready = SPCChartTools.hasChart();
+    const commands = COMMANDS.filter(
+      (item) =>
+        (ready || !item[6]) &&
+        (parts.length ? has(plain(item.slice(0, 4).concat(item[5]).join(" "))) : false),
+    ).slice(0, 6);
+    const pages = parts.length
+      ? HELP_ITEMS()
+          .filter((item) => has(plain(item[1].join(" "))))
+          .slice(0, 5)
+      : [];
     sel = 0;
+    let number = 0;
+    const line = (text, note, run, data) => {
+      const button = createElement(
+        "button",
+        {
+          type: "button",
+          tabIndex: -1,
+          id: "hit-" + number++,
+          onclick: () => {
+            closeFinder();
+            run();
+          },
+        },
+        createElement("span", { textContent: text }),
+        createElement("small", { textContent: note }),
+      );
+      button.setAttribute("role", "option");
+      if (data) {
+        button.dataset.id = data;
+      }
+      return button;
+    };
+    const block = (title, rows) =>
+      rows.length ? [createElement("p", { className: "hitHead", textContent: title }), ...rows] : [];
     hits.replaceChildren(
-      ...(sortedKeys.length
-        ? sortedKeys.slice(0, 40).map((item) => {
-            const button = createElement(
-              "button",
-              {
-                type: "button",
-                tabIndex: -1,
-                onclick: () => {
-                  find.value = "";
-                  close();
-                  openChart(item);
-                },
-              },
-              createElement("span", {
-                textContent: nameOf(item),
-              }),
-              createElement("small", {
-                textContent: bilingual(place[item][0][1], place[item][0][2]),
-              }),
-            );
-            button.dataset.id = item;
-            button.setAttribute("role", "option");
-            button.id = "hit-" + item;
-            return button;
-          })
+      ...block(
+        parts.length ? bilingual("Charts", "Đồ thị") : bilingual("Recent", "Mở gần đây"),
+        charts.map((type) =>
+          line(nameOf(type), bilingual(place[type][0][1], place[type][0][2]), () => openChart(type), type),
+        ),
+      ),
+      ...block(
+        bilingual("Commands", "Lệnh"),
+        commands.map((item) => line(bilingual(item[1], item[0]), bilingual(item[3], item[2]), item[4])),
+      ),
+      ...block(
+        bilingual("Help", "Trợ giúp"),
+        pages.map((item) => line(bilingual(item[1][1], item[1][0]), "", () => SPCUI.help(item[0]))),
+      ),
+      ...(number || !parts.length
+        ? []
         : [
             createElement("p", {
               className: "info",
-              textContent: bilingual("No matching chart.", "Không tìm thấy đồ thị phù hợp."),
+              textContent: bilingual("Nothing found.", "Không tìm thấy kết quả phù hợp."),
             }),
           ]),
     );
-    if (!hits.matches(":popover-open")) {
-      put(hits, find, true);
-    }
-    find.setAttribute("aria-expanded", "true");
+    placeHits();
     highlightHit();
+  }
+  /* the button grows sideways into an input, in the free part of the tab row */
+  function openFinder() {
+    const used = [...list.children].reduce((total, tab) => total + tab.offsetWidth, 16);
+    const free = list.clientWidth + findOpen.offsetWidth - used;
+    finder.classList.toggle("over", free < 240);
+    finder.style.width = Math.max(240, Math.min(420, free < 240 ? 360 : free)) + "px";
+    find.value = "";
+    finder.hidden = false;
+    findOpen.hidden = true;
+    findOpen.setAttribute("aria-expanded", "true");
+    search();
+    find.focus();
+  }
+  function closeFinder(focus) {
+    if (finder.hidden) {
+      return;
+    }
+    finder.hidden = true;
+    findOpen.hidden = false;
+    findOpen.setAttribute("aria-expanded", "false");
+    hits.hidePopover();
+    if (focus) {
+      findOpen.focus();
+    }
+  }
+  function placeHits() {
+    const show = hits.childElementCount > 0;
+    find.setAttribute("aria-expanded", String(show));
+    if (!show) {
+      return hits.matches(":popover-open") && hits.hidePopover();
+    }
+    if (!hits.matches(":popover-open")) {
+      hits.showPopover();
+    }
+    const bounds = finder.getBoundingClientRect();
+    hits.style.top = bounds.bottom + 4 + "px";
+    hits.style.right = innerWidth - bounds.right + "px";
+    hits.style.minWidth = bounds.width + "px";
   }
   const highlightHit = () => {
     [...hits.querySelectorAll("button")].forEach((item, index) => {
       item.setAttribute("aria-selected", String(index === sel));
       if (index === sel) {
-        item.scrollIntoView({
-          block: "nearest",
-        });
+        item.scrollIntoView({ block: "nearest" });
         find.setAttribute("aria-activedescendant", item.id);
       }
     });
   };
-  function close() {
-    if (hits.matches(":popover-open")) {
-      hits.hidePopover();
+  findOpen.onclick = openFinder;
+  findClose.onclick = () => closeFinder(true);
+  document.addEventListener("pointerdown", (event) => {
+    if (!finder.hidden && !finder.contains(event.target) && !hits.contains(event.target)) {
+      closeFinder();
     }
-    find.setAttribute("aria-expanded", "false");
-    find.removeAttribute("aria-activedescendant");
-  }
+  });
   find.oninput = search;
-  find.onfocus = () => find.value && search();
-  find.onblur = () => setTimeout(() => hits.contains(document.activeElement) || close(), 120);
   hits.addEventListener("pointerdown", (event) => event.preventDefault());
   find.onkeydown = (event) => {
     const buttons = hits.querySelectorAll("button");
@@ -1213,8 +1502,8 @@
       event.preventDefault();
       buttons[sel]?.click();
     } else if (event.key === "Escape") {
-      find.value = "";
-      close();
+      event.stopPropagation();
+      closeFinder(true);
     }
   };
   let fittedWidth = innerWidth;
@@ -1223,25 +1512,33 @@
       fittedWidth = innerWidth;
       pick(cur);
     }
-    close();
     if (pop.matches(":popover-open")) {
       pop.hidePopover();
     }
   });
+  byId("brand").onclick = () => pressTab("home");
+  window.addEventListener("resize", () => closeFinder());
   window.SPCMenu = {
     TABS,
     place,
     go: openChart,
     nameOf,
     pick,
+    groupBox,
   };
+  document.body.classList.toggle("folded", folded);
   SPCUI.onPaint.push(() => {
     const bilingualResult = bilingual(
       `Search ${Object.keys(place).length} charts and tests`,
       `Tìm trong ${Object.keys(place).length} đồ thị, kiểm định`,
     );
-    find.placeholder = one("Search charts", "Tìm đồ thị");
-    find.title = bilingualResult;
+    find.placeholder = one("Search charts, commands, help", "Tìm đồ thị, lệnh, bài trợ giúp");
+    findOpen.title = bilingual("Search (Ctrl + K)", "Tìm kiếm (Ctrl + K)");
+    findOpen.setAttribute("aria-label", findOpen.title);
+    findClose.title = bilingual("Close the search", "Đóng tìm kiếm");
+    findClose.setAttribute("aria-label", findClose.title);
+    byId("brand").title = bilingual("Home", "Trang chủ");
+    labelFold();
     find.setAttribute("aria-label", bilingualResult);
     tabs();
     pick(cur);

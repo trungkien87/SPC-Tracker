@@ -1,0 +1,377 @@
+/* Saving the changes of a chart. What was set (setup, format, lines, notes, edits made on the chart) belongs
+   to one chart with one table of data, and is kept in the browser. Leaving a changed chart asks first. */
+(function () {
+  "use strict";
+
+  const byId = (id) => document.getElementById(id);
+  const SPCApp = window.SPCApp;
+  const SPCUI = window.SPCUI;
+  const SPCEditor = window.SPCEditor;
+  const say = (vietnamese, english) => SPCUI.say([vietnamese, english]);
+  const STORE = "spc-saved";
+  const MAX_CHARTS = 200;
+
+  /* ---- what was saved: in the browser, and in memory where the browser keeps nothing */
+  function readStore() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORE) || "{}");
+      return { charts: stored.charts || {}, tables: stored.tables || {} };
+    } catch (error) {
+      return { charts: {}, tables: {} };
+    }
+  }
+  const store = readStore();
+  function writeStore() {
+    const keys = Object.keys(store.charts);
+    keys
+      .sort((first, second) => store.charts[first].at - store.charts[second].at)
+      .slice(0, Math.max(0, keys.length - MAX_CHARTS))
+      .forEach((key) => delete store.charts[key]);
+    try {
+      localStorage.setItem(STORE, JSON.stringify(store));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /* ---- which chart and which data: the same table opened again finds its saved changes */
+  const prints = new WeakMap();
+  function fingerprint(table) {
+    if (!table) {
+      return "-";
+    }
+    if (!prints.has(table)) {
+      const text = JSON.stringify(table);
+      let [first, second] = [0xdeadbeef, 0x41c6ce57];
+      for (let index = 0; index < text.length; index++) {
+        const code = text.charCodeAt(index);
+        first = Math.imul(first ^ code, 2654435761);
+        second = Math.imul(second ^ code, 1597334677);
+      }
+      prints.set(table, (first >>> 0).toString(36) + (second >>> 0).toString(36) + text.length.toString(36));
+    }
+    return prints.get(table);
+  }
+  const dataKey = () => fingerprint(SPCApp.sourceTable());
+  const chartKey = () => byId("type").value + "|" + dataKey();
+
+  /* ---- the state of the chart */
+  const NOT_SAVED = new Set([
+    ...["type", "findType", "moreStats", "moreMath", "fmtPart", "edSeries", "edColor", "edWidth", "edDash"],
+    ...["edSymbol", "edSize", "edName"],
+  ]);
+  const controlKey = (control) => (control.dataset.k ? "k:" + control.dataset.k : control.id);
+  const controls = () =>
+    [...document.querySelectorAll("#pSet :is(input, select, textarea), #pLook :is(input, select, textarea)")]
+      .map((control) => [controlKey(control), control])
+      .filter(([key]) => key && !NOT_SAVED.has(key));
+  function valueOf(control) {
+    if (control.type === "checkbox") {
+      return control.checked;
+    }
+    if (control.multiple) {
+      return [...control.selectedOptions].map((option) => option.value);
+    }
+    /* the current value shown in a focused empty input is not a change */
+    return control.dataset.peek === control.value ? "" : control.value;
+  }
+  function setControl(control, value) {
+    if (control.type === "checkbox") {
+      if (control.checked !== value) {
+        control.checked = value;
+        if (/^rule\d/.test(control.id)) {
+          control.onchange();
+        }
+      }
+    } else if (control.multiple) {
+      for (const option of control.options) {
+        option.selected = value.includes(option.value);
+      }
+    } else if (
+      control.tagName !== "SELECT" ||
+      [...control.options].some((option) => option.value === value)
+    ) {
+      delete control.dataset.peek;
+      control.value = value;
+    }
+  }
+  /* sorted, because the setup tab puts its inputs into another order after drawing */
+  const readState = () => ({
+    inputs: Object.fromEntries(
+      controls()
+        .map(([key, control]) => [key, valueOf(control)])
+        .sort(([first], [second]) => (first < second ? -1 : 1)),
+    ),
+    edits: SPCEditor.state(),
+    table: SPCApp.sampleTable(),
+  });
+  function applyState(state) {
+    const wasBusy = busy;
+    busy = true;
+    try {
+      if (SPCApp.isSample() && state.table !== SPCApp.sampleTable()) {
+        SPCApp.setSampleTable(state.table);
+      }
+      for (const [key, control] of controls()) {
+        if (state.inputs[key] !== undefined) {
+          setControl(control, state.inputs[key]);
+        }
+      }
+      SPCEditor.load(state.edits);
+      SPCApp.draw();
+    } finally {
+      busy = wasBusy;
+    }
+  }
+
+  /* ---- changed or not */
+  let busy = false;
+  let reloaded = false;
+  let corrected = false;
+  let current = "";
+  let clean = null;
+  const starts = new Map();
+  const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
+  const isTracked = () => byId("chart").data?.length > 0 || SPCApp.hasData();
+  const isDirty = () => !!clean && isTracked() && !same(clean, readState());
+  function enterChart() {
+    const key = chartKey();
+    const previousStart = starts.get(current);
+    reloaded = false;
+    current = key;
+    if (corrected) {
+      /* a corrected table is new data: what was set stays on the chart, but is not saved for it yet */
+      corrected = false;
+      clean = previousStart || readState();
+      starts.set(key, clean);
+      return;
+    }
+    if (!starts.has(key)) {
+      starts.set(key, readState());
+    }
+    const saved = store.charts[key];
+    const table = SPCApp.isSample() ? store.tables[dataKey()] : undefined;
+    if (saved || table) {
+      const state = readState();
+      applyState({
+        inputs: saved ? saved.inputs : state.inputs,
+        edits: saved ? saved.edits : state.edits,
+        table: table ?? null,
+      });
+    }
+    clean = readState();
+  }
+  function settle() {
+    if (busy || SPCApp.isLoading()) {
+      return;
+    }
+    if (reloaded || corrected || chartKey() !== current) {
+      enterChart();
+    }
+    paintButton();
+  }
+  document.addEventListener("spc:loaded", () => (reloaded = true));
+  document.addEventListener("spc:edited", () => (corrected = true));
+  document.addEventListener("spc:drawn", settle);
+
+  /* ---- a zoomed view can be saved as the limits of the axes, but leaving it does not ask */
+  let zoomed = new Set();
+  document.addEventListener("spc:drawn", () => (zoomed = new Set()));
+  document.addEventListener("spc:plot", (event) => {
+    for (const key of Object.keys(event.detail || {})) {
+      const match = /^([xy])axis\.(range|autorange)/.exec(key);
+      if (match && window.SPCChartTools.canSetAxes()) {
+        zoomed[match[2] === "range" ? "add" : "delete"](match[1]);
+      }
+    }
+    setTimeout(paintButton, 0);
+  });
+  function keepZoom() {
+    for (const letter of zoomed) {
+      for (const end of ["min", "max"]) {
+        const control = byId(letter + end);
+        control.value = control.placeholder || control.value;
+      }
+    }
+    if (zoomed.size) {
+      SPCApp.draw();
+    }
+  }
+
+  /* ---- the button */
+  let isTyping = false;
+  for (const name of ["input", "change"]) {
+    byId("pLook").addEventListener(name, (event) => {
+      isTyping = name === "input" && /^ed/.test(event.target.id);
+      setTimeout(paintButton, 0);
+    });
+  }
+  function paintButton() {
+    const ready = isDirty() || zoomed.size > 0 || isTyping;
+    const button = byId("saveChart");
+    button.setAttribute("aria-disabled", String(!ready));
+    button.title = ready
+      ? say("Lưu thay đổi của đồ thị này (Ctrl+S)", "Save the changes of this chart (Ctrl+S)")
+      : store.charts[current]
+        ? say("Đã lưu", "Saved")
+        : say("Chưa có thay đổi", "No changes");
+  }
+  /* an input keeps its last text until it loses the focus */
+  function commitInput() {
+    const active = document.activeElement;
+    if (active && active.closest("#pSet, #pLook") && /^(INPUT|TEXTAREA)$/.test(active.tagName)) {
+      active.blur();
+    }
+  }
+  function save() {
+    commitInput();
+    keepZoom();
+    if (!isDirty()) {
+      return SPCUI.toast(say("Không có thay đổi cần lưu", "No changes to save"));
+    }
+    clean = readState();
+    store.charts[current] = { at: Date.now(), inputs: clean.inputs, edits: clean.edits };
+    if (SPCApp.isSample()) {
+      if (clean.table === null) {
+        delete store.tables[dataKey()];
+      } else {
+        store.tables[dataKey()] = clean.table;
+      }
+    }
+    SPCUI.toast(
+      writeStore()
+        ? say("Đã lưu thay đổi", "Changes saved")
+        : say(
+            "Trình duyệt không cho lưu lâu dài. Thay đổi chỉ giữ đến khi đóng trang.",
+            "The browser does not allow storage. Changes are kept until the page is closed.",
+          ),
+    );
+    paintButton();
+  }
+  byId("saveChart").onclick = save;
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      if (!document.querySelector("dialog[open]")) {
+        save();
+      }
+    }
+  });
+  window.addEventListener("beforeunload", (event) => {
+    commitInput();
+    if (isDirty()) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
+  /* ---- the question */
+  const PARTS = [
+    [/^(title)$/, "tiêu đề", "title"],
+    [/^[xy]Label$/, "tên trục", "axis names"],
+    [/^[xy](min|max)$/, "giới hạn trục", "axis limits"],
+    [/^[hv]ref$/, "đường tham chiếu", "reference lines"],
+    [/^annot$/, "ghi chú", "notes"],
+    [/^(color|movmean|log[xy]|line\w+|layoutMode|ed\w+)$/, "định dạng chung", "general format"],
+    [/./, "thiết lập", "setup"],
+  ];
+  function changedParts() {
+    const now = readState();
+    const names = new Set();
+    for (const key of Object.keys({ ...clean.inputs, ...now.inputs })) {
+      if (!same(clean.inputs[key], now.inputs[key])) {
+        const [, vietnamese, english] = PARTS.find(([pattern]) => pattern.test(key));
+        names.add(SPCUI.now() === "en" ? english : vietnamese);
+      }
+    }
+    const english = SPCUI.now() === "en";
+    if (!same(clean.edits.series, now.edits.series)) {
+      names.add(english ? "series" : "chuỗi dữ liệu");
+    }
+    if (!same(clean.edits.layout, now.edits.layout)) {
+      names.add(english ? "position of texts" : "vị trí chữ");
+    }
+    if (clean.table !== now.table) {
+      names.add(english ? "sample table" : "bảng dữ liệu mẫu");
+    }
+    return [...names].join(", ");
+  }
+  const dialog = byId("saveDlg");
+  let waiting = null;
+  let onCancel = null;
+  function runActions(actions) {
+    busy = true;
+    try {
+      actions.forEach((action) => action());
+    } finally {
+      busy = false;
+    }
+    settle();
+  }
+  function guard(action, cancel, harmless) {
+    if (busy) {
+      return action();
+    }
+    /* one click can ask for a chart and then its example: one question for both */
+    if (waiting) {
+      waiting.push(action);
+      return;
+    }
+    if (harmless) {
+      return action();
+    }
+    commitInput();
+    if (!isDirty()) {
+      return runActions([action]);
+    }
+    waiting = [action];
+    onCancel = cancel;
+    const name = byId("stageTitle").textContent;
+    byId("saveText").textContent =
+      SPCUI.now() === "en"
+        ? `"${name}" has unsaved changes: ${changedParts()}.`
+        : `"${name}" có thay đổi chưa lưu: ${changedParts()}.`;
+    dialog.returnValue = "";
+    dialog.showModal();
+    byId("saveYes").focus();
+  }
+  byId("saveYes").onclick = () => dialog.close("save");
+  byId("saveDrop").onclick = () => dialog.close("drop");
+  byId("saveCancel").onclick = () => dialog.close("");
+  dialog.addEventListener("close", () => {
+    const actions = waiting;
+    waiting = null;
+    if (!dialog.returnValue) {
+      onCancel?.();
+      return;
+    }
+    if (dialog.returnValue === "save") {
+      save();
+    } else {
+      applyState(clean);
+    }
+    runActions(actions);
+  });
+  /* what a function of the app fills in moves the start of the chart: it is no change of the user */
+  function preset(action) {
+    if (waiting) {
+      waiting.push(action);
+      return;
+    }
+    if (!clean) {
+      return action();
+    }
+    const before = readState();
+    action();
+    const after = readState();
+    const filled = Object.keys(after.inputs).filter((key) => !same(before.inputs[key], after.inputs[key]));
+    clean = {
+      ...clean,
+      inputs: { ...clean.inputs, ...Object.fromEntries(filled.map((key) => [key, after.inputs[key]])) },
+    };
+    paintButton();
+  }
+  SPCUI.onPaint.push(paintButton);
+  window.SPCSave = { guard, preset, isDirty, changedParts, save };
+})();
