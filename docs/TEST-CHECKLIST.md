@@ -147,8 +147,11 @@ pip install scipy statsmodels && python scripts/reference.py
 | V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                    | Đúng trạng thái; kết quả tính không đổi                                                                 |
 | V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                | Chuỗi vẫn ẩn                                                                                            |
 | **R**  | **Đối chiếu phần mềm độc lập**                                                    |                                                                                                         |
-| R1     | 355 giá trị của các hàm phân bố so với SciPy                                      | Trùng 10 chữ số (ước lượng Weibull: lệch < 10⁻⁵)                                                        |
+| R1     | 391 giá trị của các hàm phân bố so với SciPy                                      | Trùng 10 chữ số (ước lượng Weibull: lệch < 10⁻⁵)                                                        |
 | R2     | 13 màn phân tích so với SciPy, statsmodels, dữ liệu Longley của NIST              | Trùng tới chữ số hiển thị cuối                                                                          |
+| R3     | I-MR với số đo quanh 125000, dao động 0,44                                        | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel                                         |
+| **Y**  | **Trợ năng**                                                                      |                                                                                                         |
+| Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English       | Không có lỗi                                                                                            |
 | **Q**  | **Tìm kiếm**                                                                      |                                                                                                         |
 | Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                     | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
 | Q2     | Tìm đồ thị                                                                        | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
@@ -209,6 +212,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.3.1     | 2027-01-01 | Claude     | 115/115            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.0     | 2027-01-01 | Claude     | 126/126            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.1     | 2027-01-01 | Claude     | 127/127            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.4.2     | 2027-01-01 | Claude     | 129/129            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

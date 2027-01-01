@@ -307,6 +307,7 @@
     const select = createElement("select", "", {
       id: "job",
     });
+    select.setAttribute("aria-label", window.SPCApp.flat(pairText("Your job", "Vai trò của bạn")));
     select.append(
       new Option(window.SPCApp.flat(pairText("Choose your job…", "Chọn vai trò…")), ""),
       ...Object.entries(ROLES).map(

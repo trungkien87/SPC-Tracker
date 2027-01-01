@@ -88,6 +88,10 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 - Định dạng của tiêu đề, trục, chú giải, đường giới hạn nằm trong `SPCEditor` với khoá `@phần.tên`, ví dụ `@y.step`. Ô nhập ở tab Định dạng được tạo từ `SPCLook.GROUPS`: thêm một dòng ở đó là có ô mới.
 - Chuỗi `all` là định dạng chung; chuỗi riêng được ưu tiên.
 
+## Hiển thị số
+
+Mọi số trong kết quả đi qua `context.fmt` (trong `main.js`; file khác dùng `SPCApp.number`). Mặc định 5 chữ số có nghĩa; giá trị cùng mức với một cột dữ liệu ít dao động thì có thêm chữ số theo độ lệch chuẩn của cột. Không dùng `toPrecision` riêng cho số đo.
+
 ## Icon đồ thị
 
 `app/chart-icons.js` chứa icon theo mã đồ thị, trên lưới 36 × 28 như ghi ở đầu file. Thêm đồ thị thì thêm một hình ở đó; test C13 báo lỗi nếu thiếu hoặc quá giống hình đã có.

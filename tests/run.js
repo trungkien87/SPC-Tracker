@@ -43,6 +43,7 @@ const pageErrors = [],
     const browserContext = await browsers[opened++ % browsers.length].newContext({
       viewport: { width, height },
       hasTouch: !!settings.touch,
+      bypassCSP: !!settings.bypassCSP,
       acceptDownloads: true,
     });
     const page = await browserContext.newPage();
@@ -1739,13 +1740,16 @@ const pageErrors = [],
             continue;
           }
           const [kind, law] = name.split(":");
-          const [module, method] = name.split(".");
           const value = !law
-            ? window[module][method](...parameters)
+            ? name.split(".").reduce((place, part) => place[part], window)(...parameters)
             : kind === "quantile"
               ? Dist.quantile(law, ...parameters)
               : Dist.D[law][kind](...parameters);
-          if (!near(value, expected, 1e-10)) bad.push([name, parameters, value, expected].join(" "));
+          // ptukey is an integral used as 1 − value, so what counts is its absolute error
+          const fits =
+            near(value, expected, 1e-10) ||
+            (name === "Extra.stats.ptukey" && Math.abs(value - expected) < 1e-11);
+          if (!fits) bad.push([name, parameters, value, expected].join(" "));
         }
         return bad;
       }, reference.functions);
@@ -1795,6 +1799,42 @@ const pageErrors = [],
         "Results on the screen equal SciPy and statsmodels, also on the Longley data of NIST",
         count > 60 && !different.length,
         different.length ? different : count + " values, " + reference.madeBy,
+      );
+      // R3: data that hardly vary around a large mean; five digits would show 125000 for every limit
+      const measured = Array.from({ length: 50 }, (_, index) => 125000 + ((index * 37) % 23) / 50);
+      const mean = measured.reduce((total, value) => total + value, 0) / 50;
+      const range =
+        measured.slice(1).reduce((total, value, index) => total + Math.abs(value - measured[index]), 0) / 49;
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.waitForTimeout(300);
+      await page.setInputFiles("#file", {
+        name: "large-mean.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("Y\n" + measured.map((value) => value.toFixed(2)).join("\n")),
+      });
+      await page.waitForTimeout(300);
+      await page.evaluate(() => SPCMenu.go("imr"));
+      await page.waitForTimeout(300);
+      const expectedLimits = [mean, mean + (3 / 1.128) * range, mean - (3 / 1.128) * range];
+      const showsLimits = (text) => {
+        const shown = (text.match(/12[45]\d{3}\.\d+/g) || []).map(Number);
+        return expectedLimits.every((limit) => shown.some((value) => Math.abs(value - limit) < 0.0051));
+      };
+      const shownText = await page.innerText("#stats");
+      const savedFile = page.waitForEvent("download");
+      await page.evaluate(() => document.getElementById("xlsOut").click());
+      const book = fs.readFileSync(await (await savedFile).path());
+      const sheetText = await page.evaluate((bytes) => {
+        const workbook = XLSX.read(Uint8Array.from(bytes), { type: "array" });
+        return XLSX.utils.sheet_to_csv(workbook.Sheets[workbook.SheetNames[0]]);
+      }, Array.from(book));
+      const typed = await page.evaluate(() => [SPCApp.number(1234567), SPCApp.number(0.123456789)]);
+      check(
+        "R3",
+        "Limits keep enough digits when the data hardly vary around a large mean, on the screen and in Excel",
+        showsLimits(shownText) && showsLimits(sheetText) && typed[0] === "1234567" && typed[1] === "0.12346",
+        [shownText.slice(0, 120), sheetText.slice(0, 160), typed].join(" | "),
       );
       await page.context().close();
     });
@@ -2467,11 +2507,55 @@ const pageErrors = [],
       );
       await page.context().close();
     });
+  // ---- Y: accessibility, WCAG 2.2 A and AA, checked by axe-core
+  const accessible = () =>
+    suite("Y", async () => {
+      const axe = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+      const states = [
+        ["empty", () => {}],
+        ["chart", () => SPCApp.showExample("imr")],
+        ["table chart", () => SPCApp.showExample("heatmap")],
+        ["format tab", () => document.getElementById("tabLook").click()],
+        ["help", () => SPCUI.help("look")],
+        ["search", () => document.getElementById("findOpen").click()],
+        ...["tasks", "project", "examples", "ai", "profile"].map((name) => [
+          name,
+          (name) => SPCUI.tool(name),
+        ]),
+      ];
+      const faults = [];
+      for (const [width, language] of [
+        [1366, "vi"],
+        [390, "en"],
+      ]) {
+        const page = await openPage(width, 800, { bypassCSP: true });
+        await page.evaluate((code) => document.querySelector(`[data-lang=${code}]`).click(), language);
+        await page.addScriptTag({ content: axe });
+        for (const [name, action] of states) {
+          await page.evaluate(() =>
+            document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()),
+          );
+          await page.evaluate(action, name);
+          await page.waitForTimeout(300);
+          const found = await page.evaluate(async () => {
+            const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+            const result = await window.axe.run(document, { runOnly: tags });
+            return result.violations.map((fault) => `${fault.id} ${fault.nodes[0].target}`);
+          });
+          faults.push(...found.map((fault) => `${width} ${name}: ${fault}`));
+          if (name === "chart" && !(await page.getAttribute(".plot", "aria-label")))
+            faults.push("no chart name");
+        }
+        await page.context().close();
+      }
+      check("Y1", "No WCAG 2.2 A or AA fault found by axe-core", !faults.length, faults);
+    });
   // independent scenarios, each on pages of its own; the long ones first, so that all workers end together
   const jobs = [
     ...Array.from({ length: PARTS }, (_, part) => () => suite("A", () => calc(part))),
     ...[0, 1, 2].flatMap((part) => ["vi", "en"].map((language) => () => examples(language, part, 3))),
     independent,
+    accessible,
     direct,
     saving,
     menu,

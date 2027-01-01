@@ -243,16 +243,16 @@
   "py": "b1ab6f31095aa836"
  },
  "capreport": {
-  "stats": "N / trung bình100 / 18.501σ trong nhóm / σ toàn bộ0.054659 / 0.052525Cp / Cpk (trong nhóm)1.83 / 1.82Pp / Ppk (toàn bộ)1.90 / 1.90Khoảng tin cậy 95% của Cpk1.56 … 2.09Cpm1.91PPM quan sát / trong nhóm / toàn bộ0.00 / 0.04 / 0.01Kết luậnCpk ≥ 1.33: đạtGiá trị p Anderson-Darling0.265",
+  "stats": "N / trung bình100 / 18.5011σ trong nhóm / σ toàn bộ0.054659 / 0.052525Cp / Cpk (trong nhóm)1.83 / 1.82Pp / Ppk (toàn bộ)1.90 / 1.90Khoảng tin cậy 95% của Cpk1.56 … 2.09Cpm1.91PPM quan sát / trong nhóm / toàn bộ0.00 / 0.04 / 0.01Kết luậnCpk ≥ 1.33: đạtGiá trị p Anderson-Darling0.265",
   "n": 3,
-  "notes": "LSL 18.2|Đích 18.5|USL 18.8|Cpk ≥ 1.33: ĐẠT|Số giá trị|100|Trung bình|18.501|σ trong nhóm|0.054659|σ toàn bộ|0.052525|Cỡ nhóm|5|Anderson-Darling p|0.265|Trong nhóm|Cp|1.83|Cpk|1.82|CPL / CPU|1.84 / 1.82|Cpk, KTC 95%|1.56 … 2.09|Toàn bộ|Pp|1.90|Ppk|1.90|PPL / PPU|1.91 / 1.90|Cpm|1.91|PPM|Quan sát|Trong nhóm|Toàn bộ| USL|0.00|0.02|0.01|Tổng|0.00|0.04|0.01",
+  "notes": "LSL 18.2|Đích 18.5|USL 18.8|Cpk ≥ 1.33: ĐẠT|Số giá trị|100|Trung bình|18.5011|σ trong nhóm|0.054659|σ toàn bộ|0.052525|Cỡ nhóm|5|Anderson-Darling p|0.265|Trong nhóm|Cp|1.83|Cpk|1.82|CPL / CPU|1.84 / 1.82|Cpk, KTC 95%|1.56 … 2.09|Toàn bộ|Pp|1.90|Ppk|1.90|PPL / PPU|1.91 / 1.90|Cpm|1.91|PPM|Quan sát|Trong nhóm|Toàn bộ| USL|0.00|0.02|0.01|Tổng|0.00|0.04|0.01",
   "title": "Năng lực quá trình: Khối lượng sản phẩm (g)",
   "data": "71c861453756852c",
   "src": "fc0acba37067ee1d",
   "py": "38f40fa355ecee7b"
  },
  "capsigma": {
-  "stats": "Phân bố đang dùngChuẩnPpk (phương pháp phân vị, toàn bộ)1.8969Ngoài giới hạn dự kiến (ppm)0.011278Ppk (cách Z-score, để đối chiếu)1.8969Xếp hạngA+3σ: Ppk ≥ 1.00ĐẠT ; dải ±3σ 18.344 … 18.6594σ: Ppk ≥ 1.33ĐẠT ; dải ±4σ 18.291 … 18.7115σ: Ppk ≥ 1.67ĐẠT ; dải ±5σ 18.238 … 18.7646σ: Ppk ≥ 2.00KHÔNG ĐẠT ; dải ±6σ 18.186 … 18.816Xếp mô hình theo AIC (nhỏ hơn là khớp hơn)Normal -302.5, Gamma -302.4, Lognormal -302.4, Weibull -302.3Mức được hiểu là Ppk ≥ mức ÷ 3, không cộng dịch chuyển 1,5σ. Hãy đối chiếu định nghĩa của công ty hoặc khách hàng.Xin nhân nhượng (concession) · Request a concession",
+  "stats": "Phân bố đang dùngChuẩnPpk (phương pháp phân vị, toàn bộ)1.8969Ngoài giới hạn dự kiến (ppm)0.011278Ppk (cách Z-score, để đối chiếu)1.8969Xếp hạngA+3σ: Ppk ≥ 1.00ĐẠT ; dải ±3σ 18.3435 … 18.65874σ: Ppk ≥ 1.33ĐẠT ; dải ±4σ 18.291 … 18.71125σ: Ppk ≥ 1.67ĐẠT ; dải ±5σ 18.2385 … 18.76376σ: Ppk ≥ 2.00KHÔNG ĐẠT ; dải ±6σ 18.1859 … 18.8162Xếp mô hình theo AIC (nhỏ hơn là khớp hơn)Normal -302.5, Gamma -302.4, Lognormal -302.4, Weibull -302.3Mức được hiểu là Ppk ≥ mức ÷ 3, không cộng dịch chuyển 1,5σ. Hãy đối chiếu định nghĩa của công ty hoặc khách hàng.Xin nhân nhượng (concession) · Request a concession",
   "n": 2,
   "notes": "LSL|USL|−4σ|+4σ",
   "title": "Khối lượng sản phẩm (g): Ppk = 1.8969 (Normal)",
@@ -324,7 +324,7 @@
   "py": "2629194d11057dc4"
  },
  "concession": {
-  "stats": "Trạng tháiThấp hơn cả mức xinKỳ / lô……………………Số phiếu / ngày lập / người đề nghị……………………Mã chi tiết / bản vẽ / đặc tính……………………Phân loại đặc tính……………………Cần khách hàng chấp thuận……………………Số lượng tối đa / máy……………………Tình trạng MSA……………………LSL / USL18.35 / 18.65Nhỏ nhất / lớn nhất / số đo ngoài giới hạn18.349 / 18.612 / 1N / trung bình100 / 18.501Cpk / Ppk0.86152 / 0.945Cpk yêu cầu / xin áp dụng1.33 / 1Ngoài giới hạn dự kiến (ppm, phân bố chuẩn)4301.6Nguyên nhân……………………Hành động khắc phục……………………Biện pháp chặn cho kỳ tới……………………Dự án phòng tái diễn……………………Người chịu trách nhiệm, hạn……………………Hiệu lực đến……………………Xét: kỹ sư quy trìnhHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: kỹ sư chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: thử nghiệm sản phẩmHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: chuyên gia SPC nhà máyHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng sản xuấtHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: quyết định☐ Đồng ý   ☐ Đồng ý có điều kiện ……………   ☐ Từ chốiDuyệt: xác nhận đóng phiếuHọ tên ……… ; ngày ………Chưa đủ để trình. Còn thiếu: nguyên nhân, khắc phục, biện pháp chặn, dự án phòng tái diễn, người phụ trách, hạn hiệu lực.Phiếu này không tự duyệt gì: chữ ký lấy ngoài app. Nhân nhượng không làm thay đổi giới hạn kỹ thuật.",
+  "stats": "Trạng tháiThấp hơn cả mức xinKỳ / lô……………………Số phiếu / ngày lập / người đề nghị……………………Mã chi tiết / bản vẽ / đặc tính……………………Phân loại đặc tính……………………Cần khách hàng chấp thuận……………………Số lượng tối đa / máy……………………Tình trạng MSA……………………LSL / USL18.35 / 18.65Nhỏ nhất / lớn nhất / số đo ngoài giới hạn18.349 / 18.612 / 1N / trung bình100 / 18.5011Cpk / Ppk0.86152 / 0.945Cpk yêu cầu / xin áp dụng1.33 / 1Ngoài giới hạn dự kiến (ppm, phân bố chuẩn)4301.6Nguyên nhân……………………Hành động khắc phục……………………Biện pháp chặn cho kỳ tới……………………Dự án phòng tái diễn……………………Người chịu trách nhiệm, hạn……………………Hiệu lực đến……………………Xét: kỹ sư quy trìnhHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: kỹ sư chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: thử nghiệm sản phẩmHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: chuyên gia SPC nhà máyHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng sản xuấtHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: quyết định☐ Đồng ý   ☐ Đồng ý có điều kiện ……………   ☐ Từ chốiDuyệt: xác nhận đóng phiếuHọ tên ……… ; ngày ………Chưa đủ để trình. Còn thiếu: nguyên nhân, khắc phục, biện pháp chặn, dự án phòng tái diễn, người phụ trách, hạn hiệu lực.Phiếu này không tự duyệt gì: chữ ký lấy ngoài app. Nhân nhượng không làm thay đổi giới hạn kỹ thuật.",
   "n": 1,
   "notes": "LSL|USL",
   "title": "yêu cầu 1.33, xin áp dụng 1",
@@ -414,7 +414,7 @@
   "py": "189a790cb7516a4a"
  },
  "describe": {
-  "stats": "N30Trung bình12.004Sai số chuẩn của trung bình0.001107Độ lệch chuẩn0.0060634Phương sai0.000036764Hệ số biến thiên0.050512%Nhỏ nhất / Q1 / trung vị11.996 / 12.001 / 12.003Q3 / lớn nhất / khoảng biến thiên12.006 / 12.029 / 0.033Hệ số bất đối xứng (skewness)2.4652Hệ số nhọn dư (excess kurtosis = kurtosis − 3)9.7398Khoảng tin cậy 95% của trung bình12.002 … 12.006Khoảng tin cậy 95% của độ lệch chuẩn0.0048289 … 0.0081511Phân bố chuẩn, Anderson-Darling p0.002",
+  "stats": "N30Trung bình12.00383Sai số chuẩn của trung bình0.001107Độ lệch chuẩn0.0060634Phương sai0.000036764Hệ số biến thiên0.050512%Nhỏ nhất / Q1 / trung vị11.996 / 12.00075 / 12.0035Q3 / lớn nhất / khoảng biến thiên12.006 / 12.029 / 0.033Hệ số bất đối xứng (skewness)2.4652Hệ số nhọn dư (excess kurtosis = kurtosis − 3)9.7398Khoảng tin cậy 95% của trung bình12.00157 … 12.0061Khoảng tin cậy 95% của độ lệch chuẩn0.0048289 … 0.0081511Phân bố chuẩn, Anderson-Darling p0.002",
   "n": 1,
   "notes": "",
   "title": "Biểu đồ tần số: Đường kính (mm)",
@@ -423,7 +423,7 @@
   "py": "ffb5a8edcfeb537a"
  },
  "distfit": {
-  "stats": "Tham số (σ chia n − 1)mu = 12.004, sigma = 0.0060634Log-likelihood / AIC / BIC111.1 / -218.19 / -215.39σ ở đây là độ lệch chuẩn mẫu thông thường (chia n − 1). Ước lượng hợp lý cực đại thuần chia cho n nên σ nhỏ hơn một chút; vì vậy log-likelihood, AIC, BIC có thể lệch nhẹ so với phần mềm khác.",
+  "stats": "Tham số (σ chia n − 1)mu = 12.00383, sigma = 0.0060634Log-likelihood / AIC / BIC111.1 / -218.19 / -215.39σ ở đây là độ lệch chuẩn mẫu thông thường (chia n − 1). Ước lượng hợp lý cực đại thuần chia cho n nên σ nhỏ hơn một chút; vì vậy log-likelihood, AIC, BIC có thể lệch nhẹ so với phần mềm khác.",
   "n": 2,
   "notes": "",
   "title": "Normal: Đường kính (mm)",
@@ -441,7 +441,7 @@
   "py": "916e7f894f5f5192"
  },
  "distrank": {
-  "stats": "1. Generalized Extreme ValueAIC -229.68 · k = 0.078274, sigma = 0.0039188, mu = 12.0012. Gamma (3-parameter)AIC -229.04 · a = 2.457, b = 0.0035679, theta = 11.9953. t Location-ScaleAIC -228.77 · mu = 12.003, sigma = 0.0033595, nu = 2.92414. BurrAIC -228.67 · alpha = 12, c = 6878.3, k = 0.388565. Weibull (3-parameter)AIC -228.64 · a = 0.0088402, b = 1.416, theta = 11.9966. LoglogisticAIC -227.09 · mu = 2.4852, sigma = 0.000229487. LogisticAIC -227.07 · mu = 12.003, sigma = 0.00275528. Exponential (shifted)AIC -226.96 · mu = 0.0078333, theta = 11.996AIC thấp nhất chỉ là tốt nhất trong danh sách này; hãy xem đồ thị xác suất và hiểu biết về quá trình.",
+  "stats": "1. Generalized Extreme ValueAIC -229.68 · k = 0.078274, sigma = 0.0039188, mu = 12.001262. Gamma (3-parameter)AIC -229.04 · a = 2.457, b = 0.0035679, theta = 11.995073. t Location-ScaleAIC -228.77 · mu = 12.00311, sigma = 0.0033595, nu = 2.92414. BurrAIC -228.67 · alpha = 12.0002, c = 6878.3, k = 0.388565. Weibull (3-parameter)AIC -228.64 · a = 0.0088402, b = 1.416, theta = 11.995786. LoglogisticAIC -227.09 · mu = 2.4852, sigma = 0.000229487. LogisticAIC -227.07 · mu = 12.00324, sigma = 0.00275528. Exponential (shifted)AIC -226.96 · mu = 0.0078333, theta = 11.996AIC thấp nhất chỉ là tốt nhất trong danh sách này; hãy xem đồ thị xác suất và hiểu biết về quá trình.",
   "n": 4,
   "notes": "",
   "title": "Đường kính (mm): top 3",
@@ -693,7 +693,7 @@
   "py": "13d42a0a6604fba7"
  },
  "gmm": {
-  "stats": "Thành phần 1w = 0.47663, mu = 24.942, sigma = 0.023014Thành phần 2w = 0.52337, mu = 25.062, sigma = 0.030393",
+  "stats": "Thành phần 1w = 0.47663, mu = 24.9419, sigma = 0.023014Thành phần 2w = 0.52337, mu = 25.0619, sigma = 0.030393",
   "n": 2,
   "notes": "",
   "title": "GMM (2): Chiều dài chốt nhựa (mm)",
@@ -873,7 +873,7 @@
   "py": "1fe311a52bb0baf8"
  },
  "ma": {
-  "stats": "Đường giữa / σ (độ rộng trượt)12.004 / 0.0052274Điểm ngoài giới hạn—",
+  "stats": "Đường giữa / σ (độ rộng trượt)12.00383 / 0.0052274Điểm ngoài giới hạn—",
   "n": 4,
   "notes": "",
   "title": "MA (3): Đường kính (mm)",
@@ -1152,7 +1152,7 @@
   "py": "d58ef32cda5c606d"
  },
  "qq": {
-  "stats": "Trung bình / độ lệch chuẩn / N12.004 / 0.0060634 / 30Anderson-Darling A² / p1.2884 / < 0.005p < 0,05: dữ liệu không giống phân bố chuẩn.",
+  "stats": "Trung bình / độ lệch chuẩn / N12.00383 / 0.0060634 / 30Anderson-Darling A² / p1.2884 / < 0.005p < 0,05: dữ liệu không giống phân bố chuẩn.",
   "n": 2,
   "notes": "",
   "title": "Đường kính (mm): normal probability plot",

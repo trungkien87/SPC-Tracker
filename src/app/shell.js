@@ -64,6 +64,7 @@
   };
   /* labels of icon buttons: tooltip and accessible name */
   const TIP = {
+    helpOpen: ["Trợ giúp", "Help"],
     sideClose: ["Đóng khung thiết lập", "Close the panel"],
     chartHelp: ["Hướng dẫn cho đồ thị này", "Help for this chart"],
     toolHelp: ["Hướng dẫn", "Help"],

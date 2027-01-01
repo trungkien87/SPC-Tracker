@@ -44,6 +44,9 @@ for a, b, x in itertools.product([0.5, 2, 15, 200], [0.5, 3, 40], [0.01, 0.2, 0.
 for k, x in itertools.product([1, 4, 20, 100], [0.5, 3.84, 20, 90]):
     add("Spc.chiSqTail", [x, k], stats.chi2.sf(x, k))
 
+for q, k, v in itertools.product([1, 3.5, 6], [2, 3, 5, 10], [10, 57, 300]):
+    add("Extra.stats.ptukey", [q, k, v], stats.studentized_range.cdf(q, k, v))
+
 DISTRIBUTIONS = {
     "normal": ([10, 2], lambda m, s: stats.norm(m, s), [4, 10, 13.7]),
     "lognormal": ([0.5, 0.4], lambda m, s: stats.lognorm(s, scale=math.exp(m)), [0.5, 1.6, 4]),

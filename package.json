@@ -1,6 +1,6 @@
 {
   "name": "spc-tracker",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Statistical analysis and quality control charts in a single offline HTML file",
   "license": "UNLICENSED",
@@ -15,6 +15,7 @@
     "lint": "prettier --check . && node scripts/check.js"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "playwright": "1.63.0",
     "prettier": "3.10.3"
   }

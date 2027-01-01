@@ -217,21 +217,29 @@
       hi: ratio - events2Ratio + product,
     };
   }
+  /* Simpson nodes of the inner integral of the studentized range: position, weight × density, normal CDF */
+  const RANGE_STEP = 0.08;
+  let rangeNodes = null;
+  const readRangeNodes = () =>
+    Array.from({ length: 201 }, (_, step) => {
+      const position = step * RANGE_STEP - 8;
+      const weight = step === 0 || step === 200 ? 1 : step % 2 ? 4 : 2;
+      const density = Math.exp((-position * position) / 2) / Math.sqrt(Math.PI * 2);
+      return [position, weight * density, Spc.normCdf(position)];
+    });
   function ptukey(range, groupCount, degrees) {
     if (!(range > 0)) {
       return 0;
     }
-    const normalDensity = (z) => Math.exp((-z * z) / 2) / Math.sqrt(Math.PI * 2);
+    rangeNodes ??= readRangeNodes();
     const rangeCdf = (value) => {
       let total = 0;
-      for (let step = 0; step <= 200; step++) {
-        const difference = step * 0.08 - 8;
-        total +=
-          (step === 0 || step === 200 ? 1 : step % 2 ? 4 : 2) *
-          normalDensity(difference) *
-          Math.pow(Math.max(0, Spc.normCdf(difference) - Spc.normCdf(difference - value)), groupCount - 1);
+      for (const [position, weight, cdf] of rangeNodes) {
+        // below −9 the normal CDF is under 1e-18 and changes no digit
+        const below = position - value < -9 ? 0 : Spc.normCdf(position - value);
+        total += weight * Math.pow(Math.max(0, cdf - below), groupCount - 1);
       }
-      return Math.min(1, (groupCount * total * 0.08) / 3);
+      return Math.min(1, (groupCount * total * RANGE_STEP) / 3);
     };
     if (degrees > 5000) {
       return rangeCdf(range);
@@ -239,36 +247,54 @@
     const ratio = 1 / Math.sqrt(degrees * 2);
     const maximum = Math.max(0.000001, 1 - ratio * 8);
     const ratio2 = (1 + ratio * 8 + (degrees < 10 ? 2 : 0) - maximum) / 160;
+    const logConstant = Math.log(2) + (degrees / 2) * Math.log(degrees / 2) - Dist.lgam(degrees / 2);
     let total = 0;
     for (let step = 0; step <= 160; step++) {
       const maximumTotal = maximum + step * ratio2;
-      total +=
+      const weight =
         (step === 0 || step === 160 ? 1 : step % 2 ? 4 : 2) *
         Math.exp(
-          Math.log(2) +
-            (degrees / 2) * Math.log(degrees / 2) -
-            Dist.lgam(degrees / 2) +
-            (degrees - 1) * Math.log(maximumTotal) -
-            (degrees * maximumTotal * maximumTotal) / 2,
-        ) *
-        rangeCdf(range * maximumTotal);
+          logConstant + (degrees - 1) * Math.log(maximumTotal) - (degrees * maximumTotal * maximumTotal) / 2,
+        );
+      // rangeCdf is at most 1, so a node of this weight cannot change the result
+      if (weight > 1e-17) total += weight * rangeCdf(range * maximumTotal);
     }
     return Math.min(1, (total * ratio2) / 3);
+  }
+  /* The range that ptukey reaches with this probability: false position (Illinois), a few steps instead of the
+     thirty of a bisection. */
+  function qtukey(probability, groupCount, degrees) {
+    const miss = (range) => ptukey(range, groupCount, degrees) - probability;
+    let low = 0;
+    let missLow = -probability;
+    let high = 4;
+    let missHigh = miss(high);
+    while (missHigh < 0 && high < 1000) {
+      [low, missLow] = [high, missHigh];
+      high *= 2;
+      missHigh = miss(high);
+    }
+    let side = 0;
+    for (let step = 0; step < 60 && high - low > 1e-10 * high; step++) {
+      const middle = (low * missHigh - high * missLow) / (missHigh - missLow);
+      const missMiddle = miss(middle);
+      if (Math.abs(missMiddle) < 1e-13) return middle;
+      if (missMiddle < 0) {
+        [low, missLow] = [middle, missMiddle];
+        if (side < 0) missHigh /= 2;
+        side = -1;
+      } else {
+        [high, missHigh] = [middle, missMiddle];
+        if (side > 0) missLow /= 2;
+        side = 1;
+      }
+    }
+    return (low + high) / 2;
   }
   function tukey(groups, confidence = 0.95) {
     const anovaResult = anova(groups);
     const groupCount = groups.length;
-    let value = 0;
-    let value2 = 100;
-    for (let step = 0; step < 30; step++) {
-      const ratio = (value + value2) / 2;
-      if (ptukey(ratio, groupCount, anovaResult.df2) < confidence) {
-        value = ratio;
-      } else {
-        value2 = ratio;
-      }
-    }
-    const crit = (value + value2) / 2;
+    const crit = qtukey(confidence, groupCount, anovaResult.df2);
     const pairs = [];
     for (let index = 0; index < groupCount; index++) {
       for (let index2 = index + 1; index2 < groupCount; index2++) {
@@ -1044,6 +1070,7 @@
     prop1,
     prop2,
     ptukey,
+    qtukey,
     tukey,
     anova2,
     factorial,

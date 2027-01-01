@@ -1108,6 +1108,17 @@
     find.value = "";
     finder.hidden = false;
     findOpen.hidden = true;
+    // a tab that the field covers, also in part, can be neither read nor pressed
+    const left = finder.getBoundingClientRect().left;
+    for (const tab of list.children) {
+      tab.classList.toggle(
+        "covered",
+        finder.classList.contains("over") &&
+          finder.getBoundingClientRect().top < tab.getBoundingClientRect().bottom &&
+          finder.getBoundingClientRect().bottom > tab.getBoundingClientRect().top &&
+          tab.getBoundingClientRect().right > left,
+      );
+    }
     findOpen.setAttribute("aria-expanded", "true");
     search();
     find.focus();
@@ -1117,6 +1128,7 @@
       return;
     }
     finder.hidden = true;
+    for (const tab of list.children) tab.classList.remove("covered");
     findOpen.hidden = false;
     findOpen.setAttribute("aria-expanded", "false");
     hits.hidePopover();

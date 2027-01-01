@@ -2297,6 +2297,9 @@ header.app h1 {
   background: var(--card);
   box-shadow: -12px 0 12px var(--card);
 }
+.covered {
+  visibility: hidden;
+}
 #finder #chartFind {
   width: 100%;
   min-height: 32px;
@@ -2458,6 +2461,10 @@ main:has(#empty:not([hidden])) #paste {
     right: 8px;
     width: auto !important;
     z-index: 2;
+  }
+  /* the open search field covers the header: what lies under it must not take the focus */
+  body:has(#finder.over:not([hidden])) :is(#brand, #langBox, #helpOpen, #findOpen) {
+    visibility: hidden;
   }
   #chartHits {
     right: 8px !important;

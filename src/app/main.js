@@ -129,8 +129,45 @@
   let columnStyles = [];
   let figureSpec = null;
   const safe = (text) => String(text).replace(/</g, "‹").replace(/>/g, "›");
-  const fmt = (value) =>
-    value != null && Number.isFinite(value) ? Number(value.toPrecision(5)).toString() : "—";
+  /* Numbers are shown with five significant digits, which is not enough when the data hardly vary around a
+     large mean: 125000.2 and 125000.4 would both read 125000. A value close to the data of such a column gets
+     as many decimals as the spread of the column needs. Whole numbers and limits typed by the user stay whole. */
+  const SHOWN_DIGITS = 5;
+  let columnLevels = null;
+  let typedNumbers = null;
+  const readColumnLevels = () =>
+    (dataset ? dataset.head : []).flatMap((_, column) => {
+      const values = columnNumbers(column).filter((value) => value !== null);
+      if (!values.length) return [];
+      const level = Core.mean(values);
+      const spread = values.length > 1 ? Core.stdev(values) : 0;
+      if (!level) return [];
+      // no spread: the decimals of the value itself
+      const own = (String(values[0]).split(".")[1] || "").length;
+      const decimals = spread > Math.abs(level) * 1e-12 ? 2 - Math.floor(Math.log10(spread)) : own;
+      const reach = 100 * Math.max(spread, 10 ** -own);
+      return decimals > SHOWN_DIGITS - 1 - Math.floor(Math.log10(Math.abs(level)))
+        ? [{ level, decimals, reach }]
+        : [];
+    });
+  const readTypedNumbers = () =>
+    new Set(
+      [...document.querySelectorAll("#extraCtl input, #lsl, #usl")]
+        .map((input) => Core.parseLimit(input.value, "dot"))
+        .filter(Number.isFinite),
+    );
+  const fmt = (value) => {
+    if (value == null || !Number.isFinite(value)) return "—";
+    if (Number.isInteger(value) && Math.abs(value) < 1e15) return String(value);
+    typedNumbers ??= readTypedNumbers();
+    if (typedNumbers.has(value)) return String(Number(value.toPrecision(12)));
+    columnLevels ??= readColumnLevels();
+    const order = Math.floor(Math.log10(Math.abs(value)));
+    const digits = columnLevels
+      .filter(({ level, reach }) => Math.abs(Math.abs(value) - Math.abs(level)) < reach)
+      .reduce((most, { decimals }) => Math.max(most, decimals + order + 1), SHOWN_DIGITS);
+    return String(Number(value.toPrecision(Math.min(digits, 15))));
+  };
   let lastLoad = null;
   let sampleKind = "";
   let sampleType = "";
@@ -1739,6 +1776,7 @@
     }
   }
   function draw() {
+    columnLevels = typedNumbers = null;
     (function () {
       cellFixes = [];
       showInputsForType();
@@ -4157,6 +4195,7 @@
     hasOwnData: () => !!savedOwnData,
     hasData: () => !!dataset,
     draw,
+    number: fmt,
     flat,
     tr: translate,
     pair,

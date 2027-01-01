@@ -178,7 +178,7 @@
       announce();
     }
   }
-  const labelText = (value) => (typeof value === "number" ? String(Number(value.toPrecision(5))) : "");
+  const labelText = (value) => (typeof value === "number" ? window.SPCApp.number(value) : "");
   function withValueLabels(trace) {
     const type = trace.type || "scatter";
     if (trace.meta === "sheet" || !Array.isArray(trace.y)) {
@@ -328,6 +328,11 @@
         text: window.SPCChartInfo.title(byId("type").value, sourceTitle),
       });
     }
+    // .plot is the group that takes the keyboard focus, so it carries the name of the chart
+    byId("chart").parentElement.setAttribute(
+      "aria-label",
+      (result.title && result.title.text) || (byId("type").selectedOptions[0] || {}).text || "",
+    );
     for (const [key, entry] of Object.entries(layoutEdits)) {
       const place = /^annotations\[(\d+)\]/.exec(key);
       if (!/^[#@]/.test(key) && !(place && !(result.annotations || [])[place[1]])) {
