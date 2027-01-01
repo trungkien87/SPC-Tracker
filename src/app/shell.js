@@ -27,10 +27,10 @@
     sRule: ["Quy tắc", "Rules"],
     sOpt: ["Tuỳ chọn", "Options"],
     sRep: ["Thông tin trên báo cáo", "Report details"],
-    lLabel: ["Tiêu đề, tên trục", "Title, axis names"],
     lStyle: ["Màu, kiểu đường", "Colour, line style"],
     lEach: ["Chuỗi dữ liệu, chữ, lưới, chú giải", "Series, text, grid, legend"],
-    lAxis: ["Khoảng trục, đường tham chiếu, ghi chú", "Axis range, reference lines, notes"],
+    lAxis: ["Tiêu đề, trục", "Title, axes"],
+    lAdd: ["Đường tham chiếu, ghi chú", "Reference lines, notes"],
     lImg: ["Kích thước ảnh xuất", "Exported image size"],
     lTpl: ["Mẫu trình bày", "Saved style"],
     repT: ["Đồ thị trong báo cáo", "Charts in the report"],
@@ -43,6 +43,7 @@
     sideClose: ["Đóng khung thiết lập", "Close the panel"],
     chartHelp: ["Hướng dẫn cho đồ thị này", "Help for this chart"],
     toolHelp: ["Hướng dẫn", "Help"],
+    chartMore: ["Lệnh của đồ thị", "Chart commands"],
     present: ["Trình chiếu toàn màn hình", "Full-screen presentation"],
   };
   const TOOL = {
@@ -120,6 +121,7 @@
     byId("chartHelp").disabled = !firstSelectedOption;
     byId("repList").disabled = !rep;
     byId("present").disabled = !has;
+    byId("chartMore").disabled = !has;
     for (const item of ["png", "repAdd", "svg", "copy", "py", "tblCopy"]) {
       byId(item).disabled = !has;
     }
@@ -631,8 +633,41 @@
       return spcAppEntry.apply(this, value);
     };
   }
+  /* opens the one place where an option lives and marks it for a moment */
+  function showOption(name) {
+    const header = (key) => byId("extraCtl").querySelector(`h3[data-s="${key}"]`);
+    const shown = (element) => element && !element.hidden;
+    const target = {
+      limits: () =>
+        shown(byId("specWrap")) ? byId("specWrap").closest(".part") : header("sSpec") || header("sOpt"),
+      rules: () =>
+        shown(byId("rulesWrap")) ? byId("rulesWrap").closest(".part") : header("sRule") || header("sOpt"),
+      axes: () => byId("secAxes"),
+      show: () => byId("secShow"),
+      style: () => byId("secStyle"),
+      add: () => byId("secAdd"),
+    }[name]();
+    side(true);
+    tab(tabs[["limits", "rules"].includes(name) ? 1 : 2]);
+    if (!target) {
+      return;
+    }
+    if (target.tagName === "DETAILS") {
+      target.open = true;
+    }
+    document.querySelectorAll(".found").forEach((element) => element.classList.remove("found"));
+    target.classList.add("found");
+    setTimeout(() => target.classList.remove("found"), 1800);
+    target.scrollIntoView({ block: "nearest" });
+    const scope = target.tagName === "H3" ? target.nextElementSibling : target;
+    [...scope.querySelectorAll("input, select, textarea")]
+      .find((element) => element.offsetParent)
+      ?.focus({ preventScroll: true });
+  }
   window.SPCUI = {
     now,
+    toast,
+    showOption,
     tr: translate,
     say,
     onPaint,

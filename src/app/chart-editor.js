@@ -50,8 +50,19 @@
     }
     target[parts[parts.length - 1]] = value;
   };
+  /* texts that have their own input are kept there, so each option lives in one place */
+  const TEXT_INPUTS = { "title.text": "title", "xaxis.title.text": "xLabel", "yaxis.title.text": "yLabel" };
   function rememberLayoutEdits(value) {
+    if (byId("chart").quiet) {
+      return;
+    }
     for (const [key, entry] of Object.entries(value || {})) {
+      if (TEXT_INPUTS[key]) {
+        byId(TEXT_INPUTS[key]).value = String(entry || "")
+          .replace(/<[^>]*>/g, " ")
+          .trim();
+        continue;
+      }
       if (/(^|\.)title(\.text)?$|^legend\.[xy]$|^annotations\[\d+\]\./.test(key)) {
         layoutEdits[key] = entry;
       }
@@ -66,6 +77,25 @@
           : item.name;
       });
     }
+  }
+  const labelText = (value) => (typeof value === "number" ? String(Number(value.toPrecision(5))) : "");
+  function withValueLabels(trace) {
+    const type = trace.type || "scatter";
+    if (trace.meta === "sheet" || !Array.isArray(trace.y)) {
+      return trace;
+    }
+    if (type === "bar") {
+      const values = trace.orientation === "h" ? trace.x : trace.y;
+      return Object.assign({}, trace, { text: values.map(labelText), textposition: "auto" });
+    }
+    if (type === "scatter" && /markers/.test(trace.mode || "") && trace.y.length <= 400) {
+      return Object.assign({}, trace, {
+        mode: trace.mode + (/text/.test(trace.mode) ? "" : "+text"),
+        text: trace.y.map(labelText),
+        textposition: "top center",
+      });
+    }
+    return trace;
   }
   window.Plotly.react = (value, values, amount, value2) => {
     const typeValue = byId("type").value;
@@ -181,6 +211,9 @@
                 symbol: seriesEdit.symbol,
               });
             }
+            if (seriesEdit.hidden) {
+              result.visible = "legendonly";
+            }
             if (seriesEdit.size !== undefined) {
               result.marker = Object.assign({}, result.marker, {
                 size: seriesEdit.size,
@@ -221,8 +254,23 @@
         );
       }
     }
-    if (byId("edLegend").value) {
-      result.showlegend = byId("edLegend").value === "on";
+    const legendPlace = byId("edLegend").value;
+    if (legendPlace) {
+      result.showlegend = legendPlace !== "off";
+    }
+    if (legendPlace === "right" || legendPlace === "bottom") {
+      delete layoutEdits["legend.x"];
+      delete layoutEdits["legend.y"];
+      result.legend = Object.assign(
+        {},
+        result.legend,
+        legendPlace === "right"
+          ? { orientation: "v", x: 1.02, xanchor: "left", y: 1, yanchor: "top" }
+          : { orientation: "h", x: 0.5, xanchor: "center", y: -0.18, yanchor: "top" },
+      );
+    }
+    if (byId("edLabels").checked) {
+      mapped = mapped.map(withValueLabels);
     }
     if (flag) {
       result.annotations = [
@@ -302,10 +350,39 @@
   byId("edSize").onchange = () =>
     editSeries("size", Math.min(60, Math.max(0, Number(byId("edSize").value) || 0)));
   byId("edName").onchange = () => editSeries("name", byId("edName").value);
-  byId("edSeries").onchange = () => {
-    byId("edName").value = "";
+  const SERIES_INPUTS = {
+    edWidth: "width",
+    edDash: "dash",
+    edSymbol: "symbol",
+    edSize: "size",
+    edName: "name",
   };
-  for (const item of ["edFont", "edGrid", "edLegend", "edSmooth"]) {
+  function showSeries() {
+    const edits = seriesEdits[Number(byId("edSeries").value)] || {};
+    for (const [id, key] of Object.entries(SERIES_INPUTS)) {
+      byId(id).value = edits[key] ?? "";
+    }
+    if (edits.color) {
+      byId("edColor").value = edits.color;
+    }
+  }
+  byId("edSeries").onchange = showSeries;
+  window.SPCEditor = {
+    get: (index, key) => (seriesEdits[index] || {})[key],
+    set: (index, key, value) => {
+      byId("edSeries").value = String(index);
+      (seriesEdits[index] = seriesEdits[index] || {})[key] = value;
+      showSeries();
+      redraw();
+    },
+    anyHidden: () => Object.values(seriesEdits).some((item) => item.hidden),
+    showAll: () => {
+      Object.values(seriesEdits).forEach((item) => delete item.hidden);
+      redraw();
+    },
+    reset: () => byId("edReset").click(),
+  };
+  for (const item of ["edFont", "edGrid", "edLegend", "edLabels", "edSmooth"]) {
     byId(item).onchange = redraw;
   }
   byId("edReset").onclick = () => {
@@ -323,6 +400,7 @@
       byId(item).value = "";
     }
     byId("edSmooth").checked = false;
+    byId("edLabels").checked = false;
     redraw();
   };
   ["paste", "file", "sheet"].forEach(

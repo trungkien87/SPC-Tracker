@@ -183,7 +183,11 @@
         return [];
       }
       const ratios = values.map((value) => (value - center) / sigma);
-      const mapped = SETS[ruleSet].map((item) => RUN_RULES[item](ratios, values));
+      /* "custom:1,3" picks single Nelson rules and keeps their usual numbers */
+      const picked = /^custom:/.test(ruleSet) ? ruleSet.slice(7).split(",").map(Number) : null;
+      const mapped = SETS[picked ? "nelson" : ruleSet].map((item, index) =>
+        picked && !picked.includes(index + 1) ? () => false : RUN_RULES[item](ratios, values),
+      );
       return values
         .map((value, index) => ({
           i: index,

@@ -505,23 +505,41 @@ const pageErrors = [],
         await page.click(`#ribbonTabs [data-tab=${value}]`);
         const result = await page.evaluate(() =>
           [...ribbon.querySelectorAll("button")].every(
-            (item) => item.textContent.trim() && item.querySelector("svg").children.length,
+            (item) =>
+              (item.textContent.trim() || item.getAttribute("aria-label")) &&
+              item.querySelector("svg").children.length,
           ),
         );
         if (result) counter++;
       }
-      check("C2", "Every tab has labels and icons", counter === 11, counter + "/11");
-      await page.click("#ribbonTabs [data-tab=c2]");
+      check("C2", "Every tab has labels and icons", counter === 8, counter + "/8");
+      await page.click("#ribbonTabs [data-tab=plots]");
+      const groups = await page.locator("#ribbon .rg").count();
+      const right = await page.evaluate(() =>
+        [...ribbon.querySelectorAll(".rg")].every(
+          (group) =>
+            group.getBoundingClientRect().right -
+              group.querySelector(".launch").getBoundingClientRect().right <
+            8,
+        ),
+      );
+      check(
+        "C8",
+        "Each group opens its gallery from the button in its right corner",
+        groups > 1 && right,
+        groups,
+      );
       await page.locator("#ribbon [data-more]").first().click();
       const countResult2 = await page.locator("#ribbonPop button").count();
       await page.locator("#ribbonPop button").first().click();
       await page.waitForTimeout(400);
       check(
         "C3",
-        "The More menu opens and a chart can be chosen",
+        "The gallery opens, a chart can be chosen and no example is loaded by itself",
         countResult2 > 1 &&
           !(await page.isVisible("#ribbonPop")) &&
-          (await page.evaluate(() => !!chart.data?.length)),
+          (await page.isVisible("#sampleBar button.see")) &&
+          (await page.evaluate(() => !SPCApp.hasData() && !chart.data?.length)),
       );
       await page.fill("#chartFind", "kiem soat");
       const countResult = await page.locator("#chartHits button").count();
@@ -637,6 +655,193 @@ const pageErrors = [],
       await page.waitForTimeout(500);
       list.push(!(await page.isVisible("#toolDlg")) && (await page.evaluate(() => !!chart.data?.length)));
       check("G6", "AI, Tasks, Project and Examples by industry open and work", list.every(Boolean), list);
+      await page.context().close();
+    });
+  // ---- K: ribbon tab and context menu of the chart
+  const commands = () =>
+    suite("K", async () => {
+      const page = await openPage(1366, 768);
+      const wait = (time = 300) => page.waitForTimeout(time);
+      await see(page, "imr");
+      await wait(600);
+      const spot = (trace, index) =>
+        page.evaluate(
+          ([trace, index]) => {
+            const figure = chart._fullData[trace],
+              bounds = chart.getBoundingClientRect(),
+              axis = (letter) =>
+                chart._fullLayout[(figure[letter + "axis"] || letter).replace(letter, letter + "axis")];
+            return [
+              bounds.left + axis("x")._offset + axis("x").d2p(figure.x[index]),
+              bounds.top + axis("y")._offset + axis("y").d2p(figure.y[index]),
+            ];
+          },
+          [trace, index],
+        );
+      const right = async (place) => {
+        await page.mouse.click(place[0], place[1], { button: "right" });
+        return page.$$eval("#chartMenu button", (items) => items.map((item) => item.textContent));
+      };
+      const box = await page.evaluate(() => {
+        const bounds = chart.getBoundingClientRect();
+        return [bounds.left, bounds.top, bounds.width, bounds.height];
+      });
+      const choose = (text) => page.click(`#chartMenu button:has-text("${text}")`);
+      const stats = () => page.textContent("#stats");
+      const aligned = await page.evaluate(() => {
+        const bottom = (selector) => document.querySelector(selector).getBoundingClientRect().bottom;
+        return [bottom(".tabs"), bottom(".bar"), document.querySelectorAll("header").length];
+      });
+      check("K1", "Panel tabs and chart header end on the same line", aligned[0] === aligned[1], aligned);
+      const first = await stats();
+      const atPoint = await right(await spot(0, 4));
+      await choose("Loại khỏi tính toán");
+      await page.click("#chartEdit .primary");
+      const refused = await page.isVisible("#chartEdit .err");
+      await page.fill("#chartEdit textarea", "Mẫu hỏng khi cắt");
+      await page.click("#chartEdit .primary");
+      await wait();
+      const kept = await page.evaluate(() => {
+        const numbers = SPCApp.table()
+          .slice(1)
+          .map((row) => row[+document.getElementById("y").value])
+          .filter((value, index) => index !== 4);
+        return [
+          numbers.reduce((total, value) => total + value) / numbers.length,
+          chart.layout.shapes.map((shape) => shape.y0),
+          chart.data.at(-1).x,
+          chart.data[0].x.length,
+        ];
+      });
+      const text = await stats();
+      check(
+        "K2",
+        "Leaving a point out needs a reason, recalculates, stays visible and is reported",
+        atPoint.length <= 12 &&
+          refused &&
+          kept[1].some((value) => Math.abs(value - kept[0]) < 1e-9) &&
+          kept[2].join() === "5" &&
+          /Mẫu hỏng khi cắt/.test(text) &&
+          !/không phải số/.test(text),
+        kept[0].toFixed(4),
+      );
+      await right(await spot(2, 0));
+      await choose("Khôi phục điểm");
+      await wait();
+      check("K3", "Restoring the point gives the first results again", (await stats()) === first);
+      await right([box[0] + 20, box[1] + 120]);
+      await choose("Thêm đường tham chiếu");
+      await page.fill("#chartEdit [name=value]", "abc");
+      await page.keyboard.press("Enter");
+      const badNumber = await page.isVisible("#chartEdit .err");
+      const level = await page.evaluate(() => chart.data[0].y[0]);
+      await page.fill("#chartEdit [name=name]", "Mốc");
+      await page.fill("#chartEdit [name=value]", String(level));
+      await page.keyboard.press("Enter");
+      await wait();
+      const line = await page.evaluate(() => [
+        document.getElementById("href").value,
+        chart.layout.annotations.map((item) => item.text).join("|"),
+      ]);
+      check(
+        "K4",
+        "Reference line: bad number refused, stored in one place, named",
+        badNumber && /^Mốc = /.test(line[0]) && /Mốc/.test(line[1]),
+        line,
+      );
+      await right([box[0] + 20, box[1] + 120]);
+      await choose("Đặt min, max");
+      await page.fill("#chartEdit [name=low]", String(level - 5));
+      await page.fill("#chartEdit [name=high]", String(level + 5));
+      await page.keyboard.press("Enter");
+      await wait();
+      const range = await page.evaluate(() => chart._fullLayout.yaxis.range);
+      await page.click("#chartMore");
+      await choose("Đặt lại trình bày");
+      await wait();
+      check(
+        "K5",
+        "Axis range is applied and the reset clears range, lines and notes",
+        Math.abs(range[0] - level + 5) < 1e-9 &&
+          (await page.evaluate(
+            () =>
+              !document.getElementById("href").value &&
+              !document.getElementById("ymin").value &&
+              !chart.layout.annotations?.some((item) => /Mốc/.test(item.text)),
+          )),
+      );
+      await page.focus(".plot");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Shift+F10");
+      const byKey = await page.evaluate(() => document.activeElement.textContent);
+      await page.keyboard.press("ArrowDown");
+      const moved = await page.evaluate(() => document.activeElement.textContent);
+      await page.keyboard.press("Escape");
+      check(
+        "K6",
+        "Keyboard: arrows pick a point, Shift+F10 opens its menu, Esc returns to the chart",
+        byKey === "Xem dòng dữ liệu" &&
+          moved !== byKey &&
+          (await page.evaluate(() => document.activeElement.className === "plot" && chartMenu.hidden)),
+        byKey,
+      );
+      await page.click("#ribbonTabs [data-tab=chart]");
+      await page.fill("#ribbon [data-mirror=usl]", "99");
+      await page.press("#ribbon [data-mirror=usl]", "Tab");
+      await wait();
+      const mirrored = await page.inputValue("#usl");
+      await page.click("#ribbon [data-section=rules]");
+      const focused = await page.evaluate(() => document.activeElement.id);
+      await page.selectOption("#ribbon [data-mirror=rules]", "custom");
+      await wait();
+      await page.evaluate(() =>
+        [...document.querySelectorAll("#ruleList input")].forEach((item) => item.checked && item.click()),
+      );
+      await wait();
+      const marked = await page.evaluate(() => chart.data[0].marker.color);
+      check(
+        "K7",
+        "Chart tab: fields write to the panel, launcher opens the right section, single rules work",
+        mirrored === "99" &&
+          focused === "rules" &&
+          (await page.isVisible("#ruleList")) &&
+          marked.filter((color) => color !== marked[0]).length === 1,
+        [mirrored, focused],
+      );
+      // every chart: the menu stays short, nothing throws, sheets and 3D get only what they support
+      const bad = await page.evaluate(async () => {
+        const list = [];
+        for (const { value } of document.querySelectorAll("#type option")) {
+          SPCApp.open(value);
+          document.querySelector("#sampleBar button.see")?.click();
+          if (!SPCChartTools.hasChart()) continue;
+          const [title, items] = SPCChartTools.commandsFor({ kind: "background" });
+          const real = items.filter((item) => item !== "-");
+          const sheet = chart.layout.meta === "report";
+          if (!title || real.length > 12 || real.some((item) => item.text.length > 28)) list.push(value);
+          if (sheet && real.some((item) => /^(Trục|Thêm)$/.test(item.text))) list.push(value + ":sheet");
+          if (chart._fullLayout.scene && real.some((item) => item.text === "Thêm")) list.push(value + ":3D");
+        }
+        return list;
+      });
+      check(
+        "K8",
+        "Every chart: at most 12 commands, at most 28 characters, only supported ones",
+        !bad.length,
+        bad,
+      );
+      await see(page, "surf");
+      await wait(900);
+      const middle = [box[0] + box[2] / 2, box[1] + 200];
+      await page.mouse.move(...middle);
+      await page.mouse.down({ button: "right" });
+      await page.mouse.move(middle[0] + 60, middle[1] + 20, { steps: 4 });
+      await page.mouse.up({ button: "right" });
+      const dragged = await page.isVisible("#chartMenu");
+      await right(middle);
+      await wait(100);
+      const clicked = await page.locator("#chartMenu button").count();
+      check("K9", "3D: dragging opens no menu, a click does", !dragged && clicked > 3, [dragged, clicked]);
       await page.context().close();
     });
   // ---- H: screens
@@ -819,6 +1024,7 @@ const pageErrors = [],
     (async () => {
       await group2();
       await work();
+      await commands();
     })(),
     (async () => {
       await data();

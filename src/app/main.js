@@ -133,6 +133,7 @@
     value != null && Number.isFinite(value) ? Number(value.toPrecision(5)).toString() : "—";
   let lastLoad = null;
   let sampleKind = "";
+  let sampleType = "";
   let savedOwnData = null;
   let isLoadingSample = false;
   let hasLoadFailed = false;
@@ -403,6 +404,7 @@
       ));
     }
     const columnNumbersResults = dataset.head.map((item, index) => columnNumbers(index));
+    const previousRows = dataset.all;
     dataset.all = dataset.all.map((row, index) => {
       const value = compileExprResult.f(columnNumbersResults.map((row) => row[index]));
       return Array.from(
@@ -412,6 +414,7 @@
         (item, index) => row[index] ?? "",
       ).concat(Number.isFinite(value) ? value : "");
     });
+    (dataset.excluded || []).forEach((item) => (item.row = dataset.all[previousRows.indexOf(item.row)]));
     dataset.head = dataset.head.concat(
       byId("calcName").value.trim() || flat(translate("colN", dataset.head.length + 1)),
     );
@@ -520,9 +523,17 @@
       draw();
     }
   };
-  const columnCells = (column) => dataset.rows.map((row) => row[column] ?? "");
-  const columnNumbers = (column) =>
+  const columnCells = (column) => (dataset ? dataset.rows : []).map((row) => row[column] ?? "");
+  /* A cell left out of the calculation counts as empty. Each one keeps the reason given by the user. */
+  const exclusionOf = (row, column) =>
+    ((dataset && dataset.excluded) || []).find((item) => item.row === row && item.column === column);
+  const allNumbers = (column) =>
     columnCells(column).map((item) => Core.toNumber(item, columnStyles[column].style));
+  const columnNumbers = (column) =>
+    dataset?.excluded?.length
+      ? allNumbers(column).map((value, index) => (exclusionOf(dataset.rows[index], column) ? null : value))
+      : allNumbers(column);
+  const rowNumber = (row) => dataset.all.indexOf(row) + 1;
   const hasNumbers = (column) => columnNumbers(column).some((value) => value !== null);
   const isNumericColumn = (column) => {
     const kept = columnCells(column).filter((item) => String(item).trim() !== "");
@@ -658,15 +669,17 @@
         "có ô lỗi công thức Excel",
       );
       const columnNumbersResult = columnNumbers(index);
+      /* cells left out on purpose are not data errors */
+      const cellNumbers = allNumbers(index);
       const keptCount = mapped.filter((value) => value !== "").length;
-      const keptCount2 = columnNumbersResult.filter((value) => value !== null).length;
+      const keptCount2 = cellNumbers.filter((value) => value !== null).length;
       const rowsWhereResult = rowsWhere((value) => value === "");
       if (any && keptCount > 4 && keptCount2 < keptCount && keptCount2 / keptCount >= 0.9) {
         addWarning(
           false,
           mapped
             .map((value, index) =>
-              index <= difference && value !== "" && columnNumbersResult[index] === null && !/^#/.test(value)
+              index <= difference && value !== "" && cellNumbers[index] === null && !/^#/.test(value)
                 ? index + 1
                 : 0,
             )
@@ -696,7 +709,7 @@
         true,
         mapped
           .map((value, index) =>
-            index <= difference && value !== "" && columnNumbersResult[index] === null && !/^#/.test(value)
+            index <= difference && value !== "" && cellNumbers[index] === null && !/^#/.test(value)
               ? index + 1
               : 0,
           )
@@ -994,6 +1007,11 @@
     );
     item.header.font.size = 11;
   }
+  /* changes made by the app itself must not be stored as edits of the user */
+  function relayoutQuietly(element, changes) {
+    element.quiet = (element.quiet || 0) + 1;
+    return Plotly.relayout(element, changes).finally(() => element.quiet--);
+  }
   function placeLegend() {
     const chartElement = byId("chart");
     const legendElement = chartElement.querySelector(".legend");
@@ -1013,7 +1031,7 @@
     }
     const height = chartElement._fullLayout._size.h;
     const total = bounds2.bottom - bounds.top + 8;
-    Plotly.relayout(chartElement, {
+    relayoutQuietly(chartElement, {
       "legend.y": chartElement._fullLayout.legend.y - total / height,
       "legend.yanchor": "top",
       "margin.b": chartElement._fullLayout.margin.b + bounds.height + 8,
@@ -1053,7 +1071,7 @@
       .replace(/(<span[^>]*>)\s*·\s*/, "<br>$1");
     const partCount = titleText.split("<br>").length;
     if (titleText !== text) {
-      Plotly.relayout(
+      relayoutQuietly(
         chartElement,
         Object.assign(
           {
@@ -1071,6 +1089,22 @@
   function showStatistics(rows, notes) {
     const statsElement = byId("stats");
     statsElement.replaceChildren();
+    const excluded = (dataset && dataset.excluded) || [];
+    if (excluded.length) {
+      rows = [
+        ...rows,
+        [
+          pair("Left out of the calculation", "Đã loại khỏi tính toán"),
+          `${excluded.length}: ` +
+            excluded
+              .map(
+                (item) =>
+                  `${pair("row", "dòng")} ${rowNumber(item.row)}, ${dataset.head[item.column]} = ${item.row[item.column]} (${item.reason})`,
+              )
+              .join("; "),
+        ],
+      ];
+    }
     if (rows.length) {
       const table = document.createElement("table");
       rows.forEach(([part, part2]) => {
@@ -1176,9 +1210,31 @@
       return fallback;
     }
   };
-  function readDisplayOptions(value, values) {
+  /* axis range, reference lines and notes: every chart with one pair of plain axes */
+  const NO_PLAIN_AXES = ["pie", "surf"];
+  function hasPlainAxes(traces, layout) {
+    return (
+      traces.length > 0 &&
+      traces.every((trace) =>
+        /^(scatter|scattergl|bar|histogram|box|violin|heatmap|contour)$/.test(trace.type || "scatter"),
+      ) &&
+      !traces.some((trace) => trace.mode === "text" || /\d/.test(trace.xaxis || "")) &&
+      layout.meta !== "report" &&
+      !layout.grid &&
+      !layout.scene &&
+      !layout.polar &&
+      !("xaxis2" in layout) &&
+      !(layout.xaxis && layout.xaxis.visible === false)
+    );
+  }
+  function showAxisInputs(shown) {
+    for (const item of ["advAxes", "advRefs", "advNotes"]) {
+      byId(item).hidden = !shown;
+    }
+  }
+  function readDisplayOptions(value, values, shown) {
     const typeValue = byId("type").value;
-    const included = ["line", "scatter", "bar", "hist", "box", "func"].includes(typeValue);
+    const included = shown ?? !NO_PLAIN_AXES.includes(typeValue);
     const typeValueIncluded = ["line", "scatter"].includes(typeValue);
     let flag = false;
     const parseLimitInput = (text) => {
@@ -1188,16 +1244,27 @@
       }
       return limit;
     };
-    const parseLimitList = (value) =>
+    /* "50; Target = 52": a name is optional */
+    const parseLimitList = (id) =>
       included
-        ? byId(value)
+        ? byId(id)
             .value.split(";")
-            .map(parseLimitInput)
-            .filter((value) => value !== null)
+            .map((part) => {
+              const cut = part.lastIndexOf("=");
+              return {
+                name: part.slice(0, Math.max(0, cut)).trim(),
+                value: parseLimitInput(part.slice(cut + 1)),
+              };
+            })
+            .filter((item) => item.value !== null)
         : [];
+    const horizontal = parseLimitList("href");
+    const vertical = parseLimitList("vref");
     const settings = {
-      href: parseLimitList("href"),
-      vref: parseLimitList("vref"),
+      href: horizontal.map((item) => item.value),
+      vref: vertical.map((item) => item.value),
+      hrefNames: horizontal.map((item) => item.name),
+      vrefNames: vertical.map((item) => item.name),
       imgW: imageSize("imgW", 1200),
       imgH: imageSize("imgH", 750),
       style: "auto",
@@ -1236,7 +1303,8 @@
         .value.split("\n")
         .filter((part) => part.trim())) {
         const [part, part2, ...parts] = validPart.split(";");
-        const limitInput = parseLimitInput(part || "");
+        const limit = Core.parseLimit(part || "", value);
+        const limitInput = limit === null && part.trim() ? part.trim() : limit;
         const partLimitInput = parseLimitInput(part2 || "");
         const text = parts.join(";").trim().slice(0, 120);
         if (limitInput !== null && partLimitInput !== null && text) {
@@ -1326,16 +1394,53 @@
       settings.xaxis.anchor = `y${valueCount}`;
       settings.showlegend = values2.length > valueCount;
     }
-    const toAxisScale = (item, value) => (item.type === "log" ? Math.log10(value) : value);
-    settings.annotations = item.notes.map((note) => ({
-      x: toAxisScale(settings.xaxis, note.x),
-      y: toAxisScale(settings.yaxis, note.y),
-      text: safe(note.text),
-      showarrow: true,
-      arrowhead: 2,
-      ax: 30,
-      ay: -35,
-    }));
+    applyFigureOptions(settings, item, values3);
+  }
+  /* axis range, named reference lines, notes */
+  function applyFigureOptions(settings, item, values3) {
+    settings.xaxis = Object.assign({}, settings.xaxis);
+    settings.yaxis = Object.assign({}, settings.yaxis);
+    const toAxisScale = (item, value) =>
+      item.type === "log" && typeof value === "number" ? Math.log10(value) : value;
+    const label = (name, value) => safe(`${name ? name + " " : ""}${fmt(value)}`);
+    settings.annotations = [
+      ...(settings.annotations || []),
+      ...item.notes.map((note) => ({
+        x: toAxisScale(settings.xaxis, note.x),
+        y: toAxisScale(settings.yaxis, note.y),
+        text: safe(note.text),
+        showarrow: true,
+        arrowhead: 2,
+        ax: 30,
+        ay: -35,
+      })),
+      ...(item.noLabels
+        ? []
+        : [
+            ...item.href.map((value, index) => ({
+              xref: "paper",
+              x: 1,
+              xanchor: "right",
+              yref: "y",
+              y: toAxisScale(settings.yaxis, value),
+              yanchor: "bottom",
+              showarrow: false,
+              bgcolor: "rgba(255,255,255,0.8)",
+              text: label(item.hrefNames[index], value),
+            })),
+            ...item.vref.map((value, index) => ({
+              yref: "paper",
+              y: 1,
+              yanchor: "top",
+              xref: "x",
+              x: toAxisScale(settings.xaxis, value),
+              xanchor: "left",
+              showarrow: false,
+              bgcolor: "rgba(255,255,255,0.8)",
+              text: label(item.vrefNames[index], value),
+            })),
+          ]),
+    ];
     const setAxisRange = (item, amount, value) => {
       if (amount === null && value === null) {
         return;
@@ -1385,6 +1490,62 @@
         line,
       })),
     ];
+  }
+  /* excluded points stay visible as hollow markers */
+  const leftOutTrace = (x, y) => ({
+    type: "scatter",
+    mode: "markers",
+    x,
+    y,
+    name: flat(pair("Left out", "Đã loại")),
+    meta: "leftOut",
+    marker: { color: "#FFFFFF", size: 8, line: { color: "#666666", width: 1.5 } },
+  });
+  /* the table row behind a point of the main series; null where a point is not one cell */
+  function rowOfPoint(traceIndex, pointIndex) {
+    const type = byId("type").value;
+    const trace = byId("chart").data && byId("chart").data[traceIndex];
+    const column = Number(byId("y").value);
+    if (!trace || !dataset || !["imr", "line", "scatter"].includes(type)) {
+      return null;
+    }
+    const numbers = allNumbers(column);
+    if (trace.meta === "leftOut") {
+      const items = (dataset.excluded || []).filter((item) => item.column === column);
+      const rows = dataset.rows.filter((row) => items.some((item) => item.row === row));
+      return rows[pointIndex] ? { row: rows[pointIndex], column, excluded: true } : null;
+    }
+    if (traceIndex !== 0) {
+      return null;
+    }
+    const xColumn = type === "imr" ? -1 : Number(byId("x").value);
+    const xCells =
+      xColumn < 0 ? null : isNumericColumn(xColumn) ? columnNumbers(xColumn) : columnCells(xColumn);
+    const rows = dataset.rows.filter(
+      (row, index) =>
+        numbers[index] !== null &&
+        !exclusionOf(row, column) &&
+        (!xCells || (xCells[index] !== null && xCells[index] !== "")),
+    );
+    const row = rows[pointIndex];
+    return rows.length === trace.y.length && row ? { row, column, excluded: false } : null;
+  }
+  const pointDetails = (point) => ({
+    number: rowNumber(point.row),
+    name: dataset.head[point.column],
+    value: point.row[point.column],
+    cells: dataset.head.map((name, index) => [name, String(point.row[index] ?? "")]),
+    reason: exclusionOf(point.row, point.column)?.reason || "",
+  });
+  function leaveOut(point, reason) {
+    dataset.excluded = [...(dataset.excluded || []), { row: point.row, column: point.column, reason }];
+    draw();
+  }
+  function putBack(point) {
+    dataset.excluded = point
+      ? (dataset.excluded || []).filter((item) => item.row !== point.row || item.column !== point.column)
+      : [];
+    draw();
   }
   const Extra = window.Extra;
   const chartType = (key) => Extra.types[key];
@@ -1733,6 +1894,12 @@
           (settings.annotations || []).forEach((annotation) => {
             annotation.text = stackedHtml(annotation.text);
           });
+          const plainAxes = hasPlainAxes(drawResult.traces, settings);
+          showAxisInputs(plainAxes);
+          const displayOptions = readDisplayOptions(decimalStyle(), list, plainAxes);
+          if (plainAxes) {
+            applyFigureOptions(settings, displayOptions, list);
+          }
           figureSpec = {
             type: "extra",
             code: Extra.pyCode(
@@ -2008,8 +2175,10 @@
           columnNumbersResult[index] === null &&
           (index <= difference || (columnCellsResult2 !== null && isFilled(columnCellsResult2[index]))),
       ).length;
-      if (keptCount && !["pareto", "contour", "surf", "fft"].includes(type)) {
-        list.push(translate("skipped", keptCount, headEntry));
+      const leftOutCount = (dataset.excluded || []).filter((item) => item.column === yValueNumber).length;
+      const skippedCount = keptCount - leftOutCount;
+      if (skippedCount > 0 && !["pareto", "contour", "surf", "fft"].includes(type)) {
+        list.push(translate("skipped", skippedCount, headEntry));
       }
       let list2 = [];
       let translateResult = translate("yByX", headEntry, translateResult2);
@@ -2309,6 +2478,7 @@
           list.push(translate("lslusl"));
         }
         const chartLimits = Core.imr(kept);
+        const excludedCount = (dataset.excluded || []).filter((item) => item.column === yValueNumber).length;
         if (type === "hist") {
           const maximum = Math.max(5, Math.min(50, Math.ceil(Math.sqrt(kept.length))));
           const start = Core.min(kept);
@@ -2493,7 +2663,14 @@
             bins,
           };
         } else {
-          const totals = kept.map((item, index) => index + 1);
+          const everyNumber = allNumbers(yValueNumber);
+          const filled = excludedCount ? everyNumber.filter((value) => value !== null) : kept;
+          const orderNumbers = excludedCount
+            ? dataset.rows
+                .filter((row, index) => everyNumber[index] !== null)
+                .map((row, index) => (exclusionOf(row, yValueNumber) ? 0 : index + 1))
+            : [];
+          const totals = excludedCount ? orderNumbers.filter(Boolean) : kept.map((item, index) => index + 1);
           const horizontalLine = (level, color, dash, yref) => ({
             type: "line",
             xref: "paper",
@@ -2509,7 +2686,7 @@
             },
           });
           const lower = Math.floor(Number(byId("base").value));
-          const rulesValue = byId("rules").value;
+          const rulesValue = selectedRules();
           if (lower >= 2 && lower < kept.length) {
             const partChartLimits = Core.imr(kept.slice(0, lower));
             Object.assign(chartLimits, {
@@ -2537,7 +2714,7 @@
             list3.push([
               pair("Signals (point: rule no.)", "Tín hiệu (điểm: quy tắc số)"),
               violations
-                .map((violation) => `${violation.i + 1}: ${violation.rules.join(",")}`)
+                .map((violation) => `${totals[violation.i]}: ${violation.rules.join(",")}`)
                 .slice(0, 30)
                 .join(" · ") || translate("nil"),
             ]);
@@ -2575,6 +2752,17 @@
               name: "MR",
             },
           ];
+          if (excludedCount) {
+            const leftOut = orderNumbers
+              .map((order, index) => (order ? -1 : index))
+              .filter((index) => index >= 0);
+            list2.push(
+              leftOutTrace(
+                leftOut.map((index) => index + 1),
+                leftOut.map((index) => filled[index]),
+              ),
+            );
+          }
           result.yaxis = {
             domain: [0.4, 1],
             autorangeoptions: {
@@ -2610,10 +2798,18 @@
             [translate("mean"), fmt(chartLimits.center)],
             ["UCL / LCL", `${fmt(chartLimits.ucl)} / ${fmt(chartLimits.lcl)}`],
             [translate("mr"), `${fmt(chartLimits.mrBar)} / ${fmt(chartLimits.mrUcl)}`],
-            [translate("out"), chartLimits.out.map((value) => value + 1).join(", ") || translate("nil")],
-            [translate("mrOut"), chartLimits.mrOut.map((value) => value + 1).join(", ") || translate("nil")],
+            [translate("out"), chartLimits.out.map((value) => totals[value]).join(", ") || translate("nil")],
+            [
+              translate("mrOut"),
+              chartLimits.mrOut.map((value) => totals[value]).join(", ") || translate("nil"),
+            ],
             ...(rulesValue === "basic"
-              ? [[translate("run"), chartLimits.run.map((value) => value + 1).join(", ") || translate("nil")]]
+              ? [
+                  [
+                    translate("run"),
+                    chartLimits.run.map((value) => totals[value]).join(", ") || translate("nil"),
+                  ],
+                ]
               : []),
           );
           if (lsl !== null || usl !== null) {
@@ -2863,6 +3059,17 @@
             type: "category",
           };
         }
+        const leftOut = (dataset.excluded || []).filter(
+          (item) => item.column === yValueNumber && dataset.rows.includes(item.row),
+        );
+        if (type !== "bar" && leftOut.length) {
+          list2.push(
+            leftOutTrace(
+              leftOut.map((item) => totals[dataset.rows.indexOf(item.row)]),
+              leftOut.map((item) => allNumbers(yValueNumber)[dataset.rows.indexOf(item.row)]),
+            ),
+          );
+        }
       }
       figureSpec.title = byId("title").value || flat(translateResult);
       figureSpec.xLabel = byId("xLabel").value || flat(translateResult3);
@@ -2977,6 +3184,37 @@
     })();
     updateSampleBar();
   }
+  /* "custom" uses the eight Nelson rules that are ticked */
+  const RULE_NAMES = [
+    ["1. One point beyond 3σ", "1. Một điểm ngoài 3σ"],
+    ["2. Nine points on one side", "2. Chín điểm cùng một phía"],
+    ["3. Six points rising or falling", "3. Sáu điểm tăng hoặc giảm liên tục"],
+    ["4. Fourteen points alternating", "4. Mười bốn điểm lên xuống xen kẽ"],
+    ["5. Two of three beyond 2σ", "5. Hai trong ba điểm ngoài 2σ"],
+    ["6. Four of five beyond 1σ", "6. Bốn trong năm điểm ngoài 1σ"],
+    ["7. Fifteen points within 1σ", "7. Mười lăm điểm trong 1σ"],
+    ["8. Eight points beyond 1σ", "8. Tám điểm ngoài 1σ"],
+  ];
+  const chosenRules = new Set([1, 2, 3, 5, 6]);
+  const selectedRules = () =>
+    byId("rules").value === "custom" ? "custom:" + [...chosenRules].join(",") : byId("rules").value;
+  function paintRules() {
+    byId("ruleList").replaceChildren(
+      ...RULE_NAMES.map((names, index) => {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        label.className = "check";
+        box.type = "checkbox";
+        box.checked = chosenRules.has(index + 1);
+        box.onchange = () => {
+          chosenRules[box.checked ? "add" : "delete"](index + 1);
+          draw();
+        };
+        label.append(box, " " + flat(pair(...names)));
+        return label;
+      }),
+    );
+  }
   function showInputsForType() {
     const typeValue = byId("type").value;
     byId("xWrap").hidden = ["hist", "imr", "func", "fft"].includes(typeValue) || !!chartType(typeValue);
@@ -2993,9 +3231,11 @@
     byId("aggWrap").hidden = typeValue !== "pie" && typeValue !== "pareto";
     byId("zWrap").hidden = typeValue !== "contour" && typeValue !== "surf";
     byId("fsWrap").hidden = typeValue !== "fft";
-    byId("advNotes").hidden = !["line", "scatter", "bar", "hist", "box", "func"].includes(typeValue);
+    if (!chartType(typeValue)) {
+      showAxisInputs(!NO_PLAIN_AXES.includes(typeValue));
+    }
+    byId("ruleList").hidden = typeValue !== "imr" || byId("rules").value !== "custom";
     byId("batch").hidden = !["line", "scatter", "bar", "hist", "imr", "box"].includes(typeValue);
-    byId("advAxes").hidden = !["line", "scatter", "bar", "hist", "box", "func"].includes(typeValue);
     byId("advLine").hidden = !["line", "scatter"].includes(typeValue);
   }
   const imageOptions = (format) => ({
@@ -3326,6 +3566,7 @@
     byId("agg").value = "count";
     isLoadingSample = false;
     sampleKind = "base";
+    sampleType = byId("type").value;
     draw();
   }
   byId("paste").oninput = () => {
@@ -3433,11 +3674,13 @@
       !!spcExampleFor &&
       (window.SPCApp.sample(spcExampleFor.csv, translate("sampleName"), type, spcExampleFor.v),
       (sampleKind = "type"),
+      (sampleType = type),
       updateSampleBar(),
       true)
     );
   }
   const needsData = (type) => type !== "func" && (!chartType(type) || !chartType(type).noData);
+  const hasExample = (type) => needsData(type) || !!(window.SPCExampleFor && window.SPCExampleFor(type));
   const showExample = (type) => {
     if (!loadTypeExample(type)) {
       loadBasicExample();
@@ -3456,26 +3699,32 @@
     sampleBarElement.className = "";
     sampleBarElement.hidden = true;
     if (sampleKind && dataset) {
-      const condition = sampleKind === "type" && window.SPCExampleFor(typeValue);
+      const own = sampleType === typeValue;
+      const condition = own && sampleKind === "type" && window.SPCExampleFor(typeValue);
       const span = document.createElement("span");
       span.textContent =
         pair("Sample data (made up)", "Dữ liệu mẫu (giả định)") +
         (condition && condition.caption ? ": " + flat(pair(...condition.caption)) : "");
       sampleBarElement.append(span);
+      if (!own && hasExample(typeValue)) {
+        const button = createSampleButton("Load the example of this chart", "Tải ví dụ của đồ thị này", () =>
+          showExample(typeValue),
+        );
+        button.className = "see";
+        sampleBarElement.append(button);
+      }
       if (savedOwnData) {
         sampleBarElement.append(
           createSampleButton("Back to my data", "Quay lại dữ liệu của tôi", restoreOwnData),
         );
       }
       sampleBarElement.hidden = false;
-    } else if (needsData(typeValue) && (!dataset || (!figureSpec && byId("stats").textContent.trim()))) {
+    } else if (hasExample(typeValue) && (!dataset || (!figureSpec && byId("stats").textContent.trim()))) {
       if (dataset) {
         sampleBarElement.append(...byId("stats").childNodes);
         sampleBarElement.className = "big";
       }
-      const sampleButton = createSampleButton("Show an example of this chart", "Xem ví dụ", () =>
-        showExample(typeValue),
-      );
+      const sampleButton = createSampleButton("Load example", "Tải ví dụ", () => showExample(typeValue));
       sampleButton.className = "see";
       sampleBarElement.append(sampleButton);
       if (dataset) {
@@ -3572,16 +3821,6 @@
         byId("xLabel").value = "";
         byId("yLabel").value = "";
       }
-      if (
-        item === "type" &&
-        !isLoadingSample &&
-        ["base", "type"].includes(sampleKind) &&
-        !loadTypeExample(byId("type").value) &&
-        sampleKind !== "base" &&
-        needsData(byId("type").value)
-      ) {
-        loadBasicExample();
-      }
       draw();
     };
   }
@@ -3623,6 +3862,7 @@
       en: "EN+VI",
     }[code];
     window.AskAI.show();
+    paintRules();
     (function () {
       const typeValue = byId("type").value;
       byId("type")
@@ -3711,11 +3951,19 @@
       isLoadingSample = false;
       if (csv) {
         sampleKind = "case";
+        sampleType = type;
       }
       fillInputs(inputs);
       updateSampleBar();
     },
     fillInputs,
+    rowOfPoint,
+    pointDetails,
+    leaveOut,
+    putBack,
+    excludedCount: () => ((dataset && dataset.excluded) || []).length,
+    isSample: () => !!sampleKind,
+    hasOwnData: () => !!savedOwnData,
     hasData: () => !!dataset,
     draw,
     flat,

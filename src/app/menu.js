@@ -453,8 +453,8 @@
     ],
     [
       "test",
-      "Tests, regression",
-      "Kiểm định, hồi quy",
+      "Tests, DOE",
+      "Kiểm định, DOE",
       [
         [
           "Means",
@@ -513,18 +513,9 @@
           ],
           [],
         ],
-      ],
-      "Check whether a difference or a relation is real or only random.",
-      "Kiểm tra khác biệt hoặc mối liên hệ là có thật hay chỉ do ngẫu nhiên.",
-    ],
-    [
-      "doe",
-      "DOE",
-      "DOE",
-      [
         [
-          "Create design",
-          "Tạo thiết kế",
+          "DOE: create design",
+          "DOE: tạo thiết kế",
           [
             ["doeplan", "2-level", "2 mức", "plan"],
             ["rsmplan", "CCD / BBD", "CCD / BBD", "ccd"],
@@ -533,8 +524,8 @@
           [],
         ],
         [
-          "Analyse",
-          "Phân tích",
+          "DOE: analyse",
+          "DOE: phân tích",
           [
             ["doe", "2-level", "2 mức", "doe"],
             ["rsm", "Response surface", "Mặt đáp ứng", "rsm"],
@@ -544,8 +535,8 @@
           [],
         ],
         [
-          "Effects",
-          "Hiệu ứng",
+          "DOE: effects",
+          "DOE: hiệu ứng",
           [
             ["maineffects", "Main effects", "Hiệu ứng chính", "main"],
             ["interaction", "Interaction", "Tương tác", "cross"],
@@ -553,15 +544,15 @@
           ],
           [],
         ],
-        ["Optimise", "Tối ưu", [["optimizer", "Multi-response", "Nhiều đáp ứng", "target"]], []],
+        ["DOE: optimise", "DOE: tối ưu", [["optimizer", "Multi-response", "Nhiều đáp ứng", "target"]], []],
       ],
-      "Plan experiments, then find which factors matter and the best settings.",
-      "Lập kế hoạch thí nghiệm, tìm yếu tố ảnh hưởng và điều kiện tốt nhất.",
+      "Check whether a difference is real, and plan experiments to find the best settings.",
+      "Kiểm tra khác biệt có thật hay không và lập thí nghiệm tìm điều kiện tốt nhất.",
     ],
     [
       "life",
-      "Reliability",
-      "Độ tin cậy",
+      "Life, distributions",
+      "Tuổi thọ, phân bố",
       [
         [
           "Life data",
@@ -591,15 +582,6 @@
           ],
           [],
         ],
-      ],
-      "Estimate product life and plan life tests.",
-      "Ước lượng tuổi thọ sản phẩm và lập kế hoạch thử tuổi thọ.",
-    ],
-    [
-      "dist",
-      "Distributions",
-      "Phân bố",
-      [
         [
           "Fit",
           "Khớp phân bố",
@@ -633,8 +615,8 @@
           [],
         ],
       ],
-      "Describe how data is spread and find the distribution that fits.",
-      "Mô tả dữ liệu phân tán thế nào và tìm phân bố phù hợp.",
+      "Estimate product life and find the distribution that fits the data.",
+      "Ước lượng tuổi thọ sản phẩm và tìm phân bố phù hợp với dữ liệu.",
     ],
     [
       "qual",
@@ -687,9 +669,9 @@
       "Tìm nguyên nhân chính, quản lý kiểm tra và dẫn dắt máy mới từ ý tưởng đến SOP.",
     ],
     [
-      "c2",
-      "2D charts",
-      "Đồ thị 2D",
+      "plots",
+      "2D, 3D charts",
+      "Đồ thị 2D, 3D",
       [
         [
           "Line, point",
@@ -699,7 +681,7 @@
             ["scatter", "Scatter", "Điểm", "scatter"],
             ["bubble", "Bubble", "Bong bóng", "bubble"],
           ],
-          ["stairs", "area", "stem", "gscatter", "swarm", "binscatter"],
+          ["stairs", "area", "stem", "gscatter", "swarm", "binscatter", "comet"],
         ],
         [
           "Bar, share",
@@ -739,66 +721,42 @@
             ["contour", "Contour", "Đường mức", "rsm"],
             ["imagesc", "Image", "Ảnh", "image"],
           ],
-          ["contourline", "fcontour", "pcolor", "spy", "quiver", "feather"],
+          ["contourline", "fcontour", "pcolor", "spy", "quiver", "feather", "streamline"],
         ],
         [
-          "Polar",
-          "Toạ độ cực",
-          [["polarplot", "Polar", "Cực", "polar"]],
-          ["polarscatter", "polarbubble", "polarhist", "compass", "fpolar"],
-        ],
-        [
-          "Function",
-          "Hàm số",
+          "Polar, function",
+          "Toạ độ cực, hàm số",
           [
+            ["polarplot", "Polar", "Cực", "polar"],
             ["func", "y = f(x)", "y = f(x)", "func"],
             ["fft", "FFT", "FFT", "fft"],
           ],
-          ["fimplicit", "comet"],
+          ["polarscatter", "polarbubble", "polarhist", "compass", "fpolar", "fimplicit"],
+        ],
+        [
+          "3D surface, mesh",
+          "3D: mặt, lưới",
+          [
+            ["surf", "Surface", "Mặt", "surf"],
+            ["mesh", "Mesh", "Lưới", "mesh"],
+            ["surfc", "With contour", "Kèm đường mức", "surfc"],
+          ],
+          ["surfl", "fsurf", "fimplicit3", "waterfall", "ribbon", "contour3", "meshc", "meshz", "fmesh"],
+        ],
+        [
+          "3D point, bar, flow",
+          "3D: điểm, cột, dòng",
+          [
+            ["scatter3", "Scatter", "Phân tán", "scatter3"],
+            ["plot3", "Line", "Đường", "plot3"],
+            ["bar3", "3D bar", "Cột 3D", "bar3"],
+            ["slice", "Slices", "Lát cắt", "slice"],
+          ],
+          ["bubble3", "swarm3", "fplot3", "comet3", "bar3h", "stem3", "quiver3", "coneplot", "streamtube"],
         ],
       ],
       "Show data as it is, without a statistical conclusion.",
       "Trình bày dữ liệu trực quan, không kèm kết luận thống kê.",
-    ],
-    [
-      "c3",
-      "3D charts",
-      "Đồ thị 3D",
-      [
-        [
-          "Surface",
-          "Mặt",
-          [
-            ["surf", "Surface", "Mặt", "surf"],
-            ["surfc", "With contour", "Kèm đường mức", "surfc"],
-            ["surfl", "Lit surface", "Có chiếu sáng", "surfl"],
-          ],
-          ["fsurf", "fimplicit3", "waterfall", "ribbon", "contour3"],
-        ],
-        ["Mesh", "Lưới", [["mesh", "Mesh", "Lưới", "mesh"]], ["meshc", "meshz", "fmesh"]],
-        [
-          "Point, line",
-          "Điểm, đường",
-          [
-            ["scatter3", "Scatter", "Phân tán", "scatter3"],
-            ["plot3", "Line", "Đường", "plot3"],
-            ["bubble3", "Bubble", "Bong bóng", "bubble3"],
-          ],
-          ["swarm3", "fplot3", "comet3"],
-        ],
-        ["Bar", "Cột", [["bar3", "3D bar", "Cột 3D", "bar3"]], ["bar3h", "stem3"]],
-        [
-          "Volume, flow",
-          "Khối, dòng chảy",
-          [
-            ["slice", "Slices", "Lát cắt", "slice"],
-            ["quiver3", "Arrows", "Mũi tên", "arrows"],
-          ],
-          ["coneplot", "streamtube", "streamline"],
-        ],
-      ],
-      "Show a value over two variables, or data in space.",
-      "Trình bày một đại lượng theo hai biến, hoặc dữ liệu trong không gian.",
     ],
   ];
   const bilingual = (english, vietnamese) => {
@@ -841,9 +799,6 @@
   const nameOf = (type) => byId("type").querySelector(`option[value="${type}"]`)?.textContent || type;
   function openChart(type) {
     SPCApp.open(type);
-    if (!SPCApp.hasData()) {
-      document.querySelector("#sampleBar button.see")?.click();
-    }
     setTimeout(SPCUI.toSetup, 30);
     mark();
   }
@@ -879,7 +834,8 @@
   find.setAttribute("aria-controls", "chartHits");
   find.setAttribute("aria-expanded", "false");
   bar.append(list, find);
-  wrap.append(bar, nav);
+  byId("langBox").before(bar);
+  wrap.append(nav);
   document.querySelector("main").before(wrap);
   document.body.append(pop, hits);
   let cur = "home";
@@ -894,14 +850,21 @@
     popup.style.top = bounds.bottom + 4 + "px";
     popup.style.maxHeight = innerHeight - bounds.bottom - 16 + "px";
   }
+  const SPCInfo = window.SPCChartInfo;
+  const SPCChartTools = window.SPCChartTools;
+  /* the tab of the open chart; it is there only while a chart is drawn */
+  const CHART_TAB = ["chart", "Chart", "Đồ thị"];
+  const hasChartTab = () => SPCChartTools.hasChart() && SPCChartTools.ribbonGroups().length > 0;
+  const shownTabs = () => (hasChartTab() ? [...TABS, CHART_TAB] : TABS);
   function tabs() {
     list.setAttribute("aria-label", bilingual("Chart groups", "Nhóm đồ thị"));
     list.replaceChildren(
-      ...TABS.map((tab) => {
+      ...shownTabs().map((tab) => {
         const button = createElement("button", {
           type: "button",
           textContent: one(tab[1], tab[2]),
           title: bilingual(tab[1], tab[2]),
+          className: tab === CHART_TAB ? "ctx" : "",
           onclick: () => pick(tab[0]),
         });
         button.setAttribute("role", "tab");
@@ -925,87 +888,128 @@
     pick(lastItem.dataset.tab);
     lastItem.focus();
   });
-  function pick(rows) {
-    cur = rows;
-    const match = TABS.find((tab) => tab[0] === rows);
-    nav.setAttribute("aria-label", bilingual(match[1], match[2]));
-    nav.replaceChildren(
-      ...match[3].map(([part, part2, shown, more]) => {
-        const row = createElement("div", {
-          className: "rr",
-        });
-        const container = createElement(
-          "div",
-          {
-            className: "rg",
-          },
-          row,
-          createElement("span", {
-            className: "rc",
-            textContent: bilingual(part, part2),
-          }),
-        );
-        row.append(
-          ...shown.map(([values, part, part2, index]) => {
-            const button = createElement("button", {
-              type: "button",
-            });
-            button.innerHTML = `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[index]}</svg>`;
-            button.append(
-              createElement("span", {
-                textContent: one(part, part2),
-              }),
-            );
-            if (values[0] === "@") {
-              button.dataset.tool = values.slice(1);
-              button.onclick = () => SPCUI.tool(values.slice(1));
-            } else {
-              button.dataset.go = values;
-              button.title = nameOf(values);
-              button.onclick = () => openChart(values);
-            }
-            return button;
-          }),
-        );
-        if (more.length) {
+  const iconOf = {};
+  TABS.forEach((tab) => tab[3].forEach((row) => row[2].forEach((item) => (iconOf[item[0]] ??= item[3]))));
+  const iconSvg = (type, fallback) =>
+    `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[iconOf[type]] || CHART_ICONS[type] || CHART_ICONS[fallback]}</svg>`;
+  const pageIds = (row) => [...row[2].map((item) => item[0]), ...row[3]];
+  function ribbonButton([id, english, vietnamese, icon]) {
+    const button = createElement("button", { type: "button" });
+    button.innerHTML = `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[icon]}</svg>`;
+    button.append(createElement("span", { textContent: one(english, vietnamese) }));
+    if (id[0] === "@") {
+      button.dataset.tool = id.slice(1);
+      button.onclick = () => SPCUI.tool(id.slice(1));
+    } else {
+      button.dataset.go = id;
+      button.title = nameOf(id);
+      button.onclick = () => openChart(id);
+    }
+    return button;
+  }
+  function ribbonGroup(row, count) {
+    const [english, vietnamese, items] = row;
+    const current = byId("type").value;
+    let visible = items.slice(0, count);
+    const open = items.find((item) => item[0] === current);
+    if (open && !visible.includes(open)) {
+      visible = [...visible.slice(0, -1), open];
+    }
+    const title = bilingual("All in group: ", "Xem tất cả: ") + bilingual(english, vietnamese);
+    const launcher = createElement("button", { type: "button", className: "launch", title });
+    launcher.innerHTML = SPCChartTools.LAUNCHER;
+    launcher.setAttribute("aria-label", title);
+    launcher.setAttribute("aria-haspopup", "dialog");
+    launcher.dataset.more = pageIds(row).join(" ");
+    launcher.onclick = () => openGallery(row, launcher);
+    return createElement(
+      "div",
+      { className: "rg" },
+      createElement("div", { className: "rr" }, ...visible.map(ribbonButton)),
+      createElement(
+        "div",
+        { className: "foot" },
+        createElement("span", {
+          className: "rc",
+          textContent: one(english, vietnamese),
+          title: bilingual(english, vietnamese),
+        }),
+        launcher,
+      ),
+    );
+  }
+  /* gallery: every chart of a group with the question it answers and the data it needs */
+  function openGallery(row, anchor) {
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", bilingual(row[0], row[1]));
+    pop.replaceChildren(
+      createElement("h2", { textContent: bilingual(row[0], row[1]) }),
+      createElement(
+        "div",
+        { className: "galGrid" },
+        ...pageIds(row).map((id) => {
+          const tool = id[0] === "@";
+          const entry = row[2].find((item) => item[0] === id);
           const button = createElement("button", {
             type: "button",
-            className: "more",
+            className: "galItem",
+            onclick: () => {
+              pop.hidePopover();
+              tool ? SPCUI.tool(id.slice(1)) : openChart(id);
+            },
           });
-          button.innerHTML =
-            '<svg viewBox="0 0 36 28" aria-hidden="true"><path class="k" d="m11 11 7 7 7-7"/></svg>';
+          button.innerHTML = iconSvg(id, entry ? entry[3] : "line");
+          const question = tool ? null : SPCInfo.question(id);
+          const needs = tool ? null : SPCInfo.needs(id);
           button.append(
-            createElement("span", {
-              textContent: one("More", "Thêm"),
-            }),
+            createElement(
+              "span",
+              {},
+              createElement("b", { textContent: tool ? bilingual(entry[1], entry[2]) : nameOf(id) }),
+              ...(question ? [createElement("small", { textContent: one(...question) })] : []),
+              ...(needs
+                ? [createElement("small", { textContent: one("Data: ", "Dữ liệu: ") + one(...needs) })]
+                : []),
+            ),
           );
-          button.dataset.more = more.join(" ");
-          button.setAttribute("aria-haspopup", "true");
-          button.setAttribute("aria-label", bilingual("More: ", "Thêm: ") + bilingual(part, part2));
-          button.onclick = () => {
-            pop.replaceChildren(
-              ...more.map((value) => {
-                const button = createElement("button", {
-                  type: "button",
-                  textContent: nameOf(value),
-                  onclick: () => {
-                    pop.hidePopover();
-                    openChart(value);
-                  },
-                });
-                button.dataset.go = value;
-                button.setAttribute("aria-pressed", String(byId("type").value === value));
-                return button;
-              }),
-            );
-            put(pop, button);
-            pop.querySelector("button").focus();
-          };
-          row.append(button);
-        }
-        return container;
-      }),
+          if (!tool) {
+            button.dataset.go = id;
+            button.setAttribute("aria-pressed", String(byId("type").value === id));
+          }
+          return button;
+        }),
+      ),
     );
+    put(pop, anchor.closest(".rg"));
+    pop.querySelector("button").focus();
+  }
+  /* a narrow window shows fewer buttons in the fullest groups; the launcher still holds all of them */
+  function fitRibbon(rows) {
+    const counts = rows.map((row) => row[2].length);
+    const paintGroups = () =>
+      nav.replaceChildren(...rows.map((row, index) => ribbonGroup(row, counts[index])));
+    nav.classList.remove("tight");
+    paintGroups();
+    for (let step = 0; step < 60 && nav.scrollWidth > nav.clientWidth + 1; step++) {
+      const largest = Math.max(...counts);
+      if (largest <= 1 || matchMedia("(max-width: 1000px)").matches) {
+        break;
+      }
+      counts[counts.lastIndexOf(largest)]--;
+      paintGroups();
+    }
+    nav.classList.toggle("tight", nav.scrollWidth > nav.clientWidth + 1);
+  }
+  function pick(rows) {
+    const match = shownTabs().find((tab) => tab[0] === rows) || TABS[0];
+    cur = match[0];
+    nav.setAttribute("aria-label", bilingual(match[1], match[2]));
+    if (match === CHART_TAB) {
+      nav.classList.remove("tight");
+      nav.replaceChildren(...SPCChartTools.ribbonGroups());
+    } else {
+      fitRibbon(match[3]);
+    }
     nav.scrollLeft = 0;
     mark();
     list.querySelector("[aria-selected=true]")?.scrollIntoView({
@@ -1013,17 +1017,45 @@
       inline: "nearest",
     });
   }
+  /* after each drawing: show or remove the chart tab, refresh its buttons, keep the focus */
+  function refreshChartTab() {
+    const has = hasChartTab();
+    if (has !== !!list.querySelector('[data-tab="chart"]')) {
+      const wanted = cur === "chart" && !has ? (place[byId("type").value] || [TABS[0]])[0][0] : cur;
+      tabs();
+      if (wanted !== cur) {
+        return pick(wanted);
+      }
+      mark();
+    }
+    if (cur !== "chart") {
+      return;
+    }
+    const active = nav.contains(document.activeElement) ? document.activeElement : null;
+    const key = active && (active.dataset.mirror ? "mirror" : active.dataset.command ? "command" : "section");
+    const value = key && active.dataset[key];
+    nav.replaceChildren(...SPCChartTools.ribbonGroups());
+    if (value) {
+      nav.querySelector(`[data-${key}="${value}"]`)?.focus();
+    }
+  }
+  let refreshTimer = 0;
+  const refreshLater = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refreshChartTab, 60);
+  };
+  document.addEventListener("spc:stats", refreshLater);
+  byId("type").addEventListener("change", refreshLater);
   pop.addEventListener("keydown", (event) => {
-    const setting = {
-      ArrowDown: 1,
-      ArrowUp: -1,
-    }[event.key];
-    if (!setting) {
+    const buttons = [...pop.querySelectorAll("button")];
+    const position = buttons.indexOf(document.activeElement);
+    const columns = getComputedStyle(pop.querySelector(".galGrid")).gridTemplateColumns.split(" ").length;
+    const step = { ArrowDown: columns, ArrowUp: -columns, ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step || position < 0) {
       return;
     }
     event.preventDefault();
-    const items = [...pop.children];
-    items[(items.indexOf(document.activeElement) + setting + items.length) % items.length].focus();
+    buttons[Math.max(0, Math.min(buttons.length - 1, position + step))].focus();
   });
   let shown = byId("type").value;
   function mark() {
@@ -1039,7 +1071,7 @@
     nav
       .querySelectorAll("[data-more]")
       .forEach((element) =>
-        element.setAttribute("aria-pressed", String(element.dataset.more.split(" ").includes(last))),
+        element.classList.toggle("holds", element.dataset.more.split(" ").includes(last)),
       );
   }
   /* a chart opened elsewhere: show the tab that holds it */
@@ -1053,6 +1085,9 @@
     }
     shown = typeValue;
     const match = TABS.find((tab) => tab[0] === cur);
+    if (!match) {
+      return mark();
+    }
     const here = match[3].some(
       (row) => row[2].some((row) => row[0] === typeValue) || row[3].includes(typeValue),
     );
@@ -1182,7 +1217,12 @@
       close();
     }
   };
+  let fittedWidth = innerWidth;
   window.addEventListener("resize", () => {
+    if (innerWidth !== fittedWidth) {
+      fittedWidth = innerWidth;
+      pick(cur);
+    }
     close();
     if (pop.matches(":popover-open")) {
       pop.hidePopover();
@@ -1200,7 +1240,8 @@
       `Search ${Object.keys(place).length} charts and tests`,
       `Tìm trong ${Object.keys(place).length} đồ thị, kiểm định`,
     );
-    find.placeholder = bilingualResult;
+    find.placeholder = one("Search charts", "Tìm đồ thị");
+    find.title = bilingualResult;
     find.setAttribute("aria-label", bilingualResult);
     tabs();
     pick(cur);

@@ -1,7 +1,7 @@
 /* Chart box: real pixels. --f is the screen scale set by ui.js */
 #chart {
   width: 100%;
-  height: clamp(400px, calc(100vh / var(--f, 1) - 400px), 1000px);
+  height: clamp(400px, calc(100vh / var(--f, 1) - 352px), 1000px);
 }
 .scaled #chart {
   width: calc(100% / var(--f));

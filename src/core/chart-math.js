@@ -964,7 +964,7 @@ function quartileBox(trace) {
       }
       (spec.notes || []).forEach((note) =>
         items.push(
-          `ax.annotate(${toPython(note.text)}, (${note.x}, ${note.y}), xytext=(20, 25), textcoords="offset points", arrowprops={"arrowstyle": "->"})`,
+          `ax.annotate(${toPython(note.text)}, (${typeof note.x === "string" ? toPython(note.x) : note.x}, ${note.y}), xytext=(20, 25), textcoords="offset points", arrowprops={"arrowstyle": "->"})`,
         ),
       );
       if (spec.logx) {

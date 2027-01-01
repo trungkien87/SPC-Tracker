@@ -78,10 +78,10 @@ header.app {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 48px;
+  min-height: 40px;
   padding: 0 16px;
-  background: #1c1c1c;
-  color: #fff;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
 }
 .logo {
   width: 28px;
@@ -91,7 +91,16 @@ header.app {
 h1 {
   font-size: 16px;
   font-weight: 600;
-  margin-right: auto;
+  white-space: nowrap;
+}
+header.app > .menu > .menuBtn,
+#helpOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-color: transparent;
+  font-size: 13px;
 }
 
 /* Controls */
@@ -318,22 +327,28 @@ pre {
   border-bottom: 1px solid var(--line2);
 }
 .rtop {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px 0 8px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
 }
 #ribbonTabs {
+  align-self: stretch;
   flex: 1;
   min-width: 0;
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
 }
+#ribbonTabs button.ctx {
+  margin-left: 8px;
+  border-left: 1px solid var(--line2);
+}
 #ribbonTabs button {
   flex: none;
-  min-height: 36px;
+  min-height: 39px;
   padding: 0 12px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -355,7 +370,7 @@ pre {
 }
 #chartFind {
   flex: none;
-  width: 256px;
+  width: 200px;
   min-height: 28px;
   margin: 0;
   font-size: 13px;
@@ -371,16 +386,78 @@ pre {
   flex: none;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 0 10px;
+  padding: 0 8px;
   border-right: 1px solid var(--line);
 }
 #ribbon .rg:last-child {
   border-right: 0;
 }
 #ribbon .rr {
+  flex: 1;
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 2px;
+}
+#ribbon .foot {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: center;
+  min-height: 24px;
+  margin-right: -6px;
+}
+#ribbon .foot .rc {
+  grid-column: 2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ribbon .launch {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  color: var(--ink2);
+}
+#ribbon .launch svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+#ribbon .launch:hover {
+  color: var(--act2);
+}
+#ribbon.tight .rg {
+  padding: 0 2px;
+}
+#ribbon .ticon svg {
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 2px;
+  stroke: #404040;
+}
+#ribbon .fields {
+  display: flex;
+  gap: 8px;
+  padding: 0 4px;
+}
+#ribbon .fields label {
+  width: 80px;
+  font-size: 12px;
+}
+#ribbon .fields .ruleSet {
+  width: 216px;
+}
+#ribbon .fields :is(input, select) {
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 2px 8px;
+  font-size: 13px;
 }
 #ribbon .rc {
   font-size: 12px;
@@ -418,27 +495,27 @@ pre {
   stroke: none;
   stroke-width: 1.8;
 }
-#ribbon .k {
+:is(#ribbon, #ribbonPop, #emptyIcon) .k {
   stroke: #404040;
 }
-#ribbon .r {
+:is(#ribbon, #ribbonPop, #emptyIcon) .r {
   stroke: #8f8f8f;
   stroke-width: 1.5;
   stroke-dasharray: 3 2.5;
 }
-#ribbon .f {
+:is(#ribbon, #ribbonPop, #emptyIcon) .f {
   fill: #c2e6ff;
   stroke: #404040;
   stroke-width: 1.4;
 }
-#ribbon .g2 {
+:is(#ribbon, #ribbonPop, #emptyIcon) .g2 {
   stroke: var(--act);
   stroke-width: 2;
 }
-#ribbon .g {
+:is(#ribbon, #ribbonPop, #emptyIcon) .g {
   fill: var(--err);
 }
-#ribbon .d {
+:is(#ribbon, #ribbonPop, #emptyIcon) .d {
   fill: var(--act);
 }
 #ribbonPop,
@@ -457,13 +534,58 @@ pre {
     0 0 0 1px var(--line2);
 }
 #ribbonPop {
-  width: max-content;
-  max-width: min(400px, calc(100vw - 16px));
+  width: min(680px, calc(100vw - 16px));
+  padding: 12px;
+}
+#ribbonPop h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.galGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.galItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 12px;
+  border-color: var(--line);
+  text-align: left;
+}
+.galItem svg {
+  flex: none;
+  width: 44px;
+  height: 36px;
+  stroke: none;
+  stroke-width: 1.8;
+}
+.galItem span {
+  min-width: 0;
+}
+.galItem :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.galItem b {
+  font-weight: 600;
+}
+.galItem small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.galItem[aria-pressed="true"] {
+  background: var(--sel);
+  border-color: var(--act);
 }
 #chartHits {
   width: min(480px, calc(100vw - 16px));
 }
-:is(#ribbonPop, #chartHits) button {
+#chartHits button {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -473,15 +595,9 @@ pre {
   background: none;
   text-align: left;
 }
-#ribbonPop button:hover,
-#ribbonPop button:focus-visible,
 #chartHits button:hover {
   background: var(--hover);
 }
-#ribbonPop button:focus-visible {
-  outline-offset: -2px;
-}
-#ribbonPop button[aria-pressed="true"],
 #chartHits button[aria-selected="true"] {
   background: var(--sel);
   color: var(--act2);
@@ -517,7 +633,8 @@ main {
   top: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: stretch;
+  height: 49px;
   padding-right: 8px;
   background: var(--card);
   border-bottom: 1px solid var(--line2);
@@ -528,8 +645,11 @@ main {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
+.tabs > .iconBtn {
+  align-self: center;
+}
 #sideTabs button {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 4px;
   border: 0;
   border-bottom: 3px solid transparent;
@@ -778,14 +898,14 @@ details[open] > summary::after {
   left: 0;
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  height: 49px;
   margin: 0 -16px 16px;
-  padding: 12px 16px;
+  padding: 0 16px;
   background: var(--card);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line2);
   border-radius: 8px 8px 0 0;
 }
 .ttl {
@@ -797,6 +917,9 @@ details[open] > summary::after {
 }
 #stageTitle {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 18px;
   line-height: 1.35;
   font-weight: 600;
@@ -1106,20 +1229,6 @@ details[open] > summary::after {
   margin-top: 4px;
 }
 
-.onDark {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  border-color: #8f8f8f;
-  color: #fff;
-  font-size: 13px;
-}
-.onDark:hover,
-.onDark[aria-expanded="true"] {
-  background: #404040;
-  border-color: #cfcfcf;
-}
 #langBox .pop {
   min-width: 176px;
   color: var(--ink);
@@ -1155,6 +1264,124 @@ details[open] > summary::after {
 }
 .noChart #empty:not([hidden]) + #emptyAct {
   display: flex;
+}
+
+/* Chart commands: context menu and small editors */
+.ctxMenu,
+.edit {
+  position: fixed;
+  z-index: 55;
+  background: var(--card);
+  border-radius: 8px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--line2);
+}
+.ctxMenu {
+  width: max-content;
+  min-width: 216px;
+  max-width: 320px;
+  max-height: calc(100vh - 16px);
+  padding: 4px;
+  overflow: auto;
+}
+.ctxMenu p {
+  padding: 6px 12px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.ctxMenu hr {
+  height: 1px;
+  margin: 4px 0;
+  border: 0;
+  background: var(--line);
+}
+.ctxMenu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 12px 5px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.ctxMenu button:hover,
+.ctxMenu button:focus-visible {
+  background: var(--hover);
+}
+.ctxMenu button:focus-visible {
+  outline-offset: -2px;
+}
+.ctxMenu i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.ctxMenu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.ctxMenu span {
+  flex: 1;
+}
+.ctxMenu .sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+.edit {
+  display: grid;
+  gap: 12px;
+  width: 304px;
+  padding: 16px;
+}
+.edit h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.edit .err {
+  font-size: 13px;
+  color: var(--err);
+}
+.edit .acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.two2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rowList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  max-height: 280px;
+  margin: 0;
+  overflow: auto;
+  font-size: 13px;
+}
+.rowList dt {
+  color: var(--ink2);
+}
+.rowList dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.plot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.found {
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 /* Help, report list, message */
@@ -1376,7 +1603,14 @@ details[open] > summary::after {
     padding: 0 10px;
   }
   #chartFind {
-    width: 232px;
+    width: 152px;
+  }
+  header.app {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  #helpOpen span {
+    display: none;
   }
 }
 @media (min-width: 1001px) and (max-width: 1380px) {
@@ -1392,15 +1626,7 @@ details[open] > summary::after {
     padding: 0 8px;
   }
   #chartFind {
-    width: 200px;
-  }
-}
-@media (min-width: 1001px) and (max-height: 800px) {
-  #ribbon {
-    min-height: 62px;
-  }
-  #ribbon .rc {
-    display: none;
+    width: 120px;
   }
 }
 /* Narrow: the panel becomes a drawer */
@@ -1425,7 +1651,13 @@ details[open] > summary::after {
   }
   .bar {
     position: static;
+    flex-wrap: wrap;
     justify-content: flex-start;
+    height: auto;
+    padding: 8px 16px;
+  }
+  #stageTitle {
+    white-space: normal;
   }
   .side {
     position: fixed;
@@ -1494,14 +1726,22 @@ details[open] > summary::after {
   #chartFind {
     min-height: 44px;
   }
-  header.app {
-    height: 56px;
+  #ribbon .launch {
+    width: 44px;
+    height: 44px;
+  }
+  #ribbon .foot {
+    grid-template-columns: 8px minmax(0, 1fr) 44px;
+  }
+  .ctxMenu button {
+    min-height: 44px;
   }
 }
 @media (max-width: 700px) {
   header.app {
-    gap: 8px;
-    padding: 0 12px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 12px 0;
   }
   header.app h1 {
     font-size: 15px;
@@ -1511,10 +1751,17 @@ details[open] > summary::after {
     display: none;
   }
   .rtop {
+    order: 9;
+    flex: 1 0 100%;
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 0;
-    padding: 8px 8px 0;
+  }
+  header.app h1 {
+    margin-right: auto;
+  }
+  .galGrid {
+    grid-template-columns: 1fr;
   }
   #ribbonTabs {
     flex: none;
