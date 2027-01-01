@@ -1,10 +1,14 @@
-/* Joins src/ and vendor/ into one offline file: dist/spc-tracker.html (or the path given as argument). */
+/* Joins src/ and vendor/ into one offline file: dist/spc-tracker.html (or the path given as argument).
+   --data <folder> takes the example data from another folder; the tests use it to keep their input fixed. */
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "src");
+const args = process.argv.slice(2);
+const dataFlag = args.indexOf("--data");
+const DATA = dataFlag < 0 ? path.join(SRC, "data") : path.resolve(args.splice(dataFlag, 2)[1]);
 const { version } = require("../package.json");
 const read = (...p) => fs.readFileSync(path.join(...p), "utf8").replace(/\r\n?/g, "\n");
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -40,7 +44,8 @@ const notices = [
 
 const hashes = [];
 function inlineScript(_, file) {
-  let code = read(SRC, file).replaceAll("@@VERSION@@", version);
+  const source = file.startsWith("data/") ? path.join(DATA, file.slice(5)) : path.join(SRC, file);
+  let code = read(source).replaceAll("@@VERSION@@", version);
   // "<!--" inside a script changes how HTML parses it
   if (file.includes("xlsx")) code = code.replaceAll("<!--", "<\\!--");
   if (/<\/script/i.test(code)) throw new Error(`${file} contains </script`);
@@ -63,7 +68,7 @@ html = html
   .replace("style-src 'self' ", "style-src ")
   .replace("img-src 'self' ", "img-src ");
 
-const out = path.resolve(process.argv[2] || path.join(ROOT, "dist/spc-tracker.html"));
+const out = path.resolve(args[0] || path.join(ROOT, "dist/spc-tracker.html"));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 console.log(

@@ -3,6 +3,8 @@ const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path");
 const FILE = "file://" + path.resolve(process.argv[2]),
+  // calculations are compared on example data that never changes, so new examples cannot hide a wrong formula
+  FIXED = path.join(__dirname, ".tmp/fixed-data.html"),
   BASE = path.join(__dirname, "baseline.json"),
   MAKE = process.argv.includes("--baseline");
 const R = [];
@@ -23,6 +25,12 @@ const CSV = {
 };
 const FIELDS = ["stats", "notes", "title", "data", "py", "src"];
 const hash = (s) => require("crypto").createHash("sha1").update(s).digest("hex").slice(0, 16);
+require("child_process").execFileSync(process.execPath, [
+  path.join(__dirname, "../scripts/build.js"),
+  FIXED,
+  "--data",
+  path.join(__dirname, "fixtures/data"),
+]);
 const errs = [],
   net = [];
 (async () => {
@@ -39,7 +47,7 @@ const errs = [],
     p.on("console", (m) => m.type() == "error" && errs.push(m.text()));
     p.on("request", (q) => /^http/.test(q.url()) && net.push(q.url()));
     await p.clock.setFixedTime(new Date(o.time || "2026-12-31T10:00:00"));
-    await p.goto(FILE);
+    await p.goto(o.file || FILE);
     await p.waitForTimeout(400);
     return p;
   };
@@ -60,7 +68,7 @@ const errs = [],
     out = {},
     helpBad = [];
   const calc = async (k) => {
-    const p = await mk();
+    const p = await mk(1440, 900, { file: "file://" + FIXED });
     const ids = (
       await p.evaluate(() => [...document.querySelectorAll("#type option")].map((o) => o.value))
     ).filter((_, i) => i % 3 == k);

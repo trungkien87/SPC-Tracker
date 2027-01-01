@@ -6,3 +6,5 @@ tests/baseline.json
 THIRD-PARTY-NOTICES.md
 # whitespace matters in the page template
 src/index.html
+tests/.tmp/
+tests/fixtures/
