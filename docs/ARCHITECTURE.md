@@ -1,0 +1,63 @@
+# Kiến trúc
+
+SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` ghép toàn bộ `src/` và `vendor/` thành một file, kèm Content Security Policy chỉ cho phép đúng các script đó chạy.
+
+## Thư mục
+
+| Đường dẫn        | Nội dung                                                           |
+| ---------------- | ------------------------------------------------------------------ |
+| `src/index.html` | Khung trang và **thứ tự nạp script**                               |
+| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM      |
+| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`               |
+| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang            |
+| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo |
+| `src/data/`      | Dữ liệu mẫu                                                        |
+| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                  |
+| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                         |
+| `tests/`         | `run.js` và `baseline.json`                                        |
+
+## Luồng xử lý
+
+1. `app/main.js` đọc file hoặc bảng dán, xác định dấu thập phân, áp dụng ghép, cột tính và bộ lọc.
+2. Người dùng chọn đồ thị ở `app/menu.js`. Menu gọi `VeNhanh.open(id)`.
+3. `app/main.js` tạo các ô nhập theo `controls` rồi gọi `draw(t)` của đồ thị.
+4. Kết quả được vẽ bằng Plotly; bảng kết quả và ghi chú hiện bên cạnh.
+5. `features/sources.js` hiện phương pháp và nguồn theo mã đồ thị.
+
+12 loại cơ bản (như `line`, `hist`, `imr`, `pareto`) được vẽ trực tiếp trong `app/main.js`. Các loại còn lại nằm trong `src/charts/`.
+
+## Đối tượng dùng chung
+
+Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `index.html`.
+
+| Tên                                       | Tạo ở                              | Dùng để                                                                           |
+| ----------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| `Core`, `Spc`, `Dist`                     | `core/`                            | Phép tính                                                                         |
+| `Extra`                                   | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
+| `Extra.sheetKit`                          | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
+| `I18N`                                    | `app/i18n.js`                      | Chữ giao diện                                                                     |
+| `VeNhanh`                                 | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
+| `SPCUI`                                   | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
+| `SPCMenu`                                 | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
+| `VeNhanhReport`                           | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
+| `VeNhanhMau`, `MauLoai`, `VeNhanhMauLoai` | `data/`                            | Dữ liệu mẫu theo ngành và theo đồ thị                                             |
+
+## Đối tượng `t` trong `draw(t)`
+
+| Thành phần                | Ý nghĩa                                           |
+| ------------------------- | ------------------------------------------------- |
+| `t.v`                     | Giá trị các ô nhập, theo mã trong `controls`      |
+| `t.head`                  | Tên các cột                                       |
+| `t.num(i)`, `t.text(i)`   | Cột `i` dạng số (ô trống là `null`) hoặc dạng chữ |
+| `t.stat(en, vi, giá trị)` | Thêm một dòng vào bảng kết quả                    |
+| `t.note(en, vi)`          | Thêm ghi chú                                      |
+| `t.fail(en, vi)`          | Dừng và báo lý do không vẽ được                   |
+| `t.fmt(x)`                | Định dạng số                                      |
+
+`draw` trả về `title`, `traces` (chuỗi dữ liệu Plotly) và `py` (các dòng mã Python tương đương).
+
+## Kích thước màn hình
+
+`app/shell.js` tính hệ số phóng `--f` theo cửa sổ và đặt cỡ chữ gốc. Khi build, px trong `app.css` được đổi thành rem nên giao diện phóng theo. Đồ thị được vẽ ở kích thước thường rồi phóng bằng CSS transform, nên ảnh xuất không phụ thuộc màn hình.
+
+Dưới 1000 px, khung thiết lập chuyển thành ngăn kéo.

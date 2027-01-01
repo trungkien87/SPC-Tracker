@@ -1,0 +1,1631 @@
+{
+ "acceptchart": {
+  "stats": "Biểu đồ nên dùngbiểu đồ chấp nhậnσ trong nhóm0.00068893Mức trung bình chấp nhận được11.991067 … 11.997933Giới hạn kiểm soát chấp nhận11.9905600 … 11.9984400Trôi mỗi nhóm0.0003799Hành động 1Nhóm #19, #20 vượt giới hạn chấp nhận: chỉnh máy và lọc hàng làm từ nhóm đạt gần nhất.Chỉ dùng khi phân tán trong nhóm nhỏ, ổn định và biết rõ vì sao trung bình trôi (dao mòn, đổi lô). Biểu đồ này không giữ quá trình ở đúng tâm.",
+  "n": 3,
+  "notes": "BIỂU ĐỒ KIỂM SOÁT CHẤP NHẬN|20 nhóm × 5 · trung bình được phép dời, miễn là ít hàng ngoài giới hạn|CẦN CHỈNH NGAY|Chi tiết|…………………|Đặc tính|Đường kính trục SOP (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Giới hạn chấp nhận (trung bình)|11.990560 … 11.998440|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Vượt giới hạn chấp nhận|2|/ 20 nhóm|Trôi mỗi nhóm|+0.0003799|p ‹ 0.001|Còn chạy được|0|nhóm nữa thì phải chỉnh|Phân tán trong nhóm|0.0006889|σ|Biểu đồ X̄ thường sẽ báo|14|nhóm (±3σ của trung bình)|Kết luận|Dùng biểu đồ này là hợp: trung bình có dời, còn phân tán nhỏ và ổn định so với dung sai.|Dùng biểu đồ này có hợp không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Phân tán so với dung sai|dung sai = 16.0σ|từ 10σ|✔ đạt|2. Trung bình có dời thật|14 / 20 nhóm ngoài ±3σ, trôi dần|có; nếu không thì X̄ tốt hơn|✔ có|3. Phân tán ổn định|không có bất thường|không nhóm nào vượt giới hạn|✔ đạt|Trung bình từng nhóm|vùng xanh = chạy, không cần chỉnh|giới hạn chấp nhận 11.990560|giới hạn chấp nhận 11.998440|LSL 11.989|USL 12.000|Phân tán trong từng nhóm (s)|phải ổn định, vì giới hạn tính từ số này|Đề xuất hành động|1.  Nhóm #19, #20 vượt giới hạn chấp nhận: chỉnh máy và lọc hàng làm từ nhóm đạt gần nhất.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "62b4068f5a48e440",
+  "src": "0417062548b13211",
+  "py": "bef1913c88124c26"
+ },
+ "accfactor": {
+  "stats": "Hệ số gia tốc AF26.0311000 khi thử tương đương khi dùng26031Nếu tính theo giờ: số năm khi dùng2.9715AF nếu Ea thấp hơn / cao hơn 10%18.79 / 36.06Ea và n phụ thuộc cơ chế hỏng: hãy lấy từ thử nghiệm của bạn hoặc nguồn có trích dẫn. Giá trị điền sẵn chỉ là ví dụ. Hệ số chỉ đúng khi mẫu thử hỏng cùng cơ chế với khi dùng thật.",
+  "n": 2,
+  "notes": "",
+  "title": "Arrhenius: AF = 26.031",
+  "data": "fa1dc909d11fa1f3",
+  "src": "d595ba20164d8bc3",
+  "py": "a2e24ade659e36dc"
+ },
+ "agreement": {
+  "stats": "KTV-1: tự nhất quán (KTC 95%)16/20 = 80.0% (56.3 … 94.3)KTV-1: khớp chuẩn / kappa16/20 = 80.0% (56.3 … 94.3) / 0.800KTV-2: tự nhất quán (KTC 95%)16/20 = 80.0% (56.3 … 94.3)KTV-2: khớp chuẩn / kappa15/20 = 75.0% (50.9 … 91.3) / 0.700KTV-3: tự nhất quán (KTC 95%)17/20 = 85.0% (62.1 … 96.8)KTV-3: khớp chuẩn / kappa16/20 = 80.0% (56.3 … 94.3) / 0.750Mọi người đồng thuận với nhau9/20 = 45.0% (23.1 … 68.5)Fleiss kappa (mọi lượt đánh giá)0.567Mọi người đều khớp chuẩn9/20 = 45.0% (23.1 … 68.5)KTV-1 so với KTV-2: kappa0.495KTV-1 so với KTV-3: kappa0.557KTV-2 so với KTV-3: kappa0.557KTV-1: chuẩn = OK, chấm sai3/20 = 15.0%KTV-2: chuẩn = OK, chấm sai4/20 = 20.0%KTV-3: chuẩn = OK, chấm sai1/20 = 5.0%KTV-1: chuẩn = NG, chấm sai1/20 = 5.0%KTV-2: chuẩn = NG, chấm sai2/20 = 10.0%KTV-3: chuẩn = NG, chấm sai4/20 = 20.0%Mức tham khảo: kappa trên 0,9 là tốt, dưới 0,7 hệ đo cần cải thiện.",
+  "n": 2,
+  "notes": "",
+  "title": "Attribute agreement (%)",
+  "data": "08bdace5b89fbe88",
+  "src": "6eba1ab72224d910",
+  "py": "7d86add815464896"
+ },
+ "agreesheet": {
+  "stats": "KTV-1: kappa / bỏ sót / báo nhầm0.800 / 5.0% / 15.0%KTV-2: kappa / bỏ sót / báo nhầm0.700 / 10.0% / 20.0%KTV-3: kappa / bỏ sót / báo nhầm0.750 / 20.0% / 5.0%KTV-1: kappa giữa các lần tự chấm0.596KTV-2: kappa giữa các lần tự chấm0.596KTV-3: kappa giữa các lần tự chấm0.693KTV-1: kappa 95%0.620 … 0.980KTV-2: kappa 95%0.447 … 0.953KTV-3: kappa 95%0.509 … 0.991Fleiss kappa0.567Hành động 1KTV-1: kappa 0.80, bỏ sót 5.0%, báo nhầm 15.0%, đúng mọi lần 80.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau đó thi lại bằng mẫu mới.Hành động 2KTV-2: kappa 0.70, bỏ sót 10.0%, báo nhầm 20.0%, đúng mọi lần 75.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau đó thi lại bằng mẫu mới.Hành động 3KTV-3: kappa 0.75, bỏ sót 20.0%, đúng mọi lần 80.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau đó thi lại bằng mẫu mới.Hành động 4Mới có 20 mẫu: chỉ nên coi là luyện tập. Kiểm nhanh cần từ 25 mẫu, chứng nhận người kiểm nên dùng 50 mẫu.Hành động 5Chỉ có 10 mẫu lỗi: dù không bỏ sót lần nào, tỉ lệ bỏ sót thật vẫn có thể tới 26% (mức tin 95%). Với mode lỗi mới, hãy gom thêm mẫu lỗi, gồm cả mẫu sát ranh giới.Hành động 6KTV-3 bỏ sót 20.0% hàng lỗi: kiểm lại các lô gần đây do người này kiểm.Hành động 7Mẫu dễ nhầm nhất: M01 (3 lần), M09 (2 lần), M17 (2 lần). Dùng làm mẫu dạy và viết lại tiêu chí cho rõ.",
+  "n": 6,
+  "notes": "BÁO CÁO ĐÁNH GIÁ NGƯỜI KIỂM|20 mẫu × 3 người × 2 lần|CẦN ĐÀO TẠO LẠI|Chi tiết / loại lỗi|…………………|Đạt khi|kappa ≥ 0.9 · bỏ sót ≤ 2%|và đồng thời|báo nhầm ≤ 5% · đúng ≥ 90%|Người lập|…………………|Ngày lập|31/12/2026|Kappa thấp nhất|0.70|KTV-2|Fleiss kappa|0.57|cả nhóm|Cả nhóm đúng mọi lần|45.0%|tính chung mọi người|Bỏ sót lỗi cao nhất|20.0%|lỗi mà cho qua|Báo nhầm cao nhất|20.0%|tốt mà loại|Số mẫu|20|10 mẫu lỗi · mốc 25 / 50|Kappa so với đáp án chuẩn|Tỉ lệ sai|■ bỏ sót   □ báo nhầm|0.80|0.70|0.75|Từng mẫu, từng người|màu = số lần chấm sai|OK ← | → NG|Người kiểm|Giống nhau mọi lần|Đúng mọi lần|Bỏ sót|Báo nhầm|Kappa (95%)|Kết luận|KTV-1|80.0%|80.0%|5.0%|15.0%|0.80 (0.62…0.98)|✘ đào tạo lại|KTV-2|80.0%|75.0%|10.0%|20.0%|0.70 (0.45…0.95)|✘ đào tạo lại|KTV-3|85.0%|80.0%|20.0%|5.0%|0.75 (0.51…0.99)|✘ đào tạo lại|Đề xuất hành động|1.  KTV-1: kappa 0.80, bỏ sót 5.0%, báo nhầm 15.0%, đúng mọi lần 80.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau|     đó thi lại bằng mẫu mới.|2.  KTV-2: kappa 0.70, bỏ sót 10.0%, báo nhầm 20.0%, đúng mọi lần 75.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau|     đó thi lại bằng mẫu mới.|3.  KTV-3: kappa 0.75, bỏ sót 20.0%, đúng mọi lần 80.0%. Tạm không tự quyết định. Đào tạo lại bằng mẫu giới hạn, sau đó thi lại bằng|     mẫu mới.|4.  Mới có 20 mẫu: chỉ nên coi là luyện tập. Kiểm nhanh cần từ 25 mẫu, chứng nhận người kiểm nên dùng 50 mẫu.|5.  Chỉ có 10 mẫu lỗi: dù không bỏ sót lần nào, tỉ lệ bỏ sót thật vẫn có thể tới 26% (mức tin 95%). Với mode lỗi mới, hãy gom thêm|     mẫu lỗi, gồm cả mẫu sát ranh giới.|6.  KTV-3 bỏ sót 20.0% hàng lỗi: kiểm lại các lô gần đây do người này kiểm.|7.  Mẫu dễ nhầm nhất: M01 (3 lần), M09 (2 lần), M17 (2 lần). Dùng làm mẫu dạy và viết lại tiêu chí cho rõ.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "1ad26cd236ceb873",
+  "src": "7780b7a4002e69d7",
+  "py": "61b15e2c8ace2914"
+ },
+ "altplan": {
+  "stats": "Hệ số hình dạng β (chung)2.1996  (95%: 1.7299 … 2.7968)Năng lượng hoạt hoá Ea (eV)0.50712  (95%: 0.40049 … 0.61375)Tuổi thọ B10 ở mức sử dụng 558332.9  (95%: 4499.4 … 15432)Tuổi thọ B50 ở mức sử dụng 5519623  (95%: 11546 … 33350)Hệ số gia tốc ở mức 12523.405N / đã hỏng / chưa hỏng36 / 36 / 0Độ phù hợp mô hình, p (tỉ số hợp lý)0.657Mức sử dụng thấp hơn mọi mức đã thử: đây là ngoại suy, giả định cơ chế hỏng không đổi.Chưa chọn cột trạng thái: mọi dòng được tính là đã hỏng. Nếu có mẫu chưa hỏng, hãy chọn cột này.",
+  "n": 3,
+  "notes": "",
+  "title": "Arrhenius: Tuổi thọ (giờ) – Nhiệt độ thử (°C)",
+  "data": "3c9dc143988cfc19",
+  "src": "1a59bb5702949a02",
+  "py": "3edf5b052e3b8240"
+ },
+ "ancova": {
+  "stats": "Cách đào tạo (đã hiệu chỉnh): bậc tự do / SS / MS / F / p1 / 452.4 / 452.4 / 43.941 / < 0.001Điểm trước (hiệp biến, đã hiệu chỉnh): bậc tự do / SS / MS / F / p1 / 2176.4 / 2176.4 / 211.39 / < 0.001Sai số: bậc tự do / SS / MS29 / 298.57 / 10.296Độ dốc chung / R²0.68576 / 89.34%Kiểm định các độ dốc bằng nhau: F / p1.0009 / 0.326Kết luậnTrung bình hiệu chỉnh của các nhóm khác nhauPhương pháp cũ: N / trung bình gốc / trung bình hiệu chỉnh (KTC 95%)16 / 59.012 / 58.434 (56.791 … 60.077)Phương pháp mới: N / trung bình gốc / trung bình hiệu chỉnh (KTC 95%)16 / 65.394 / 65.972 (64.33 … 67.615)Phương pháp cũ − Phương pháp mới (đã hiệu chỉnh)-7.5385, p (Bonferroni) < 0.001Trung bình hiệu chỉnh lấy tại Điểm trước = 50.306, là trung bình chung.",
+  "n": 4,
+  "notes": "",
+  "title": "ANCOVA: Điểm sau",
+  "data": "7c0fc3d9bbd5a6f5",
+  "src": "dbc36fca1141ac28",
+  "py": "d145da38f609d7a0"
+ },
+ "andrews": {
+  "stats": "",
+  "n": 60,
+  "notes": "",
+  "title": "Andrews plot",
+  "data": "5b2ed73ec6539cf5",
+  "src": "53cbb12423ff1710",
+  "py": "82ebfd9450031fb2"
+ },
+ "anova1": {
+  "stats": "Yếu tố: bậc tự do / SS / MS3 / 0.80401 / 0.268Sai số: bậc tự do / SS / MS56 / 0.13666 / 0.0024404F / p109.82 / < 0.001S gộp / R²0.0494 / 85.47%R² hiệu chỉnh / R² dự báo84.69% / 83.32%Lòng-1: N / trung bình / độ lệch chuẩn15 / 0.5642 / 0.046985Lòng-2: N / trung bình / độ lệch chuẩn15 / 0.58733 / 0.056368Lòng-3: N / trung bình / độ lệch chuẩn15 / 0.83933 / 0.050051Lòng-4: N / trung bình / độ lệch chuẩn15 / 0.56687 / 0.04326Kết luậnp < 0.05: khác biệt có ý nghĩaWelch F / bậc tự do / p (phương sai có thể khác)106.09 / 30.989 / < 0.001Tukey: Lòng-1 − Lòng-2-0.023133 (-0.070897 … 0.02463), p = 0.578Tukey: Lòng-1 − Lòng-3-0.27513 (-0.3229 … -0.22737), p < 0.001 · khác nhauTukey: Lòng-1 − Lòng-4-0.0026667 (-0.05043 … 0.045097), p = 0.999Tukey: Lòng-2 − Lòng-3-0.252 (-0.29976 … -0.20424), p < 0.001 · khác nhauTukey: Lòng-2 − Lòng-40.020467 (-0.027297 … 0.06823), p = 0.670Tukey: Lòng-3 − Lòng-40.27247 (0.2247 … 0.32023), p < 0.001 · khác nhauTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 5,
+  "notes": "",
+  "title": "One-way ANOVA: Độ co ngót (%) / Lòng khuôn",
+  "data": "d65672789f80a55a",
+  "src": "9c81e16ada01b1b5",
+  "py": "9254d19c5c533454"
+ },
+ "anova2": {
+  "stats": "Nhiệt độ (°C): bậc tự do / SS / MS / F / p1 / 203 / 203 / 221.74 / < 0.001Áp lực (bar): bậc tự do / SS / MS / F / p1 / 131.6 / 131.6 / 143.75 / < 0.001Nhiệt độ (°C) × Áp lực (bar): bậc tự do / SS / MS / F / p1 / 40.56 / 40.56 / 44.304 / < 0.001Sai số: bậc tự do / SS / MS20 / 18.31 / 0.9155R² / R² hiệu chỉnh / R² dự báo95.35% / 94.65% / 93.30%Có tương tác đáng kể: phải đọc các đường cùng nhau, đừng xét riêng từng yếu tố.",
+  "n": 2,
+  "notes": "",
+  "title": "Two-way ANOVA: Lực bóc mối hàn (N)",
+  "data": "eeb201cf826a67c9",
+  "src": "f3cac4fa25ba572e",
+  "py": "fc95b9f4bf7aade5"
+ },
+ "aql": {
+  "stats": "Cỡ mẫu n81Số chấp nhận c (loại lô khi c + 1)2Xác suất nhận lô ở mức AQL95.2%Xác suất nhận lô ở mức RQL9.6347%AOQL: chất lượng đầu ra trung bình xấu nhất1.69% (khi lô có 2.775% lỗi)Phương án được tính từ rủi ro bạn nhập. Đây không phải bảng mã chữ của ISO 2859-1; hợp đồng ghi bảng đó thì phải dùng bảng đó.AOQ và AOQL chỉ đúng khi mọi lô bị loại đều được kiểm 100% và thay hết hàng lỗi bằng hàng đạt. AOQL là trung bình của nhiều lô, không phải cam kết cho từng lô.",
+  "n": 4,
+  "notes": "",
+  "title": "OC: n = 81, c = 2",
+  "data": "1894a166f50016c5",
+  "src": "317f41d93f693a13",
+  "py": "b66f5fe9d6a16e71"
+ },
+ "area": {
+  "stats": "",
+  "n": 2,
+  "notes": "",
+  "title": "Hàng đạt + Hàng lỗi",
+  "data": "231c57589beb3438",
+  "src": "4f226b421a2007a4",
+  "py": "ff288329f1bae276"
+ },
+ "attr": {
+  "stats": "Đường giữa0.018229Điểm ngoài giới hạn16, 22, 23, 28σZ (1 = chỉ có dao động lấy mẫu)1.8556σZ lớn hơn 1 nhiều: các mẫu dao động hơn mức do lấy mẫu, nên giới hạn thông thường dễ báo oan. Hãy tìm nguyên nhân trước; nếu đó là dao động bình thường giữa các lô, thử giới hạn Laney.",
+  "n": 4,
+  "notes": "",
+  "title": "p: Số bo lỗi cầu hàn (bo)",
+  "data": "2cac76cf511a1787",
+  "src": "b240f01bc7c0a1d0",
+  "py": "b50e63de5b8df5b1"
+ },
+ "bar": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Sản lượng (chi tiết) theo Máy",
+  "data": "58ee92f1ff744376",
+  "src": "4f226b421a2007a4",
+  "py": "f55a46ec2fecf72e"
+ },
+ "bar3": {
+  "stats": "Các dòng trùng tên được cộng lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Hàng đạt, Hàng lỗi",
+  "data": "1b6ba753e821007a",
+  "src": "4f226b421a2007a4",
+  "py": "9bd0533e6e3fd3d1"
+ },
+ "bar3h": {
+  "stats": "Các dòng trùng tên được cộng lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Hàng đạt, Hàng lỗi",
+  "data": "c84ce339b6be145f",
+  "src": "4f226b421a2007a4",
+  "py": "23da259dbe6fc3d5"
+ },
+ "barh": {
+  "stats": "Các dòng trùng tên được cộng lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Hàng đạt + Hàng lỗi",
+  "data": "ed4b0eff426f3c69",
+  "src": "4f226b421a2007a4",
+  "py": "6ad581bb81758a47"
+ },
+ "barstack": {
+  "stats": "Các dòng trùng tên được cộng lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Hàng đạt + Hàng lỗi",
+  "data": "ef907600d0c865fe",
+  "src": "4f226b421a2007a4",
+  "py": "2a96c8a05d9ef57b"
+ },
+ "binscatter": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Khối lượng (g) / Áp suất (bar)",
+  "data": "671101c9750c4403",
+  "src": "4f226b421a2007a4",
+  "py": "c1b6989975091bb0"
+ },
+ "biplot": {
+  "stats": "Phương sai giải thích PC1 / PC251.5% / 25.1%Các cột đã chuẩn hoá (PCA theo tương quan).",
+  "n": 7,
+  "notes": "",
+  "title": "PCA biplot",
+  "data": "3e0695abe7ff9416",
+  "src": "54755a6ca07198b5",
+  "py": "7fcbbbea14ed7c78"
+ },
+ "bivar": {
+  "stats": "Trung bình / độ lệch chuẩn90.027, 24.551 / 9.9407, 0.18446Hệ số tương quan ρ0.88586",
+  "n": 2,
+  "notes": "",
+  "title": "Áp suất (bar) × Khối lượng (g)",
+  "data": "8a8704c16a72d95f",
+  "src": "cabb80f316568912",
+  "py": "a27d3a86c69dfebc"
+ },
+ "box": {
+  "stats": "Tứ phân vị nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Phần mềm khác có thể dùng quy ước khác nên Q1, Q3 lệch nhẹ, nhất là khi ít dữ liệu.",
+  "n": 1,
+  "notes": "",
+  "title": "Độ co ngót (%) theo Lòng khuôn",
+  "data": "0ebe44d3c03ccf0f",
+  "src": "dd2f02050618f335",
+  "py": "7befeacb6140b267"
+ },
+ "boxcox": {
+  "stats": "λ dùng (làm tròn) / ước lượng tốt nhất0 / -0.008Giá trị p Anderson-Darling: trước / sau0.008 / 0.799Cp / Cpk (sau biến đổi, độ rộng trượt)— / 0.34631Pp / Ppk (sau biến đổi)— / 0.34448PPM dự kiến (toàn bộ)150700",
+  "n": 1,
+  "notes": "USL|Trung bình",
+  "title": "Box-Cox (λ = 0.00): Độ nhám bề mặt Ra (μm)",
+  "data": "df5baeea5a54c4f7",
+  "src": "a1705453f01c02c2",
+  "py": "59b58b10912d1675"
+ },
+ "bubble": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ (°C) / Tốc độ (vòng/phút) (Độ nhám (μm))",
+  "data": "56f83cff3ceea15b",
+  "src": "4f226b421a2007a4",
+  "py": "631abcd065bdc4af"
+ },
+ "bubble3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "data": "c98ce2349df44517",
+  "src": "4f226b421a2007a4",
+  "py": "b465020151182a87"
+ },
+ "bubblecloud": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Loại lỗi",
+  "data": "259e65022f11841a",
+  "src": "4f226b421a2007a4",
+  "py": "638ad664c7f52e47"
+ },
+ "calib": {
+  "stats": "Phương trìnhy = 0.1271 + 0.050068 · xR² / độ lệch chuẩn phần dư0.99996 / 0.011116Giới hạn phát hiện 3,3 s/b ; định lượng 10 s/b0.73267 ; 2.2202Mẫu chưa biết: giá trị ± nửa khoảng 95%60.376 ± 0.48474Sai số chuẩn của giá trị đó0.22866Đường thẳng, độ tản đều ở mọi mức. Khoảng đo rộng thì nên xem lại phần dư.",
+  "n": 3,
+  "notes": "",
+  "title": "y = 0.1271 + 0.050068 x",
+  "data": "685ebc507bfac145",
+  "src": "64372333177030a6",
+  "py": "7e4370d61b81217c"
+ },
+ "capbatch": {
+  "stats": "Kết luận (đánh giá từng lô)Not capable ; 4 / 6Gộp mọi lô: Ppk (đúng với hàng giao đi)0.045877 ; Not capableGiữa và trong lô (between/within): Cpk0.031246 ; Not capableChỉ trong lô: Cpk tại trung bình chung0.1908 ; Not capableĐộ lệch chuẩn trong lô / giữa lô0.7783 / 4.6884Phần biến động do lệch giữa các lô97.318%Trung bình các lô có khác nhau? (ANOVA p)p < 0.001Số lô tự đạt4 / 6LOT-W01n = 10 ; X̄ 97.547 ; Ppk 4.0403 ; Cpk (MR) 3.5469 ; yêu cầu 1.33 ; CapableLOT-W02n = 10 ; X̄ 97.601 ; Ppk 1.9858 ; Cpk (MR) 2.1158 ; yêu cầu 1.33 ; CapableLOT-W03n = 10 ; X̄ 91.988 ; Ppk -0.74289 ; Cpk (MR) -0.76008 ; yêu cầu 1.33 ; Not capableLOT-W04n = 10 ; X̄ 97.842 ; Ppk 2.4263 ; Cpk (MR) 2.0907 ; yêu cầu 1.33 ; CapableLOT-W05n = 10 ; X̄ 90.193 ; Ppk -1.5821 ; Cpk (MR) -1.4383 ; yêu cầu 1.33 ; Not capableLOT-W06n = 10 ; X̄ 97.502 ; Ppk 1.387 ; Cpk (MR) 1.9464 ; yêu cầu 1.33 ; CapableTừng lô được xét theo Ppk (độ phân tán toàn bộ của lô): một lô riêng chưa chứng minh được quá trình ổn định, nên Cpk chỉ để tham khảo.Có lô dưới 25 số đo: nên tránh, Cpk của lô đó rất kém chắc chắn.Độ lệch giữa lô ước lượng từ độ rộng trượt của trung bình các lô, nên dữ liệu phải xếp đúng thứ tự sản xuất.Đánh giá riêng từng lô cần được khách hàng hoặc bộ phận chất lượng chấp thuận bằng văn bản.Xin nhân nhượng (concession) · Request a concession",
+  "n": 12,
+  "notes": "LOT-W01|LOT-W02|LOT-W03|LOT-W04|LOT-W05|LOT-W06",
+  "title": "Yield kiểm thử (%): bậc thang theo lô",
+  "data": "d80ce6b2685ec7c4",
+  "src": "a62674996786ffb1",
+  "py": "b1ab6f31095aa836"
+ },
+ "capreport": {
+  "stats": "N / trung bình100 / 18.501σ trong nhóm / σ toàn bộ0.054659 / 0.052525Cp / Cpk (trong nhóm)1.83 / 1.82Pp / Ppk (toàn bộ)1.90 / 1.90Khoảng tin cậy 95% của Cpk1.56 … 2.09Cpm1.91PPM quan sát / trong nhóm / toàn bộ0.00 / 0.04 / 0.01Kết luậnCpk ≥ 1.33: đạtGiá trị p Anderson-Darling0.265",
+  "n": 3,
+  "notes": "LSL 18.2|Đích 18.5|USL 18.8|Cpk ≥ 1.33: ĐẠT|Số giá trị|100|Trung bình|18.501|σ trong nhóm|0.054659|σ toàn bộ|0.052525|Cỡ nhóm|5|Anderson-Darling p|0.265|Trong nhóm|Cp|1.83|Cpk|1.82|CPL / CPU|1.84 / 1.82|Cpk, KTC 95%|1.56 … 2.09|Toàn bộ|Pp|1.90|Ppk|1.90|PPL / PPU|1.91 / 1.90|Cpm|1.91|PPM|Quan sát|Trong nhóm|Toàn bộ| USL|0.00|0.02|0.01|Tổng|0.00|0.04|0.01",
+  "title": "Năng lực quá trình: Khối lượng sản phẩm (g)",
+  "data": "7a69743792bc402b",
+  "src": "fc0acba37067ee1d",
+  "py": "19d04ba11f4af16a"
+ },
+ "capsigma": {
+  "stats": "Phân bố đang dùngChuẩnPpk (phương pháp phân vị, toàn bộ)1.8969Ngoài giới hạn dự kiến (ppm)0.011278Ppk (cách Z-score, để đối chiếu)1.8969Xếp hạngA+3σ: Ppk ≥ 1.00ĐẠT ; dải ±3σ 18.344 … 18.6594σ: Ppk ≥ 1.33ĐẠT ; dải ±4σ 18.291 … 18.7115σ: Ppk ≥ 1.67ĐẠT ; dải ±5σ 18.238 … 18.7646σ: Ppk ≥ 2.00KHÔNG ĐẠT ; dải ±6σ 18.186 … 18.816Xếp mô hình theo AIC (nhỏ hơn là khớp hơn)Normal -302.5, Gamma -302.4, Lognormal -302.4, Weibull -302.3Mức được hiểu là Ppk ≥ mức ÷ 3, không cộng dịch chuyển 1,5σ. Hãy đối chiếu định nghĩa của công ty hoặc khách hàng.Xin nhân nhượng (concession) · Request a concession",
+  "n": 2,
+  "notes": "LSL|USL|−4σ|+4σ",
+  "title": "Khối lượng sản phẩm (g): Ppk = 1.8969 (Normal)",
+  "data": "d1f58485411dd8c5",
+  "src": "9ef46968f7c869e1",
+  "py": "cf7910c32290df18"
+ },
+ "capsummary": {
+  "stats": "N / trung bình100 / 120.61Độ lệch chuẩn trong nhóm / toàn bộ3.4515 / 3.3366Tiềm năng (trong nhóm): Cp / Cpk1.93 / 1.87Toàn bộ: Pp / Ppk2.00 / 1.94Ca, độ lệch tâm (0% = đúng tâm, 100% = chạm giới hạn)3.0%Cpm1.98Khoảng tin cậy 95% của Cpk1.60 … 2.14Mức sigma Z = 3 × Cpk (trong nhóm, ngắn hạn)5.62PPM quan sát / trong nhóm / toàn bộ0 / 0 / 0Giá trị p Anderson-Darling0.987Điểm ngoài giới hạnXbar: — · R: —",
+  "n": 20,
+  "notes": "Biểu đồ Xbar|Biểu đồ R|Số đo từng nhóm|Phân bố và giới hạn|Đồ thị xác suất chuẩn|Độ rộng so với dung sai",
+  "title": "Báo cáo tổng hợp năng lực quá trình: Độ dày kem hàn (μm)",
+  "data": "0ae1c9765c6cd9ba",
+  "src": "d0994d8e3e0cb20e",
+  "py": "32e112d298a9b0c6"
+ },
+ "charreport": {
+  "stats": "Độ tròn (μm): Cm / Cmk— / 2.31  (1.84 … 2.77)Độ nhám Ra (μm): Cm / Cmk— / 2.35  (1.87 … 2.82)Độ đảo hướng kính (μm): Cm / Cmk— / 2.53  (2.02 … 3.04)Đường kính đầu trục (mm): Cm / Cmk2.74 / 2.72  (2.18 … 3.27)Đường kính giữa trục (mm): Cm / Cmk2.81 / 2.74  (2.19 … 3.29)Hành động 1Độ đảo hướng kính (μm): không theo phân bố chuẩn (p 0.006), kiểm lại chỉ số bằng phân bố khác.Đặc tính chỉ có một giới hạn thì không có Cm, chỉ xét Cmk.",
+  "n": 15,
+  "notes": "TỔNG HỢP NĂNG LỰC|Cm / Cmk · 5 đặc tính, kém nhất xếp trên|ĐẠT, KIỂM THÊM 1|Chi tiết|…………………|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Yêu cầu|Cmk ≥ 1.67|Người lập|…………………|Ngày lập|31/12/2026|Đặc tính / giới hạn|Số đo theo thứ tự|Trung bình / s|Cm|Cmk (95%)|Kết quả|Độ tròn (μm)|≤ 2.0|n = 50|0.8662|0.16393|—|2.31|✔ đạt|Độ nhám Ra (μm)|≤ 0.6|n = 50|0.2751|0.04610|—|2.35|✔ đạt|Độ đảo hướng kính (μm)|≤ 5.0|n = 50|2.0859|0.38439|—|2.53|✔ đạt|Đường kính đầu trục (mm)|11.989 … 12.000|n = 50|11.994530|0.0006699|2.74|2.72|✔ đạt|Đường kính giữa trục (m…|11.989 … 12.000|n = 50|11.994633|0.0006530|2.81|2.74|✔ đạt|Đề xuất hành động|1.  Độ đảo hướng kính (μm): không theo phân bố chuẩn (p 0.006), kiểm lại chỉ số bằng phân bố khác.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "6bfac2838d97c2ad",
+  "src": "6e1df5b11fda2393",
+  "py": "5d6b1da78deaa91d"
+ },
+ "chisq": {
+  "stats": "Khi bình phương Pearson / bậc tự do / p9.7877 / 4 / 0.044Sáng: quan sát (kỳ vọng)Xước: 22 (18.9) · Ba via: 15 (18.6) · Móp: 8 (7.5)Chiều: quan sát (kỳ vọng)Xước: 25 (20.1) · Ba via: 14 (19.9) · Móp: 9 (8.0)Đêm: quan sát (kỳ vọng)Xước: 21 (29.0) · Ba via: 38 (28.5) · Móp: 10 (11.5)Kết luậnp < 0.05: khác biệt có ý nghĩa",
+  "n": 3,
+  "notes": "",
+  "title": "Ca × Loại lỗi",
+  "data": "e5b84ea4333ffe75",
+  "src": "2207b13a974f35cb",
+  "py": "4f46269745ddcb34"
+ },
+ "cmk": {
+  "stats": "Cmk0.65294  (95%: 0.49404 … 0.81184)Trung bình / độ lệch chuẩn5.1862 / 1.4365N50Ngoài giới hạn dự kiến (ppm)25067Kết luậnCmk < 1.67: chưa đạtCm/Cmk là tên quen dùng ở nhà máy; ISO 22514-3 gọi các chỉ số này là Pm/Pmk.Xin nhân nhượng (concession) · Request a concession",
+  "n": 2,
+  "notes": "USL",
+  "title": "Cm/Cmk: Độ lệch tâm thấu kính (μm)",
+  "data": "9bf300bb50fc168b",
+  "src": "4b76f057722bf5f1",
+  "py": "4f2f93d0552f7e78"
+ },
+ "comet": {
+  "stats": "Đổi một tuỳ chọn để chạy lại. Ảnh xuất ra là cả đường.",
+  "n": 1,
+  "notes": "",
+  "title": "Ngày – Hàng đạt",
+  "data": "69774d78cc8b9866",
+  "src": "4f226b421a2007a4",
+  "py": "aba4b97e64639a2c"
+ },
+ "comet3": {
+  "stats": "Đổi một tuỳ chọn để chạy lại. Ảnh xuất ra là cả đường.",
+  "n": 1,
+  "notes": "",
+  "title": "X (mm) – Y (mm) – Z (mm)",
+  "data": "69774d78cc8b9866",
+  "src": "4f226b421a2007a4",
+  "py": "a902699ef88b9c5d"
+ },
+ "compass": {
+  "stats": "",
+  "n": 8,
+  "notes": "",
+  "title": "Độ lệch tâm (μm)",
+  "data": "e40a73fa12ceb896",
+  "src": "4f226b421a2007a4",
+  "py": "2629194d11057dc4"
+ },
+ "concession": {
+  "stats": "Trạng tháiThấp hơn cả mức xinKỳ / lô……………………Số phiếu / ngày lập / người đề nghị……………………Mã chi tiết / bản vẽ / đặc tính……………………Phân loại đặc tính……………………Cần khách hàng chấp thuận……………………Số lượng tối đa / máy……………………Tình trạng MSA……………………LSL / USL18.35 / 18.65Nhỏ nhất / lớn nhất / số đo ngoài giới hạn18.349 / 18.612 / 1N / trung bình100 / 18.501Cpk / Ppk0.86152 / 0.945Cpk yêu cầu / xin áp dụng1.33 / 1Ngoài giới hạn dự kiến (ppm, phân bố chuẩn)4301.6Nguyên nhân……………………Hành động khắc phục……………………Biện pháp chặn cho kỳ tới……………………Dự án phòng tái diễn……………………Người chịu trách nhiệm, hạn……………………Hiệu lực đến……………………Xét: kỹ sư quy trìnhHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: kỹ sư chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: thử nghiệm sản phẩmHọ tên ……… ; ngày ……… ; đồng ý / khôngXét: chuyên gia SPC nhà máyHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng sản xuấtHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng chất lượngHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: trưởng R&DHọ tên ……… ; ngày ……… ; đồng ý / khôngDuyệt: quyết định☐ Đồng ý   ☐ Đồng ý có điều kiện ……………   ☐ Từ chốiDuyệt: xác nhận đóng phiếuHọ tên ……… ; ngày ………Chưa đủ để trình. Còn thiếu: nguyên nhân, khắc phục, biện pháp chặn, dự án phòng tái diễn, người phụ trách, hạn hiệu lực.Phiếu này không tự duyệt gì: chữ ký lấy ngoài app. Nhân nhượng không làm thay đổi giới hạn kỹ thuật.",
+  "n": 1,
+  "notes": "LSL|USL",
+  "title": "yêu cầu 1.33, xin áp dụng 1",
+  "data": "e7c790b3070737bc",
+  "src": "4f226b421a2007a4",
+  "py": "6d099c5d228a578b"
+ },
+ "coneplot": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "cones",
+  "data": "33fb04430b4c14ed",
+  "src": "4f226b421a2007a4",
+  "py": "d3d7695557f8aad3"
+ },
+ "contour": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ cứng (HRC) – Nhiệt độ tôi (°C) × Thời gian giữ (phút)",
+  "data": "849aa59d43480b4c",
+  "src": "4f226b421a2007a4",
+  "py": "bdf3fb02bf51cfb2"
+ },
+ "contour3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "b32f5178b5dce3cf",
+  "src": "4f226b421a2007a4",
+  "py": "90184d73f3bab4c2"
+ },
+ "contourline": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ cứng (HRC)",
+  "data": "81ce7934b2e96384",
+  "src": "4f226b421a2007a4",
+  "py": "536cefdbce043d91"
+ },
+ "copula": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "gaussian copula (0.6)",
+  "data": "287d4e8d253cf95e",
+  "src": "f1f6e6813475a726",
+  "py": "ea0dd03facf87890"
+ },
+ "corr": {
+  "stats": "r, p: Nhiệt độ nhựa (°C) × Áp suất (bar)-0.049752 ; p 0.706r, p: Nhiệt độ nhựa (°C) × Làm nguội (giây)0.085166 ; p 0.518r, p: Nhiệt độ nhựa (°C) × Khối lượng (g)0.22388 ; p 0.086r, p: Nhiệt độ nhựa (°C) × Co ngót (%)-0.16697 ; p 0.202r, p: Áp suất (bar) × Làm nguội (giây)0.036929 ; p 0.779r, p: Áp suất (bar) × Khối lượng (g)0.88586 ; p < 0.001r, p: Áp suất (bar) × Co ngót (%)-0.59532 ; p < 0.001r, p: Làm nguội (giây) × Khối lượng (g)0.027031 ; p 0.838r, p: Làm nguội (giây) × Co ngót (%)-0.66372 ; p < 0.001r, p: Khối lượng (g) × Co ngót (%)-0.66772 ; p < 0.001N60Tương quan không chứng minh quan hệ nhân quả.",
+  "n": 1,
+  "notes": "",
+  "title": "Ma trận tương quan",
+  "data": "6edc2789bfd4da97",
+  "src": "68165daea2b0f394",
+  "py": "27b0ac038fcbb8a4"
+ },
+ "cpkmonth": {
+  "stats": "2026-08n = 30 ; Cpk 1.7537 ; Ppk 1.8113 ; A+ ; Capable2026-09n = 30 ; Cpk 1.9107 ; Ppk 2.0266 ; A+ ; Capable2026-10n = 30 ; Cpk 2.6422 ; Ppk 2.5336 ; A++ ; Capable2026-11n = 30 ; Cpk 2.7936 ; Ppk 2.4023 ; A++ ; CapableSố kỳ đạt (capable)4 / 4Cpk dùng độ rộng trượt trung bình của các số đo liên tiếp (cỡ nhóm 1).",
+  "n": 2,
+  "notes": "",
+  "title": "Cpk: Dung lượng xả (mAh)",
+  "data": "76b99f534f0cd15c",
+  "src": "34bfb32ec3292940",
+  "py": "0c33a055f45bfb1f"
+ },
+ "cusum": {
+  "stats": "Đích / σ / H12 / 0.0020612 / 0.0082447Lệch lên: tín hiệu42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70Lệch xuống: tín hiệu—",
+  "n": 5,
+  "notes": "",
+  "title": "CUSUM: Đường kính trục (mm)",
+  "data": "688a983e24c20027",
+  "src": "4bda57c3d289738e",
+  "py": "89ffdfe26adb0a99"
+ },
+ "demoplan": {
+  "stats": "Số mẫu cần thử22Điều kiện đạthỏng không quá 0 trên 22 mẫu",
+  "n": 4,
+  "notes": "",
+  "title": "R 90% · C 90%: n = 22",
+  "data": "4180d1320758d88f",
+  "src": "ce02dcf20f13db3d",
+  "py": "189a790cb7516a4a"
+ },
+ "describe": {
+  "stats": "N30Trung bình12.004Sai số chuẩn của trung bình0.001107Độ lệch chuẩn0.0060634Phương sai0.000036764Hệ số biến thiên0.050512%Nhỏ nhất / Q1 / trung vị11.996 / 12.001 / 12.003Q3 / lớn nhất / khoảng biến thiên12.006 / 12.029 / 0.033Hệ số bất đối xứng (skewness)2.4652Hệ số nhọn dư (excess kurtosis = kurtosis − 3)9.7398Khoảng tin cậy 95% của trung bình12.002 … 12.006Khoảng tin cậy 95% của độ lệch chuẩn0.0048289 … 0.0081511Phân bố chuẩn, Anderson-Darling p0.002",
+  "n": 1,
+  "notes": "",
+  "title": "Biểu đồ tần số: Đường kính (mm)",
+  "data": "e9b3908aeaac2afd",
+  "src": "ffae9dfb2c17d519",
+  "py": "ffb5a8edcfeb537a"
+ },
+ "distfit": {
+  "stats": "Tham số (σ chia n − 1)mu = 12.004, sigma = 0.0060634Log-likelihood / AIC / BIC111.1 / -218.19 / -215.39σ ở đây là độ lệch chuẩn mẫu thông thường (chia n − 1). Ước lượng hợp lý cực đại thuần chia cho n nên σ nhỏ hơn một chút; vì vậy log-likelihood, AIC, BIC có thể lệch nhẹ so với phần mềm khác.",
+  "n": 2,
+  "notes": "",
+  "title": "Normal: Đường kính (mm)",
+  "data": "6ae8330697134e70",
+  "src": "c170bea7d7c2ba08",
+  "py": "1bc951139c3188ef"
+ },
+ "distplot": {
+  "stats": "Tham sốmu = 0, sigma = 1Thứ tự tham số: mu; sigma",
+  "n": 1,
+  "notes": "",
+  "title": "Normal: mu = 0, sigma = 1",
+  "data": "40c41c1acb99ce09",
+  "src": "e50d8fab52e22c0f",
+  "py": "916e7f894f5f5192"
+ },
+ "distrank": {
+  "stats": "1. Generalized Extreme ValueAIC -229.68 · k = 0.078274, sigma = 0.0039188, mu = 12.0012. Gamma (3-parameter)AIC -229.04 · a = 2.457, b = 0.0035679, theta = 11.9953. t Location-ScaleAIC -228.77 · mu = 12.003, sigma = 0.0033595, nu = 2.92414. BurrAIC -228.67 · alpha = 12, c = 6878.3, k = 0.388565. Weibull (3-parameter)AIC -228.64 · a = 0.0088402, b = 1.416, theta = 11.9966. LoglogisticAIC -227.09 · mu = 2.4852, sigma = 0.000229487. LogisticAIC -227.07 · mu = 12.003, sigma = 0.00275528. Exponential (shifted)AIC -226.96 · mu = 0.0078333, theta = 11.996AIC thấp nhất chỉ là tốt nhất trong danh sách này; hãy xem đồ thị xác suất và hiểu biết về quá trình.",
+  "n": 4,
+  "notes": "",
+  "title": "Đường kính (mm): top 3",
+  "data": "c11b52bf943d3df4",
+  "src": "6a8002c1d175659b",
+  "py": "82b40e34e52d3a00"
+ },
+ "doe": {
+  "stats": "Yếu tố AA = Nhiệt độ (°C) (−1: 180, +1: 200)Yếu tố BB = Áp lực (bar) (−1: 4, +1: 6)Yếu tố CC = Thời gian (giây) (−1: 10, +1: 20)Trung bình / số lần lặp / bậc tự do sai số41.767 / 3 / 16A: hiệu ứng / hệ số / p5.8167 / 2.9083 / < 0.001B: hiệu ứng / hệ số / p4.6833 / 2.3417 / < 0.001C: hiệu ứng / hệ số / p0.88333 / 0.44167 / 0.022AB: hiệu ứng / hệ số / p2.6 / 1.3 / < 0.001AC: hiệu ứng / hệ số / p-0.33333 / -0.16667 / 0.351BC: hiệu ứng / hệ số / p0.16667 / 0.083333 / 0.638ABC: hiệu ứng / hệ số / p0.45 / 0.225 / 0.213R²97.06%",
+  "n": 1,
+  "notes": "α = 0.05: 0.73627",
+  "title": "Pareto of effects: Lực bóc mối hàn (N)",
+  "data": "e4450ed56272ec24",
+  "src": "497ab1854c46d002",
+  "py": "ffc9ffacb134c652"
+ },
+ "doeplan": {
+  "stats": "Số lần chạy16Chép bảng vào Excel, chạy đúng thứ tự, điền kết quả đo, rồi dùng \"DOE: phân tích\".",
+  "n": 1,
+  "notes": "",
+  "title": "2^3 × 2",
+  "data": "f1dff6f0dd27b5bb",
+  "src": "6af864ed1859d695",
+  "py": "4c12e5b73ab0854c"
+ },
+ "donut": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Loại lỗi",
+  "data": "fea922ac4042c46b",
+  "src": "4f226b421a2007a4",
+  "py": "5326e1f767861d9e"
+ },
+ "ecdf": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "ECDF: Đường kính (mm)",
+  "data": "9638fe5d66ddec1b",
+  "src": "642230950bfe69da",
+  "py": "141e2fbe40db6ca4"
+ },
+ "enscore": {
+  "stats": "#1En = 0.55844 ; Đạt#2En = -0.35294 ; Đạt#3En = 1.5522 ; Không đạt#4En = 0.12815 ; Đạt#5En = -0.97073 ; Đạt#6En = -0.1118 ; ĐạtSố điểm |En| ≤ 15 / 6⚠ \"Giá trị chuẩn (mm)\": mọi giá trị giống hệt nhau (dòng 1).",
+  "n": 3,
+  "notes": "",
+  "title": "En: 5 / 6",
+  "data": "2caa86acf570f809",
+  "src": "f571413097e035b5",
+  "py": "d42b941d087f9b1b"
+ },
+ "ewma": {
+  "stats": "Tâm / σ (MR/1,128)0 / 4.5329Điểm ngoài giới hạn28, 49, 51, 52, 53, 54, 55, 57, 58, 59, 60Có độ rộng trượt vượt giới hạn: độ phân tán chưa ổn định, hãy xem biểu đồ I-MR trước khi đọc biểu đồ này.",
+  "n": 4,
+  "notes": "",
+  "title": "EWMA: Độ lệch trục X (μm)",
+  "data": "dcfbdf6c978ad011",
+  "src": "d5fe5553b4305a91",
+  "py": "8893adfc9ca9089a"
+ },
+ "fcontour": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "function: sin(x) + cos(y)",
+  "data": "49618dea524e156a",
+  "src": "4f226b421a2007a4",
+  "py": "7253269d2ff69b14"
+ },
+ "feather": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Biểu đồ lông vũ",
+  "data": "2e931128bcbe2cd8",
+  "src": "4f226b421a2007a4",
+  "py": "f78bd66c09bfdd4c"
+ },
+ "fft": {
+  "stats": "Đỉnh (bỏ thành phần một chiều)25 Hz (1.8221)",
+  "n": 1,
+  "notes": "",
+  "title": "Phổ biên độ của Độ rung (mm/s)",
+  "data": "864e4bca0160ad11",
+  "src": "cdeb18abb8a7b781",
+  "py": "56728826a8abda18"
+ },
+ "fimplicit": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "implicit: sin(x) + cos(y)",
+  "data": "e45b1c41d97de471",
+  "src": "4f226b421a2007a4",
+  "py": "e13cc69c4eb5f00b"
+ },
+ "fimplicit3": {
+  "stats": "Code Python vẽ các điểm gần 0 dạng đám điểm, không phải mặt trơn.",
+  "n": 1,
+  "notes": "",
+  "title": "f = x^2 + y^2 - z^2 - 1",
+  "data": "056e187748935dd6",
+  "src": "4f226b421a2007a4",
+  "py": "d6ffc586c16eaf9e"
+ },
+ "fishbone": {
+  "stats": "Người: số nguyên nhân2Máy: số nguyên nhân2Vật liệu: số nguyên nhân2Phương pháp: số nguyên nhân2Đo lường: số nguyên nhân1Môi trường: số nguyên nhân1",
+  "n": 1,
+  "notes": "Người|Chưa được đào tạo|Đổi ca giữa lô|Máy|Dao mòn|Kẹp lỏng|Vật liệu|Phôi lẫn mác thép|Lượng dư không đều|Phương pháp|Tốc độ cắt cao|Không làm nóng máy|Đo lường|Panme chưa hiệu chuẩn|Môi trường|Nhiệt độ xưởng dao động|Đường kính trục bị lớn",
+  "title": "Nhân quả: Đường kính trục bị lớn",
+  "data": "0bbab8390b0b4723",
+  "src": "4f226b421a2007a4",
+  "py": "9f8494874b5a90d7"
+ },
+ "fmeasheet": {
+  "stats": "Cao / trung bình / thấp2 / 1 / 3Hành động 1Ghi biện pháp, người phụ trách và hạn cho: Lực kẹp không đều gây đảo trục. Chưa chốt thiết kế trước khi có.Hành động 21 mục có S ≥ 9: đổi thiết kế để lỗi không thể xảy ra; chỉ tăng kiểm tra là chưa đủ.Hành động 3Biến mỗi rủi ro cao thành một mục kiểm ở FAT và SAT, rồi chấm lại O và D theo kết quả đo.Mức ưu tiên ở đây theo quy tắc đơn giản (S trước, rồi S × O). Khách hàng có bảng ưu tiên riêng thì theo bảng đó.",
+  "n": 1,
+  "notes": "FMEA|6 kiểu lỗi|1 CHƯA CÓ BIỆN PHÁP|Máy / thiết kế|…………………|Quy tắc xử lý|S ≥ 9 hoặc S×O ≥ 40|Người lập|…………………|Ngày lập|31/12/2026|Phải xử lý|2|rủi ro cao|Nên xem|1|trung bình|Chưa ghi biện pháp|1|trong nhóm rủi ro cao|Nghiêm trọng nhất|9|S|RPN cao nhất|216|S × O × D|Nghiêm trọng và khả năng xảy ra|số = số kiểu lỗi|1|1|1|1|1|1|khả năng xảy ra O →|↑ mức nghiêm trọng S|Mười mục ưu tiên đầu|S × O|36 · S9|Trôi nhiệt làm dịch tâm đường kính|40 · S8|Lực kẹp không đều gây đảo trục|28 · S7|Bụi dầu bám đầu đo gây báo sai|16 · S8|Nhầm khay đạt và không đạt|35 · S7|Sửa đá không đủ làm tăng độ nhám …|20 · S5|Trục xước nhẹ khi gắp|Chức năng / kiểu lỗi|S|O|D|RPN|Biện pháp|Đầu mài chính: Trôi nhiệt làm dịch tâm đường kính|9|4|6|216|Gắn cảm biến đo trực tuyến bù nhiệt|Kẹp chống tâm: Lực kẹp không đều gây đảo trục|8|5|5|200|chưa có|Đo kiểm sau mài: Bụi dầu bám đầu đo gây báo sai|7|4|7|196|–|Thùng phân loại: Nhầm khay đạt và không đạt|8|2|3|48|Khóa cửa khay lỗi bằng chốt liên động|Sửa đá mài: Sửa đá không đủ làm tăng độ nhám Ra|7|5|4|140|Đặt lịch tự động sửa đá mỗi 40 trục|Cấp phôi: Trục xước nhẹ khi gắp|5|4|4|80|Lót nhựa mềm cho tay kẹp|Đề xuất hành động|1.  Ghi biện pháp, người phụ trách và hạn cho: Lực kẹp không đều gây đảo trục. Chưa chốt thiết kế trước khi có.|2.  1 mục có S ≥ 9: đổi thiết kế để lỗi không thể xảy ra; chỉ tăng kiểm tra là chưa đủ.|3.  Biến mỗi rủi ro cao thành một mục kiểm ở FAT và SAT, rồi chấm lại O và D theo kết quả đo.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "00dbf9558bbcbd3a",
+  "src": "ce848903a6a2f0a8",
+  "py": "4454dafd5a52b184"
+ },
+ "fmesh": {
+  "stats": "",
+  "n": 60,
+  "notes": "",
+  "title": "function: sin(x) + cos(y)",
+  "data": "b3dc49fe1f504d74",
+  "src": "4f226b421a2007a4",
+  "py": "0bd533fda7536efc"
+ },
+ "fplot3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Đường tham số",
+  "data": "2b1ba23c26ec96a8",
+  "src": "4f226b421a2007a4",
+  "py": "bf7f8d22b6fa8b23"
+ },
+ "fpolar": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "r = 1 + cos(t)",
+  "data": "2bd5f2d3736554ae",
+  "src": "4f226b421a2007a4",
+  "py": "ed9972a0f0f9982e"
+ },
+ "fsurf": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "function: sin(x) + cos(y)",
+  "data": "82ee83b6e03d7d47",
+  "src": "4f226b421a2007a4",
+  "py": "47af90ef1eff192c"
+ },
+ "func": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "y = x^2 - 4x + 3",
+  "data": "ff2fa8976720d7d2",
+  "src": "4f226b421a2007a4",
+  "py": "33c014ed8b5aa051"
+ },
+ "gage": {
+  "stats": "Gage R&R tổng (%StudyVar)19.0%  (σ = 7.2336)Độ lặp lại (%StudyVar)15.3%  (σ = 5.8125)Độ tái lập (%StudyVar)11.3%  (σ = 4.3057)Giữa các chi tiết (%StudyVar)98.2%  (σ = 37.358)Số nhóm phân biệt được (ndc)7Gage R&R tổng (%Dung sai, 6σ)24.11%Độ lặp lại (%Dung sai, 6σ)19.37%Độ tái lập (%Dung sai, 6σ)14.35%Gộp tương tác dùng alpha = 0,05; một số quy ước dùng 0,25. Giá trị này ảnh hưởng việc giữ thành phần chi tiết × người đo.%Dung sai dùng độ trải 6σ; báo cáo cũ có thể dùng 5,15σ nên ra % nhỏ hơn. %StudyVar thì cách nào cũng như nhau.Tương tác chi tiết × người đo có p = 0.524 > 0,05 nên được gộp vào độ lặp lại.",
+  "n": 3,
+  "notes": "",
+  "title": "Gage R&R: Lực cắt bi hàn (gf)",
+  "data": "4c6282b9a9239369",
+  "src": "a3d883b9c05fcd56",
+  "py": "82df0389f7a19515"
+ },
+ "gagenested": {
+  "stats": "Người đo: bậc tự do / SS / MS2 / 111.22 / 55.609Chi tiết (người đo): bậc tự do / SS / MS12 / 764.9 / 63.742Độ lặp lại: bậc tự do / SS / MS30 / 7.8617 / 0.26206Gage R&R tổng: phương sai / %đóng góp / %biến động0.26206 / 1.22% / 11.06%Độ lặp lại: phương sai / %đóng góp / %biến động0.26206 / 1.22% / 11.06%Độ tái lập: phương sai / %đóng góp / %biến động0 / 0.00% / 0.00%Giữa các chi tiết: phương sai / %đóng góp / %biến động21.16 / 98.78% / 99.39%Số nhóm phân biệt được (ndc)12Gage R&R %dung sai (6σ / dung sai)10.24%Khi đo phá huỷ, các mẩu coi là một chi tiết phải gần như giống hệt nhau (cùng thanh, cùng mẻ). Khác biệt giữa chúng sẽ bị tính vào sai số lặp lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Gage R&R (nested): Lực phá huỷ (N)",
+  "data": "ea352574739afdca",
+  "src": "9af98534d13c096c",
+  "py": "9b3b947393281fb7"
+ },
+ "gagetype1": {
+  "stats": "Cg1.8513Cgk1.744Trung bình / độ lệch chuẩn0.015174 / 0.00054015Độ chệch (trung bình − chuẩn)0.000174Kiểm định t độ chệch, p0.027%Var lặp lại / gồm độ chệch10.803% / 11.468%N50Kết luậnThiết bị đo đạt",
+  "n": 4,
+  "notes": "",
+  "title": "Type 1: Độ đảo trục (mm) (Cg = 1.8513, Cgk = 1.744)",
+  "data": "b2e2ed18d3ad9734",
+  "src": "3f21bbab3f16042d",
+  "py": "51c9a075b7ab0a44"
+ },
+ "gagetype3": {
+  "stats": "Độ lệch chuẩn lặp lại0.00045651Độ lệch chuẩn giữa các mẫu0.0081427%GRR theo biến động nghiên cứu5.5976%%GRR theo dung sai (6 × s)6.8476%Số nhóm phân biệt được (ndc)25Số mẫu / số lần đo mỗi mẫu25 / 3Kết luận (mức 10% / 30%)Đạt",
+  "n": 3,
+  "notes": "",
+  "title": "Type 3: %GRR = 6.8476%",
+  "data": "eda66eec88e5a3bf",
+  "src": "39142f8f16fed1a6",
+  "py": "f1eeea109495daa3"
+ },
+ "gatereport": {
+  "stats": "ChặngObject releaseBắt buộc chưa đạt / chưa đo0 / 0Hành động 1Mục không bắt buộc chưa đạt: Thời gian đổi mã (phút). Thống nhất người phụ trách, hạn, và giảm giá nếu có.",
+  "n": 0,
+  "notes": "THEO DÕI YÊU CẦU QUA CÁC CHẶNG|9 yêu cầu · đang ở Object release|QUA CÓ ĐIỀU KIỆN|Máy / dự án|…………………|Chặng xét|Object release|Người lập|…………………|Ngày lập|31/12/2026|Đạt ở chặng này|8/9|Object release|Bắt buộc chưa đạt|0||Bắt buộc chưa đo|0||Trước đạt, nay hỏng|0|so với chặng trước|Dư địa giảm|0|vẫn đạt, kém đi trên 10%|Yêu cầu (● = bắt buộc)|Giới hạn|FAT|SAT|Object release|Line release|● Cmk đường kính trục|≥ 1.67|2.3|1.35 ✗ ↓|2.72 ↑|–|● Cgk thiết bị đo trên máy|≥ 1.33|1.98|1.9 ↓|1.92|–|● Chu kỳ (giây)|≤ 18|17.7|18.7 ✗ ↓|17.8 ↑|–|● Độ sẵn sàng (%)|≥ 95|95.6|89.6 ✗ ↓|96.2 ↑|–|● Tỉ lệ đạt (%)|≥ 99|99.5|98.6 ✗|99.3|–|● Dừng khẩn cấp, khoá cửa (số lỗi)|≤ 0|0|0|0|–|○ Độ ồn (dB)|≤ 80|76|79 ↓|79|–|○ Thời gian đổi mã (phút)|≤ 30|28|36 ✗ ↓|33 ✗ ↑|–|○ Khí nén tiêu thụ (m³/h)|≤ 25|21|24 ↓|24|–|↑ tốt hơn / ↓ kém hơn chặng trước, so theo giới hạn|Đề xuất hành động|1.  Mục không bắt buộc chưa đạt: Thời gian đổi mã (phút). Thống nhất người phụ trách, hạn, và giảm giá nếu có.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "591b71f694863b7a",
+  "src": "da39a3ee5e6b4b0d",
+  "py": "da39a3ee5e6b4b0d"
+ },
+ "gaugesheet": {
+  "stats": "Cg / Cgk2.196 / 1.985Trung bình / s11.994606 / 0.0001670Độ chệch / p0.000106 / < 0.001Hành động 1Độ chệch 0.000106 là có thật nhưng nhỏ (0.96% dung sai): chưa cần chỉnh, theo dõi ở phép kiểm ổn định.Hành động 2Bước tiếp: làm Gage R&R với chi tiết và người đo thật, rồi đặt chu kỳ kiểm ổn định.Cg dùng 20% dung sai chia 6s; Cgk dùng 10% dung sai chia 3s.",
+  "n": 5,
+  "notes": "BÁO CÁO NĂNG LỰC THIẾT BỊ ĐO|Cg / Cgk · 50 lần đo lặp trên một mẫu chuẩn|ĐẠT|Thiết bị đo|…………………|Chi tiết / đặc tính|Đo lặp mẫu chuẩn (mm)|Giá trị chuẩn|11.9945|Dung sai|0.011|Độ phân giải|…………………|Yêu cầu|Cg, Cgk ≥ 1.33|Người lập|…………………|Ngày lập|31/12/2026|Cg|2.20|độ lặp lại|Cgk|1.98|gồm độ chệch|Độ chệch|+0.000106|0.96% dung sai|Độ chệch, p|‹ 0.001|có ý nghĩa thống kê|Độ phân giải|—|của dung sai, tối đa 5%|Dung sai nhỏ nhất|0.00772|thiết bị này dùng được|Số đo theo thứ tự|nét đứt: giá trị chuẩn ± 10% dung sai|+10% T 11.99560|−10% T 11.99340|giá trị chuẩn|Phân bố|s = 0.0001670|Kết quả so với yêu cầu|≥ 1.33|2.20|1.98|Đề xuất hành động|1.  Độ chệch 0.000106 là có thật nhưng nhỏ (0.96% dung sai): chưa cần chỉnh, theo dõi ở phép kiểm ổn định.|2.  Bước tiếp: làm Gage R&R với chi tiết và người đo thật, rồi đặt chu kỳ kiểm ổn định.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "b33c46ae7bc3873e",
+  "src": "928712c6eb8f935b",
+  "py": "6f7a19fe054ba9ab"
+ },
+ "gaugestable": {
+  "stats": "Cgk hiện tại / độ chệch2.842 / +0.000382Độ lặp lại s0.00008423Trôi mỗi lần / p2.356e-5 / 0.0000Hành động 1Trôi +0.000024 mỗi lần kiểm. Nếu cứ tiếp tục, khoảng 17 lần kiểm nữa sẽ chạm giới hạn: hiệu chuẩn trước lúc đó và rút ngắn chu kỳ.Hành động 2Mới có 16 lần kiểm: từ 20 lần trở lên thì kết luận chắc hơn.Các lần kiểm lấy theo thứ tự trong bảng và coi như cách đều nhau.",
+  "n": 2,
+  "notes": "ĐỘ ỔN ĐỊNH THIẾT BỊ ĐO|16 lần kiểm · W01 → W16|ĐANG TRÔI|Thiết bị đo|Đầu đo trên máy mài|Giá trị chuẩn|11.9945|Dung sai|0.011|Yêu cầu|Cgk ≥ 1.33|Chi tiết|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cgk hiện tại|2.84|theo lần kiểm cuối|Độ chệch hiện tại|+0.000382|cho phép ±0.000764|Trôi mỗi lần kiểm|+0.000024|p ‹ 0.001|Còn mấy lần kiểm|17|tới giới hạn, nếu cứ trôi|Lần kiểm vượt mức|0|/ 16|Trung bình từng lần kiểm|dải xanh: độ chệch vẫn giữ được Cgk|+10% T|−10% T|Lần kiểm|n|Trung bình|Độ chệch|Cgk|Kết quả|W07|5|11.994570|+0.000070|4.08|✔ dùng được|W08|5|11.994716|+0.000216|3.50|✔ dùng được|W09|5|11.994692|+0.000192|3.59|✔ dùng được|W10|5|11.994702|+0.000202|3.55|✔ dùng được|W11|5|11.994758|+0.000258|3.33|✔ dùng được|W12|5|11.994760|+0.000260|3.32|✔ dùng được|W13|5|11.994816|+0.000316|3.10|✔ dùng được|W14|5|11.994794|+0.000294|3.19|✔ dùng được|W15|5|11.994830|+0.000330|3.05|✔ dùng được|W16|5|11.994882|+0.000382|2.84|✔ dùng được|Đề xuất hành động|1.  Trôi +0.000024 mỗi lần kiểm. Nếu cứ tiếp tục, khoảng 17 lần kiểm nữa sẽ chạm giới hạn: hiệu chuẩn trước lúc đó và rút ngắn chu|     kỳ.|2.  Mới có 16 lần kiểm: từ 20 lần trở lên thì kết luận chắc hơn.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "2ab6afe7d86ef633",
+  "src": "80541f06e034b760",
+  "py": "f8424d9262991ff9"
+ },
+ "glm": {
+  "stats": "Nhiệt độ (°C): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 203 / 203 / 269.72 / < 0.001Áp lực (bar): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 131.6 / 131.6 / 174.85 / < 0.001Thời gian (giây): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 4.6817 / 4.6817 / 6.2203 / 0.023Nhiệt độ (°C) × Áp lực (bar): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 40.56 / 40.56 / 53.89 / < 0.001Nhiệt độ (°C) × Thời gian (giây): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 0.66667 / 0.66667 / 0.88576 / 0.360Áp lực (bar) × Thời gian (giây): bậc tự do / SS hiệu chỉnh / MS / F / p1 / 0.16667 / 0.16667 / 0.22144 / 0.644Sai số: bậc tự do / SS / MS17 / 12.795 / 0.75265R²96.75%Mỗi dòng được coi là một lần thử riêng, bố trí ngẫu nhiên hoàn toàn. Nếu có yếu tố khó thay đổi, hãy dùng mục Split-plot; nếu đo cùng đối tượng nhiều lần, hãy dùng mục Đo lặp. Nếu không, p ở đây có thể nhỏ hơn thực tế.Tổng bình phương hiệu chỉnh (Type III): dữ liệu không cân bằng thì các SS không nhất thiết cộng đủ tổng.",
+  "n": 2,
+  "notes": "Residuals vs fitted|Normal probability plot",
+  "title": "ANOVA: Lực bóc mối hàn (N)",
+  "data": "8da4e00136d195d6",
+  "src": "09f641285b188686",
+  "py": "6b72d385fe7681e1"
+ },
+ "glyph": {
+  "stats": "Các cánh, ngược kim đồng hồ từ bên phải: Độ cứng, Độ nhám, Kích thước, Ngoại quan, Giao hàng",
+  "n": 6,
+  "notes": "1|2|3|4|5|6",
+  "title": "Glyph plot",
+  "data": "a59c0e3418c8274c",
+  "src": "4f226b421a2007a4",
+  "py": "13d42a0a6604fba7"
+ },
+ "gmm": {
+  "stats": "Thành phần 1w = 0.47663, mu = 24.942, sigma = 0.023014Thành phần 2w = 0.52337, mu = 25.062, sigma = 0.030393",
+  "n": 2,
+  "notes": "",
+  "title": "GMM (2): Chiều dài chốt nhựa (mm)",
+  "data": "db7dbad7ea0d868d",
+  "src": "52b14b489519a569",
+  "py": "9b4d10fdd0cc121d"
+ },
+ "gof": {
+  "stats": "Số nhóm / tổng số đếm4 / 100Khi bình phương / bậc tự do13.84 / 3Giá trị p0.003Kết luậnp < 0,05: không khớp tỉ lệ kỳ vọng",
+  "n": 2,
+  "notes": "",
+  "title": "χ² = 13.84, p = 0.003",
+  "data": "04ead0595ffde12a",
+  "src": "5e4967a825c0a343",
+  "py": "4603d04cf0f91071"
+ },
+ "grrsheet": {
+  "stats": "GRR %StudyVar / %Dung sai10.7% / 14.7%ndc13Trung bình nằm ngoài giới hạn97%Hành động 1Độ lặp lại chiếm phần lớn sai số đo: xử lý thiết bị trước (đồ gá, điểm tiếp xúc, vệ sinh, độ phân giải, bảo trì).Hành động 2Người 2 đo cao hơn Người 3 trung bình 0.000325: cho hai người đo cùng một chi tiết để thống nhất thao tác.Hành động 3Dùng có điều kiện: thống nhất với khách và chừa biên an toàn ở sát giới hạn.",
+  "n": 26,
+  "notes": "BÁO CÁO GAGE R&R|10 chi tiết × 3 người đo × 3 lần lặp · ANOVA, gộp tương tác khi p › 0.05|CÓ ĐIỀU KIỆN|Thiết bị đo|…………………|Đặc tính|Số đo (mm)|Dung sai|0.011|Kết luận theo|%Tolerance (6σ)|Mốc|≤ 10% · 10–30% · › 30%|Tương tác|p = 0.740, đã gộp|Người lập|…………………|Ngày lập|31/12/2026|GRR %Tolerance|14.7%|6σ|GRR %StudyVar|10.7%|của biến động tổng|ndc|13|cần ≥ 5|Độ lặp lại|11.5%|do thiết bị|Độ tái lập|9.0%|do người đo|Kết luận|Sai số đo chiếm 14.7% dung sai (mức 10 đến 30%), phần lớn do thiết bị: chỉ dùng khi đã thống nhất điều kiện.|Kết quả này có đáng tin không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Quy mô nghiên cứu|10 × 3 × 3|từ 10 chi tiết × 3 người × 2 lần|✔ đạt|2. Các lần lặp ổn định|không R nào vượt UCL|không R nào vượt UCL|✔ đạt|3. Chi tiết trải đủ rộng|97% trung bình nằm ngoài giới hạn|từ một nửa trở lên|✔ đạt|4. Mọi người đo giống nhau trên từng chi tiết|tương tác p = 0.740|p ≥ 0.05|✔ đạt|5. Độ phân giải|bước 0.00001 = ‹ 0.1% dung sai|không quá 10% dung sai|✔ đạt|Thành phần biến động|nhạt = %StudyVar, đậm = %Tolerance|Số đo theo chi tiết|chấm = số đo, đường = trung bình|Độ rộng R theo người đo|UCL 0.000943|Trung bình theo người đo|phần lớn điểm nên nằm ngoài|Số đo theo người đo|Chi tiết × người đo|Người 1 · Người 2 · Người 3|Nguồn|σ|6σ|%Contribution|%StudyVar|%Tolerance|Gage R&R tổng|0.0002686|0.001612|1.1%|10.7%|14.7%|   Độ lặp lại|0.0002117|0.001270|0.7%|8.4%|11.5%|   Độ tái lập|0.0001653|0.000992|0.4%|6.6%|9.0%|Giữa các chi tiết|0.0024961|0.014977|98.9%|99.4%|136.2%|Biến động tổng|0.0025105|0.015063|100.0%|100.0%|136.9%|Đề xuất hành động|1.  Độ lặp lại chiếm phần lớn sai số đo: xử lý thiết bị trước (đồ gá, điểm tiếp xúc, vệ sinh, độ phân giải, bảo trì).|2.  Người 2 đo cao hơn Người 3 trung bình 0.000325: cho hai người đo cùng một chi tiết để thống nhất thao tác.|3.  Dùng có điều kiện: thống nhất với khách và chừa biên an toàn ở sát giới hạn.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "6a5e2f53dfc9cc6e",
+  "src": "ea2874a14985ff78",
+  "py": "ec2abea104a6dc7e"
+ },
+ "grubbs": {
+  "stats": "Giá trị xa nhất (dòng)12.029 (14)G / G tới hạn4.1506 / 2.9085Giá trị p (chặn trên)< 0.001Kết luậnLà điểm ngoại laiChỉ xét một điểm, giả định phần còn lại phân bố chuẩn. Tìm nguyên nhân trước khi loại dữ liệu.",
+  "n": 1,
+  "notes": "",
+  "title": "Grubbs: G = 4.1506, p = ‹ 0.001",
+  "data": "86770a6c03ed3da7",
+  "src": "f65583ef0ff5a58c",
+  "py": "20bb8410a8b189c0"
+ },
+ "gscatter": {
+  "stats": "",
+  "n": 3,
+  "notes": "",
+  "title": "Co ngót (%) / Áp suất (bar)",
+  "data": "de51141df2535518",
+  "src": "8877f430d6b0051a",
+  "py": "2f360670eed986e2"
+ },
+ "guardband": {
+  "stats": "Đạt / chưa chắc / không đạt24 / 6 / 0Giới hạn chấp nhận4.93000 … 5.07000Hành động 1Chưa chắc: V004, V005, V019, V025, V026, V028. Đo lại bằng thiết bị tốt hơn hoặc lấy trung bình nhiều lần đo; chưa kết luận bằng một số đo này.Hành động 2U chiếm 15% dung sai. Muốn ít mất dung sai hơn, giảm U xuống 0.02000 (một phần mười dung sai).Chọn quy tắc trước khi đo và thống nhất với khách. Bên giao hàng phải chứng minh đạt (thu vào trong); bên nhận muốn trả hàng phải chứng minh không đạt (nới ra ngoài).",
+  "n": 2,
+  "notes": "BÁO CÁO KẾT LUẬN ĐẠT / KHÔNG ĐẠT|có tính sai số đo · U = 0.030 (k = 2) · w = 0.03000 · giả định sai số phân bố chuẩn|6 CHƯA CHẮC|Chi tiết|…………………|Đặc tính|Thể tích định lượng (mL)|Giới hạn kỹ thuật|4.90 … 5.10|Giới hạn chấp nhận|4.93000 … 5.07000|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Đạt|24 / 30|trong giới hạn chấp nhận|Chưa chắc|6|cách giới hạn dưới w|Không đạt|0|chắc chắn ngoài giới hạn|Rủi ro nhận nhầm cao nhất|0.04%|của hàng được nhận|Dung sai / U|6.7|còn dùng được 70%|Từng số đo kèm sai số ± U|xanh = nhận, vàng = chưa chắc|LSL 4.90|USL 5.10|Chi tiết (đáng lo nhất ở trên)|Số đo|Cách giới hạn|Khả năng ngoài giới hạn|Kết luận|V005|5.0870|+0.01300|19.3%|▲ trong giới hạn, chưa chắc|V026|4.9180|+0.01800|11.5%|▲ trong giới hạn, chưa chắc|V004|5.0810|+0.01900|10.3%|▲ trong giới hạn, chưa chắc|V028|4.9240|+0.02400|5.48%|▲ trong giới hạn, chưa chắc|V019|5.0740|+0.02600|4.15%|▲ trong giới hạn, chưa chắc|V025|4.9280|+0.02800|3.10%|▲ trong giới hạn, chưa chắc|Đề xuất hành động|1.  Chưa chắc: V004, V005, V019, V025, V026, V028. Đo lại bằng thiết bị tốt hơn hoặc lấy trung bình nhiều lần đo; chưa kết luận bằng|     một số đo này.|2.  U chiếm 15% dung sai. Muốn ít mất dung sai hơn, giảm U xuống 0.02000 (một phần mười dung sai).|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "05ea2f944c454836",
+  "src": "2b54e6752cb71d18",
+  "py": "92b36a298358f75c"
+ },
+ "gumbudget": {
+  "stats": "Độ không đảm bảo mở rộng U1.4787Độ không đảm bảo chuẩn tổng hợp u_c0.73937Bậc tự do hiệu dụng76.693Độ lặp lại: u / |c|·u / tỉ phần0.4 / 0.4 / 29.27%Căn mẫu chuẩn: u / |c|·u / tỉ phần0.3 / 0.3 / 16.46%Độ phân giải: u / |c|·u / tỉ phần0.28868 / 0.28868 / 15.24%Chênh nhiệt độ: u / |c|·u / tỉ phần0.46188 / 0.46188 / 39.02%Giả định các thành phần độc lập. Với trung bình n lần lặp, nhập s/√n; với một lần đo đơn, nhập s.",
+  "n": 1,
+  "notes": "",
+  "title": "U = 1.4787 (k = 2)",
+  "data": "a47b9f5b56902d3f",
+  "src": "fb81481f824bb094",
+  "py": "ca7bf1d2b4b4bc24"
+ },
+ "heatmap": {
+  "stats": "Các dòng trùng cặp được cộng lại.",
+  "n": 1,
+  "notes": "",
+  "title": "Máy × Ca",
+  "data": "fc323d0de8ce2658",
+  "src": "4f226b421a2007a4",
+  "py": "76c1da436dcab494"
+ },
+ "hist": {
+  "stats": "Báo cáo năng lực đầy đủSố giá trị25Trung bình60.328Độ lệch chuẩn (toàn bộ)0.54123Nhỏ nhất / lớn nhất59.6 / 62.3Cp / Cpk (ngắn hạn, MR/1,128)1.504 / 1.2573Pp / Ppk (dài hạn)1.2318 / 1.0297LSL / USL58 / 62Giá trị p Anderson-Darling0.026Khoảng tin cậy 95% của Cpk0.8784 … 1.6363PPM dự kiến (trong nhóm / toàn bộ)81.037 / 1011.8Cp/Cpk chỉ có ý nghĩa khi quá trình ổn định (xem I-MR), dữ liệu đúng thứ tự thời gian và gần phân bố chuẩn. Cp, Pp so độ rộng dung sai với độ trải quá trình là 6σ; đây không phải là \"mức Six Sigma\". Tên chỉ số tuỳ tiêu chuẩn: sổ tay AIAG & VDA SPC 2026 gọi chỉ số tính theo độ lệch trong nhóm (R̄/d2 hoặc s̄/c4) là Cw/Cwk và không dùng để báo cáo; sổ tay AIAG SPC cũ gọi là Cpk. Hãy theo yêu cầu của khách hàng.Dưới 30 giá trị: Cp/Cpk rất kém tin cậy.Mẫu ít thì nên đòi chỉ số cao hơn. Ví dụ mức Ppk giai đoạn sơ bộ (đặc tính Critical / Major) trong sổ tay AIAG & VDA SPC 2026: n ≥ 125: 1,67 / 1,33; n = 100: 1,73 / 1,38; n = 75: 1,82 / 1,45. Dữ liệu này có n = 25. Bảng chỉ có ba mốc đó, app không tự nội suy; yêu cầu của khách hàng được ưu tiên.2 trên 25 điểm nằm ngoài giới hạn kiểm soát I-MR (coi dữ liệu theo thứ tự thời gian): xem biểu đồ kiểm soát và tìm nguyên nhân trước khi dùng Cp/Cpk.Dữ liệu không giống phân bố chuẩn (p < 0,05): Cp/Cpk và PPM không đáng tin.",
+  "n": 1,
+  "notes": "",
+  "title": "Phân bố Độ cứng HRC",
+  "data": "961d46e747f2c6e9",
+  "src": "efb63601cbf0c941",
+  "py": "65636dac9c89be4e"
+ },
+ "hist2": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Khối lượng (g) × Áp suất (bar)",
+  "data": "16d0acc90f59b840",
+  "src": "08b6261149332586",
+  "py": "1cba3d7008242807"
+ },
+ "imagesc": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Ma trận dạng ảnh",
+  "data": "03c3c08fac26d0bb",
+  "src": "4f226b421a2007a4",
+  "py": "4694d56c3c43626c"
+ },
+ "imr": {
+  "stats": "Trung bình60.328UCL / LCL61.658 / 58.998MR trung bình / UCL của MR0.5 / 1.6335Điểm ngoài giới hạn14MR ngoài giới hạn (tại điểm)14, 15Từ điểm thứ 8 cùng một phía24, 25LSL/USL là giới hạn kỹ thuật, không vẽ trên biểu đồ kiểm soát. Xem Cp/Cpk ở tab Năng lực.",
+  "n": 2,
+  "notes": "",
+  "title": "Biểu đồ I-MR: Độ cứng HRC",
+  "data": "3b864e6bbe8e5bc0",
+  "src": "c840b33ced3166a3",
+  "py": "7daf6ef434ca7040"
+ },
+ "interaction": {
+  "stats": "Các đường không song song gợi ý có tương tác (xác nhận bằng ANOVA).",
+  "n": 2,
+  "notes": "",
+  "title": "Interaction: Lực bóc mối hàn (N)",
+  "data": "eeb201cf826a67c9",
+  "src": "5bd5be31a8830c43",
+  "py": "b14282c5f63e25ce"
+ },
+ "johnson": {
+  "stats": "Họ / γ, η, ε, λSU / 0, 1.1344, 12.003, 0.0041622p Anderson-Darling: trước → sau0.002 → 0.716Kiểm biểu đồ kiểm soát trước: năng lực chỉ có nghĩa khi quá trình ổn định.",
+  "n": 2,
+  "notes": "Original|Johnson SU",
+  "title": "Johnson: Đường kính (mm)",
+  "data": "c6b7d714e2a94a08",
+  "src": "5eddb453d38bfaee",
+  "py": "b9ff396ebe527cb7"
+ },
+ "kde": {
+  "stats": "Độ rộng hạt nhân0.0019885",
+  "n": 2,
+  "notes": "",
+  "title": "ksdensity: Đường kính (mm)",
+  "data": "e7940cb5af928d63",
+  "src": "108e2798ecaaa0ab",
+  "py": "106865c7cf67624a"
+ },
+ "lifesheet": {
+  "stats": "Thiết kế A: β / η / B102.336 / 1443 / 551Thiết kế B: β / η / B101.740 / 2067 / 567Hành động 1Thiết kế B bền hơn: B10 567 so với 551 (×1.03). Hai khoảng 95% còn chồng nhau: có triển vọng nhưng chưa chắc chắn. Thử thêm mẫu trước khi quyết định.Hành động 2β > 1 (Thiết kế A): hỏng do mòn hoặc mỏi. Mổ xẻ mẫu hỏng và lập lịch thay trước mốc B10.Hành động 3Thiết kế A: B10 551 thấp hơn 700, nhưng khoảng 95% còn tới 832. Chưa đủ bằng chứng để loại thiết kế: thử thêm mẫu và xem kỹ mẫu hỏng trước.Hành động 4Thiết kế B: B10 567 thấp hơn 700, nhưng khoảng 95% còn tới 1054. Chưa đủ bằng chứng để loại thiết kế: thử thêm mẫu và xem kỹ mẫu hỏng trước.Hành động 54 mẫu còn chạy khi dừng thử; đã tính là chưa hỏng, không bỏ đi.",
+  "n": 6,
+  "notes": "BÁO CÁO THỬ TUỔI THỌ|Weibull · Thiết kế A: 19/20 hỏng · Thiết kế B: 17/20 hỏng|CHƯA ĐẠT|Sản phẩm|…………………|Yêu cầu|B10 ≥ 700|Người lập|…………………|Ngày lập|31/12/2026|B10 · Thiết kế A|551|95%: 365 … 832|β · Thiết kế A|2.34|hỏng do mòn|B10 · Thiết kế B|567|95%: 305 … 1054|β · Thiết kế B|1.74|hỏng do mòn|Đồ thị xác suất Weibull|điểm nằm sát đường = khớp tốt|B10|● Thiết kế A|● Thiết kế B|Độ tin cậy theo thời gian|90%|700|Thiết kế|Hỏng / tổng|β (95%)|η|B10 (95%)|B50|Trung bình|Thiết kế A|19 / 20|2.34 (1.70 … 3.22)|1443|551 (365 … 832)|1234|1279|Thiết kế B|17 / 20|1.74 (1.16 … 2.61)|2067|567 (305 … 1054)|1674|1841|Đề xuất hành động|1.  Thiết kế B bền hơn: B10 567 so với 551 (×1.03). Hai khoảng 95% còn chồng nhau: có triển vọng nhưng chưa chắc chắn. Thử thêm mẫu|     trước khi quyết định.|2.  β › 1 (Thiết kế A): hỏng do mòn hoặc mỏi. Mổ xẻ mẫu hỏng và lập lịch thay trước mốc B10.|3.  Thiết kế A: B10 551 thấp hơn 700, nhưng khoảng 95% còn tới 832. Chưa đủ bằng chứng để loại thiết kế: thử thêm mẫu và xem kỹ mẫu|     hỏng trước.|4.  Thiết kế B: B10 567 thấp hơn 700, nhưng khoảng 95% còn tới 1054. Chưa đủ bằng chứng để loại thiết kế: thử thêm mẫu và xem kỹ mẫu|     hỏng trước.|5.  4 mẫu còn chạy khi dừng thử; đã tính là chưa hỏng, không bỏ đi.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "9363f59e684905ab",
+  "src": "22d6998e708bc437",
+  "py": "a7def59320a22812"
+ },
+ "line": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ cứng HRC theo Lần đo",
+  "data": "05ede47a7ba7654f",
+  "src": "4f226b421a2007a4",
+  "py": "c477c69690adbf7c"
+ },
+ "linearity": {
+  "stats": "Độ chệch trung bình / p0.01042 / 0.045Độ chệch tại 2 / p-0.0395 / < 0.001Độ chệch tại 4 / p-0.0063 / < 0.001Độ chệch tại 6 / p0.0054 / 0.256Độ chệch tại 8 / p0.0325 / < 0.001Độ chệch tại 10 / p0.06 / < 0.001Độ dốc: hệ số / p0.01189 / < 0.001Hệ số chặn / p-0.06092 / < 0.001%Tuyến tính (|độ dốc| × 100)1.19%",
+  "n": 3,
+  "notes": "",
+  "title": "Gage linearity and bias: Số đo (mm)",
+  "data": "f9dfc3a75b8df02c",
+  "src": "d4e2fe1e5e63cd97",
+  "py": "1eb6c9f3ec8ae2ba"
+ },
+ "linesim": {
+  "stats": "Sản lượng dự kiến mỗi giờ186.82 ± 1.44Điểm nghẽn, chạy riêng195.92Hành động 1Dây chuyền đạt 186.8 chi tiết/giờ. Ghi MTBF và MTTR của Mài tinh TC-01 vào hợp đồng, vì kết quả phụ thuộc vào đó.Hành động 2Ở FAT, đo chu kỳ, MTBF và MTTR thật rồi chạy lại mô phỏng này.Chỉ chạy 25 lần thay vì 30 để máy không bị treo. Giảm số giờ nếu muốn chạy nhiều lần hơn.Giả định: phôi luôn sẵn, không tính nghỉ ca, máy chỉ hỏng khi đang chạy, thời gian giữa hai lần hỏng và thời gian sửa theo phân bố mũ. Cùng số khởi tạo thì ra cùng kết quả.",
+  "n": 6,
+  "notes": "MÔ PHỎNG DÂY CHUYỀN|4 trạm · 25 lần chạy, mỗi lần 40 h|ĐỦ SẢN LƯỢNG|Dây chuyền|…………………|Cần|175 chi tiết/giờ|Người lập|…………………|Ngày lập|31/12/2026|Sản lượng dự kiến|186.8|± 1.4 chi tiết/giờ (95%)|Tính trên giấy|205.7|chỉ theo chu kỳ chậm nhất|Mất do thực tế|9%|máy hỏng, chờ nhau|Điểm nghẽn|195.9/h|Mài tinh TC-01|Cân bằng chuyền|84%|theo chu kỳ|Thời gian của từng trạm|xanh: chạy · xám: chờ hàng · cam: bị nghẽn · đỏ: hỏng|73%|91%|78%|62%|19%|37%|25%|Sản lượng từng lần chạy|25/25 lần đủ sản lượng|cần 175|Cải tiến nào lợi nhất|chi tiết mỗi giờ|Hiện tại|186.8|Mài tinh TC-01: chu kỳ −10%|208.8|Mài tinh TC-01: sửa nhanh gấp đôi|191.2|Mọi đệm +10 chi tiết|189.0|Đề xuất hành động|1.  Dây chuyền đạt 186.8 chi tiết/giờ. Ghi MTBF và MTTR của Mài tinh TC-01 vào hợp đồng, vì kết quả phụ thuộc vào đó.|2.  Ở FAT, đo chu kỳ, MTBF và MTTR thật rồi chạy lại mô phỏng này.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "afe06ae4d9b18f93",
+  "src": "4aaefb18c77763f3",
+  "py": "8092917bfac16b6f"
+ },
+ "logistic": {
+  "stats": "Sự kiện / số sự kiện / số dòngNG / 37 / 80Constant: hệ số / SE / z / p126.38 / 30.827 / 4.0997 / < 0.001Nhiệt độ hàn (°C): hệ số / SE / z / p / tỉ số odds (KTC 95%)-0.50936 / 0.12422 / -4.1003 / < 0.001 / 0.60088 (0.47103 … 0.76653)R² theo deviance / AIC68.91% / 38.339Ngưỡng 0,5: đúng+, sai+, đúng−, sai−33, 3, 40, 4",
+  "n": 2,
+  "notes": "",
+  "title": "Logistic regression: P(Kết quả = NG)",
+  "data": "07539d79f5487d77",
+  "src": "38c4aa31c511c9c3",
+  "py": "1fe311a52bb0baf8"
+ },
+ "ma": {
+  "stats": "Đường giữa / σ (độ rộng trượt)12.004 / 0.0052274Điểm ngoài giới hạn—",
+  "n": 4,
+  "notes": "",
+  "title": "MA (3): Đường kính (mm)",
+  "data": "cc458dd11ccff23f",
+  "src": "f9afbe3f4ebc2afe",
+  "py": "7413b92d3f755b56"
+ },
+ "machneed": {
+  "stats": "Số máy cần2 (1.025)Nhịp takt26.74 sHành động 1Ghi vào spec: chu kỳ ≤ 36.1 giây / chi tiết ở OEE 75%, thử bằng chính chi tiết của bạn. Khi mô phỏng dây chuyền, sản lượng cần là 135 chi tiết đạt mỗi giờ.Hành động 2Sản lượng còn tăng được 76% rồi mới cần thêm máy.OEE ở đây là số giả định. Nếu có máy tương tự, hãy dùng OEE đo thật.",
+  "n": 3,
+  "notes": "NHU CẦU MÁY|3 sản phẩm · 820,000 chi tiết mỗi năm|CẦN 2 MÁY|Loại máy|…………………|Giờ chạy được mỗi máy|6,090 h/năm|Người lập|…………………|Ngày lập|31/12/2026|Nhu cầu tính ra|1.02|máy, nếu chạy 100% tải|Mức tải với số máy này|51%|cho phép 90%|Nhịp takt|26.7 s|phải ra 1 chi tiết|Còn tăng được|+76%|sản lượng, trước khi thêm máy|Chu kỳ trung bình|20.5 s|mục tiêu cho nhà thầu ≤ 36.1 s|Giờ máy mỗi năm|đậm: chạy · cam: đổi mã|2,812 h (45%)|2,128 h (34%)|1,302 h (21%)|Nếu sản lượng thay đổi|số máy cần|1|2|2|2|2|2|Sản phẩm|Chi tiết / năm|Chu kỳ (giây)|Chạy (h)|Đổi mã (h)|Cộng (h)|TC-01 (Trục chuẩn)|420,000|18|2,800|12|2,812|TC-02 (Trục dài)|260,000|22|2,119|9|2,128|TC-03 (Trục bậc)|140,000|25|1,296|6|1,302|Cộng|820,000||6,215|27|6,242|Đề xuất hành động|1.  Ghi vào spec: chu kỳ ≤ 36.1 giây / chi tiết ở OEE 75%, thử bằng chính chi tiết của bạn. Khi mô phỏng dây chuyền, sản lượng cần|     là 135 chi tiết đạt mỗi giờ.|2.  Sản lượng còn tăng được 76% rồi mới cần thêm máy.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "903d48038903192a",
+  "src": "11b7f18d90ad75be",
+  "py": "8701b226a6937e82"
+ },
+ "maineffects": {
+  "stats": "Độ chênh hiệu ứng: Nhiệt độ (°C)5.8167Độ chênh hiệu ứng: Áp lực (bar)4.6833Độ chênh hiệu ứng: Thời gian (giây)0.88333Chỉ là trung bình; muốn biết có ý nghĩa hay không phải làm ANOVA.",
+  "n": 3,
+  "notes": "",
+  "title": "Main effects: Lực bóc mối hàn (N)",
+  "data": "774af976ac7ef262",
+  "src": "96142d9cf7ac5989",
+  "py": "6302bc5eb3080e96"
+ },
+ "mesh": {
+  "stats": "",
+  "n": 22,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "3b30b4c5e07f25ac",
+  "src": "4f226b421a2007a4",
+  "py": "b153fab3ea16de4c"
+ },
+ "meshc": {
+  "stats": "",
+  "n": 23,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "ced7c0cf75d899df",
+  "src": "4f226b421a2007a4",
+  "py": "6817b4e9a7853d0e"
+ },
+ "meshz": {
+  "stats": "",
+  "n": 23,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "1ea15710c3789876",
+  "src": "4f226b421a2007a4",
+  "py": "88d1db348ceff5eb"
+ },
+ "mixplan": {
+  "stats": "Số lần chạy7Tỉ lệ cộng bằng 1. Xáo thứ tự khi chạy, rồi dùng \"Hỗn hợp: phân tích\".",
+  "n": 1,
+  "notes": "",
+  "title": "Simplex lattice {3, 2}",
+  "data": "00352eec49f2d3b1",
+  "src": "39107904d8faa79d",
+  "py": "dd0543cb878ceec8"
+ },
+ "mixture": {
+  "stats": "Nhựa A: hệ số / SE23.799 / 0.21615Nhựa B: hệ số / SE19.04 / 0.21615Phụ gia: hệ số / SE14.999 / 0.21615Nhựa A × Nhựa B: hệ số / SE26.177 / 0.99619Nhựa A × Phụ gia: hệ số / SE1.4951 / 0.99621Nhựa B × Phụ gia: hệ số / SE9.977 / 0.99621S / R²0.31695 / 99.45%Dự đoán cao nhấtNhựa A = 0.6, Nhựa B = 0.4, Phụ gia = 0 → 28.178Dự đoán thấp nhấtNhựa A = 0, Nhựa B = 0, Phụ gia = 1 → 14.999",
+  "n": 1,
+  "notes": "",
+  "title": "Mixture surface: Độ bền kéo (MPa)",
+  "data": "98118562fd52d247",
+  "src": "729f5b696f31a6f8",
+  "py": "a5d1b6a4e7ab4a32"
+ },
+ "multivari": {
+  "stats": "",
+  "n": 6,
+  "notes": "",
+  "title": "Multi-vari: Đường kính trục (mm)",
+  "data": "eed7a37480922683",
+  "src": "9acfe4ab54fa252b",
+  "py": "5f4593d36025bb15"
+ },
+ "nestedanova": {
+  "stats": "Mẻ: bậc tự do / SS / MS / F / p4 / 602.93 / 150.73 / 72.605 / < 0.001Mẫu trong mẻ (Mẻ): bậc tự do / SS / MS / F / p15 / 31.141 / 2.0761 / 14.392 / < 0.001Sai số: bậc tự do / SS / MS40 / 5.7699 / 0.14425Mẻ: thành phần phương sai / tỉ phần12.388 / 94.02%Mẫu trong mẻ (Mẻ): thành phần phương sai / tỉ phần0.64394 / 4.89%Sai số: thành phần phương sai / tỉ phần0.14425 / 1.09%Mẻ được kiểm định so với Mẫu trong mẻ, không so với sai số. Thành phần phương sai giả định cả hai yếu tố là ngẫu nhiên; ước lượng âm được đặt bằng 0.",
+  "n": 1,
+  "notes": "",
+  "title": "Nested ANOVA: Hàm lượng (%)",
+  "data": "78195e8341e8ddc2",
+  "src": "f8fd8afe978caf04",
+  "py": "0a5e8def29e4ca34"
+ },
+ "nonpar": {
+  "stats": "Kruskal-Wallis: H / bậc tự do / p33.624 / 3 / < 0.001Lòng-1: N / trung vị15 / 0.571Lòng-2: N / trung vị15 / 0.578Lòng-3: N / trung vị15 / 0.832Lòng-4: N / trung vị15 / 0.566Kết luậnp < 0.05: khác biệt có ý nghĩaTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 4,
+  "notes": "",
+  "title": "Kruskal-Wallis: Độ co ngót (%)",
+  "data": "c02909b23636419d",
+  "src": "044ad9043f49d260",
+  "py": "f0cebb4fcfc094b4"
+ },
+ "oee": {
+  "stats": "A / P / Q87.0% / 96.3% / 99.3%OEE83.225%Hành động 1\"Đổi mã\" gây 52% thời gian dừng (325 phút). Loại được nó thì độ sẵn sàng từ 87.0% lên 93.8%.Hành động 2Chỉ cần giảm một nửa khoản mất lớn nhất, OEE sẽ từ 83.2% lên khoảng 89.4%.Giờ kế hoạch = giờ ca trừ nghỉ và bảo trì có kế hoạch. Mọi máy phải tính cùng một cách thì OEE mới so được.Số tổng tính theo thời gian, không phải trung bình các tỉ lệ từng ngày. Không so trực tiếp OEE giữa các sản phẩm hoặc dây chuyền khác nhau.",
+  "n": 11,
+  "notes": "BÁO CÁO OEE|1 máy · 10 kỳ · 80.0 giờ kế hoạch|OEE 83.2%|Mục tiêu|OEE ≥ 85%|Thời gian|2027-04-01 → 2027-04-10|Người lập|…………………|Ngày lập|31/12/2026|OEE|83.2%|mục tiêu 85%|Sẵn sàng (A)|87.0%|chạy / kế hoạch|Hiệu suất (P)|96.3%|giờ chuẩn / giờ chạy|Chất lượng (Q)|99.3%|hàng đạt / tổng|Mất nhiều nhất|10.4 h|Dừng máy|Giờ kế hoạch đi đâu|giờ|80.0 (100%)|−10.4 (13%)|−2.6 (3%)|−0.5 (1%)|66.6 (83%)|Ba yếu tố|87.0%|96.3%|99.3%|Dừng máy theo nguyên nhân|phút, tỉ trọng, cộng dồn|325 phút · 52% · 52%|162 phút · 26% · 78%|81 phút · 13% · 91%|54 phút · 9% · 100%|OEE theo thời gian|OEE · A · P · Q|OEE|A|P|Q|Máy|Giờ kế hoạch|A|P|Q|OEE|Giờ mất|Toàn bộ|80.0|87.0%|96.3%|99.3%|83.2%|13.4|Đề xuất hành động|1.  \"Đổi mã\" gây 52% thời gian dừng (325 phút). Loại được nó thì độ sẵn sàng từ 87.0% lên 93.8%.|2.  Chỉ cần giảm một nửa khoản mất lớn nhất, OEE sẽ từ 83.2% lên khoảng 89.4%.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "b959bdea8926cc59",
+  "src": "3744f506c40b17c9",
+  "py": "059a2402796bf68a"
+ },
+ "optimizer": {
+  "stats": "Điều kiện tốt nhấtÁp suất (bar) = 108.3, Làm nguội (giây) = 22Co ngót (%): dự đoán / độ mong muốn / R²1.3816 / 0.947 / 77.0%Khối lượng (g): dự đoán / độ mong muốn / R²24.87 / 0.756 / 78.5%Độ mong muốn chung D0.846Chỉ tìm trong vùng đã thử. Phải chạy xác nhận lại.",
+  "n": 2,
+  "notes": "",
+  "title": "Desirability D = 0.846",
+  "data": "2687e48e8202af5f",
+  "src": "1aae5cf1d2d5f5a0",
+  "py": "f3fe782edbf48972"
+ },
+ "paired": {
+  "stats": "Số cặp / chênh lệch trung bình / độ lệch chuẩn20 / 0.212 / 0.51698KTC 95% của chênh lệch-0.029955 … 0.45395T / bậc tự do / p1.8339 / 19 / 0.082Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khácTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 2,
+  "notes": "",
+  "title": "Paired t: Sai số đo trước (mΩ) − Sai số đo sau (mΩ)",
+  "data": "8ad520c882baa519",
+  "src": "f25fb42cdd0a9145",
+  "py": "fe1aa345f31e679d"
+ },
+ "parallel": {
+  "stats": "",
+  "n": 60,
+  "notes": "",
+  "title": "Parallel coordinates",
+  "data": "13619ff78eae71ad",
+  "src": "4f226b421a2007a4",
+  "py": "32e0491bdb0a6b1d"
+ },
+ "pareto": {
+  "stats": "Đang cộng cột \"Số lỗi\" theo cột X.",
+  "n": 2,
+  "notes": "",
+  "title": "Pareto theo Loại lỗi",
+  "data": "fb6663f7c0961aae",
+  "src": "4f226b421a2007a4",
+  "py": "3f632b90aea2d137"
+ },
+ "paretotails": {
+  "stats": "Đuôi dưới: ngưỡng / hệ số hình dạng / hệ số tỉ lệ0.324 / -2.0963 / 0.15378Đuôi trên: ngưỡng / hệ số hình dạng / hệ số tỉ lệ0.892 / 0.22141 / 0.11904Đuôi khớp bằng mô-men trọng số xác suất; phần mềm dùng hợp lý cực đại sẽ ra số hơi khác.",
+  "n": 2,
+  "notes": "",
+  "title": "Pareto tails: Độ nhám bề mặt Ra (μm)",
+  "data": "d5b7825fdd2ba49b",
+  "src": "0401a63d4616fb60",
+  "py": "96da21b46515a3e6"
+ },
+ "pcolor": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ cứng (HRC)",
+  "data": "2f3a5b202705c721",
+  "src": "4f226b421a2007a4",
+  "py": "6aff22ec3d0401e2"
+ },
+ "pie": {
+  "stats": "Đang cộng cột \"Số lỗi\" theo cột X.",
+  "n": 1,
+  "notes": "",
+  "title": "Số lỗi theo Loại lỗi",
+  "data": "1c6d2a21466e4484",
+  "src": "4f226b421a2007a4",
+  "py": "82f6e12e257cf9be"
+ },
+ "plot3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "X (mm) – Y (mm) – Z (mm)",
+  "data": "9bbc3094e5ee9561",
+  "src": "4f226b421a2007a4",
+  "py": "a902699ef88b9c5d"
+ },
+ "plotmatrix": {
+  "stats": "",
+  "n": 25,
+  "notes": "",
+  "title": "Ma trận phân tán",
+  "data": "00e5dd2efa4f3311",
+  "src": "4f226b421a2007a4",
+  "py": "79ceac643a1e739f"
+ },
+ "pminterval": {
+  "stats": "Chu kỳ tốt nhất785.6Chi phí mỗi giờ: tốt nhất / hỏng mới thay0.0021520 / 0.0045082Hành động 1Ghi 700 giờ chạy vào kế hoạch PM; từ 600 đến 1,022 giờ chi phí gần như nhau, nên chọn lần dừng máy theo kế hoạch gần nhất.Hành động 2Dù vậy vẫn có 9.2% hỏng sớm hơn: luôn giữ ít nhất một cái dự phòng.Hành động 3Đây chỉ là bài toán chi phí. Nếu hỏng có thể gây tai nạn, hại môi trường hoặc làm mất chức năng an toàn thì theo yêu cầu an toàn, không theo chu kỳ này.Hành động 4Mỗi năm cập nhật β và η bằng số giờ hỏng thật.Mô hình thay theo tuổi: thay ở một mốc giờ cố định, hoặc khi hỏng nếu hỏng trước; phụ tùng mới như ban đầu.",
+  "n": 1,
+  "notes": "CHU KỲ THAY PHỤ TÙNG|phụ tùng · Weibull β = 2.5, η = 2,000 h|THAY Ở 700 h|Phụ tùng|…………………|Máy|…………………|Người lập|…………………|Ngày lập|31/12/2026|Chu kỳ rẻ nhất|786 h|lệch dưới 5%: 600 … 1,022|Chi phí mỗi năm|12.91|cùng đơn vị đã nhập|Nếu để hỏng mới thay|27.05|thay trước giảm 52%|Hỏng trước khi kịp thay|9.2%|số phụ tùng|Số lần thay mỗi năm|7.8|để đặt phụ tùng|Chi phí mỗi năm theo chu kỳ thay|giờ|hỏng mới thay|786 h|Chu kỳ (giờ)|Hỏng trước|Chi phí mỗi năm|So với hỏng mới thay|393|1.7%|17.20|−36%|589|4.6%|13.65|−50%|786|9.2%|12.91|−52%|982|15.5%|13.37|−51%|1,178|23.4%|14.44|−47%|Đề xuất hành động|1.  Ghi 700 giờ chạy vào kế hoạch PM; từ 600 đến 1,022 giờ chi phí gần như nhau, nên chọn lần dừng máy theo kế hoạch gần nhất.|2.  Dù vậy vẫn có 9.2% hỏng sớm hơn: luôn giữ ít nhất một cái dự phòng.|3.  Đây chỉ là bài toán chi phí. Nếu hỏng có thể gây tai nạn, hại môi trường hoặc làm mất chức năng an toàn thì theo yêu cầu an|     toàn, không theo chu kỳ này.|4.  Mỗi năm cập nhật β và η bằng số giờ hỏng thật.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "a75617469421b986",
+  "src": "9689d22a5825ee03",
+  "py": "e5ed0d9af60745b6"
+ },
+ "polarbubble": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Bán kính đo (mm)",
+  "data": "06e8ef729a442006",
+  "src": "4f226b421a2007a4",
+  "py": "cc39b700d99b60ec"
+ },
+ "polarhist": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Góc xuất hiện vết nứt (độ)",
+  "data": "65a2974822f3da08",
+  "src": "4f226b421a2007a4",
+  "py": "ff3979eba295e7a5"
+ },
+ "polarplot": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Bán kính đo (mm)",
+  "data": "a65076500a5f9acf",
+  "src": "4f226b421a2007a4",
+  "py": "61aa13e305ed7a2e"
+ },
+ "polarscatter": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Bán kính đo (mm)",
+  "data": "8f6f0acce2b0f74c",
+  "src": "4f226b421a2007a4",
+  "py": "3b6e32e3bbb0b501"
+ },
+ "power": {
+  "stats": "Cỡ mẫu mỗi nhóm23Lực kiểm định thực đạt0.9125",
+  "n": 2,
+  "notes": "",
+  "title": "Power curve (n = 23)",
+  "data": "50f174451a94f224",
+  "src": "f2c232d2118c6d2a",
+  "py": "51fc52047bc3201b"
+ },
+ "probcalc": {
+  "stats": "P(X ≤ 1.96)0.975002P(X > 1.96)0.024998",
+  "n": 2,
+  "notes": "",
+  "title": "normal (0, 1)",
+  "data": "a04f2c04dd9917fa",
+  "src": "e548aada9c017ba4",
+  "py": "a75fc608d835888a"
+ },
+ "procreport": {
+  "stats": "2027-03-01: Cp / Cpk / Ppk2.17 / 1.96 / 1.90  (n = 25)2027-03-02: Cp / Cpk / Ppk2.46 / 2.39 / 2.24  (n = 25)2027-03-03: Cp / Cpk / Ppk2.34 / 2.29 / 2.37  (n = 25)2027-03-04: Cp / Cpk / Ppk1.97 / 1.93 / 1.82  (n = 25)2027-03-05: Cp / Cpk / Ppk1.94 / 1.90 / 1.94  (n = 25)Hành động 1Mới có 5 nhóm · n = 25: lấy thêm cho đủ 25 nhóm và 100 số đo, trải qua nhiều ca, rồi báo cáo lại.Hành động 2Bổ sung %GRR của thiết bị đo: thiếu số này thì không tách được dao động chi tiết với sai số đo.",
+  "n": 39,
+  "notes": "BÁO CÁO NĂNG LỰC QUÁ TRÌNH|Cp, Cpk, Pp, Ppk · 2027-03-01 → 2027-03-05|ĐẠT CÓ ĐIỀU KIỆN|Chi tiết|…………………|Đặc tính|Đường kính trục (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cpk ≥ 1.33|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cpk 2027-03-05|1.90|95%: 1.34 … 2.45|Ppk|1.94|phân tán toàn bộ|Cpk thấp nhất|1.90|2027-03-05|Lệch tâm|2%|nửa dung sai, về USL|Độ ổn định 2027-03-05|OK|không có bất thường|Đo thấy ngoài giới hạn|0 / 125|dự kiến 2027-03-05 0.00 ppm|Kết luận|2027-03-05: Cpk 1.90 đạt mức 1.33, nhưng chưa thể khẳng định vì: dữ liệu còn ít (5 nhóm · n = 25).|Cpk này có đáng tin không? (2027-03-05)|Thực tế|Mức thường yêu cầu|Đánh giá|1. Hệ thống đo|chưa ghi|%GRR ≤ 10; từ 10 đến 30 là có điều kiện|– chưa kiểm|2. Lượng dữ liệu|5 nhóm · n = 25|từ 25 nhóm và 100 số đo|▲ còn ít|3. Trung bình ổn định|không có bất thường|không điểm ngoài ±3σ, không lệch một phía|✔ đạt|4. Phân tán ổn định|không có bất thường|không điểm vượt UCL|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.378|p ≥ 0.005|✔ đạt|Số đo theo kỳ|hộp 25–75%, vạch = trung vị, râu min–max|LSL 11.989|USL 12.000|Diễn biến Cpk và Ppk|● Cpk   ○ Ppk   vạch 95%|≥ 1.33|1.96|2.39|2.29|1.93|1.90|Phân bố · 2027-03-05|LSL 11.989|USL 12.000|Trung bình nhóm (x̄) · 2027-03-05|±3σ|UCL|x̄|LCL|Giấy xác suất chuẩn · 2027-03-05|bám đường thẳng = chuẩn|Phân tán trong nhóm (s) · 2027-03-05|UCL|UCL|s̄|Kỳ|n|Trung bình|Lệch tâm|s trong nhóm|s toàn bộ|Cp|Cpk|Pp|Ppk|ppm|Kết quả|2027-03-01|25|11.995029|+10%|0.0008451|0.0008714|2.17|1.96|2.10|1.90|0.01|✔ đạt|2027-03-02|25|11.994349|−3%|0.0007456|0.0007943|2.46|2.39|2.31|2.24|0.00|✔ đạt|2027-03-03|25|11.994624|+2%|0.0007835|0.0007561|2.34|2.29|2.42|2.37|0.00|✔ đạt|2027-03-04|25|11.994608|+2%|0.0009304|0.0009864|1.97|1.93|1.86|1.82|0.03|✔ đạt|2027-03-05|25|11.994628|+2%|0.0009448|0.0009237|1.94|1.90|1.98|1.94|0.00|✔ đạt|Đề xuất hành động|1.  Mới có 5 nhóm · n = 25: lấy thêm cho đủ 25 nhóm và 100 số đo, trải qua nhiều ca, rồi báo cáo lại.|2.  Bổ sung %GRR của thiết bị đo: thiếu số này thì không tách được dao động chi tiết với sai số đo.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "608b2e711b1baedf",
+  "src": "d1c995c3382f87f5",
+  "py": "cfa1677482340246"
+ },
+ "prop": {
+  "stats": "Tỉ lệ 1 / 20.038333 / 0.018261Chênh lệch, KTC 95%0.020072 (0.0067348 … 0.03341)Z / p (xấp xỉ chuẩn)2.9496 / 0.003p chính xác Fisher0.004Kết luậnp < 0.05: khác biệt có ý nghĩa",
+  "n": 1,
+  "notes": "",
+  "title": "2 proportions",
+  "data": "135fd41c602c34bd",
+  "src": "0618d8a2921dc6ec",
+  "py": "4bdd97fd499e0dd3"
+ },
+ "punchlist": {
+  "stats": "Còn mở A / B / C1 / 3 / 2Quá hạn0Hành động 1Phải đóng trước khi release: Bình tích khí nén cho đường khí riêng.Hành động 22 mục chưa có người nhận hoặc hạn đọc được: phân công ngay trong buổi họp.",
+  "n": 3,
+  "notes": "VIỆC CÒN TỒN TRƯỚC KHI RELEASE|6 còn mở trên 9|CHƯA ĐƯỢC RELEASE|Máy / dự án|…………………|Ngày xét|31/12/2026|Người lập|…………………|Quy tắc|hết A, mỗi B có người và hạn|A|1|an toàn, luật, chất lượng|B|3|phải đóng sau release|C|2|cải tiến|Quá hạn|0||Đã đóng|33%|3/9|Việc còn mở theo người phụ trách|đỏ A · cam B · xám C|1|1|1|1|1|1||Nội dung|Phụ trách|Hạn|Trễ|A|Bình tích khí nén cho đường khí riêng|Bảo trì|2027-03-12|–|B|Danh mục phụ tùng tối thiểu và giá|Bảo trì|2027-03-10|–|B|Bàn giao bản sao chương trình PLC và thông số|Nhà thầu|2027-03-15|–|B|Hướng dẫn xử lý kẹt phôi bằng tiếng Việt|Quy trình|chưa có hạn|–|C|Nhãn đường ống dầu mài|chưa ai nhận|2027-03-25|–|C|Giảm thời gian đổi mã từ 33 xuống 30 phút|Quy trình|2027-04-20|–|Đề xuất hành động|1.  Phải đóng trước khi release: Bình tích khí nén cho đường khí riêng.|2.  2 mục chưa có người nhận hoặc hạn đọc được: phân công ngay trong buổi họp.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "df3bbb736fb8e094",
+  "src": "398ab1df21c970b4",
+  "py": "d58ef32cda5c606d"
+ },
+ "qq": {
+  "stats": "Trung bình / độ lệch chuẩn / N12.004 / 0.0060634 / 30Anderson-Darling A² / p1.2884 / < 0.005p < 0,05: dữ liệu không giống phân bố chuẩn.",
+  "n": 2,
+  "notes": "",
+  "title": "Đường kính (mm): normal probability plot",
+  "data": "fba3a7575dc48f96",
+  "src": "690e60c2173da8ad",
+  "py": "69f2a769e41dc85f"
+ },
+ "quiver": {
+  "stats": "Độ dài mũi tên được co cho vừa hình.",
+  "n": 1,
+  "notes": "",
+  "title": "Trường vectơ",
+  "data": "c56d773d710459b2",
+  "src": "4f226b421a2007a4",
+  "py": "a1c9634dc3e9054e"
+ },
+ "quiver3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "arrows3d",
+  "data": "cfcaae3c39b6a150",
+  "src": "4f226b421a2007a4",
+  "py": "6bfcac5634fe166a"
+ },
+ "raincloud": {
+  "stats": "",
+  "n": 3,
+  "notes": "",
+  "title": "Độ nhám Ra (μm)",
+  "data": "e65f97259044c658",
+  "src": "594690d99499b484",
+  "py": "2ff62bbb38891f01"
+ },
+ "refcurve": {
+  "stats": "Sai lệch bình phương trung bình so với đường0.37132",
+  "n": 2,
+  "notes": "",
+  "title": "Lưu lượng đo (l/phút) vs Lưu lượng cài (l/phút)",
+  "data": "670b4c4746534720",
+  "src": "853d8e37afcb5525",
+  "py": "c0a57732dadc3688"
+ },
+ "regress": {
+  "stats": "Phương trìnhKhối lượng (g) = 21.529 + 0.0068062·Nhiệt độ nhựa (°C) + 0.016709·Áp suất (bar) − 0.0018946·Làm nguội (giây)Constant: hệ số / SE / T / p21.529 / 0.30605 / 70.343 / < 0.001Nhiệt độ nhựa (°C): hệ số / SE / T / p / VIF0.0068062 / 0.0012722 / 5.3501 / < 0.001 / 1.01Áp suất (bar): hệ số / SE / T / p / VIF0.016709 / 0.00093777 / 17.817 / < 0.001 / 1.00Làm nguội (giây): hệ số / SE / T / p / VIF-0.0018946 / 0.0032738 / -0.57871 / 0.565 / 1.01S / R² / R² hiệu chỉnh0.071454 / 85.76% / 84.99%F mô hình / p112.4 / < 0.001R² dự báo83.44%Xem đồ thị phần dư trước khi tin p: phải trông ngẫu nhiên và gần chuẩn.",
+  "n": 7,
+  "notes": "Actual vs fitted|Residuals vs fitted|Normal probability plot|Residual histogram",
+  "title": "Regression: Khối lượng (g)",
+  "data": "06b04d2784304bf4",
+  "src": "ca267d3ca8d1487a",
+  "py": "434db423abbbeb54"
+ },
+ "relreport": {
+  "stats": "Lần chạy này: n / trung bình / s50 / 11.994237 / 0.0007412Lần chạy này: Cm / Cmk (95%)2.47 / 2.36  (1.88 … 2.83)Kết luậnCmk ≥ 1.67: đạtHành động 1Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.Hành động 2Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.",
+  "n": 7,
+  "notes": "BÁO CÁO RELEASE MÁY|Năng lực máy Cm / Cmk (ISO 22514-3: Pm / Pmk) · Lần chạy này|ĐẠT, CHƯA KIỂM ĐO|Chi tiết|…………………|Đặc tính|Đường kính trục FAT (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cmk ≥ 1.67|Máy|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cmk Lần chạy này|2.36|95%: 1.88 … 2.83|Cm|2.47|chỉ xét phân tán|Lệch tâm|-5%|của nửa dung sai|Dự kiến ngoài giới hạn|0.00|ppm|Độ ổn định (I-MR)|OK|không có tín hiệu|Phân bố chuẩn, p|0.751|Anderson-Darling|Kết luận|Cmk 2.36 đạt mức 1.67; lần chạy ổn định, đủ số chi tiết, phân bố chuẩn. Chưa ghi Cgk hoặc %GRR của thiết bị đo.|Cmk này có đáng tin không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Thiết bị đo|chưa ghi|Cgk ≥ 1.33|– chưa kiểm|2. Số chi tiết|50 chi tiết liên tiếp|từ 50 chi tiết|✔ đạt|3. Ổn định trong lúc chạy|không có bất thường|không chi tiết nào vượt giới hạn kiểm soát I-MR|✔ đạt|4. Không trôi dần|không có bất thường|không xu hướng, số liền nhau độc lập|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.751|p ≥ 0.05|✔ đạt|Số đo theo thứ tự làm|Lần chạy này: n = 50|Lần chạy này: x̄ = 11.994237|LSL 11.989|USL 12.000|#15: 11.99293|Phân bố · Lần chạy này|Đồ thị xác suất chuẩn|Cmk, khoảng tin cậy 95%|≥ 1.67|LSL 11.989|USL 12.000|2.36|Giai đoạn|n|Trung bình|s|Min|Max|Cm|Cmk|Kết quả|Lần chạy này|50|11.994237|0.0007412|11.99293|11.99568|2.47|2.36|▲ có điều kiện|Đề xuất hành động|1.  Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.|2.  Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.|Người lập|Chất lượng|Sản xuất|Phê duyệt",
+  "title": "",
+  "data": "54b0a1c1deee238b",
+  "src": "92ce6a5fb1becbd3",
+  "py": "c345575b635cb85b"
+ },
+ "ribbon": {
+  "stats": "",
+  "n": 11,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "4fcb174cba4f27da",
+  "src": "4f226b421a2007a4",
+  "py": "0e039a5b4ce34823"
+ },
+ "rmanova": {
+  "stats": "Số đối tượng / số thời điểm10 / 4Đối tượng: bậc tự do / SS / MS / F / p9 / 477.7 / 53.078 / 92.902 / < 0.001Thời điểm trong ca (trong đối tượng): bậc tự do / SS / MS / F / p3 / 155.35 / 51.785 / 90.638 / < 0.001Sai số (trong đối tượng): bậc tự do / SS / MS27 / 15.426 / 0.57133ε Greenhouse-Geisser / Huynh-Feldt0.874 / 1.000Thời điểm trong ca: p đã hiệu chỉnh, GG / HF< 0.001 / < 0.001Kết luậnTrung bình thay đổi theo thời điểm (p đã hiệu chỉnh)2 giờ − 0 giờ0.53, p (Bonferroni) = 1.0004 giờ − 0 giờ2.44, p (Bonferroni) < 0.0018 giờ − 0 giờ5.03, p (Bonferroni) < 0.0014 giờ − 2 giờ1.91, p (Bonferroni) = 0.0028 giờ − 2 giờ4.5, p (Bonferroni) < 0.0018 giờ − 4 giờ2.59, p (Bonferroni) < 0.001Nên báo cáo p đã hiệu chỉnh (ε từ 0,75 trở lên thường dùng Huynh-Feldt).Vạch sai số là khoảng tin cậy 95% của từng trung bình. Chúng cho thấy khác biệt giữa các đối tượng, không dùng để kiểm định thay đổi theo thời điểm.",
+  "n": 1,
+  "notes": "",
+  "title": "Repeated measures: Thời gian thao tác (giây)",
+  "data": "5027154cfb58e51f",
+  "src": "9cdbc888adc4ac09",
+  "py": "921f576aaef3d386"
+ },
+ "rsm": {
+  "stats": "Mã hoáÁp suất (bar): −1 = 71.9, +1 = 108.3 ; Làm nguội (giây): −1 = 12.2, +1 = 22Hằng số: hệ số mã hoá / p1.7656 / < 0.001Áp suất (bar): hệ số mã hoá / p-0.1834 / < 0.001Làm nguội (giây): hệ số mã hoá / p-0.19501 / < 0.001Áp suất (bar)²: hệ số mã hoá / p-0.018903 / 0.596Làm nguội (giây)²: hệ số mã hoá / p0.022937 / 0.563Áp suất (bar) × Làm nguội (giây): hệ số mã hoá / p-0.0096632 / 0.786S / R² / R² hiệu chỉnh0.088225 / 76.98% / 74.85%Mô hình: bậc tự do / SS hiệu chỉnh / MS / F / p5 / 1.4058 / 0.28117 / 36.123 / < 0.001Các số hạng bậc một: bậc tự do / SS hiệu chỉnh / MS / F / p2 / 1.3697 / 0.68486 / 87.988 / < 0.001Các số hạng bình phương: bậc tự do / SS hiệu chỉnh / MS / F / p2 / 0.0044257 / 0.0022129 / 0.2843 / 0.754Các tương tác: bậc tự do / SS hiệu chỉnh / MS / F / p1 / 0.00057886 / 0.00057886 / 0.074369 / 0.786Sai số: bậc tự do / SS / MS54 / 0.42032 / 0.0077836Tổng: bậc tự do / SS59 / 1.8261Phương trình theo đơn vị thật3.0033 + 0.0020593·Áp suất (bar) − 0.062707·Làm nguội (giây) − 0.000057067·Áp suất (bar)² + 0.00095532·Làm nguội (giây)² − 0.00010836·Áp suất (bar) × Làm nguội (giây)Điểm dừngÁp suất (bar) = -12.446, Làm nguội (giây) = 32.114 → 1.9836 (điểm yên ngựa)Không có điểm lặp: không kiểm được thiếu khớp.Điểm dừng nằm ngoài vùng đã thử: đừng tin, hãy dời thí nghiệm về hướng đó.",
+  "n": 2,
+  "notes": "",
+  "title": "Response surface: Co ngót (%)",
+  "data": "22ad71fa631ca1a6",
+  "src": "6d04014e0abc6e44",
+  "py": "c08b17f7382a91e8"
+ },
+ "rsmplan": {
+  "stats": "Số lần chạy / alpha13 / 1Chạy đúng thứ tự, điền kết quả đo, rồi dùng \"DOE: mặt đáp ứng\".",
+  "n": 1,
+  "notes": "",
+  "title": "CCD 2 × 13",
+  "data": "e5b2350d931a2d69",
+  "src": "007749ad4d66a908",
+  "py": "1b5f21d87d3b857f"
+ },
+ "runchart": {
+  "stats": "Số chuỗi quanh trung vị: thực tế / kỳ vọng18 / 19p gom cụm (clustering)0.368p trộn lẫn (mixtures)0.632Số chuỗi lên xuống: thực tế / kỳ vọng24 / 23.667p xu hướng (trends)0.554p dao động (oscillation)0.446p dưới 0,05 cho thấy có kiểu không ngẫu nhiên đó.",
+  "n": 2,
+  "notes": "",
+  "title": "Run chart: Số hạt bụi ≥0.5μm (hạt/m³)",
+  "data": "d37f09da073b7428",
+  "src": "03473821be280602",
+  "py": "f7e23da979bad4e4"
+ },
+ "runtest": {
+  "stats": "Độ sẵn sàng95.63%MTBF / cận dưới 90%91.80 / 49.49MTTR4.20Chu kỳ đo được (giây)17.711Hành động 1Bắt đầu từ \"Kẹt phôi ở máng cấp\": chiếm 50% thời gian dừng.Hành động 2Chạy thử này còn ngắn để chứng minh MTBF 60 phút: muốn chắc 90% cần ít nhất 139 phút không dừng lần nào. Thống nhất chạy thử dài hơn.Hành động 3Tỉ lệ đạt đã đủ, nhưng với 1555 chi tiết, giá trị thật có thể chỉ 99.0%.Cận MTBF giả định máy dừng ngẫu nhiên với tần suất không đổi. Hãy ghi mọi lần dừng, kể cả lần rất ngắn.Mốc OEE tham khảo: khoảng 75% khi hoạch định công suất, tối thiểu 90% khi nghiệm thu máy (FAT), khoảng 85% là world-class khi chạy ổn định.",
+  "n": 2,
+  "notes": "FAT · CHẠY THỬ NGHIỆM THU|480 phút · 1555 chi tiết · 5 lần dừng|CHƯA ĐỦ BẰNG CHỨNG, THỬ THÊM|Máy|…………………|Chặng|FAT|Người lập|…………………|Ngày lập|31/12/2026|Chi tiết đạt mỗi giờ|193.4|đã tính lúc dừng|MTBF|92 phút|chắc 90% là ≥ 49|MTTR|4.2 phút|thời gian sửa trung bình|OEE|95.1%|theo chu kỳ trong spec|Yêu cầu đạt|4/4||Yêu cầu|Trong spec|Đo được|Độ chắc chắn|Kết quả|Độ sẵn sàng|≥ 95%|95.6%|21 phút dừng|đạt|Chu kỳ|≤ 18 s|17.71 s|thời gian chạy / số chi tiết|đạt|Tỉ lệ đạt|≥ 99%|99.49%|95%: 99.0 … 99.7%|đạt|MTBF|≥ 60 phút|92 phút|chắc 90% là ≥ 49 phút|đạt|Phút dừng theo nguyên nhân|phút (số lần)|10.5 (2)|5 (1)|3.5 (1)|2 (1)|Các lần dừng theo thứ tự ghi|phút|Tiêu chí nghiệm thu máy mới (tích khi xét)||Tiêu chí|Chuẩn|Đạt|1|Cấu hình & bố trí máy|đúng bản vẽ cuối, 5S, trạm|[   ]|2|Thiết bị & thương hiệu linh kiện|PLC, HMI, khí nén, motor, sensor đúng BOM|[   ]|3|Chất lượng sản phẩm sau lắp|không thiếu / biến dạng; lỗi ≤ 0,5%|[   ]|4|Hệ cấp phôi tự động|trong mục tiêu đã thống nhất|[   ]|5|Vận hành liên tục|start–stop ≤ 3 phút, đổi model ≤ 10 phút|[   ]|6|Phát hiện & xử lý NG|phát hiện 100% lỗi mục tiêu|[   ]|7|An toàn & ergonomics|ồn ≤ 80 dB cách 1 m, interlock, dừng khẩn|[   ]|8|Hồ sơ bảo trì|hướng dẫn & checklist xử lý sự cố|[   ]|9|Hiệu năng máy|cycle ≤ mục tiêu, downtime ≤ 2,5%, OEE ≥ 90%|[   ]|Đề xuất hành động|1.  Bắt đầu từ \"Kẹt phôi ở máng cấp\": chiếm 50% thời gian dừng.|2.  Chạy thử này còn ngắn để chứng minh MTBF 60 phút: muốn chắc 90% cần ít nhất 139 phút không dừng lần nào. Thống nhất chạy thử dài|     hơn.|3.  Tỉ lệ đạt đã đủ, nhưng với 1555 chi tiết, giá trị thật có thể chỉ 99.0%.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "8e3dbc873565085e",
+  "src": "136264610099b16c",
+  "py": "efc41cd94a1c3ce6"
+ },
+ "scatter": {
+  "stats": "Phương trìnhy = 0.033·x + 59.899R²0.20137",
+  "n": 2,
+  "notes": "",
+  "title": "Độ cứng HRC theo Lần đo",
+  "data": "5eaf5abd8d569f1f",
+  "src": "4c1dbcc34f1b2380",
+  "py": "b0a7e7877430cb3b"
+ },
+ "scatter3": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "data": "82d4cdf019d9217d",
+  "src": "4f226b421a2007a4",
+  "py": "41164dc151464c0f"
+ },
+ "scatterhist": {
+  "stats": "",
+  "n": 3,
+  "notes": "",
+  "title": "Khối lượng (g) / Áp suất (bar)",
+  "data": "8925eb528c94b64b",
+  "src": "3dc9319b4054f189",
+  "py": "e36aa2086c5a6d64"
+ },
+ "shiftreport": {
+  "stats": "Ca đạt ngay lần đầu3 / 3Ca phải dừng0Hành động 1Mọi ca đều đạt ngay lần đầu. Giữ cách kiểm đầu ca hiện tại.",
+  "n": 7,
+  "notes": "BÁO CÁO RELEASE ĐẦU CA|28/12/2026 · Sáng → 28/12/2026 · Đêm|CA CUỐI: ĐẠT|Chi tiết|…………………|Dây chuyền|…………………|Người lập|…………………|Ngày lập|31/12/2026|Ca đạt ngay lần đầu|100.0%|3 / 3|Ca phải dừng|0|—|Mẫu ngoài giới hạn|0|/ 45|Sát giới hạn|0|dùng quá 75% dung sai|Bảng trạng thái release|■ đạt   ▲ sát   ✘ dừng|Chiều dài|49.9 … 50.1|LSL 49.9|USL 50.1|Chiều rộng|19.95 … 20.05|LSL 19.95|USL 20.05|Độ dày|1.95 … 2.05|LSL 1.95|USL 2.05|Đề xuất hành động|1.  Mọi ca đều đạt ngay lần đầu. Giữ cách kiểm đầu ca hiện tại.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "95e8dd24db89a18a",
+  "src": "2e09c21a40f3341f",
+  "py": "795ddbde09617147"
+ },
+ "shortrun": {
+  "stats": "Điểm ngoài giới hạn1 (Trục A), 23 (Chốt C)MR ngoài giới hạn (tại điểm)23 (Chốt C)Trục A: n / tâm / σ16 / 12 / 0.0041033Bạc B: n / tâm / σ8 / 25 / 0.0027736Chốt C: n / tâm / σ8 / 8 / 0.0046986Z = (x − tâm của mã) / σ của mã. Độ rộng trượt MR không tính qua chỗ đổi mã.Có mã dưới 10 số đo: chỉ nên coi giới hạn là tạm thời.",
+  "n": 8,
+  "notes": "Trục A|Bạc B|Chốt C|Trục A",
+  "title": "Z-MR: Kích thước đo (mm)",
+  "data": "125e8b97103e01e2",
+  "src": "09a10e159a7fea09",
+  "py": "5c4d25fa2a011ccb"
+ },
+ "slice": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ lò (°C)",
+  "data": "8a5b99b90ab119be",
+  "src": "4f226b421a2007a4",
+  "py": "8aea0eab4ed0174d"
+ },
+ "splitplot": {
+  "stats": "Khối (Lô vật liệu): bậc tự do / SS / MS / F / p3 / 30.416 / 10.139 / 5.544 / 0.036Nhiệt độ lò (°C) (ô chính): bậc tự do / SS / MS / F / p2 / 110.56 / 55.28 / 30.228 / < 0.001Sai số a (dùng cho yếu tố ô chính): bậc tự do / SS / MS6 / 10.973 / 1.8288Loại keo (ô phụ): bậc tự do / SS / MS / F / p2 / 44.017 / 22.009 / 109.49 / < 0.001Nhiệt độ lò (°C) × Loại keo: bậc tự do / SS / MS / F / p4 / 1.2844 / 0.32111 / 1.5974 / 0.218Sai số b (dùng cho yếu tố ô phụ và tương tác): bậc tự do / SS / MS18 / 3.6183 / 0.20102CV: ô chính / ô phụ4.14% / 1.37%Nhiệt độ lò (°C): sai số chuẩn của hiệu / LSD0.55209 / 1.3509Loại keo: sai số chuẩn của hiệu / LSD0.18304 / 0.38455Loại keo trong cùng Nhiệt độ lò (°C): sai số chuẩn của hiệu / LSD0.31703 / 0.66606Nhiệt độ lò (°C) = 170: trung bình30.383Nhiệt độ lò (°C) = 190: trung bình32.925Nhiệt độ lò (°C) = 210: trung bình34.65Loại keo = Keo A: trung bình31.308Loại keo = Keo B: trung bình34.017Loại keo = Keo C: trung bình32.633LSD không hiệu chỉnh khi so nhiều cặp: chỉ dùng khi kiểm định F có ý nghĩa và cho vài cặp đã định trước.",
+  "n": 3,
+  "notes": "",
+  "title": "Split-plot: Lực dính (N)",
+  "data": "260af135c7b0d464",
+  "src": "dbd77a628f316c02",
+  "py": "babf84735dd5ba4e"
+ },
+ "sprtplan": {
+  "stats": "Chấp nhận nếu số hỏng ≤-0.93886 + 0.039747 × nLoại nếu số hỏng ≥1.2054 + 0.039747 × nSớm nhất được chấp nhận (không hỏng)24 mẫuSố mẫu trung bình, hàng tốt / hàng kém30.213 / 22.369Rủi ro thực tế α / β2.2% / 10.0%So sánh: phương án cỡ mẫu cố định, không hỏng22 mẫuDành cho thử từng mẫu, kết quả đạt / hỏng (nhị thức). Thử theo giờ chạy và số lần hỏng (MTBF) thì cần phương án tính theo thời gian.Giới hạn Wald cho α, β gần đúng. Phương án này không có điểm cắt; tự dừng sớm sẽ làm đổi cả hai rủi ro.",
+  "n": 3,
+  "notes": "",
+  "title": "SPRT: R 99% / 90%",
+  "data": "6b84cd3caccb1fab",
+  "src": "000351f3847faab2",
+  "py": "ac1c29573bf88e93"
+ },
+ "spy": {
+  "stats": "Số ô khác 036",
+  "n": 1,
+  "notes": "",
+  "title": "Mẫu ô khác 0",
+  "data": "bed4985b466833d9",
+  "src": "4f226b421a2007a4",
+  "py": "29cf0b8ecdbf9afe"
+ },
+ "stairs": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Tồn kho giữa chuyền / Giờ",
+  "data": "98e26894efcb6ee6",
+  "src": "4f226b421a2007a4",
+  "py": "e027841f30c0fdf2"
+ },
+ "stem": {
+  "stats": "",
+  "n": 2,
+  "notes": "",
+  "title": "Số lần dừng máy / Giờ",
+  "data": "5e79d468a24679ac",
+  "src": "4f226b421a2007a4",
+  "py": "4c0460031f2a2308"
+ },
+ "stem3": {
+  "stats": "",
+  "n": 2,
+  "notes": "",
+  "title": "X (mm) – Y (mm) – Độ võng (μm)",
+  "data": "62bf2f2f1633eb86",
+  "src": "4f226b421a2007a4",
+  "py": "8eec0a207445966c"
+ },
+ "streamline": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Đường dòng",
+  "data": "e8d704de479a526c",
+  "src": "4f226b421a2007a4",
+  "py": "c2ca8742d4fe1378"
+ },
+ "streamtube": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "streamtube",
+  "data": "3cf1c938353e38b3",
+  "src": "4f226b421a2007a4",
+  "py": "40aa697de3a505f6"
+ },
+ "sumtest": {
+  "stats": "Yếu tố: bậc tự do / SS / MS2 / 26.988 / 13.494Sai số: bậc tự do / SS / MS87 / 120.08 / 1.3802ANOVA F / p (phương sai bằng nhau)9.7768 / < 0.001Welch F / bậc tự do / p (phương sai có thể khác)9.0325 / 56.843 / < 0.001Kết luậnKhác biệt có ý nghĩaGames-Howell: Chuyền 1 − Chuyền 21.11, p = 0.003Games-Howell: Chuyền 1 − Chuyền 3-0.13, p = 0.895Games-Howell: Chuyền 2 − Chuyền 3-1.24, p < 0.001Hãy chắc cột này là SD, không phải sai số chuẩn SE. Nếu tài liệu cho SE thì SD = SE × √n. Dữ liệu tóm tắt không cho phép kiểm ngoại lai và dạng phân bố.",
+  "n": 1,
+  "notes": "",
+  "title": "Trung bình từ dữ liệu tóm tắt",
+  "data": "1be6fcca4a74d8d4",
+  "src": "87132b8388239776",
+  "py": "2e74e7a44595759a"
+ },
+ "surf": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ cứng (HRC) – Nhiệt độ tôi (°C) × Thời gian giữ (phút)",
+  "data": "1b62d32558739b1b",
+  "src": "4f226b421a2007a4",
+  "py": "00d1379cf8f8e48c"
+ },
+ "surfc": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "b0fc1e91fbe8f198",
+  "src": "4f226b421a2007a4",
+  "py": "296cff475df44287"
+ },
+ "surfl": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "0aebcf5c9d922709",
+  "src": "4f226b421a2007a4",
+  "py": "ac4bd436aa9acb22"
+ },
+ "swarm": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Độ nhám Ra (μm)",
+  "data": "aa55d3f5177ef698",
+  "src": "4f226b421a2007a4",
+  "py": "7906f7200ea5b6ae"
+ },
+ "swarm3": {
+  "stats": "Vị trí X được xê dịch nhẹ để thấy các điểm trùng nhau.",
+  "n": 1,
+  "notes": "",
+  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "data": "b846eb39b22669a7",
+  "src": "4f226b421a2007a4",
+  "py": "6b48bb2f3234664e"
+ },
+ "tco": {
+  "stats": "Nhà thầu A: ban đầu / vận hành / tổng6 730 / 4 842 / 11 222Nhà thầu B: ban đầu / vận hành / tổng7 620 / 3 384 / 10 479Nhà thầu C: ban đầu / vận hành / tổng5 910 / 7 810 / 13 545Hành động 1Nhà thầu B tốn ít nhất trong 7 năm, thấp hơn Nhà thầu A 743.Hành động 2Nhà thầu C có giá mua thấp nhất nhưng không rẻ nhất khi dùng. Phần giá mua cao hơn của Nhà thầu B được bù lại ở năm thứ 3.Hành động 3Khoản chênh nhiều nhất: \"Dừng máy đột xuất\". Yêu cầu nhà thầu cam kết con số này trong hợp đồng.Chi phí hằng năm tính vào cuối mỗi năm. Giả định giá không đổi. Chi phí mỗi chi tiết: cả tiền và số chi tiết đều chiết khấu.",
+  "n": 5,
+  "notes": "TỔNG CHI PHÍ SỞ HỮU (TCO)|3 nhà thầu · 7 năm · 8% · triệu đồng|Nhà thầu B: THẤP NHẤT|Máy / dự án|…………………|Đơn vị|triệu đồng|Người lập|…………………|Ngày lập|31/12/2026|Tổng thấp nhất|10 479|Nhà thầu B|Đứng thứ hai|+7.1%|Nhà thầu A · 11 222|Giá mua thấp nhất|5 910|Nhà thầu C|Bù lại giá mua sau|3 năm|Nhà thầu B / Nhà thầu C|Chi phí mỗi chi tiết|0.00168|Nhà thầu B|Tiền chi vào đâu|số trên cột: tổng đã trừ thu hồi|Chi phí cộng dồn theo năm|chưa trừ tiền thu hồi cuối kỳ|■ mua ban đầu|■ vận hành|11 222|10 479|13 545|■ Nhà thầu A|■ Nhà thầu B|■ Nhà thầu C|Khoản chi (chênh nhiều nhất trước)|Lúc chi|Nhà thầu A|Nhà thầu B|Nhà thầu C|Dừng máy đột xuất|mỗi năm|1 354|781|2 707|Giá máy|một lần|6 200|7 100|5 400|Bảo trì, phụ tùng|mỗi năm|1 145|885|2 030|Điện, khí nén|mỗi năm|1 614|1 250|1 978|Hàng lỗi|mỗi năm|729|469|1 093|Bán lại máy cũ|cuối kỳ|-350|-525|-175|Đào tạo, phụ tùng ban đầu|một lần|180|240|90|Vận chuyển, lắp đặt|một lần|350|280|420|Cộng||11 222|10 479|13 545|Đề xuất hành động|1.  Nhà thầu B tốn ít nhất trong 7 năm, thấp hơn Nhà thầu A 743.|2.  Nhà thầu C có giá mua thấp nhất nhưng không rẻ nhất khi dùng. Phần giá mua cao hơn của Nhà thầu B được bù lại ở năm thứ 3.|3.  Khoản chênh nhiều nhất: \"Dừng máy đột xuất\". Yêu cầu nhà thầu cam kết con số này trong hợp đồng.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "97be433ad9810934",
+  "src": "17e7bdfb5ad706a1",
+  "py": "ed5c638753baefeb"
+ },
+ "threeway": {
+  "stats": "Trung bình: CL / UCL / LCL3.19850 / 3.21619 / 3.18082MR: CL / UCL0.00665 / 0.02173s: CL / UCL / LCL0.00920 / 0.01922 / 0.00000σ giữa / trong / gộp0.003950 / 0.009786 / 0.010553Cpk (giữa + trong)2.480Hành động 1Khoang 2 và Khoang 3 chênh trung bình 0.0227 (p < 0.001): sửa đúng vị trí hoặc khoang đó; chỉnh cả máy không giải quyết được.Hành động 2Biểu đồ X̄ thường sẽ báo ở 3 / 25 lần, vì nó bỏ qua chênh lệch bình thường giữa các lần: hãy dùng giới hạn của biểu đồ này.",
+  "n": 13,
+  "notes": "BIỂU ĐỒ KIỂM SOÁT THREE-WAY|25 lần lấy mẫu × 5 số đo|VỊ TRÍ LỆCH NHAU|Chi tiết|…………………|Đặc tính|Độ dày thành (mm)|Giới hạn kỹ thuật|3.12 … 3.28|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Vị trí|Khoang khuôn (5)|Người lập|…………………|Ngày lập|31/12/2026|Bất thường: trung bình|0|/ 25 lần|Bất thường: giữa các lần|0|bước nhảy giữa hai lần|Bất thường: trong một lần|0|phân tán trong một lần|Biến động giữa các lần|14%|của phương sai tổng|Nếu dùng X̄ thường sẽ báo|3|/ 25 lần|Cpk (giữa + trong)|2.48|không số đo nào ngoài|Kết luận|Trung bình, chênh giữa các lần và phân tán trong một lần đều không có bất thường. Các vị trí khác nhau: Khoang 2 cao hơn Khoang 3|0.0227.|Dùng biểu đồ này có hợp không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Lượng dữ liệu|25 lần × 5|từ 20 đến 25 lần trở lên|✔ đạt|2. Các lần khác nhau thật|F = 3.3, p ‹ 0.001|p ‹ 0,01; nếu không thì X̄–s là đủ|✔ hợp three-way|3. Các vị trí giống nhau|p ‹ 0.001|p ≥ 0.01|▲ có khác nhau|1. Trung bình từng lần lấy mẫu|dải xám = giới hạn nếu dùng biểu đồ X̄ thường|UCL 3.2162|CL 3.1985|LCL 3.1808|2. Giữa các lần: chênh so với lần trước (MR)|UCL = 3.267·MR̄|UCL 0.0217|CL 0.0067|3. Trong một lần: độ lệch chuẩn (s)|UCL 0.0192|CL 0.0092|Chênh so với trung bình của lần đó, theo vị trí|chấm = một số đo, vạch = trung bình|−0.0001|+0.0132|−0.0095|+0.0027|−0.0063|Nguồn biến động|σ|Tỉ trọng phương sai|Tìm ở đâu|Giữa các lần lấy mẫu|0.00395|14%|thời gian, lô, set-up, nhiệt độ, dao|Trong một lần lấy mẫu|0.00979|86%|vị trí, khoang, đồ gá, phép đo|Gộp lại|0.01055|100%|Cpk = 2.48|Đề xuất hành động|1.  Khoang 2 và Khoang 3 chênh trung bình 0.0227 (p ‹ 0.001): sửa đúng vị trí hoặc khoang đó; chỉnh cả máy không giải quyết được.|2.  Biểu đồ X̄ thường sẽ báo ở 3 / 25 lần, vì nó bỏ qua chênh lệch bình thường giữa các lần: hãy dùng giới hạn của biểu đồ này.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "fc9e5303a3603da9",
+  "src": "4f627290c0f2c566",
+  "py": "6d2e15382471be3e"
+ },
+ "tolint": {
+  "stats": "N / trung bình / độ lệch chuẩn80 / 0.14293 / 0.026825Hệ số k (hai phía)2.9875Khoảng dung sai0.062786 … 0.22307Giả định phân bố chuẩn. Đây là khoảng chứa sản phẩm, không phải khoảng tin cậy của trung bình.",
+  "n": 1,
+  "notes": "",
+  "title": "99% / 95%: 0.062786 … 0.22307",
+  "data": "f5464f8270fabdcc",
+  "src": "5cceadccb18f83ba",
+  "py": "aa738cf64b0c0544"
+ },
+ "tolstack": {
+  "stats": "Trung bình / xấu nhất / thống kê0.00750 / ±0.00920 / ±0.00616Cpk khi lắp / ppm1.898 / 0.01Hành động 1Chỉ nhận theo thống kê khi mọi chi tiết giữ Cpk ≥ 1.67, đúng tâm và sản xuất độc lập nhau. Dự kiến 0.01 ppm; trường hợp xấu nhất vẫn vượt giới hạn 0.00220.Hành động 2Nếu chi tiết có thể trôi khỏi tâm, đặt hệ số an toàn 1,5 rồi kiểm lại.RSS giả định các chi tiết độc lập, đúng tâm, gần chuẩn. Không dùng được khi chỉ có vài chi tiết cùng lô hoặc hàng đã phân loại.",
+  "n": 4,
+  "notes": "BÁO CÁO CHUỖI DUNG SAI|3 kích thước · xấu nhất và thống kê (RSS)|ĐẠT THEO THỐNG KÊ|Cụm lắp|…………………|Kết quả cho phép|0.0005 … 0.0145|Người lập|…………………|Ngày lập|31/12/2026|Kết quả trung bình|0.00750|mọi chi tiết ở giữa dung sai|Xấu nhất|± 0.00920|-0.00170 … 0.01670|Thống kê (RSS)|± 0.00616|0.00134 … 0.01366|Cpk khi lắp|1.90|chi tiết có Cpk 1.67|Dự kiến cụm lỗi|0.01|ppm|Kết quả so với khoảng cho phép|LSL 0.0005|USL 0.0145|Kích thước nào chiếm nhiều nhất (theo phương sai)|80%|16%|4%|Kích thước|Hệ số|Giá trị giữa|Dung sai ±|Phần xấu nhất|Phần phương sai|Lỗ ổ bi chuẩn|+1|12.00200|0.00250|27%|16%|Trục thép sau mài|-1|11.99450|0.00550|60%|80%|Độ đồng tâm gá kẹp|+1|0.00000|0.00120|13%|4%|Đề xuất hành động|1.  Chỉ nhận theo thống kê khi mọi chi tiết giữ Cpk ≥ 1.67, đúng tâm và sản xuất độc lập nhau. Dự kiến 0.01 ppm; trường hợp xấu nhất|     vẫn vượt giới hạn 0.00220.|2.  Nếu chi tiết có thể trôi khỏi tâm, đặt hệ số an toàn 1,5 rồi kiểm lại.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "600d2ddf2eafab8f",
+  "src": "16a291a90816a274",
+  "py": "ddab2361b70ec1ab"
+ },
+ "trainsheet": {
+  "stats": "Tăng trung bình / t / p12.56 / 9.760 / 2.21e-8Tỉ lệ đạt trước → sau3/18 → 8/18Hành động 1Khoá học giúp tăng trung bình 12.6 điểm (95%: 9.8 đến 15.3): giữ nội dung này.Hành động 2Còn dưới 70: HV1 (55), HV2 (55), HV7 (58), HV18 (64), HV13 (65), HV6 (66), HV12 (66), HV3 (67)…. Kèm tại chỗ và kiểm tra lại trong 2 tuần.Hành động 3Sau 1–3 tháng kiểm trên việc thật (tỉ lệ lỗi, kappa): điểm thi chưa chứng minh được tay nghề.Không có nhóm đối chứng: một phần mức tăng có thể do đã làm bài kiểm tra một lần.",
+  "n": 12,
+  "notes": "BÁO CÁO HIỆU QUẢ ĐÀO TẠO|18 học viên, điểm trước và sau|CÒN 10 CẦN KÈM|Khoá học|…………………|Điểm đạt|≥ 70|Người lập|…………………|Ngày lập|31/12/2026|Tăng trung bình|+12.6|95%: 9.8 … 15.3|Kiểm định t ghép cặp, p|‹ 0.001|t = 9.76|Tỉ lệ đạt trước|17%|3 / 18|Tỉ lệ đạt sau|44%|8 / 18|Không tiến bộ|0|người|Từng người, thấp nhất ở trên|○ trước   ● sau|70|Phân bố điểm|Mức tăng mỗi người|nét đứt = trung bình|Đề xuất hành động|1.  Khoá học giúp tăng trung bình 12.6 điểm (95%: 9.8 đến 15.3): giữ nội dung này.|2.  Còn dưới 70: HV1 (55), HV2 (55), HV7 (58), HV18 (64), HV13 (65), HV6 (66), HV12 (66), HV3 (67)…. Kèm tại chỗ và kiểm tra lại|     trong 2 tuần.|3.  Sau 1–3 tháng kiểm trên việc thật (tỉ lệ lỗi, kappa): điểm thi chưa chứng minh được tay nghề.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "1ab92c88de08bab5",
+  "src": "dc13833a0ae14465",
+  "py": "e908d53460af3783"
+ },
+ "ttest1": {
+  "stats": "N / trung bình / độ lệch chuẩn / SE25 / 99.252 / 1.9509 / 0.39017KTC 95% của trung bình98.446 … 100.06T / bậc tự do / p-1.9181 / 24 / 0.067Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khácTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 2,
+  "notes": "",
+  "title": "1-sample t: Công suất phát (mW)",
+  "data": "7e8dd6ed9ee6a60b",
+  "src": "3879d9d4b04ea66d",
+  "py": "b6324c4c1d30d6f9"
+ },
+ "ttest2": {
+  "stats": "Máy cũ: N / trung bình / độ lệch chuẩn20 / 12.439 / 0.091032Máy mới: N / trung bình / độ lệch chuẩn20 / 12.303 / 0.049713Chênh lệch (Máy cũ − Máy mới), KTC 95%0.1368 (0.089394 … 0.18421)T / bậc tự do / p5.8983 / 29.407 / < 0.001Kết luậnp < 0.05: khác biệt có ý nghĩaTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 3,
+  "notes": "",
+  "title": "2-sample t: Độ dày lớp mạ (μm)",
+  "data": "3ea09bd54fc54f33",
+  "src": "326367a4d9739734",
+  "py": "6620016c702fc213"
+ },
+ "uncert": {
+  "stats": "Trung bình các lần đo25.001Lặp lại (loại A)u = 0.0004158 ; 8.8681%Giấy hiệu chuẩnu = 0.0006 ; 18.466%Độ phân giảiu = 0.00028868 ; 4.2745%Sai số cho phépu = 0.0011547 ; 68.392%Độ không đảm bảo chuẩn tổng hợp u_c0.0013963Bậc tự do hiệu dụng1144.4Hệ số phủ k (95,45%)2.0022Độ không đảm bảo mở rộng U0.0027956Kết quả25.0010 ± 0.0028Các hệ số nhạy đều bằng 1, các thành phần độc lập. Độ phân giải và sai số cho phép coi là phân bố chữ nhật.",
+  "n": 1,
+  "notes": "",
+  "title": "U = 0.0027956 (k = 2.0022)",
+  "data": "90da7eeeece32d0e",
+  "src": "3e298dc72c2bfb73",
+  "py": "bf5549abd46be5da"
+ },
+ "var1": {
+  "stats": "N / độ lệch chuẩn100 / 0.052525Khi bình phương / bậc tự do109.25 / 99Giá trị p0.452Khoảng tin cậy 95% của σ0.046118 … 0.061017Kết luậnp ≥ 0,05: chưa đủ bằng chứngKiểm định này giả định dữ liệu theo phân bố chuẩn.",
+  "n": 1,
+  "notes": "",
+  "title": "σ0 = 0.05, s = 0.052525",
+  "data": "245d2eff559a88e1",
+  "src": "fde52dc8b876ab5d",
+  "py": "b042614b8596314f"
+ },
+ "variability": {
+  "stats": "",
+  "n": 2,
+  "notes": "",
+  "title": "Độ nhám Ra (μm)",
+  "data": "76de5ed30c75618a",
+  "src": "f50c4fd4ee781a8f",
+  "py": "7820b2adc809a8ba"
+ },
+ "vartest": {
+  "stats": "Levene (Brown-Forsythe): F / p0.40091 / 0.753Bartlett (chỉ cho dữ liệu chuẩn): thống kê / p1.0281 / 0.794Lòng-1: N / độ lệch chuẩn15 / 0.046985Lòng-2: N / độ lệch chuẩn15 / 0.056368Lòng-3: N / độ lệch chuẩn15 / 0.050051Lòng-4: N / độ lệch chuẩn15 / 0.04326Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khácTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
+  "n": 5,
+  "notes": "",
+  "title": "Equal variances: Độ co ngót (%)",
+  "data": "b8b2c34289a5c31b",
+  "src": "e1811d0c33e7d6bd",
+  "py": "635c1521670f5e0f"
+ },
+ "vendorscore": {
+  "stats": "Nhà thầu B87.00Nhà thầu A81.00Nhà thầu C61.00Hành động 1Nhà thầu C không đạt: Năng lực mài Cmk (11.989–12.000), Hỗ trợ kỹ thuật tại chỗ. Yêu cầu cam kết khắc phục bằng văn bản, nếu không thì loại dù điểm cao.Hành động 2Nhà thầu B hơn Nhà thầu A 6.0 điểm.Hành động 3Người dẫn đầu không đổi khi giảm nửa, tăng nửa hoặc bỏ bất kỳ một trọng số nào: kết quả vững.Hành động 4Đàm phán với Nhà thầu B về \"Năng lực mài Cmk (11.989–12.000)\", điểm mà Nhà thầu A đang hơn.Điểm là đánh giá chủ quan. Mỗi kỹ sư nên tự chấm trước, rồi mới bàn chỗ khác nhau.",
+  "n": 5,
+  "notes": "SO SÁNH NHÀ THẦU|3 nhà thầu · 5 tiêu chí|Nhà thầu B|Máy|…………………|Thang điểm|0 … 5|Người lập|…………………|Ngày lập|31/12/2026|1. Nhà thầu B|87.0|trên 100, đủ điều kiện|2. Nhà thầu A|81.0|trên 100, đủ điều kiện|3. Nhà thầu C|61.0|2 điều kiện không đạt|Tiêu chí|Trọng số|Tối thiểu|Nhà thầu A|Nhà thầu B|Nhà thầu C|Năng lực mài Cmk (11.989–12.000)|30%|3|5|4|2 ✗|Chu kỳ & tự động cấp phôi|20%|3|4|5|4|Bù nhiệt & ổn định tâm|20%|3|5|4|3|Giá đầu tư & chi phí đá mài|15%|2|2|4|5|Hỗ trợ kỹ thuật tại chỗ|15%|3|3|5|2 ✗|Điểm đến từ đâu|mỗi khối = một tiêu chí, theo thứ tự bảng|87.0|81.0|61.0|Đề xuất hành động|1.  Nhà thầu C không đạt: Năng lực mài Cmk (11.989–12.000), Hỗ trợ kỹ thuật tại chỗ. Yêu cầu cam kết khắc phục bằng văn bản, nếu|     không thì loại dù điểm cao.|2.  Nhà thầu B hơn Nhà thầu A 6.0 điểm.|3.  Người dẫn đầu không đổi khi giảm nửa, tăng nửa hoặc bỏ bất kỳ một trọng số nào: kết quả vững.|4.  Đàm phán với Nhà thầu B về \"Năng lực mài Cmk (11.989–12.000)\", điểm mà Nhà thầu A đang hơn.|Người lập|Kiểm tra|Phê duyệt",
+  "title": "",
+  "data": "6fb7beb4d2f73c40",
+  "src": "3eb951c58cecad88",
+  "py": "a53a23bdf3ead70b"
+ },
+ "violin": {
+  "stats": "",
+  "n": 3,
+  "notes": "",
+  "title": "Độ nhám Ra (μm)",
+  "data": "5aa6fa0526292738",
+  "src": "ab09d3f9e26e063a",
+  "py": "9a48cb512a860425"
+ },
+ "waterfall": {
+  "stats": "",
+  "n": 11,
+  "notes": "",
+  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "data": "ec5da8e1b80b4319",
+  "src": "4f226b421a2007a4",
+  "py": "022781b8000ad0d8"
+ },
+ "weibayes": {
+  "stats": "Số mẫu / số hỏng20 / 0Tuổi thọ đặc trưng η, cận dưới2538.7Tuổi thọ B10, cận dưới824.04Độ tin cậy tại 500, cận dưới96.195%Như trên, nếu β thấp hơn / cao hơn 20%95.223% / 96.989%β phải lấy từ các mẫu hỏng trước đây có cùng cơ chế. Nếu β chỉ là phỏng đoán thì kết quả cũng chỉ là phỏng đoán.",
+  "n": 2,
+  "notes": "",
+  "title": "Weibayes: β = 2, 90%",
+  "data": "c985839d1d4ca6ec",
+  "src": "f5245f6715328270",
+  "py": "6ab71fea90b6acd9"
+ },
+ "weibullan": {
+  "stats": "Hệ số hình dạng β1.8447  (95%: 1.3454 … 2.5292)Tuổi thọ đặc trưng η (63,2% hỏng)1845.7  (95%: 1514.6 … 2249.3)Tuổi thọ B10544.95  (95%: 357.67 … 830.29)B50 (trung vị)1513.1  (95%: 1234.6 … 1854.6)MTTF (tuổi thọ trung bình)1639.6N / đã hỏng / chưa hỏng40 / 29 / 11Hồi quy hạng (X theo Y): β / η1.9282 / 1771.9AIC: Weibull / lognormal (thấp hơn là tốt hơn)491.26 / 491.76Độ tin cậy R(1000)72.41%β > 1: tỉ lệ hỏng tăng dần (mòn, mỏi).",
+  "n": 2,
+  "notes": "",
+  "title": "Weibull: Tuổi thọ thử (giờ) (β = 1.8447, η = 1845.7)",
+  "data": "eb82a1d9bc44a339",
+  "src": "91110d64898593db",
+  "py": "05471e40f4f8e7ae"
+ },
+ "wilcoxon": {
+  "stats": "N dùng / trung vị chênh lệch20 / 0.065Tổng hạng dương / p (xấp xỉ chuẩn)144 / 0.151Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khác",
+  "n": 1,
+  "notes": "",
+  "title": "Wilcoxon: Sai số đo trước (mΩ) − Sai số đo sau (mΩ)",
+  "data": "3e8f537cb5fe723e",
+  "src": "2f4bc5695687709d",
+  "py": "cdcacc6bcd07abf3"
+ },
+ "wordcloud": {
+  "stats": "",
+  "n": 1,
+  "notes": "",
+  "title": "Loại lỗi",
+  "data": "a48d3e366590d5dd",
+  "src": "4f226b421a2007a4",
+  "py": "d0544fb90a1edb29"
+ },
+ "xbar": {
+  "stats": "Xbar: CL / UCL / LCL9.2545 / 10.096 / 8.4132R: CL / UCL / LCL1.4587 / 3.0843 / 0σ trong nhóm0.62714Tín hiệu (điểm: quy tắc số)—Bộ cơ bản báo điểm vượt 3σ và điểm cuối của chuỗi 8 điểm liên tiếp cùng phía. Bộ quy tắc khác có thể đánh dấu điểm khác nhau.",
+  "n": 8,
+  "notes": "",
+  "title": "Xbar-R: Lực kéo đứt dây (gf) (n = 5)",
+  "data": "cd187af5fab8816a",
+  "src": "a732fa54631986df",
+  "py": "0176e8c90c62b5ac"
+ },
+ "zscore": {
+  "stats": "Giá trị ấn định / σpt58.2 / 0.5|z| ≤ 2 / 2–3 / ≥ 39 / 0 / 1PT-01z = 0 ; ĐạtPT-02z = 0.4 ; ĐạtPT-03z = -0.6 ; ĐạtPT-04z = 3.8 ; Không đạtPT-05z = -0.2 ; ĐạtPT-06z = 0.8 ; ĐạtPT-07z = -2 ; ĐạtPT-08z = 0.2 ; ĐạtPT-09z = -0.4 ; ĐạtPT-10z = 0.6 ; ĐạtÔ trống thì dùng trung vị và 0,7413 × khoảng tứ phân vị. Chương trình thử nghiệm của bạn có thể quy định cách khác (ISO 13528).",
+  "n": 5,
+  "notes": "",
+  "title": "z-score",
+  "data": "c0a245362ba62a27",
+  "src": "56137cd64241a8cf",
+  "py": "ccc79308af3dc19c"
+ }
+}

@@ -1,0 +1,305 @@
+<!doctype html>
+
+<html lang="vi">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://api.deepseek.com https://api.openai.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
+<title>SPC Tracker</title>
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/chart.css">
+</head>
+<body>
+<header class="app">
+  <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7h22M3 21h22" stroke-dasharray="3 2.5" opacity=".6"/><path d="m3 16 5-4 5 5 5-7 3 3 4-3"/></svg>
+  <h1>SPC Tracker</h1>
+  <div class="menu" id="langBox"><button type="button" class="menuBtn onDark" aria-expanded="false" aria-controls="langMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="langNow"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="pop" id="langMenu" hidden><button type="button" data-lang="vi" lang="vi">Tiếng Việt</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="both">Song ngữ · Bilingual</button></div></div>
+  <button type="button" id="helpOpen" class="onDark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg><span data-ui="help">Trợ giúp</span></button>
+  <button id="lang" type="button" hidden>EN</button>
+</header>
+<main>
+  <section class="side">
+    <div class="tabs">
+      <div role="tablist" id="sideTabs"><button type="button" role="tab" id="tabData" aria-controls="pData" aria-selected="true" data-ui="tData">Dữ liệu</button>
+      <button type="button" role="tab" id="tabSet" aria-controls="pSet" aria-selected="false" data-ui="tSet">Thiết lập</button>
+      <button type="button" role="tab" id="tabLook" aria-controls="pLook" aria-selected="false" data-ui="tLook">Trình bày</button></div>
+      <button type="button" class="iconBtn" id="sideHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button><button type="button" class="iconBtn" id="sideClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="panel" role="tabpanel" id="pData" aria-labelledby="tabData">
+      <div id="dataCard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></svg><p id="dataInfo" class="info"></p><button type="button" id="dataEdit" data-ui="edit" hidden>Đổi</button></div>
+      <div id="dataInput"><div class="row two">
+      <label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-ui="open">Mở file</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv"></label>
+      <button id="sample" type="button" data-i18n="sample">Dùng dữ liệu mẫu</button>
+    </div>
+      <textarea id="paste" rows="5" data-i18n-ph="paste" placeholder="Hoặc dán bảng copy từ Excel vào đây (dòng đầu là tên cột)"></textarea></div>
+      <label id="sheetWrap" hidden><span data-i18n="sheet">Sheet</span> <select id="sheet"></select></label>
+      <button type="button" id="caseOpen" data-ui="cases">Ví dụ theo ngành</button>
+      <div class="group"><details id="dataOpt">
+      <summary data-i18n="dataOpt">Cách đọc dữ liệu: dấu thập phân, dòng tên cột</summary>
+      <div class="row">
+      <label><span data-i18n="decimal">Dấu thập phân</span>
+        <select id="decimal">
+          <option value="auto" data-i18n="auto">Tự nhận</option>
+          <option value="dot" data-i18n="dot">Chấm (1,234.5)</option>
+          <option value="comma" data-i18n="comma">Phẩy (1.234,5)</option>
+        </select>
+      </label>
+    <label id="headWrap"><span data-i18n="headRow">Dòng tên cột</span>
+      <select id="headRow"><option value="auto" data-i18n="auto">Tự nhận</option><option value="0" data-i18n="noHead">Không có</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+    </label>
+      </div>
+    </details><details id="prep">
+      <summary data-i18n="prep">Thêm dữ liệu: chồng file, cột công thức, lọc</summary>
+      <label><span data-i18n="merge">Chồng thêm file (ghép theo cột đầu tiên)</span> <input type="file" id="file2" accept=".xlsx,.xls,.csv,.txt,.tsv"></label>
+      <p id="colList" class="info"></p>
+      <div class="row">
+        <label><span data-i18n="calcName">Tên cột mới</span> <input id="calcName"></label>
+        <label><span data-i18n="calcExpr">Công thức, ví dụ c2*1.8+32</span> <input id="calcExpr"></label>
+        <button id="calcAdd" type="button" data-i18n="calcAdd">Thêm cột</button>
+      </div>
+      <div class="row">
+        <label><span data-i18n="fCol">Lọc theo cột</span> <select id="fCol"></select></label>
+        <label><span data-i18n="fOp">Điều kiện</span> <select id="fOp"><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option><option>=</option><option value="!=">≠</option><option value="has" data-i18n="has">có chứa</option></select></label>
+        <label><span data-i18n="fVal">Giá trị (để trống = bỏ lọc)</span> <input id="fVal"></label>
+      </div>
+      <p id="prepInfo" class="info"></p>
+    </details></div>
+    </div>
+    <div class="panel" role="tabpanel" id="pSet" aria-labelledby="tabSet" hidden>
+      <div class="part"><h3 data-ui="sCol">Cột dữ liệu</h3>
+        <div id="funcWrap">
+      <label>y = <input id="expr" value="x^2 - 4x + 3"></label>
+      <div class="row">
+        <label><span data-i18n="from">x từ</span> <input id="x0" value="-2"></label>
+        <label><span data-i18n="to">đến</span> <input id="x1" value="6"></label>
+      </div>
+    </div>
+        <label id="xWrap"><span data-i18n="xcol">Cột ngang (X)</span> <select id="x"></select></label>
+        <label id="yWrap"><span data-i18n="ycol">Cột dữ liệu (Y)</span> <select id="y"></select></label>
+        <label id="zWrap" hidden><span data-i18n="zcol">Cột giá trị (Z)</span> <select id="z"></select></label>
+        <label id="moreWrap"><span data-i18n="more">Thêm cột Y (giữ Ctrl để chọn nhiều)</span> <select id="more" multiple size="3"></select></label>
+        <label id="errWrap"><span data-i18n="err">Cột sai số (error bar, không bắt buộc)</span> <select id="err"></select></label>
+        <label id="fsWrap" hidden><span data-i18n="fs">Tần số lấy mẫu (Hz)</span> <input id="fs" inputmode="decimal" value="1"></label></div>
+      <div class="part"><h3 data-ui="sSpec">Giới hạn và yêu cầu</h3>
+        <div id="specWrap" class="row">
+      <label><span data-i18n="lsl">Giới hạn dưới (LSL)</span> <input id="lsl" inputmode="decimal"></label>
+      <label><span data-i18n="usl">Giới hạn trên (USL)</span> <input id="usl" inputmode="decimal"></label>
+    </div></div>
+      <div class="part"><h3 data-ui="sRule">Quy tắc</h3>
+        <label id="rulesWrap" hidden><span data-i18n="rules">Quy tắc bất thường</span> <select id="rules"><option value="basic" data-i18n="rBasic">Cơ bản: 3σ + 8 điểm</option><option value="seven" data-i18n="rSeven">7 điểm: 3σ + 7 cùng phía + 7 tăng/giảm</option><option value="we">Western Electric (4)</option><option value="nelson">Nelson (8)</option></select></label>
+        <label id="baseWrap" hidden><span data-i18n="base">Giới hạn từ N điểm đầu (0 = tất cả)</span> <input id="base" inputmode="numeric"></label>
+        <label id="subWrap" hidden><span data-i18n="sub">Cỡ nhóm con cho Cp/Cpk (1 = đo đơn)</span> <input id="sub" inputmode="numeric" value="1"></label></div>
+      <div class="part"><h3 data-ui="sOpt">Tuỳ chọn</h3>
+        <label id="fitWrap"><span data-i18n="fit">Đường khớp</span>
+      <select id="fit"><option value="1" data-i18n="deg1">Bậc 1</option><option value="2" data-i18n="deg2">Bậc 2</option><option value="3" data-i18n="deg3">Bậc 3</option><option value="exp">y = a·e^(bx)</option><option value="pow">y = a·x^b</option><option value="ln">y = a + b·ln x</option><option value="0" data-i18n="none">Không</option></select>
+    </label>
+        <label id="aggWrap"><span data-i18n="agg">Cách tính (Pareto, tròn)</span>
+      <select id="agg"><option value="sum" data-i18n="aggSum">Cộng cột Y</option><option value="count" data-i18n="aggCount">Đếm số dòng</option></select>
+    </label>
+        <div id="logWrap" class="row">
+      <label class="check"><input type="checkbox" id="logx"> <span data-i18n="logx">Trục X log</span></label>
+      <label class="check"><input type="checkbox" id="logy"> <span data-i18n="logy">Trục Y log</span></label>
+    </div></div>
+      <div id="extraCtl"></div>
+      <div hidden><label><span data-i18n="findFn">Tìm đồ thị, kiểm định, từ khoá</span>
+      <input id="findType" list="fnList" autocomplete="off" data-i18n-ph="findPh" placeholder="histogram, weibull, polar…">
+    </label><datalist id="fnList"></datalist><p class="info" id="findInfo"></p><label><span data-i18n="type">Loại</span>
+      <select id="type">
+        <option value="line" data-i18n="line">Đường (line)</option>
+        <option value="scatter" data-i18n="scatter">Điểm + đường khớp (scatter + fit)</option>
+        <option value="bar" data-i18n="bar">Cột</option>
+        <option value="hist" data-i18n="hist">Phân bố (histogram) + Cp/Cpk</option>
+        <option value="imr" data-i18n="imr">Kiểm soát I-MR</option>
+        <option value="pareto">Pareto</option>
+        <option value="box" data-i18n="box">Hộp (boxplot)</option>
+        <option value="pie" data-i18n="pie">Tròn (pie)</option>
+        <option value="contour" data-i18n="contour">Đường mức (contour)</option>
+        <option value="surf" data-i18n="surf">Mặt 3D (surf)</option>
+        <option value="fft" data-i18n="fft">Phổ tần số (FFT)</option>
+        <option value="func" data-i18n="func">Hàm số y = f(x)</option>
+      </select>
+    </label><div class="checks">
+    <label class="check"><input type="checkbox" id="moreStats"> <span data-i18n="moreStats">Nâng cao: thêm Phân tích thống kê &amp; chất lượng</span></label>
+    <label class="check"><input type="checkbox" id="moreMath"> <span data-i18n="moreMath">Nâng cao: thêm đồ thị 3D, hàm số &amp; phân bố</span></label>
+    </div></div>
+    </div>
+    <div class="panel" role="tabpanel" id="pLook" aria-labelledby="tabLook" hidden>
+      <div class="group"><details class="sec" open><summary data-ui="lLabel">Tiêu đề, tên trục</summary>
+<label><span data-i18n="title">Tiêu đề</span> <input id="title"></label><label><span data-i18n="xlabel">Tên trục X</span> <input id="xLabel"></label><label><span data-i18n="ylabel">Tên trục Y</span> <input id="yLabel"></label>
+</details>
+      <details class="sec"><summary data-ui="lStyle">Màu và kiểu vẽ chung</summary>
+<label><span data-i18n="color">Màu</span> <input id="color" type="color" value="#2F6CB6"></label><div id="advLine">
+        <div class="row">
+          <label><span data-i18n="style">Kiểu đường</span>
+            <select id="lineStyle"><option value="auto" data-i18n="auto">Tự nhận</option><option value="line" data-i18n="stLine">Chỉ đường</option><option value="marker" data-i18n="stMarker">Chỉ điểm</option><option value="dash" data-i18n="stDash">Đường đứt</option><option value="step" data-i18n="stStep">Bậc thang</option></select>
+          </label>
+          <label><span data-i18n="width">Độ dày</span> <select id="lineWidth"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></label>
+          <label><span data-i18n="movmean">Trung bình trượt (số điểm)</span> <input id="movmean" inputmode="numeric"></label>
+        </div>
+        <label><span data-i18n="layout">Nhiều cột Y</span>
+          <select id="layoutMode"><option value="same" data-i18n="laySame">Chung một trục</option><option value="right" data-i18n="layRight">Cột thêm dùng trục phải (yyaxis)</option><option value="stack" data-i18n="layStack">Mỗi cột một ô (subplot)</option></select>
+        </label>
+      </div>
+</details>
+      <details class="sec"><summary data-ui="lEach">Từng đường, chữ, lưới, chú giải</summary>
+<div id="editor" hidden>
+      
+      <p class="info" data-i18n="edHint">Bấm thẳng vào tiêu đề, tên trục, chú giải trên hình để sửa chữ. Kéo chú giải để dời.</p>
+      <div class="row">
+        <label><span data-i18n="edSeries">Đường / chuỗi</span> <select id="edSeries"></select></label>
+        <label><span data-i18n="color">Màu</span> <input type="color" id="edColor" value="#2F6CB6"></label>
+        <label><span data-i18n="width">Độ dày</span> <input id="edWidth" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="style">Kiểu đường</span> <select id="edDash"><option value="">—</option><option value="solid">———</option><option value="dash">– – –</option><option value="dot">· · · ·</option><option value="dashdot">– · –</option></select></label>
+        <label><span data-i18n="edSymbol">Kiểu điểm</span> <select id="edSymbol"><option value="">—</option><option value="circle">●</option><option value="circle-open">○</option><option value="square">■</option><option value="square-open">□</option><option value="diamond">◆</option><option value="triangle-up">▲</option><option value="x-thin-open">×</option><option value="cross-thin-open">+</option></select></label>
+        <label><span data-i18n="edSize">Cỡ điểm</span> <input id="edSize" inputmode="decimal"></label>
+        <label><span data-i18n="edName">Tên trong chú giải</span> <input id="edName"></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="edFont">Cỡ chữ</span> <input id="edFont" inputmode="numeric"></label>
+        <label><span data-i18n="edGrid">Lưới</span> <select id="edGrid"><option value="">—</option><option value="on">✓</option><option value="off">✗</option></select></label>
+        <label><span data-i18n="edLegend">Chú giải</span> <select id="edLegend"><option value="">—</option><option value="on">✓</option><option value="off">✗</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="edSmooth"> <span data-i18n="edSmooth">Làm mịn mặt cong 3D (nội suy giữa các điểm đo, chỉ để nhìn)</span></label>
+      <button id="edReset" type="button" data-i18n="edReset">Bỏ mọi chỉnh sửa</button>
+    </div>
+</details>
+      <details class="sec"><summary data-ui="lAxis">Khoảng trục, đường tham chiếu, ghi chú</summary>
+<div id="advAxes">
+        <div class="row">
+          <label>X min <input id="xmin" inputmode="decimal"></label><label>X max <input id="xmax" inputmode="decimal"></label>
+          <label>Y min <input id="ymin" inputmode="decimal"></label><label>Y max <input id="ymax" inputmode="decimal"></label>
+        </div>
+        <label><span data-i18n="href">Đường ngang tham chiếu (yline), cách nhau bằng ;</span> <input id="href"></label>
+        <label><span data-i18n="vref">Đường dọc tham chiếu (xline), cách nhau bằng ;</span> <input id="vref"></label>
+      </div><label id="advNotes"><span data-i18n="annot">Ghi chú trên hình, mỗi dòng: x; y; nội dung</span> <textarea id="annot" rows="2"></textarea></label>
+</details>
+      <details class="sec"><summary data-ui="lImg">Kích thước ảnh xuất</summary>
+<div class="row"><label><span data-i18n="imgW">Ảnh xuất: rộng (px)</span> <input id="imgW" inputmode="numeric" value="1200"></label><label><span data-i18n="imgH">cao (px)</span> <input id="imgH" inputmode="numeric" value="750"></label><label><span data-i18n="imgScale">Độ nét PNG</span> <select id="imgScale"><option value="1">1× (96 dpi)</option><option value="2" selected>2× (192 dpi)</option><option value="3">3× (288 dpi)</option><option value="6">6× (576 dpi)</option></select></label></div>
+</details>
+      <details class="sec"><summary data-ui="lTpl">Mẫu trình bày</summary>
+<div class="row">
+      <button id="tplSave" type="button" data-i18n="tplSave">Lưu mẫu</button>
+      <button id="tplApply" type="button" data-i18n="tplApply">Dùng mẫu đã lưu</button>
+      <button id="tplClear" type="button" data-i18n="tplClear">Xoá mẫu</button>
+    </div><p id="tplInfo" class="info"></p>
+</details></div>
+    </div>
+  </section>
+
+
+  <section class="stage">
+    <div class="bar">
+      <button type="button" id="sideOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg><span data-ui="panel">Dữ liệu và thiết lập</span></button>
+      <div class="ttl"><h2 id="stageTitle"></h2><button type="button" class="iconBtn" id="chartHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button></div>
+      <div class="menu"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="repMenu"><span data-ui="report">Báo cáo</span> <b id="repCount"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="pop" id="repMenu" hidden>
+          <button id="repAdd" type="button" data-ui="repAdd">Thêm đồ thị này</button>
+          <button id="repList" type="button" data-ui="repList">Xem và sắp xếp</button>
+          <button id="repSave" type="button" data-ui="repSave">Tải báo cáo (HTML, in được PDF)</button>
+          <button id="repClear" type="button" data-i18n="repClear">Xoá toàn bộ</button>
+        </div></div>
+      <div class="menu"><button type="button" class="menuBtn primary" aria-expanded="false" aria-controls="outMenu"><span data-ui="export">Xuất</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="pop" id="outMenu" hidden>
+          <span class="popHead" data-ui="gImg">Hình ảnh</span>
+          <button id="png" type="button" data-i18n="png">Ảnh PNG</button>
+          <button id="svg" type="button" data-i18n="svg">Ảnh vector SVG</button>
+          <button id="copy" type="button" data-i18n="copy">Sao chép ảnh</button>
+          <button id="batch" type="button" data-i18n="batch">PNG cho mọi cột số</button>
+          <span class="popHead" data-ui="gDoc">Tài liệu</span>
+          <button id="xlsOut" type="button" data-i18n="xlsOut">Excel (.xlsx)</button>
+          <button id="docOut" type="button" data-i18n="docOut">Word (.docx)</button>
+          <button id="pptOut" type="button" data-i18n="pptOut">PowerPoint (.pptx)</button>
+          <label class="check"><input type="checkbox" id="fullOut"> <span data-i18n="fullOut">Kèm bảng chi tiết và dữ liệu</span></label>
+          <span class="popHead" data-ui="gData">Dữ liệu và mã</span>
+          <button id="tblCopy" type="button" data-i18n="tblCopy">Sao chép bảng kết quả</button>
+          <button id="py" type="button" data-i18n="py">Mã Python</button>
+        </div></div>
+      <button type="button" class="iconBtn line" id="present"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button type="button" id="presentExit" data-ui="exit">Thoát trình chiếu</button>
+    </div>
+    <p id="empty" data-i18n="empty">Chưa có dữ liệu. Mở file, dán bảng từ Excel hoặc xem ví dụ.</p>
+    <div id="emptyAct"><button type="button" class="primary" id="emptyOpen" data-ui="open">Mở file</button></div>
+    <div id="sampleBar" hidden></div>
+    <div class="result"><div class="plot"><div id="chart"></div></div><div id="stats"></div></div>
+    
+    <details id="nguon" hidden></details>
+    <pre id="code" hidden tabindex="0"></pre>
+  </section>
+</main>
+<div id="sideBack"></div>
+<dialog id="helpDlg" class="dlg wide" aria-labelledby="helpTitle"><div class="dlgHead"><h2 id="helpTitle" data-ui="help">Trợ giúp</h2><input id="helpFind" type="search" autocomplete="off"><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="helpBody"><nav id="helpNav"></nav><div id="helpText" tabindex="-1"></div></div></dialog>
+<dialog id="toolDlg" class="dlg" aria-labelledby="toolTitle"><div class="dlgHead"><h2 id="toolTitle"></h2><button type="button" class="iconBtn" id="toolHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody" id="help">
+<details id="viec"></details>
+<details id="duan"></details>
+<details id="mau"></details>
+<details id="profile"></details>
+<details id="ai">
+      <summary data-i18n="ai">Hỏi AI (dùng key của bạn)</summary>
+      <label><span data-i18n="aiwho">Hãng AI</span> <select id="aiWho"></select></label>
+      <label>API key <input id="key" type="password" autocomplete="off" spellcheck="false" data-i18n-ph="keyph" placeholder="Dán key, app tự nhận hãng. Không lưu lại"></label>
+      <p class="info"><span data-i18n="getkey">Lấy key tại</span> <a id="aiGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a></p>
+      <p class="warn" id="aiNote"></p>
+      <label class="check"><input type="checkbox" id="adult"> <span data-i18n="adult">Tôi đủ 18 tuổi và đã đọc cảnh báo</span></label>
+      <details><summary data-i18n="aimodel">Đổi model</summary><label>Model <input id="model" autocomplete="off" spellcheck="false" value="gemini-3.8-flash"></label></details>
+      <label><span data-i18n="want">Bạn muốn gì?</span> <textarea id="question" rows="3" data-i18n-ph="qph" placeholder="Ví dụ: vẽ độ cứng theo thời gian, giới hạn 58 đến 62"></textarea></label>
+      <p class="info"><span data-i18n="sent">Nội dung sẽ gửi đi (chỉ tên cột, kiểu, số dòng và câu hỏi):</span> → <b id="aiHost"></b></p>
+      <pre id="preview"></pre>
+      <button id="ask" type="button" data-i18n="ask">Gửi cho AI</button>
+      <p id="aiWarn" class="info"></p>
+      <p id="answer" class="info"></p>
+    </details>
+</div></dialog>
+<dialog id="repDlg" class="dlg" aria-labelledby="repTitle"><div class="dlgHead"><h2 id="repTitle" data-ui="repT">Đồ thị trong báo cáo</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><ol id="repItems"></ol></div></dialog>
+<dialog id="licDlg" class="dlg" aria-labelledby="licTitle"><div class="dlgHead"><h2 id="licTitle" data-ui="lic">Giấy phép thư viện</h2><button type="button" data-close class="iconBtn" aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><pre tabindex="0">@@LICENSES@@</pre></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer class="foot"><span id="footTrial"></span></footer>
+
+<script src="../vendor/plotly-2.35.2.min.js"></script>
+<script src="../vendor/xlsx-0.20.3.full.min.js"></script>
+<script src="core/chart-math.js"></script>
+<script src="core/spc.js"></script>
+<script src="charts/registry.js"></script>
+<script src="charts/control-and-reliability.js"></script>
+<script src="core/distributions.js"></script>
+<script src="charts/distributions.js"></script>
+<script src="charts/gallery.js"></script>
+<script src="charts/statistical-tests.js"></script>
+<script src="charts/capability-and-samples.js"></script>
+<script src="charts/metrology-and-sampling.js"></script>
+<script src="charts/split-plot-and-ancova.js"></script>
+<script src="charts/summary-data.js"></script>
+<script src="charts/capability-report.js"></script>
+<script src="charts/report-machine-release.js"></script>
+<script src="charts/report-quality.js"></script>
+<script src="charts/report-tolerance.js"></script>
+<script src="charts/report-oee.js"></script>
+<script src="charts/report-production-planning.js"></script>
+<script src="charts/report-project-gates.js"></script>
+<script src="charts/report-gauge-stability-tco.js"></script>
+<script src="charts/report-three-way.js"></script>
+<script src="charts/regression-and-mixture.js"></script>
+<script src="app/i18n.js"></script>
+<script src="app/chart-editor.js"></script>
+<script src="app/theme.js"></script>
+<script src="features/ai-assistant.js"></script>
+<script src="app/main.js"></script>
+<script src="app/chart-select.js"></script>
+<script src="features/sources.js"></script>
+<script src="data/examples-industry.js"></script>
+<script src="data/examples-charts.js"></script>
+<script src="data/examples-generated.js"></script>
+<script src="features/tasks.js"></script>
+<script src="features/machine-project.js"></script>
+<script src="features/cv-suggestions.js"></script>
+<script src="features/report.js"></script>
+<script src="features/office-export.js"></script>
+<script src="app/trial.js"></script>
+<script src="app/shell.js"></script>
+<script src="app/menu.js"></script>
+<script src="app/help.js"></script>
+</body>
+</html>

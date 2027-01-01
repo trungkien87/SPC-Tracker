@@ -1,0 +1,124 @@
+# Checklist kiểm tra sau mỗi lần sửa
+
+## 1. Cách dùng
+
+1. Chạy test tự động. Kết quả mong đợi: dòng cuối ghi `lỗi 0`.
+
+```bash
+npm test
+```
+
+2. Làm các mục thủ công ở phần 3 theo phạm vi sửa (phần 4).
+3. Ghi kết quả vào pull request hoặc phần 5. Có mục LỖI ở nhóm A, I1–I3 hoặc I5 thì không phát hành.
+
+`tests/baseline.json` giữ kết quả chuẩn của từng loại đồ thị. Xem khác biệt so với baseline:
+
+```bash
+DIFF=20 npm test
+```
+
+Chỉ tạo lại baseline khi thêm đồ thị, hoặc khi cố ý đổi công thức hay nội dung kết quả và đã xác nhận từng khác biệt:
+
+```bash
+npm run baseline
+```
+
+## 2. Kiểm tra tự động
+
+| ID     | Điểm kiểm tra                                                                     | Kết quả mong đợi                                                      |
+| ------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **A**  | **Tính toán**                                                                     |                                                                       |
+| A1     | Mở lần lượt 181 loại với dữ liệu mẫu                                              | Loại nào cũng có đồ thị hoặc bảng kết quả                             |
+| A2     | So kết quả, ghi chú, tiêu đề, dữ liệu vẽ, mã Python, nguồn tham khảo với baseline | Trùng 181/181                                                         |
+| A3     | I-MR so với công thức tính độc lập                                                | Trung bình, UCL, LCL, UCL của MR lệch < 0,1%                          |
+| A4     | Cpk so với công thức tính độc lập                                                 | Lệch < 0,002                                                          |
+| **B**  | **Nạp dữ liệu**                                                                   |                                                                       |
+| B1     | Mở CSV 40 dòng                                                                    | Vẽ được, ô nhập thu gọn, chuyển sang tab Thiết lập                    |
+| B2     | Excel 2 sheet                                                                     | Hiện ô chọn sheet, đổi sheet thì đổi đồ thị                           |
+| B3     | Dán bảng từ Excel                                                                 | Đọc đủ số dòng                                                        |
+| B4     | Số kiểu 10.123 (mơ hồ)                                                            | Hỏi dấu thập phân; chọn xong mới vẽ, giá trị đúng                     |
+| B5     | Tạo cột `c2*2`                                                                    | Cột mới đúng giá trị                                                  |
+| B6     | Lọc `STT > 20`                                                                    | Còn 20/40 dòng                                                        |
+| **C**  | **Thanh menu**                                                                    |                                                                       |
+| C1     | Danh sách đồ thị ở 10 tab                                                         | 181 loại, không thiếu, không trùng                                    |
+| C2     | Mở từng tab                                                                       | Nút nào cũng có nhãn và biểu tượng                                    |
+| C3     | Menu Thêm                                                                         | Mở, chọn, đóng đúng                                                   |
+| C4     | Tìm không dấu, Enter                                                              | Mở đúng đồ thị, menu sang đúng tab                                    |
+| C5     | Tìm từ không có                                                                   | Báo không tìm thấy                                                    |
+| C6     | Phím mũi tên                                                                      | Chuyển tab                                                            |
+| **D**  | **Thiết lập, trình bày**                                                          |                                                                       |
+| D1     | Đổi số điểm tính giới hạn                                                         | Kết quả cập nhật ngay                                                 |
+| D2     | Thứ tự các ô                                                                      | Cột → giới hạn → quy tắc                                              |
+| D3     | Đổi tiêu đề, tắt lưới                                                             | Đồ thị đổi theo                                                       |
+| D4     | Màu UCL/LCL/CL                                                                    | Xám `#404040`, không dùng đỏ                                          |
+| **E**  | **Ngôn ngữ**                                                                      |                                                                       |
+| E1     | Tiếng Việt, English, song ngữ                                                     | Menu, khung, tiêu đề đổi theo; bản English không còn chữ Việt         |
+| E2     | Mở lại trang                                                                      | Giữ ngôn ngữ đã chọn                                                  |
+| E3     | English và song ngữ ở 1366 px                                                     | Menu không bị cắt                                                     |
+| **F**  | **Báo cáo, xuất**                                                                 |                                                                       |
+| F1–F2  | Thêm, đổi thứ tự, xoá một mục                                                     | Danh sách và số đếm đúng                                              |
+| F3     | Tải báo cáo HTML                                                                  | Có ảnh và bảng                                                        |
+| F4–F5  | PNG, SVG                                                                          | Tải được, đúng định dạng                                              |
+| F6–F8  | Excel, Word, PowerPoint                                                           | Tải được, đúng cấu trúc, có ảnh (nội dung: M3)                        |
+| F9–F10 | Mã Python; xoá toàn bộ báo cáo                                                    | Mã hiện ra; số đếm về trống                                           |
+| **G**  | **Trợ giúp**                                                                      |                                                                       |
+| G1     | 14 mục × 3 ngôn ngữ                                                               | Mục nào cũng có nội dung                                              |
+| G2     | Nút ? ở 3 tab và ở đồ thị                                                         | Mở đúng mục                                                           |
+| G3     | Hướng dẫn theo đồ thị                                                             | Có nội dung cho 181 loại                                              |
+| G4     | Tìm trong Trợ giúp                                                                | Ra đúng mục                                                           |
+| G5     | Giới thiệu                                                                        | Phiên bản khớp `package.json`; có bảng thư viện và toàn văn giấy phép |
+| G6     | AI, Công việc, Dự án, Ví dụ theo ngành                                            | Mở được, chọn xong về màn chính                                       |
+| **H**  | **Màn hình**                                                                      |                                                                       |
+| H1     | 1280×720, 1366×768, 1920×1080, 2560×1440, 3840×2160, 1280×800, 800×1280, 390×844  | Không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm                |
+| H2     | Màn hình cảm ứng                                                                  | Vùng chạm ≥ 44 px                                                     |
+| H3     | 800 px và 390 px                                                                  | Khung thiết lập mở, đóng được                                         |
+| H4     | Trình chiếu ở 1920×1080 và 3840×2160                                              | Chỉ còn đồ thị và kết quả, chữ ≥ 20 px, thoát được                    |
+| H5     | 181 loại ở 1440 px                                                                | Trang không tràn ngang                                                |
+| **I**  | **Phát hành**                                                                     |                                                                       |
+| I1     | Cấu trúc file                                                                     | Một file HTML, không gọi file ngoài                                   |
+| I2     | Thông tin liên hệ                                                                 | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)    |
+| I3–I4  | Hạn dùng thử                                                                      | Quá hạn thì khoá, gần hạn thì nhắc                                    |
+| I5     | Lỗi JavaScript                                                                    | 0 trong toàn bộ lần chạy                                              |
+| I6     | Kết nối mạng                                                                      | Không gọi mạng khi dùng thường                                        |
+
+## 3. Kiểm tra thủ công
+
+| ID  | Thao tác                                                        | Kết quả mong đợi                                            |
+| --- | --------------------------------------------------------------- | ----------------------------------------------------------- |
+| M1  | Mở bằng Firefox và Safari: nạp file, vẽ I-MR, xuất PNG          | Giống Chrome/Edge                                           |
+| M2  | Tải báo cáo 3 đồ thị, in ra PDF khổ A4                          | Không cắt đồ thị hoặc bảng, đọc được khi in đen trắng       |
+| M3  | Mở file Excel, Word, PowerPoint bằng Microsoft Office           | Không báo lỗi; ảnh, bảng, tiếng Việt đúng                   |
+| M4  | Máy tính bảng thật, xoay ngang và dọc                           | Chạm chính xác, không phải phóng to                         |
+| M5  | TV thật, bấm Trình chiếu                                        | Đọc được từ vị trí người xem                                |
+| M6  | Windows đặt Scale 125% và 150%                                  | Không cắt chữ, không che nút                                |
+| M7  | Trợ lý AI với API key của bạn                                   | Đề xuất được áp dụng; nội dung gửi đúng như khung xem trước |
+| M8  | Đọc lại chữ đã sửa ở 3 ngôn ngữ                                 | Đúng thuật ngữ, ngắn gọn, không viết tắt lạ                 |
+| M9  | Dùng toàn bộ bằng bàn phím (Tab, Enter, Esc)                    | Luôn thấy vị trí con trỏ, thoát được mọi cửa sổ             |
+| M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định | Trùng trong phạm vi làm tròn                                |
+| M11 | File thật lớn nhất đang dùng                                    | Vẽ được, thao tác không bị treo                             |
+
+## 4. Phạm vi kiểm tra theo loại sửa
+
+Test tự động luôn chạy toàn bộ.
+
+| Sửa phần                   | Mục thủ công                                |
+| -------------------------- | ------------------------------------------- |
+| Công thức, thêm đồ thị     | M8, M10, M11                                |
+| Giao diện, CSS             | M1, M4, M5, M6, M9                          |
+| Chữ, bản dịch, Trợ giúp    | M8                                          |
+| Xuất, báo cáo              | M1, M2, M3                                  |
+| Trợ lý AI                  | M7                                          |
+| Thư viện (Plotly, SheetJS) | Tất cả; cập nhật bảng thư viện và giấy phép |
+| Bản phát hành              | Tất cả                                      |
+
+## 5. Biên bản kiểm tra
+
+| Phiên bản | Ngày       | Người kiểm | Tự động (đạt/tổng) | Mục thủ công đã làm | Mục lỗi | Kết luận          |
+| --------- | ---------- | ---------- | ------------------ | ------------------- | ------- | ----------------- |
+| 0.0.1     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
+
+## 6. Quy tắc duy trì
+
+- Sửa một lỗi thì thêm một điểm kiểm tra cho lỗi đó.
+- Đổi chữ có chủ ý trong kết quả: khai báo ở hàm `norm` của `tests/run.js`, không tạo lại baseline.
+- Không xoá hoặc nới điểm kiểm tra để có kết quả đạt.
