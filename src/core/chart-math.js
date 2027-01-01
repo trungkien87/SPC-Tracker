@@ -1,203 +1,218 @@
 /* Numerical helpers for basic charts: quartiles, regression, number parsing. No DOM access. */
-function quartileBox(e) {
-  const t = new Map();
-  e.y.forEach((n, l) => {
-    const r = e.x ? e.x[l] : e.name;
-    if (!t.has(r)) {
-      t.set(r, []);
+function quartileBox(trace) {
+  const map = new Map();
+  trace.y.forEach((item, index) => {
+    const xEntry = trace.x ? trace.x[index] : trace.name;
+    if (!map.has(xEntry)) {
+      map.set(xEntry, []);
     }
-    t.get(r).push(n);
+    map.get(xEntry).push(item);
   });
-  const n = [];
+  const q1 = [];
   const median = [];
-  const r = [];
+  const q3 = [];
   const lowerfence = [];
   const upperfence = [];
-  for (const e of t.values()) {
-    const t = e.slice().sort((e, t) => e - t);
-    const a = t.length;
-    const i = (e) => {
-      const n = Math.min(a, Math.max(1, (a + 1) * e));
-      const l = Math.floor(n);
-      return t[l - 1] + (n - l) * ((l < a ? t[l] : t[a - 1]) - t[l - 1]);
+  for (const value of map.values()) {
+    const sorted = value.slice().sort((first, second) => first - second);
+    const sortedCount = sorted.length;
+    const quantileAt = (share) => {
+      const minimum = Math.min(sortedCount, Math.max(1, (sortedCount + 1) * share));
+      const lower = Math.floor(minimum);
+      return (
+        sorted[lower - 1] +
+        (minimum - lower) *
+          ((lower < sortedCount ? sorted[lower] : sorted[sortedCount - 1]) - sorted[lower - 1])
+      );
     };
-    const c = i(0.25);
-    const u = i(0.75);
-    const p = (u - c) * 1.5;
-    n.push(c);
-    median.push(i(0.5));
-    r.push(u);
-    lowerfence.push(t.find((e) => e >= c - p));
-    upperfence.push(t.filter((e) => e <= u + p).pop());
+    const quantileAtResult = quantileAt(0.25);
+    const quantileAtResult2 = quantileAt(0.75);
+    const product = (quantileAtResult2 - quantileAtResult) * 1.5;
+    q1.push(quantileAtResult);
+    median.push(quantileAt(0.5));
+    q3.push(quantileAtResult2);
+    lowerfence.push(sorted.find((value) => value >= quantileAtResult - product));
+    upperfence.push(sorted.filter((value) => value <= quantileAtResult2 + product).pop());
   }
-  return Object.assign({}, e, {
-    x: [...t.keys()],
-    y: [...t.values()],
-    q1: n,
+  return Object.assign({}, trace, {
+    x: [...map.keys()],
+    y: [...map.values()],
+    q1,
     median,
-    q3: r,
+    q3,
     lowerfence,
     upperfence,
   });
 }
-(function (e) {
+(function (self) {
   "use strict";
 
-  const t =
+  const UNIT_PATTERN =
     /^\s*([+-]?(?:\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|[\d.,]*\d))(\s*(%|°C|°F)|\s+(mm|cm|m|µm|um|kg|g|mg|N|kN|MPa|GPa|Pa|bar|V|mV|A|mA|W|kW|Hz|kHz|s|ms|min|h|K|HRC|HV|HB|rpm|pcs|VND|đ|USD))\s*$/;
-  const n = (e) =>
-    String(e)
+  const cleanCell = (cell) =>
+    String(cell)
       .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
       .trim()
       .replace(/^=?"(.*)"$/, "$1")
       .replace(/^'/, "")
       .replace(/^\u2212/, "-")
       .trim();
-  const l = (e) => {
-    const n = t.exec(e);
-    if (n) {
-      return n[1];
+  const stripUnit = (text) => {
+    const match = UNIT_PATTERN.exec(text);
+    if (match) {
+      return match[1];
     } else {
-      return e;
+      return text;
     }
   };
-  function toNumber(e, t) {
-    if (typeof e == "number") {
-      if (Number.isFinite(e)) {
-        return e;
+  function toNumber(cell, style) {
+    if (typeof cell == "number") {
+      if (Number.isFinite(cell)) {
+        return cell;
       } else {
         return null;
       }
     }
-    if (e == null) {
+    if (cell == null) {
       return null;
     }
-    const r = l(n(e)).trim();
-    if (t === "comma" ? /\s\.|\.\s/.test(r) : /\s,|,\s/.test(r)) {
+    const text2 = stripUnit(cleanCell(cell)).trim();
+    if (style === "comma" ? /\s\.|\.\s/.test(text2) : /\s,|,\s/.test(text2)) {
       return null;
     }
-    if (/\d\s+\d/.test(r) && !/^[+-]?\d{1,3}([\s\u00a0]\d{3})+([.,]\d+)?$/.test(r)) {
+    if (/\d\s+\d/.test(text2) && !/^[+-]?\d{1,3}([\s\u00a0]\d{3})+([.,]\d+)?$/.test(text2)) {
       return null;
     }
-    let s = r.replace(/[\s\u00a0]/g, "");
-    if (s === "") {
+    let text = text2.replace(/[\s\u00a0]/g, "");
+    if (text === "") {
       return null;
     }
     if (
       !(
-        t === "comma"
+        style === "comma"
           ? /^[+-]?(\d{1,3}(\.\d{3})+|\d+)?(,\d+)?([eE][+-]?\d+)?$/
           : /^[+-]?(\d{1,3}(,\d{3})+|\d+)?(\.\d+)?([eE][+-]?\d+)?$/
-      ).test(s) ||
-      !/\d/.test(s)
+      ).test(text) ||
+      !/\d/.test(text)
     ) {
       return null;
     }
-    s = t === "comma" ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
-    const o = Number(s);
-    if (Number.isFinite(o)) {
-      return o;
+    text = style === "comma" ? text.replace(/\./g, "").replace(",", ".") : text.replace(/,/g, "");
+    const number = Number(text);
+    if (Number.isFinite(number)) {
+      return number;
     } else {
       return null;
     }
   }
-  function detectDecimal(e) {
-    let t = 0;
-    let n = 0;
-    let r = 0;
-    for (const s of e) {
-      if (typeof s != "string") {
+  function detectDecimal(cells) {
+    let counter = 0;
+    let counter2 = 0;
+    let counter3 = 0;
+    for (const cell of cells) {
+      if (typeof cell != "string") {
         continue;
       }
-      const e = l(s).trim();
-      if (!/^[+-]?[\d.,]+$/.test(e) || !/[.,]/.test(e)) {
+      const text = stripUnit(cell).trim();
+      if (!/^[+-]?[\d.,]+$/.test(text) || !/[.,]/.test(text)) {
         continue;
       }
-      const o = e.lastIndexOf(".");
-      const a = e.lastIndexOf(",");
-      if (o >= 0 && a >= 0) {
-        if (o > a) {
-          t++;
+      const lastIndexOfResult = text.lastIndexOf(".");
+      const lastIndexOfResult2 = text.lastIndexOf(",");
+      if (lastIndexOfResult >= 0 && lastIndexOfResult2 >= 0) {
+        if (lastIndexOfResult > lastIndexOfResult2) {
+          counter++;
         } else {
-          n++;
+          counter2++;
         }
         continue;
       }
-      const i = o >= 0 ? "." : ",";
-      const c = e.split(i);
-      if (c.length > 2) {
-        if (i === ".") {
-          n++;
+      const text2 = lastIndexOfResult >= 0 ? "." : ",";
+      const parts = text.split(text2);
+      if (parts.length > 2) {
+        if (text2 === ".") {
+          counter2++;
         } else {
-          t++;
+          counter++;
         }
-      } else if (c[1].length === 3 && /^[+-]?[1-9]\d{0,2}$/.test(c[0])) {
-        r++;
-      } else if (i === ".") {
-        t++;
+      } else if (parts[1].length === 3 && /^[+-]?[1-9]\d{0,2}$/.test(parts[0])) {
+        counter3++;
+      } else if (text2 === ".") {
+        counter++;
       } else {
-        n++;
+        counter2++;
       }
     }
     return {
-      style: n > t ? "comma" : "dot",
-      ambiguous: (t === 0 && n === 0 && r > 0) || (t > 0 && n > 0),
+      style: counter2 > counter ? "comma" : "dot",
+      ambiguous: (counter === 0 && counter2 === 0 && counter3 > 0) || (counter > 0 && counter2 > 0),
     };
   }
-  const headerless = (e) => {
-    const t = e.filter((e) => String(e).trim() !== "");
-    return t.length > 0 && t.every((e) => toNumber(e, "dot") !== null || toNumber(e, "comma") !== null);
+  const headerless = (row) => {
+    const validRow = row.filter((item) => String(item).trim() !== "");
+    return (
+      validRow.length > 0 &&
+      validRow.every((item) => toNumber(item, "dot") !== null || toNumber(item, "comma") !== null)
+    );
   };
-  const a = (e) =>
-    String(e)
+  const normalizeExpression = (text) =>
+    String(text)
       .replace(/^\ufeff/, "")
-      .replace(/[\uff01-\uff5e]/g, (e) => String.fromCharCode(e.charCodeAt(0) - 65248))
+      .replace(/[\uff01-\uff5e]/g, (match) => String.fromCharCode(match.charCodeAt(0) - 65248))
       .replace(/\u3000/g, " ");
-  function commaColumn(e) {
-    const t = a(e)
+  function commaColumn(text) {
+    const validParts = normalizeExpression(text)
       .split(/\r?\n/)
-      .filter((e) => e.trim() !== "");
-    if (t.some((e) => /[\t;"]/.test(e))) {
+      .filter((part) => part.trim() !== "");
+    if (validParts.some((validPart) => /[\t;"]/.test(validPart))) {
       return null;
     }
-    const n = /^\s*[+-]?\d+,(\d+)\s*[^\d\s,.;][^\d,.;]{0,5}\s*$|^\s*[+-]?\d+,(\d+)\s*$/;
-    let l = t.findIndex((e) => /\d/.test(e) && (n.test(e) || /^\s*[+-]?\d+\s*$/.test(e)));
-    if (l < 0) {
+    const pattern = /^\s*[+-]?\d+,(\d+)\s*[^\d\s,.;][^\d,.;]{0,5}\s*$|^\s*[+-]?\d+,(\d+)\s*$/;
+    let position = validParts.findIndex(
+      (validPart) => /\d/.test(validPart) && (pattern.test(validPart) || /^\s*[+-]?\d+\s*$/.test(validPart)),
+    );
+    if (position < 0) {
       return null;
     }
-    const r = t.slice(0, l);
-    const s = t.slice(l);
-    const o = s.filter((e) => e.includes(","));
-    const i = o.filter((e) => n.test(e));
-    if (!i.length || (o.length - i.length) * 2 > i.length || i.length < s.length * 0.5) {
+    const part = validParts.slice(0, position);
+    const positionPart = validParts.slice(position);
+    const validPart = positionPart.filter((item) => item.includes(","));
+    const kept = validPart.filter((item) => pattern.test(item));
+    if (
+      !kept.length ||
+      (validPart.length - kept.length) * 2 > kept.length ||
+      kept.length < positionPart.length * 0.5
+    ) {
       return null;
     }
-    const c = i.map((e) => {
-      const t = n.exec(e);
-      return t[1] || t[2];
+    const mapped = kept.map((item) => {
+      const match = pattern.exec(item);
+      return match[1] || match[2];
     });
-    const u = i.map((e) => parseInt(e, 10));
-    const p = c.some((e) => e.length > 1 && e[0] === "0");
-    const m = u.length > 2 && u.every((e, t) => t === 0 || e === u[t - 1] + 1);
-    if (r.some((e) => e.includes(","))) {
-      if (p && r.every((e) => !/,\S/.test(e))) {
+    const numbers = kept.map((item) => parseInt(item, 10));
+    const anyMatch = mapped.some((row) => row.length > 1 && row[0] === "0");
+    const condition =
+      numbers.length > 2 &&
+      numbers.every((number, index) => index === 0 || number === numbers[index - 1] + 1);
+    if (part.some((item) => item.includes(","))) {
+      if (anyMatch && part.every((item) => !/,\S/.test(item))) {
         return "column";
       } else {
         return null;
       }
-    } else if (m && !p) {
+    } else if (condition && !anyMatch) {
       return "unsure";
     } else if (
-      r.length ||
-      p ||
-      (c.length >= 5 && c[0].length > 1 && c.every((e) => e.length === c[0].length))
+      part.length ||
+      anyMatch ||
+      (mapped.length >= 5 && mapped[0].length > 1 && mapped.every((row) => row.length === mapped[0].length))
     ) {
       return "column";
     } else {
       return "unsure";
     }
   }
-  const c = {
+  const PYTHON_FUNCTIONS = {
     sin: "np.sin",
     cos: "np.cos",
     tan: "np.tan",
@@ -210,7 +225,7 @@ function quartileBox(e) {
     ln: "np.log",
     log: "np.log10",
   };
-  const u = {
+  const MATH_FUNCTIONS = {
     sin: Math.sin,
     cos: Math.cos,
     tan: Math.tan,
@@ -223,51 +238,51 @@ function quartileBox(e) {
     ln: Math.log,
     log: Math.log10,
   };
-  const p = (e) => e.reduce((e, t) => e + t, 0);
-  const mean = (e) => p(e) / e.length;
-  function stdev(e) {
-    if (e.length < 2) {
+  const sumOf = (values) => values.reduce((total, value) => total + value, 0);
+  const mean = (values) => sumOf(values) / values.length;
+  function stdev(values) {
+    if (values.length < 2) {
       return NaN;
     }
-    const t = mean(e);
-    return Math.sqrt(p(e.map((e) => (e - t) ** 2)) / (e.length - 1));
+    const average = mean(values);
+    return Math.sqrt(sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1));
   }
-  function imr(e) {
-    if (e.length < 2) {
+  function imr(values) {
+    if (values.length < 2) {
       return null;
     }
-    const t = e.slice(1).map((t, n) => Math.abs(t - e[n]));
-    const mrBar = mean(t);
-    const center = mean(e);
+    const magnitudes = values.slice(1).map((value, index) => Math.abs(value - values[index]));
+    const mrBar = mean(magnitudes);
+    const center = mean(values);
     const sigma = mrBar / 1.128;
     const ucl = center + sigma * 3;
     const lcl = center - sigma * 3;
     const mrUcl = mrBar * 3.267;
     const out = [];
-    e.forEach((e, t) => {
-      if (e > ucl || e < lcl) {
-        out.push(t);
+    values.forEach((value, index) => {
+      if (value > ucl || value < lcl) {
+        out.push(index);
       }
     });
     const mrOut = [];
-    t.forEach((e, t) => {
-      if (e > mrUcl) {
-        mrOut.push(t + 1);
+    magnitudes.forEach((magnitude, index) => {
+      if (magnitude > mrUcl) {
+        mrOut.push(index + 1);
       }
     });
     const run = [];
-    let p = 0;
-    let f = 0;
-    e.forEach((e, t) => {
-      const n = Math.sign(e - center);
-      f = n !== 0 && n === p ? f + 1 : n !== 0 ? 1 : 0;
-      p = n;
-      if (f >= 8) {
-        run.push(t);
+    let value2 = 0;
+    let value = 0;
+    values.forEach((amount, index) => {
+      const signResult = Math.sign(amount - center);
+      value = signResult !== 0 && signResult === value2 ? value + 1 : signResult !== 0 ? 1 : 0;
+      value2 = signResult;
+      if (value >= 8) {
+        run.push(index);
       }
     });
     return {
-      mr: t,
+      mr: magnitudes,
       mrBar,
       center,
       sigma,
@@ -279,968 +294,1032 @@ function quartileBox(e) {
       run,
     };
   }
-  function polyfit(e, t, n) {
-    if (e.length <= n || new Set(e).size <= n) {
+  function polyfit(x, y, degree) {
+    if (x.length <= degree || new Set(x).size <= degree) {
       return null;
     }
-    const center = mean(e);
-    const r = stdev(e) || 1;
-    const s = e.map((e) => (e - center) / r);
-    const o = n + 1;
-    const a = (function (e, t) {
-      const n = t.length;
-      const l = e.map((e, n) => e.concat(t[n]));
-      for (let e = 0; e < n; e++) {
-        let t = e;
-        for (let r = e + 1; r < n; r++) {
-          if (Math.abs(l[r][e]) > Math.abs(l[t][e])) {
-            t = r;
+    const center = mean(x);
+    const stdevResult = stdev(x) || 1;
+    const ratios = x.map((value) => (value - center) / stdevResult);
+    const length = degree + 1;
+    const values = (function (list2, list) {
+      const listCount = list.length;
+      const combineds = list2.map((row, index) => row.concat(list[index]));
+      for (let index = 0; index < listCount; index++) {
+        let index2 = index;
+        for (let index3 = index + 1; index3 < listCount; index3++) {
+          if (Math.abs(combineds[index3][index]) > Math.abs(combineds[index2][index])) {
+            index2 = index3;
           }
         }
-        if (Math.abs(l[t][e]) < 1e-12) {
+        if (Math.abs(combineds[index2][index]) < 1e-12) {
           return null;
         }
-        [l[e], l[t]] = [l[t], l[e]];
-        for (let t = 0; t < n; t++) {
-          if (t === e) {
+        [combineds[index], combineds[index2]] = [combineds[index2], combineds[index]];
+        for (let index2 = 0; index2 < listCount; index2++) {
+          if (index2 === index) {
             continue;
           }
-          const r = l[t][e] / l[e][e];
-          for (let s = e; s <= n; s++) {
-            l[t][s] -= r * l[e][s];
+          const ratio = combineds[index2][index] / combineds[index][index];
+          for (let index3 = index; index3 <= listCount; index3++) {
+            combineds[index2][index3] -= ratio * combineds[index][index3];
           }
         }
       }
-      return l.map((e, t) => e[n] / e[t]);
+      return combineds.map((combined, index) => combined[listCount] / combined[index]);
     })(
       Array.from(
         {
-          length: o,
+          length,
         },
-        (e, t) =>
+        (item, index) =>
           Array.from(
             {
-              length: o,
+              length,
             },
-            (e, n) => p(s.map((e) => e ** (t + n))),
+            (item, position) => sumOf(ratios.map((ratio) => ratio ** (index + position))),
           ),
       ),
       Array.from(
         {
-          length: o,
+          length,
         },
-        (e, n) => p(s.map((e, l) => t[l] * e ** n)),
+        (item, index) => sumOf(ratios.map((ratio, position) => y[position] * ratio ** index)),
       ),
     );
-    if (!a) {
+    if (!values) {
       return null;
     }
-    const coef = new Array(o).fill(0);
-    a.forEach((e, t) => {
-      let n = 1;
-      for (let s = 0; s <= t; s++) {
-        coef[s] += (e * n * (-center) ** (t - s)) / r ** t;
-        n = (n * (t - s)) / (s + 1);
+    const coef = new Array(length).fill(0);
+    values.forEach((amount, index) => {
+      let value = 1;
+      for (let index2 = 0; index2 <= index; index2++) {
+        coef[index2] += (amount * value * (-center) ** (index - index2)) / stdevResult ** index;
+        value = (value * (index - index2)) / (index2 + 1);
       }
     });
-    const predict = (e) => a.reduce((t, n, s) => t + n * ((e - center) / r) ** s, 0);
-    const u = mean(t);
-    const h = p(t.map((e) => (e - u) ** 2));
-    const g = p(t.map((t, n) => (t - predict(e[n])) ** 2));
+    const predict = (x) =>
+      values.reduce((total, value, index) => total + value * ((x - center) / stdevResult) ** index, 0);
+    const average = mean(y);
+    const total = sumOf(y.map((value) => (value - average) ** 2));
+    const powersTotal = sumOf(y.map((value, index) => (value - predict(x[index])) ** 2));
     return {
       coef,
-      centered: a.map((e, t) => e / r ** t),
+      centered: values.map((value, index) => value / stdevResult ** index),
       center,
-      offset: Math.abs(center) / r,
+      offset: Math.abs(center) / stdevResult,
       predict,
-      r2: h === 0 ? null : 1 - g / h,
+      r2: total === 0 ? null : 1 - powersTotal / total,
     };
   }
-  const x = (e) => JSON.stringify(e);
-  const d = {
-    suggestFix: function (e, t, l) {
-      const s = String(e ?? "").trim();
-      if (s === "") {
+  const toPython = (value) => JSON.stringify(value);
+  const coreTools = {
+    suggestFix: function (cell, style, median) {
+      const text = String(cell ?? "").trim();
+      if (text === "") {
         return null;
       }
-      const o = t === "comma" ? /^[+-]?\d+\.(\d{1,2}|\d{4,})$/ : /^[+-]?\d+,(\d{1,2}|\d{4,})$/;
-      if (!l && !o.test(s) && toNumber(s, t) !== null) {
+      const pattern = style === "comma" ? /^[+-]?\d+\.(\d{1,2}|\d{4,})$/ : /^[+-]?\d+,(\d{1,2}|\d{4,})$/;
+      if (!median && !pattern.test(text) && toNumber(text, style) !== null) {
         return null;
       }
-      const a = (e, t) => ({
+      const failure = (messageEn, messageVi) => ({
         value: null,
-        en: e,
-        vi: t,
+        en: messageEn,
+        vi: messageVi,
       });
-      if (/^[<>≤≥]/.test(s)) {
-        return a(
+      if (/^[<>≤≥]/.test(text)) {
+        return failure(
           "below or above the measuring limit: decide how to treat it",
           "ngoài giới hạn đo: bạn quyết định cách xử lý",
         );
       }
-      if (/^#|^(over|ovl|\+?ol|err(or)?|nan|null|n\/?a|-+)$/i.test(s)) {
-        return a(
+      if (/^#|^(over|ovl|\+?ol|err(or)?|nan|null|n\/?a|-+)$/i.test(text)) {
+        return failure(
           "no reading here: check the source file or measure again",
           "không có số đo: xem file gốc hoặc đo lại",
         );
       }
-      if (/^\d{1,4}[-\/]\d{1,2}([-\/]\d{1,4})?$|^\d{1,2}[- ][A-Za-z]{3}/.test(s)) {
-        return a(
+      if (/^\d{1,4}[-\/]\d{1,2}([-\/]\d{1,4})?$|^\d{1,2}[- ][A-Za-z]{3}/.test(text)) {
+        return failure(
           "looks like Excel turned it into a date: check the source file",
           "có vẻ Excel đã đổi thành ngày: xem file gốc",
         );
       }
-      const i = [];
-      let c = n(s);
-      const u = (e, t, n) => {
-        if (e !== c) {
-          c = e;
-          i.push([t, n]);
+      const list = [];
+      let cleanCellResult = cleanCell(text);
+      const noteOnce = (value, amount, value2) => {
+        if (value !== cleanCellResult) {
+          cleanCellResult = value;
+          list.push([amount, value2]);
         }
       };
-      u(c.replace(/\s*\b(ok|ng|pass|fail)\s*$/i, ""), "remove OK/NG text", "bỏ chữ OK/NG");
-      u(c.replace(/[;:.,]+$/, ""), "remove trailing mark", "bỏ dấu thừa ở cuối");
-      u(c.replace(/\s*([.,])\s*/g, "$1"), "remove space next to the separator", "bỏ khoảng trắng cạnh dấu");
-      u(c.replace(/([.,])[.,]*\1/g, "$1"), "remove doubled separator", "bỏ dấu bị lặp");
-      if (/\d/.test(c) && /^[+-]?[\dOolI.,]+$/.test(c)) {
-        u(
-          c.replace(/[Oo]/g, "0").replace(/[lI]/g, "1"),
+      noteOnce(
+        cleanCellResult.replace(/\s*\b(ok|ng|pass|fail)\s*$/i, ""),
+        "remove OK/NG text",
+        "bỏ chữ OK/NG",
+      );
+      noteOnce(cleanCellResult.replace(/[;:.,]+$/, ""), "remove trailing mark", "bỏ dấu thừa ở cuối");
+      noteOnce(
+        cleanCellResult.replace(/\s*([.,])\s*/g, "$1"),
+        "remove space next to the separator",
+        "bỏ khoảng trắng cạnh dấu",
+      );
+      noteOnce(cleanCellResult.replace(/([.,])[.,]*\1/g, "$1"), "remove doubled separator", "bỏ dấu bị lặp");
+      if (/\d/.test(cleanCellResult) && /^[+-]?[\dOolI.,]+$/.test(cleanCellResult)) {
+        noteOnce(
+          cleanCellResult.replace(/[Oo]/g, "0").replace(/[lI]/g, "1"),
           "letter typed instead of a digit (O→0, l→1)",
           "gõ chữ thay số (O→0, l→1)",
         );
       }
-      u(c.replace(/^\(([\d.,]+)\)$/, "-$1"), "brackets mean negative", "ngoặc đơn nghĩa là số âm");
-      u(
-        c.replace(/^([+-]?[\d.,]*\d)\s*(mm|µm|um|cm|kg|g|N|MPa|V|A|°C)$/, "$1"),
+      noteOnce(
+        cleanCellResult.replace(/^\(([\d.,]+)\)$/, "-$1"),
+        "brackets mean negative",
+        "ngoặc đơn nghĩa là số âm",
+      );
+      noteOnce(
+        cleanCellResult.replace(/^([+-]?[\d.,]*\d)\s*(mm|µm|um|cm|kg|g|N|MPa|V|A|°C)$/, "$1"),
         "remove unit: check it is the same unit as the column",
         "bỏ đơn vị: kiểm tra có cùng đơn vị với cột không",
       );
-      if (l || o.test(c)) {
-        u(
-          t === "comma" ? c.replace(".", ",") : c.replace(",", "."),
+      if (median || pattern.test(cleanCellResult)) {
+        noteOnce(
+          style === "comma" ? cleanCellResult.replace(".", ",") : cleanCellResult.replace(",", "."),
           "use the decimal separator of the column",
           "đổi về dấu thập phân của cột",
         );
       }
-      if (i.length && toNumber(c, t) !== null) {
+      if (list.length && toNumber(cleanCellResult, style) !== null) {
         return {
-          value: c,
-          en: i.map((e) => e[0]).join("; "),
-          vi: i.map((e) => e[1]).join("; "),
+          value: cleanCellResult,
+          en: list.map((row) => row[0]).join("; "),
+          vi: list.map((row) => row[1]).join("; "),
         };
       } else {
-        return a("cannot suggest a value", "không đề xuất được giá trị");
+        return failure("cannot suggest a value", "không đề xuất được giá trị");
       }
     },
-    strayThousands: function (e, t) {
-      const n = t === "comma" ? /^[+-]?\d{1,3},\d+$/ : /^[+-]?\d{1,3}\.\d+$/;
-      const l = t === "comma" ? /^[+-]?[1-9]\d{0,2}\.\d{3}$/ : /^[+-]?[1-9]\d{0,2},\d{3}$/;
-      const r = e.map((e) => String(e ?? "").trim());
-      r.filter(Boolean).length;
-      const s = r.filter((e) => n.test(e)).length;
-      if (s < 3 || s < r.filter((e) => l.test(e)).length * 3) {
+    strayThousands: function (cells, style) {
+      const pattern2 = style === "comma" ? /^[+-]?\d{1,3},\d+$/ : /^[+-]?\d{1,3}\.\d+$/;
+      const pattern = style === "comma" ? /^[+-]?[1-9]\d{0,2}\.\d{3}$/ : /^[+-]?[1-9]\d{0,2},\d{3}$/;
+      const mapped = cells.map((cell) => String(cell ?? "").trim());
+      mapped.filter(Boolean).length;
+      const keptCount = mapped.filter((item) => pattern2.test(item)).length;
+      if (keptCount < 3 || keptCount < mapped.filter((item) => pattern.test(item)).length * 3) {
         return [];
       } else {
-        return r.map((e, t) => (l.test(e) ? t : -1)).filter((e) => e >= 0);
+        return mapped.map((item, index) => (pattern.test(item) ? index : -1)).filter((index) => index >= 0);
       }
     },
-    fitCurve: function (e, t, n) {
-      const l = n !== "exp";
-      const r = n !== "ln";
-      if (e.length < 2 || e.some((e, n) => (l && !(e > 0)) || (r && !(t[n] > 0)))) {
+    fitCurve: function (x, y, model) {
+      const modelCondition = model !== "exp";
+      const condition = model !== "ln";
+      if (
+        x.length < 2 ||
+        x.some((value, index) => (modelCondition && !(value > 0)) || (condition && !(y[index] > 0)))
+      ) {
         return null;
       }
-      const s = polyfit(l ? e.map(Math.log) : e, r ? t.map(Math.log) : t, 1);
-      if (!s) {
+      const polyfitResult = polyfit(modelCondition ? x.map(Math.log) : x, condition ? y.map(Math.log) : y, 1);
+      if (!polyfitResult) {
         return null;
       }
-      const [o, a] = s.coef;
-      const i = r ? Math.exp(o) : o;
+      const [part, value] = polyfitResult.coef;
+      const exponential = condition ? Math.exp(part) : part;
       const predict =
-        n === "exp"
-          ? (e) => i * Math.exp(a * e)
-          : n === "pow"
-            ? (e) => i * Math.pow(e, a)
-            : (e) => i + a * Math.log(e);
-      const u = mean(t);
-      const f = p(t.map((e) => (e - u) ** 2));
-      const h = p(t.map((t, n) => (t - predict(e[n])) ** 2));
+        model === "exp"
+          ? (amount) => exponential * Math.exp(value * amount)
+          : model === "pow"
+            ? (amount) => exponential * Math.pow(amount, value)
+            : (amount) => exponential + value * Math.log(amount);
+      const average = mean(y);
+      const total = sumOf(y.map((value) => (value - average) ** 2));
+      const powersTotal = sumOf(y.map((value, index) => (value - predict(x[index])) ** 2));
       return {
-        a: i,
-        b: a,
+        a: exponential,
+        b: value,
         predict,
-        r2: f === 0 ? null : 1 - h / f,
+        r2: total === 0 ? null : 1 - powersTotal / total,
       };
     },
-    spectrum: function (e, t) {
-      const n = e.length;
-      const l = Math.floor(n / 2);
-      const r = [];
+    spectrum: function (samples, rate) {
+      const sampleCount = samples.length;
+      const lower = Math.floor(sampleCount / 2);
+      const fRatio = [];
       const amp = [];
-      const o = Array.from(
+      const list = Array.from(
         {
-          length: n,
+          length: sampleCount,
         },
-        (e, t) => Math.cos((Math.PI * 2 * t) / n),
+        (item, index) => Math.cos((Math.PI * 2 * index) / sampleCount),
       );
-      const a = Array.from(
+      const settingsList = Array.from(
         {
-          length: n,
+          length: sampleCount,
         },
-        (e, t) => Math.sin((Math.PI * 2 * t) / n),
+        (item, index) => Math.sin((Math.PI * 2 * index) / sampleCount),
       );
-      for (let i = 0; i <= l; i++) {
-        let l = 0;
-        let c = 0;
-        for (let t = 0; t < n; t++) {
-          const r = (i * t) % n;
-          l += e[t] * o[r];
-          c -= e[t] * a[r];
+      for (let step = 0; step <= lower; step++) {
+        let total = 0;
+        let value = 0;
+        for (let index = 0; index < sampleCount; index++) {
+          const remainder = (step * index) % sampleCount;
+          total += samples[index] * list[remainder];
+          value -= samples[index] * settingsList[remainder];
         }
-        r.push((i * t) / n);
-        amp.push((Math.hypot(l, c) / n) * (i === 0 || i * 2 === n ? 1 : 2));
+        fRatio.push((step * rate) / sampleCount);
+        amp.push((Math.hypot(total, value) / sampleCount) * (step === 0 || step * 2 === sampleCount ? 1 : 2));
       }
       return {
-        f: r,
+        f: fRatio,
         amp,
       };
     },
-    mergeTables: function (e, t, n) {
-      const l = (e) => {
-        const t = new Map();
-        return e.map((e) => {
-          const n = ((e) => {
-            const t = String(e ?? "").trim();
-            const n = toNumber(t, "dot");
-            if (n === null) {
-              return t;
+    mergeTables: function (left, right, options) {
+      const keyOccurrences = (cells) => {
+        const map = new Map();
+        return cells.map((cell) => {
+          const text = ((firstCell) => {
+            const text = String(firstCell ?? "").trim();
+            const number = toNumber(text, "dot");
+            if (number === null) {
+              return text;
             } else {
-              return String(n);
+              return String(number);
             }
-          })(e[0]);
-          const l = t.get(n) || 0;
-          t.set(n, l + 1);
-          return [n + "\0" + l, e];
+          })(cell[0]);
+          const entry = map.get(text) || 0;
+          map.set(text, entry + 1);
+          return [text + "\0" + entry, cell];
         });
       };
-      const s = new Map(l(e.rows));
-      const o = new Map(l(t.rows));
-      const a = [...s.keys()];
-      let i = 0;
-      for (const e of o.keys()) {
-        if (s.has(e)) {
-          i++;
+      const map = new Map(keyOccurrences(left.rows));
+      const map2 = new Map(keyOccurrences(right.rows));
+      const items = [...map.keys()];
+      let matched = 0;
+      for (const key of map2.keys()) {
+        if (map.has(key)) {
+          matched++;
         } else {
-          a.push(e);
+          items.push(key);
         }
       }
-      const c = (e) => toNumber(e.split("\0")[0], "dot");
-      if (a.every((e) => c(e) !== null)) {
-        a.sort((e, t) => c(e) - c(t));
+      const keyToNumber = (key) => toNumber(key.split("\0")[0], "dot");
+      if (items.every((item) => keyToNumber(item) !== null)) {
+        items.sort((first, second) => keyToNumber(first) - keyToNumber(second));
       }
-      const u = e.head.length;
-      const p = t.head.length - 1;
-      const m = a.map((e) => {
-        const t = s.get(e);
-        const n = o.get(e);
+      const headCount = left.head.length;
+      const length = right.head.length - 1;
+      const mapped = items.map((item) => {
+        const entry2 = map.get(item);
+        const entry = map2.get(item);
         return Array.from(
           {
-            length: u,
+            length: headCount,
           },
-          (e, l) => t?.[l] ?? (l === 0 ? n[0] : ""),
+          (item, index) => entry2?.[index] ?? (index === 0 ? entry[0] : ""),
         ).concat(
           Array.from(
             {
-              length: p,
+              length,
             },
-            (e, t) => n?.[t + 1] ?? "",
+            (item, index) => entry?.[index + 1] ?? "",
           ),
         );
       });
       return {
-        table: [e.head.concat(t.head.slice(1).map((e) => `${e} (${n})`)), ...m],
-        matched: i,
+        table: [left.head.concat(right.head.slice(1).map((value) => `${value} (${options})`)), ...mapped],
+        matched,
       };
     },
-    movmean: function (e, t) {
-      const n = Math.floor(t / 2);
-      const l = Math.ceil(t / 2) - 1;
-      return e.map((t, r) => {
-        const s = e.slice(Math.max(0, r - n), r + l + 1).filter((e) => e !== null);
-        if (s.length) {
-          return mean(s);
+    movmean: function (values, window) {
+      const lower = Math.floor(window / 2);
+      const difference = Math.ceil(window / 2) - 1;
+      return values.map((value, index) => {
+        const validPart = values
+          .slice(Math.max(0, index - lower), index + difference + 1)
+          .filter((value) => value !== null);
+        if (validPart.length) {
+          return mean(validPart);
         } else {
           return null;
         }
       });
     },
-    columnStyle: function (e, t) {
-      const n = detectDecimal(e);
-      const l = (e) => e.some((e) => typeof e == "string" && /[.,]/.test(e) && !detectDecimal([e]).ambiguous);
-      if (n.ambiguous) {
-        if (l(e)) {
-          return n;
+    columnStyle: function (cells, allCells) {
+      const detectDecimalResult = detectDecimal(cells);
+      const hasClearDecimal = (cells) =>
+        cells.some(
+          (cell) => typeof cell == "string" && /[.,]/.test(cell) && !detectDecimal([cell]).ambiguous,
+        );
+      if (detectDecimalResult.ambiguous) {
+        if (hasClearDecimal(cells)) {
+          return detectDecimalResult;
         }
-        const r = detectDecimal(t);
+        const allCellsDetectDecimal = detectDecimal(allCells);
         return {
-          style: r.style,
-          ambiguous: !l(t) || r.ambiguous,
+          style: allCellsDetectDecimal.style,
+          ambiguous: !hasClearDecimal(allCells) || allCellsDetectDecimal.ambiguous,
         };
       }
-      if (l(e)) {
-        return n;
+      if (hasClearDecimal(cells)) {
+        return detectDecimalResult;
       } else {
         return {
-          style: detectDecimal(t).style,
+          style: detectDecimal(allCells).style,
           ambiguous: false,
         };
       }
     },
-    parseLimit: function (e, t) {
-      const n = String(e).trim();
-      if (n === "") {
+    parseLimit: function (text2, style) {
+      const text = String(text2).trim();
+      if (text === "") {
         return null;
-      } else if (/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(n) || (n.includes(".") && n.includes(","))) {
-        return toNumber(n, t);
+      } else if (/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(text) || (text.includes(".") && text.includes(","))) {
+        return toNumber(text, style);
       } else {
-        return toNumber(n.replace(",", "."), "dot");
+        return toNumber(text.replace(",", "."), "dot");
       }
     },
-    mixedMark: function (e, t, n) {
-      const l = String(e ?? "").trim();
-      if (!/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(l)) {
+    mixedMark: function (cell, style, median) {
+      const text = String(cell ?? "").trim();
+      if (!/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(text)) {
         return null;
       }
-      const s = toNumber(l, t);
-      const o = toNumber(l, t === "comma" ? "dot" : "comma");
-      const a = n.reduce((e, t) => (t === null ? e : Math.max(e, Math.abs(t))), 0);
-      if (s === null || o === null || Math.abs(s) <= Math.abs(o) || !(a > 0)) {
+      const number = toNumber(text, style);
+      const number2 = toNumber(text, style === "comma" ? "dot" : "comma");
+      const total = median.reduce(
+        (total, value) => (value === null ? total : Math.max(total, Math.abs(value))),
+        0,
+      );
+      if (number === null || number2 === null || Math.abs(number) <= Math.abs(number2) || !(total > 0)) {
         return null;
-      } else if (Math.abs(s) > a * 50 && Math.abs(o) <= a * 50) {
-        if (t === "comma") {
-          return l.replace(".", ",");
+      } else if (Math.abs(number) > total * 50 && Math.abs(number2) <= total * 50) {
+        if (style === "comma") {
+          return text.replace(".", ",");
         } else {
-          return l.replace(",", ".");
+          return text.replace(",", ".");
         }
       } else {
         return null;
       }
     },
-    unitsOf: (e) => [
+    unitsOf: (cells) => [
       ...new Set(
-        e
-          .map((e) => {
-            const n = t.exec(String(e));
-            if (n) {
-              return n[3] || n[4];
-            } else if (/^\s*([+-]?[\d.,]+([eE][+-]?\d+)?)\s*$/.test(String(e))) {
+        cells
+          .map((cell) => {
+            const match = UNIT_PATTERN.exec(String(cell));
+            if (match) {
+              return match[3] || match[4];
+            } else if (/^\s*([+-]?[\d.,]+([eE][+-]?\d+)?)\s*$/.test(String(cell))) {
               return "";
             } else {
               return null;
             }
           })
-          .filter((e) => e !== null),
+          .filter((value) => value !== null),
       ),
     ],
     headerless,
-    excelCell: function (e, t) {
-      if (e instanceof Date) {
-        const t = new Date(Math.round(e.getTime() / 60000) * 60000).toISOString();
-        if (t.slice(11, 16) === "00:00") {
-          return t.slice(0, 10);
+    excelCell: function (cell, format) {
+      if (cell instanceof Date) {
+        const isoString = new Date(Math.round(cell.getTime() / 60000) * 60000).toISOString();
+        if (isoString.slice(11, 16) === "00:00") {
+          return isoString.slice(0, 10);
         } else {
-          return t.slice(0, 16).replace("T", " ");
+          return isoString.slice(0, 16).replace("T", " ");
         }
       }
-      if (typeof e == "number" && /%\s*$/.test(t)) {
-        return Number((e * 100).toPrecision(12));
+      if (typeof cell == "number" && /%\s*$/.test(format)) {
+        return Number((cell * 100).toPrecision(12));
       } else {
-        return e;
+        return cell;
       }
     },
-    pythonCode: function (e) {
-      if (e.type === "extra") {
-        return e.code;
+    pythonCode: function (spec) {
+      if (spec.type === "extra") {
+        return spec.code;
       }
-      const t = ["import matplotlib.pyplot as plt", "import numpy as np", ""];
-      if (e.type === "func") {
-        t.push(
-          `x = np.linspace(${e.lo}, ${e.hi}, 1001)`,
-          `y = ${e.py} * np.ones_like(x)`,
+      const items = ["import matplotlib.pyplot as plt", "import numpy as np", ""];
+      if (spec.type === "func") {
+        items.push(
+          `x = np.linspace(${spec.lo}, ${spec.hi}, 1001)`,
+          `y = ${spec.py} * np.ones_like(x)`,
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.plot(x, y, color=${x(e.color)})`,
+          `ax.plot(x, y, color=${toPython(spec.color)})`,
         );
-      } else if (e.type === "pie") {
-        t.push(
-          `labels = ${x(e.labels)}`,
-          `counts = ${x(e.counts)}`,
+      } else if (spec.type === "pie") {
+        items.push(
+          `labels = ${toPython(spec.labels)}`,
+          `counts = ${toPython(spec.counts)}`,
           "fig, ax = plt.subplots(figsize=(7, 7))",
           'ax.pie(counts, labels=labels, autopct="%1.1f%%")',
         );
-      } else if (e.type === "box") {
-        t.push(`y = ${x(e.y)}`, "fig, ax = plt.subplots(figsize=(9, 5))");
-        if (e.groups) {
-          t.push(
-            `groups = ${x(e.groups)}`,
+      } else if (spec.type === "box") {
+        items.push(`y = ${toPython(spec.y)}`, "fig, ax = plt.subplots(figsize=(9, 5))");
+        if (spec.groups) {
+          items.push(
+            `groups = ${toPython(spec.groups)}`,
             "names = list(dict.fromkeys(groups))",
             "ax.boxplot([[v for v, g in zip(y, groups) if g == n] for n in names])",
             "ax.set_xticklabels(names)",
           );
         } else {
-          t.push("ax.boxplot(y)");
+          items.push("ax.boxplot(y)");
         }
-      } else if (e.type === "surf") {
-        t.push(
-          `x = ${x(e.x)}`,
-          `y = ${x(e.y)}`,
-          `z = ${x(e.z)}`,
+      } else if (spec.type === "surf") {
+        items.push(
+          `x = ${toPython(spec.x)}`,
+          `y = ${toPython(spec.y)}`,
+          `z = ${toPython(spec.z)}`,
           "fig = plt.figure(figsize=(9, 7))",
           'ax = fig.add_subplot(projection="3d")',
           'ax.plot_trisurf(x, y, z, cmap="Blues")',
-          `ax.set_zlabel(${x(e.zName)})`,
+          `ax.set_zlabel(${toPython(spec.zName)})`,
         );
-      } else if (e.type === "fft") {
-        t.push(
-          `v = np.array(${x(e.signal)})`,
+      } else if (spec.type === "fft") {
+        items.push(
+          `v = np.array(${toPython(spec.signal)})`,
           "n = len(v)",
           "amp = np.abs(np.fft.rfft(v)) / n",
           "amp[1:(n + 1) // 2] *= 2",
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.plot(np.fft.rfftfreq(n, 1 / ${e.fs}), amp, color=${x(e.color)})`,
+          `ax.plot(np.fft.rfftfreq(n, 1 / ${spec.fs}), amp, color=${toPython(spec.color)})`,
         );
-      } else if (e.type === "contour") {
-        t.push(
-          `x = ${x(e.x)}`,
-          `y = ${x(e.y)}`,
-          `z = ${x(e.z)}`,
+      } else if (spec.type === "contour") {
+        items.push(
+          `x = ${toPython(spec.x)}`,
+          `y = ${toPython(spec.y)}`,
+          `z = ${toPython(spec.z)}`,
           "fig, ax = plt.subplots(figsize=(9, 6))",
           "filled = ax.tricontourf(x, y, z, levels=12)",
           'ax.clabel(ax.tricontour(x, y, z, levels=12, colors="black", linewidths=0.5))',
-          `fig.colorbar(filled, label=${x(e.zName)})`,
+          `fig.colorbar(filled, label=${toPython(spec.zName)})`,
         );
-      } else if (e.type === "pareto") {
-        t.push(
-          `labels = ${x(e.labels)}`,
-          `counts = ${x(e.counts)}`,
-          `cum = ${x(e.cum)}`,
+      } else if (spec.type === "pareto") {
+        items.push(
+          `labels = ${toPython(spec.labels)}`,
+          `counts = ${toPython(spec.counts)}`,
+          `cum = ${toPython(spec.cum)}`,
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.bar(labels, counts, color=${x(e.color)})`,
+          `ax.bar(labels, counts, color=${toPython(spec.color)})`,
           "ax2 = ax.twinx()",
           'ax2.plot(labels, cum, "o-", color="tab:orange")',
           "ax2.set_ylim(0, 105)",
         );
-      } else if (e.type === "hist") {
-        t.push(
-          `y = ${x(e.y)}`,
+      } else if (spec.type === "hist") {
+        items.push(
+          `y = ${toPython(spec.y)}`,
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.hist(y, bins=${e.bins ? x(e.bins) : '"auto"'}, color=${x(e.color)}, edgecolor="white")`,
+          `ax.hist(y, bins=${spec.bins ? toPython(spec.bins) : '"auto"'}, color=${toPython(spec.color)}, edgecolor="white")`,
           'ax.axvline(np.mean(y), color="black", ls="--")',
         );
-        for (const n of [e.lsl, e.usl]) {
-          if (n !== null) {
-            t.push(`ax.axvline(${n}, color="red", ls="--")`);
+        for (const item of [spec.lsl, spec.usl]) {
+          if (item !== null) {
+            items.push(`ax.axvline(${item}, color="red", ls="--")`);
           }
         }
-      } else if (e.type === "imr") {
-        t.push(
-          `y = np.array(${x(e.y)})`,
+      } else if (spec.type === "imr") {
+        items.push(
+          `y = np.array(${toPython(spec.y)})`,
           "mr = np.abs(np.diff(y))",
           "center, sigma = y.mean(), mr.mean() / 1.128",
           "fig, (ax, ax2) = plt.subplots(2, 1, figsize=(9, 7), sharex=True, height_ratios=[2, 1])",
-          ...(e.limits ? [`limits = ${x(e.limits)}`] : []),
-          `ax.plot(np.arange(1, len(y) + 1), y, "o-", color=${x(e.color)})`,
-          e.limits
+          ...(spec.limits ? [`limits = ${toPython(spec.limits)}`] : []),
+          `ax.plot(np.arange(1, len(y) + 1), y, "o-", color=${toPython(spec.color)})`,
+          spec.limits
             ? 'for v, c, s in [(limits[0], "#404040", "-"), (limits[1], "#404040", "--"), (limits[2], "#404040", "--")]:'
             : 'for v, c, s in [(center, "#404040", "-"), (center + 3*sigma, "#404040", "--"), (center - 3*sigma, "#404040", "--")]:',
           "    ax.axhline(v, color=c, ls=s, lw=1)",
           'ax2.plot(np.arange(2, len(y) + 1), mr, "o-", color="gray")',
-          e.limits
-            ? `ax2.axhline(${e.limits[3]}, color="#404040", lw=1)`
+          spec.limits
+            ? `ax2.axhline(${spec.limits[3]}, color="#404040", lw=1)`
             : 'ax2.axhline(mr.mean(), color="#404040", lw=1)',
-          e.limits
-            ? `ax2.axhline(${e.limits[4]}, color="#404040", ls="--", lw=1)`
+          spec.limits
+            ? `ax2.axhline(${spec.limits[4]}, color="#404040", ls="--", lw=1)`
             : 'ax2.axhline(3.267 * mr.mean(), color="#404040", ls="--", lw=1)',
           'ax2.set_ylabel("MR")',
         );
-        if ((e.flagged || []).length) {
-          t.push(`ax.plot(${x(e.flagged.map((e) => e + 1))}, y[${x(e.flagged)}], "o", color="red")`);
+        if ((spec.flagged || []).length) {
+          items.push(
+            `ax.plot(${toPython(spec.flagged.map((value) => value + 1))}, y[${toPython(spec.flagged)}], "o", color="red")`,
+          );
         }
       } else {
-        t.push(`x = ${x(e.x)}`, `y = ${x(e.y)}`, "fig, ax = plt.subplots(figsize=(9, 5))");
-        const n = e.type === "bar" && (e.series || []).length;
-        const l = e.name ? `, label=${x(e.name)}` : "";
-        if (n) {
-          const n = [
+        items.push(
+          `x = ${toPython(spec.x)}`,
+          `y = ${toPython(spec.y)}`,
+          "fig, ax = plt.subplots(figsize=(9, 5))",
+        );
+        const condition = spec.type === "bar" && (spec.series || []).length;
+        const text = spec.name ? `, label=${toPython(spec.name)}` : "";
+        if (condition) {
+          const items2 = [
             {
-              x: e.x,
-              y: e.y,
-              color: e.color,
-              name: e.name || "",
+              x: spec.x,
+              y: spec.y,
+              color: spec.color,
+              name: spec.name || "",
             },
-            ...e.series,
+            ...spec.series,
           ];
-          t.push(`cats = list(dict.fromkeys(${x(n.flatMap((e) => e.x))}))`, `width = 0.8 / ${n.length}`);
-          n.forEach((e, n) =>
-            t.push(
-              `ax.bar([cats.index(v) - 0.4 + width * ${n + 0.5} for v in ${x(e.x)}], ${x(e.y)}, width, color=${x(e.color)}, label=${x(e.name)})`,
+          items.push(
+            `cats = list(dict.fromkeys(${toPython(items2.flatMap((item) => item.x))}))`,
+            `width = 0.8 / ${items2.length}`,
+          );
+          items2.forEach((item, index) =>
+            items.push(
+              `ax.bar([cats.index(v) - 0.4 + width * ${index + 0.5} for v in ${toPython(item.x)}], ${toPython(item.y)}, width, color=${toPython(item.color)}, label=${toPython(item.name)})`,
             ),
           );
-          t.push("ax.set_xticks(range(len(cats)))", "ax.set_xticklabels(cats)");
-        } else if (e.type === "bar") {
-          t.push(`ax.bar(x, y, color=${x(e.color)})`);
+          items.push("ax.set_xticks(range(len(cats)))", "ax.set_xticklabels(cats)");
+        } else if (spec.type === "bar") {
+          items.push(`ax.bar(x, y, color=${toPython(spec.color)})`);
         } else {
-          t.push(`ax.plot(x, y, ${e.type === "line" ? '"o-"' : '"o"'}, color=${x(e.color)}${l})`);
-        }
-        (n ? [] : e.series || []).forEach((n) =>
-          t.push(
-            e.type === "bar"
-              ? `ax.bar(${x(n.x)}, ${x(n.y)}, color=${x(n.color)}, alpha=0.6, label=${x(n.name)})`
-              : `ax.plot(${x(n.x)}, ${x(n.y)}, ${e.type === "line" ? '"o-"' : '"o"'}, color=${x(n.color)}, label=${x(n.name)})`,
-          ),
-        );
-        if (!!e.adv && (e.type === "line" || e.type === "scatter")) {
-          t.push("data_lines = list(ax.get_lines())");
-        }
-        if ((e.series || []).length) {
-          t.push("ax.legend()");
-        }
-        if (e.err) {
-          t.push(
-            `ax.errorbar(x, y, yerr=[${e.err.map((e) => (e === null ? "np.nan" : e)).join(", ")}], fmt="none", capsize=3, color="black")`,
+          items.push(
+            `ax.plot(x, y, ${spec.type === "line" ? '"o-"' : '"o"'}, color=${toPython(spec.color)}${text})`,
           );
         }
-        if (typeof e.degree == "string") {
-          const n = e.degree === "exp" ? "np.array(x)" : "np.log(x)";
-          const l = e.degree === "ln" ? "np.array(y)" : "np.log(y)";
-          const r = {
+        (condition ? [] : spec.series || []).forEach((item) =>
+          items.push(
+            spec.type === "bar"
+              ? `ax.bar(${toPython(item.x)}, ${toPython(item.y)}, color=${toPython(item.color)}, alpha=0.6, label=${toPython(item.name)})`
+              : `ax.plot(${toPython(item.x)}, ${toPython(item.y)}, ${spec.type === "line" ? '"o-"' : '"o"'}, color=${toPython(item.color)}, label=${toPython(item.name)})`,
+          ),
+        );
+        if (!!spec.adv && (spec.type === "line" || spec.type === "scatter")) {
+          items.push("data_lines = list(ax.get_lines())");
+        }
+        if ((spec.series || []).length) {
+          items.push("ax.legend()");
+        }
+        if (spec.err) {
+          items.push(
+            `ax.errorbar(x, y, yerr=[${spec.err.map((value) => (value === null ? "np.nan" : value)).join(", ")}], fmt="none", capsize=3, color="black")`,
+          );
+        }
+        if (typeof spec.degree == "string") {
+          const text = spec.degree === "exp" ? "np.array(x)" : "np.log(x)";
+          const text2 = spec.degree === "ln" ? "np.array(y)" : "np.log(y)";
+          const setting = {
             exp: "np.exp(q) * np.exp(p * gx)",
             pow: "np.exp(q) * gx ** p",
             ln: "q + p * np.log(gx)",
-          }[e.degree];
-          t.push(
-            `p, q = np.polyfit(${n}, ${l}, 1)`,
+          }[spec.degree];
+          items.push(
+            `p, q = np.polyfit(${text}, ${text2}, 1)`,
             "gx = np.linspace(min(x), max(x), 200)",
-            `ax.plot(gx, ${r}, color="red")`,
+            `ax.plot(gx, ${setting}, color="red")`,
           );
-        } else if (e.degree) {
-          t.push(
-            `coef = np.polyfit(x, y, ${e.degree})`,
+        } else if (spec.degree) {
+          items.push(
+            `coef = np.polyfit(x, y, ${spec.degree})`,
             "gx = np.linspace(min(x), max(x), 200)",
             'ax.plot(gx, np.polyval(coef, gx), color="red")',
           );
         }
       }
-      const n = e.adv;
-      if (n) {
-        if (e.type === "line" || e.type === "scatter") {
-          const l =
+      const adv = spec.adv;
+      if (adv) {
+        if (spec.type === "line" || spec.type === "scatter") {
+          const setting =
             {
               auto: "",
               line: ', marker="", ls="-"',
               marker: ', ls="", marker="o"',
               dash: ', ls="--"',
               step: ', ls="-", drawstyle="steps-post"',
-            }[n.style] || "";
-          t.push(`for ln in data_lines: ln.set(linewidth=${n.width}${l})`);
-          if (n.movmean > 1) {
-            t.push(
-              `k = ${n.movmean}`,
+            }[adv.style] || "";
+          items.push(`for ln in data_lines: ln.set(linewidth=${adv.width}${setting})`);
+          if (adv.movmean > 1) {
+            items.push(
+              `k = ${adv.movmean}`,
               'ax.plot(x, [np.mean(y[max(0, i - k // 2):i + (k + 1) // 2]) for i in range(len(y))], color="black", label=f"movmean {k}")',
               "ax.legend()",
             );
           }
-          const r = e.series || [];
-          if (r.length && n.mode === "right") {
-            t.push("axr = ax.twinx()", `for ln in ax.get_lines()[1:${r.length + 1}]: ln.remove()`);
-            r.forEach((e) =>
-              t.push(`axr.plot(${x(e.x)}, ${x(e.y)}, "o-", color=${x(e.color)}, label=${x(e.name)})`),
-            );
-            t.push('axr.legend(loc="upper right")');
-          }
-          if (r.length && n.mode === "stack") {
-            const s = [
-              {
-                x: e.x,
-                y: e.y,
-                color: e.color,
-                name: e.name || e.yLabel,
-              },
-              ...r,
-            ];
-            t.push(
-              "plt.close(fig)",
-              `fig, axes = plt.subplots(${s.length}, 1, sharex=True, figsize=(9, ${s.length * 3}))`,
-            );
-            s.forEach((e, n) =>
-              t.push(
-                `axes[${n}].plot(${x(e.x)}, ${x(e.y)}, "o-", color=${x(e.color)})`,
-                `axes[${n}].set_ylabel(${x(e.name)})`,
+          const series = spec.series || [];
+          if (series.length && adv.mode === "right") {
+            items.push("axr = ax.twinx()", `for ln in ax.get_lines()[1:${series.length + 1}]: ln.remove()`);
+            series.forEach((series) =>
+              items.push(
+                `axr.plot(${toPython(series.x)}, ${toPython(series.y)}, "o-", color=${toPython(series.color)}, label=${toPython(series.name)})`,
               ),
             );
-            t.push(
-              "ax = axes[0]",
-              `for a in axes:\n    for ln in a.get_lines(): ln.set(linewidth=${n.width}${l})`,
+            items.push('axr.legend(loc="upper right")');
+          }
+          if (series.length && adv.mode === "stack") {
+            const items2 = [
+              {
+                x: spec.x,
+                y: spec.y,
+                color: spec.color,
+                name: spec.name || spec.yLabel,
+              },
+              ...series,
+            ];
+            items.push(
+              "plt.close(fig)",
+              `fig, axes = plt.subplots(${items2.length}, 1, sharex=True, figsize=(9, ${items2.length * 3}))`,
             );
-            if (n.movmean > 1) {
-              t.push(
-                `ax.plot(x, [np.mean(y[max(0, i - ${n.movmean} // 2):i + (${n.movmean} + 1) // 2]) for i in range(len(y))], color="black", label="movmean ${n.movmean}")`,
+            items2.forEach((item, index) =>
+              items.push(
+                `axes[${index}].plot(${toPython(item.x)}, ${toPython(item.y)}, "o-", color=${toPython(item.color)})`,
+                `axes[${index}].set_ylabel(${toPython(item.name)})`,
+              ),
+            );
+            items.push(
+              "ax = axes[0]",
+              `for a in axes:\n    for ln in a.get_lines(): ln.set(linewidth=${adv.width}${setting})`,
+            );
+            if (adv.movmean > 1) {
+              items.push(
+                `ax.plot(x, [np.mean(y[max(0, i - ${adv.movmean} // 2):i + (${adv.movmean} + 1) // 2]) for i in range(len(y))], color="black", label="movmean ${adv.movmean}")`,
                 "ax.legend()",
               );
             }
-            if (typeof e.degree == "number" && e.degree) {
-              t.push(
-                `ax.plot(np.linspace(min(x), max(x), 200), np.polyval(np.polyfit(x, y, ${e.degree}), np.linspace(min(x), max(x), 200)), color="red")`,
+            if (typeof spec.degree == "number" && spec.degree) {
+              items.push(
+                `ax.plot(np.linspace(min(x), max(x), 200), np.polyval(np.polyfit(x, y, ${spec.degree}), np.linspace(min(x), max(x), 200)), color="red")`,
               );
             }
           }
         }
-        if (n.xmin !== null || n.xmax !== null) {
-          t.push(`ax.set_xlim(${n.xmin === null ? "None" : n.xmin}, ${n.xmax === null ? "None" : n.xmax})`);
+        if (adv.xmin !== null || adv.xmax !== null) {
+          items.push(
+            `ax.set_xlim(${adv.xmin === null ? "None" : adv.xmin}, ${adv.xmax === null ? "None" : adv.xmax})`,
+          );
         }
-        if (n.ymin !== null || n.ymax !== null) {
-          t.push(`ax.set_ylim(${n.ymin === null ? "None" : n.ymin}, ${n.ymax === null ? "None" : n.ymax})`);
+        if (adv.ymin !== null || adv.ymax !== null) {
+          items.push(
+            `ax.set_ylim(${adv.ymin === null ? "None" : adv.ymin}, ${adv.ymax === null ? "None" : adv.ymax})`,
+          );
         }
-        n.href.forEach((e) => t.push(`ax.axhline(${e}, color="gray", ls=":")`));
-        n.vref.forEach((e) => t.push(`ax.axvline(${e}, color="gray", ls=":")`));
-        if (n.imgW !== 1200 || n.imgH !== 750) {
-          t.push(`fig.set_size_inches(${n.imgW / 96}, ${n.imgH / 96})`);
+        adv.href.forEach((value) => items.push(`ax.axhline(${value}, color="gray", ls=":")`));
+        adv.vref.forEach((value) => items.push(`ax.axvline(${value}, color="gray", ls=":")`));
+        if (adv.imgW !== 1200 || adv.imgH !== 750) {
+          items.push(`fig.set_size_inches(${adv.imgW / 96}, ${adv.imgH / 96})`);
         }
       }
-      (e.notes || []).forEach((e) =>
-        t.push(
-          `ax.annotate(${x(e.text)}, (${e.x}, ${e.y}), xytext=(20, 25), textcoords="offset points", arrowprops={"arrowstyle": "->"})`,
+      (spec.notes || []).forEach((note) =>
+        items.push(
+          `ax.annotate(${toPython(note.text)}, (${note.x}, ${note.y}), xytext=(20, 25), textcoords="offset points", arrowprops={"arrowstyle": "->"})`,
         ),
       );
-      if (e.logx) {
-        t.push('ax.set_xscale("log")');
+      if (spec.logx) {
+        items.push('ax.set_xscale("log")');
       }
-      if (e.logy) {
-        t.push('ax.set_yscale("log")');
+      if (spec.logy) {
+        items.push('ax.set_yscale("log")');
       }
-      if (e.type === "pie") {
-        t.push(`ax.set_title(${x(e.title)})`, "plt.tight_layout()", "plt.show()");
-        return t.join("\n");
+      if (spec.type === "pie") {
+        items.push(`ax.set_title(${toPython(spec.title)})`, "plt.tight_layout()", "plt.show()");
+        return items.join("\n");
       } else {
-        t.push(
-          `ax.set_title(${x(e.title)})`,
-          `ax.set_ylabel(${x(e.yLabel)})`,
-          e.type === "imr" ? `ax2.set_xlabel(${x(e.xLabel)})` : `ax.set_xlabel(${x(e.xLabel)})`,
+        items.push(
+          `ax.set_title(${toPython(spec.title)})`,
+          `ax.set_ylabel(${toPython(spec.yLabel)})`,
+          spec.type === "imr"
+            ? `ax2.set_xlabel(${toPython(spec.xLabel)})`
+            : `ax.set_xlabel(${toPython(spec.xLabel)})`,
           "plt.tight_layout()",
           "plt.show()",
         );
-        return t.join("\n");
+        return items.join("\n");
       }
     },
-    headerIndex: function (e) {
-      const t = (e) => e.filter((e) => String(e).trim() !== "").length;
-      if (!e.some((e) => t(e) >= 2)) {
+    headerIndex: function (rows) {
+      const filledCount = (row) => row.filter((item) => String(item).trim() !== "").length;
+      if (!rows.some((row) => filledCount(row) >= 2)) {
         return 0;
       }
-      let n = e.slice(0, 100).findIndex((e) => t(e) >= 2);
-      if (n < 0 || e.slice(0, n).filter((e) => headerless(e)).length >= 2) {
+      let position = rows.slice(0, 100).findIndex((item) => filledCount(item) >= 2);
+      if (position < 0 || rows.slice(0, position).filter((item) => headerless(item)).length >= 2) {
         return 0;
       }
-      const l = (e) =>
-        e.every(
-          (e) => String(e).trim() === "" || (toNumber(e, "dot") === null && toNumber(e, "comma") === null),
+      const isTextRow = (row) =>
+        row.every(
+          (item) =>
+            String(item).trim() === "" ||
+            (toNumber(item, "dot") === null && toNumber(item, "comma") === null),
         );
-      for (let r = n + 1; r < e.length && r < 100; r++) {
-        if (t(e[r]) > t(e[n]) && l(e[r])) {
-          n = r;
-        } else if (!l(e[r])) {
+      for (let index = position + 1; index < rows.length && index < 100; index++) {
+        if (filledCount(rows[index]) > filledCount(rows[position]) && isTextRow(rows[index])) {
+          position = index;
+        } else if (!isTextRow(rows[index])) {
           break;
         }
       }
-      const s = (e) => {
-        const t = String(e ?? "").trim();
-        return t !== "" && (toNumber(t, "dot") !== null || toNumber(t, "comma") !== null);
+      const isNumeric = (cell) => {
+        const text = String(cell ?? "").trim();
+        return text !== "" && (toNumber(text, "dot") !== null || toNumber(text, "comma") !== null);
       };
-      const a = (e) => s(e) || /^\d{1,4}[-/.:]\d{1,2}([-/.:]\d{1,4})?([ T].*)?$/.test(String(e ?? "").trim());
-      const i = (e) => /^(n\/?a|nan|null|none|-+|\?+|lỗi|loi|err(or)?|ng|ok)$/i.test(String(e ?? "").trim());
-      for (let r = n + 1; r < e.length - 2 && r < 100 && !a(e[r - 1][0]) && !a(e[r][0]); r++) {
-        const o = e.slice(r + 1, r + 4);
-        const c = e[r];
+      const isDataCell = (cell) =>
+        isNumeric(cell) || /^\d{1,4}[-/.:]\d{1,2}([-/.:]\d{1,4})?([ T].*)?$/.test(String(cell ?? "").trim());
+      const isMissingMark = (cell) =>
+        /^(n\/?a|nan|null|none|-+|\?+|lỗi|loi|err(or)?|ng|ok)$/i.test(String(cell ?? "").trim());
+      for (
+        let index = position + 1;
+        index < rows.length - 2 &&
+        index < 100 &&
+        !isDataCell(rows[index - 1][0]) &&
+        !isDataCell(rows[index][0]);
+        index++
+      ) {
+        const part = rows.slice(index + 1, index + 4);
+        const row = rows[index];
         if (
-          !(t(c) < 2) &&
-          !(t(c) < t(e[n])) &&
-          !!l(c) &&
-          !c.some(i) &&
-          o.every((e) => a(e[0])) &&
-          c.some((e, t) => t > 0 && String(e).trim() !== "" && o.every((e) => s(e[t])))
+          !(filledCount(row) < 2) &&
+          !(filledCount(row) < filledCount(rows[position])) &&
+          !!isTextRow(row) &&
+          !row.some(isMissingMark) &&
+          part.every((row) => isDataCell(row[0])) &&
+          row.some(
+            (item, index) =>
+              index > 0 && String(item).trim() !== "" && part.every((row) => isNumeric(row[index])),
+          )
         ) {
-          return r;
+          return index;
         }
       }
-      if (n > 0) {
-        return n;
+      if (position > 0) {
+        return position;
       } else {
         return 0;
       }
     },
-    compileExpr: function (e, t) {
-      const n = String(e)
+    compileExpr: function (source, columnCount) {
+      const text = String(source)
         .replace(/^\s*y\s*=/i, "")
         .replace(/,/g, ".")
         .toLowerCase();
-      if (n.length > 200) {
+      if (text.length > 200) {
         return null;
       }
-      const l = n.match(/c\d+|\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|[a-z]+|\S/g) || [];
-      let r = 0;
-      const s = (e, t) => ({
-        f: e,
-        py: t,
+      const match = text.match(/c\d+|\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|[a-z]+|\S/g) || [];
+      let counter = 0;
+      const makeNode = (evaluate, python) => ({
+        f: evaluate,
+        py: python,
       });
-      const o = (e, t, n) =>
-        s(
-          t === "+"
-            ? (t) => e.f(t) + n.f(t)
-            : t === "-"
-              ? (t) => e.f(t) - n.f(t)
-              : t === "*"
-                ? (t) => e.f(t) * n.f(t)
-                : t === "/"
-                  ? (t) => e.f(t) / n.f(t)
-                  : (t) => Math.pow(e.f(t), n.f(t)),
-          `(${e.py} ${t === "^" ? "**" : t} ${n.py})`,
+      const combine = (left, operator, right) =>
+        makeNode(
+          operator === "+"
+            ? (value) => left.f(value) + right.f(value)
+            : operator === "-"
+              ? (value) => left.f(value) - right.f(value)
+              : operator === "*"
+                ? (value) => left.f(value) * right.f(value)
+                : operator === "/"
+                  ? (value) => left.f(value) / right.f(value)
+                  : (value) => Math.pow(left.f(value), right.f(value)),
+          `(${left.py} ${operator === "^" ? "**" : operator} ${right.py})`,
         );
-      const a = () => {
+      const failSyntax = () => {
         throw new Error("syntax");
       };
-      function i() {
-        const e = (function () {
-          const e = l[r++];
-          if (e === undefined) {
-            a();
+      function parsePower() {
+        const value = (function () {
+          const matchEntry = match[counter++];
+          if (matchEntry === undefined) {
+            failSyntax();
           }
-          if (/^[\d.]/.test(e)) {
-            const t = Number(e);
-            if (!Number.isFinite(t)) {
-              a();
+          if (/^[\d.]/.test(matchEntry)) {
+            const number = Number(matchEntry);
+            if (!Number.isFinite(number)) {
+              failSyntax();
             }
-            return s(() => t, String(t));
+            return makeNode(() => number, String(number));
           }
-          if (t && /^c\d+$/.test(e)) {
-            const n = Number(e.slice(1)) - 1;
-            if (n < 0 || n >= t) {
-              a();
+          if (columnCount && /^c\d+$/.test(matchEntry)) {
+            const difference = Number(matchEntry.slice(1)) - 1;
+            if (difference < 0 || difference >= columnCount) {
+              failSyntax();
             }
-            return s((e) => (e[n] === null ? NaN : e[n]), `c[${n}]`);
+            return makeNode(
+              (values) => (values[difference] === null ? NaN : values[difference]),
+              `c[${difference}]`,
+            );
           }
-          if (e === "x" && !t) {
-            return s((e) => e, "x");
+          if (matchEntry === "x" && !columnCount) {
+            return makeNode((value) => value, "x");
           }
-          if (e === "pi") {
-            return s(() => Math.PI, "np.pi");
+          if (matchEntry === "pi") {
+            return makeNode(() => Math.PI, "np.pi");
           }
-          if (e === "e") {
-            return s(() => Math.E, "np.e");
+          if (matchEntry === "e") {
+            return makeNode(() => Math.E, "np.e");
           }
-          if (e === "(") {
-            const e = f();
-            if (l[r++] !== ")") {
-              a();
+          if (matchEntry === "(") {
+            const sum = parseSum();
+            if (match[counter++] !== ")") {
+              failSyntax();
             }
-            return e;
+            return sum;
           }
-          if (Object.prototype.hasOwnProperty.call(c, e)) {
-            if (l[r++] !== "(") {
-              a();
+          if (Object.prototype.hasOwnProperty.call(PYTHON_FUNCTIONS, matchEntry)) {
+            if (match[counter++] !== "(") {
+              failSyntax();
             }
-            const t = f();
-            if (l[r++] !== ")") {
-              a();
+            const sum = parseSum();
+            if (match[counter++] !== ")") {
+              failSyntax();
             }
-            return s((n) => u[e](t.f(n)), `${c[e]}(${t.py})`);
+            return makeNode(
+              (value) => MATH_FUNCTIONS[matchEntry](sum.f(value)),
+              `${PYTHON_FUNCTIONS[matchEntry]}(${sum.py})`,
+            );
           }
-          return a();
+          return failSyntax();
         })();
-        if (l[r] !== "^") {
-          return e;
+        if (match[counter] !== "^") {
+          return value;
         } else {
-          r++;
-          return o(e, "^", p());
+          counter++;
+          return combine(value, "^", parseUnary());
         }
       }
-      function p() {
-        if (l[r] === "-") {
-          r++;
-          const e = p();
-          return s((t) => -e.f(t), `(-${e.py})`);
+      function parseUnary() {
+        if (match[counter] === "-") {
+          counter++;
+          const unary = parseUnary();
+          return makeNode((value) => -unary.f(value), `(-${unary.py})`);
         }
-        if (l[r] === "+") {
-          r++;
-          return p();
+        if (match[counter] === "+") {
+          counter++;
+          return parseUnary();
         } else {
-          return i();
+          return parsePower();
         }
       }
-      function m() {
-        let e = p();
+      function parseProduct() {
+        let unary = parseUnary();
         while (true) {
-          const t = l[r];
-          if (t === "*" || t === "/") {
-            r++;
-            e = o(e, t, p());
+          const matchEntry = match[counter];
+          if (matchEntry === "*" || matchEntry === "/") {
+            counter++;
+            unary = combine(unary, matchEntry, parseUnary());
           } else {
-            if (t === undefined || !/^([a-z]|\()/.test(t)) {
-              return e;
+            if (matchEntry === undefined || !/^([a-z]|\()/.test(matchEntry)) {
+              return unary;
             }
-            e = o(e, "*", i());
+            unary = combine(unary, "*", parsePower());
           }
         }
       }
-      function f() {
-        let e = m();
-        while (l[r] === "+" || l[r] === "-") {
-          const t = l[r++];
-          e = o(e, t, m());
+      function parseSum() {
+        let product = parseProduct();
+        while (match[counter] === "+" || match[counter] === "-") {
+          const matchEntry = match[counter++];
+          product = combine(product, matchEntry, parseProduct());
         }
-        return e;
+        return product;
       }
       try {
-        const e = f();
-        if (r === l.length) {
-          return e;
+        const sum = parseSum();
+        if (counter === match.length) {
+          return sum;
         } else {
           return null;
         }
-      } catch (e) {
+      } catch (error) {
         return null;
       }
     },
     toNumber,
     detectDecimal,
-    parseDelimited: function (e) {
-      const t = a(e);
-      const n = t
+    parseDelimited: function (source) {
+      const normalizeExpressionResult = normalizeExpression(source);
+      const mapped = normalizeExpressionResult
         .split(/\r?\n/)
-        .filter((e) => e.trim() !== "")
-        .map((e) => e.replace(/"[^"]*"/g, ""));
-      let l = n.slice(0, 20);
-      const r = (e) => l.filter((t) => t.includes(e)).length;
-      if (!["\t", ";", ","].some(r)) {
-        l = n.slice(-20);
+        .filter((part) => part.trim() !== "")
+        .map((validPart) => validPart.replace(/"[^"]*"/g, ""));
+      let part = mapped.slice(0, 20);
+      const rowsWithRule = (value) => part.filter((item) => item.includes(value)).length;
+      if (!["\t", ";", ","].some(rowsWithRule)) {
+        part = mapped.slice(-20);
       }
-      const s =
-        commaColumn(e) === "column"
+      const match =
+        commaColumn(source) === "column"
           ? null
-          : ["\t", ";", ","].find((e) => r(e) * 2 >= l.length && r(e) > 0) ||
-            ["\t", ";", ","].sort((e, t) => r(t) - r(e))[0];
-      const o = [];
-      let c = [];
-      let u = "";
-      let p = false;
-      for (let e = 0; e < t.length; e++) {
-        const n = t[e];
-        if (p) {
-          if (n === '"') {
-            if (t[e + 1] === '"') {
-              u += '"';
-              e++;
+          : ["\t", ";", ","].find(
+              (item) => rowsWithRule(item) * 2 >= part.length && rowsWithRule(item) > 0,
+            ) || ["\t", ";", ","].sort((first, second) => rowsWithRule(second) - rowsWithRule(first))[0];
+      const list2 = [];
+      let list = [];
+      let text = "";
+      let flag = false;
+      for (let index = 0; index < normalizeExpressionResult.length; index++) {
+        const normalizeExpressionEntry = normalizeExpressionResult[index];
+        if (flag) {
+          if (normalizeExpressionEntry === '"') {
+            if (normalizeExpressionResult[index + 1] === '"') {
+              text += '"';
+              index++;
             } else {
-              p = false;
+              flag = false;
             }
           } else {
-            u += n;
+            text += normalizeExpressionEntry;
           }
-        } else if (n === '"' && u === "") {
-          p = true;
-        } else if (n === s) {
-          c.push(u);
-          u = "";
-        } else if (n === "\n" || n === "\r") {
-          if (n === "\r" && t[e + 1] === "\n") {
-            e++;
+        } else if (normalizeExpressionEntry === '"' && text === "") {
+          flag = true;
+        } else if (normalizeExpressionEntry === match) {
+          list.push(text);
+          text = "";
+        } else if (normalizeExpressionEntry === "\n" || normalizeExpressionEntry === "\r") {
+          if (normalizeExpressionEntry === "\r" && normalizeExpressionResult[index + 1] === "\n") {
+            index++;
           }
-          c.push(u);
-          o.push(c);
-          c = [];
-          u = "";
+          list.push(text);
+          list2.push(list);
+          list = [];
+          text = "";
         } else {
-          u += n;
+          text += normalizeExpressionEntry;
         }
       }
-      if (u !== "" || c.length) {
-        c.push(u);
-        o.push(c);
+      if (text !== "" || list.length) {
+        list.push(text);
+        list2.push(list);
       }
-      return o.filter((e) => e.some((e) => String(e).trim() !== ""));
+      return list2.filter((row) => row.some((item) => String(item).trim() !== ""));
     },
     commaColumn,
     mean,
     stdev,
-    min: (e) => e.reduce((e, t) => (t < e ? t : e), Infinity),
-    max: (e) => e.reduce((e, t) => (t > e ? t : e), -Infinity),
+    min: (values) => values.reduce((total, value) => (value < total ? value : total), Infinity),
+    max: (values) => values.reduce((total, value) => (value > total ? value : total), -Infinity),
     imr,
-    capability: function (e, t, n) {
-      const l = imr(e);
-      if (!l || (t === null && n === null)) {
+    capability: function (values, lsl, usl) {
+      const chartLimits = imr(values);
+      if (!chartLimits || (lsl === null && usl === null)) {
         return null;
       }
-      if (t !== null && n !== null && t >= n) {
+      if (lsl !== null && usl !== null && lsl >= usl) {
         return null;
       }
-      const r = l.center;
-      const sigmaOverall = stdev(e);
-      const o = (e) => {
-        if (!(e > 0)) {
+      const center = chartLimits.center;
+      const sigmaOverall = stdev(values);
+      const capabilityFor = (deviation) => {
+        if (!(deviation > 0)) {
           return {
             both: null,
             k: null,
           };
         }
-        const l = [];
-        if (n !== null) {
-          l.push((n - r) / (e * 3));
+        const list = [];
+        if (usl !== null) {
+          list.push((usl - center) / (deviation * 3));
         }
-        if (t !== null) {
-          l.push((r - t) / (e * 3));
+        if (lsl !== null) {
+          list.push((center - lsl) / (deviation * 3));
         }
         return {
-          both: t !== null && n !== null ? (n - t) / (e * 6) : null,
-          k: Math.min(...l),
+          both: lsl !== null && usl !== null ? (usl - lsl) / (deviation * 6) : null,
+          k: Math.min(...list),
         };
       };
-      const a = o(l.sigma);
-      const i = o(sigmaOverall);
+      const capabilityForResult = capabilityFor(chartLimits.sigma);
+      const capabilityForResult2 = capabilityFor(sigmaOverall);
       return {
-        n: e.length,
-        mean: r,
-        sigmaWithin: l.sigma,
+        n: values.length,
+        mean: center,
+        sigmaWithin: chartLimits.sigma,
         sigmaOverall,
-        cp: a.both,
-        cpk: a.k,
-        pp: i.both,
-        ppk: i.k,
+        cp: capabilityForResult.both,
+        cpk: capabilityForResult.k,
+        pp: capabilityForResult2.both,
+        ppk: capabilityForResult2.k,
       };
     },
     polyfit,
-    pareto: function (e, t) {
-      const n = new Map();
-      e.forEach((e, l) => {
-        const r = t ? t[l] : 1;
-        if (e !== "" && e != null && r !== null) {
-          n.set(String(e), (n.get(String(e)) || 0) + r);
+    pareto: function (labels, amounts) {
+      const map = new Map();
+      labels.forEach((label, index) => {
+        const amount = amounts ? amounts[index] : 1;
+        if (label !== "" && label != null && amount !== null) {
+          map.set(String(label), (map.get(String(label)) || 0) + amount);
         }
       });
-      const l = [...n.entries()].sort((e, t) => t[1] - e[1]);
-      const r = p(l.map((e) => e[1]));
-      if (!(r > 0) || l.some((e) => e[1] < 0)) {
+      const sortedItems = [...map.entries()].sort((first, second) => second[1] - first[1]);
+      const total = sumOf(sortedItems.map((sortedItem) => sortedItem[1]));
+      if (!(total > 0) || sortedItems.some((sortedItem) => sortedItem[1] < 0)) {
         return null;
       }
-      let s = 0;
+      let total2 = 0;
       return {
-        labels: l.map((e) => e[0]),
-        counts: l.map((e) => e[1]),
-        cumPct: l.map((e) => ((s += e[1]) / r) * 100),
+        labels: sortedItems.map((sortedItem) => sortedItem[0]),
+        counts: sortedItems.map((sortedItem) => sortedItem[1]),
+        cumPct: sortedItems.map((sortedItem) => ((total2 += sortedItem[1]) / total) * 100),
       };
     },
     quartileBox,
   };
   if (typeof module != "undefined" && module.exports) {
-    module.exports = d;
+    module.exports = coreTools;
   } else {
-    e.Core = d;
+    self.Core = coreTools;
   }
 })(typeof self != "undefined" ? self : this);

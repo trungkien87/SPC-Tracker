@@ -4,42 +4,42 @@
 
   const Extra = window.Extra;
   const Dist = window.Dist;
-  const { col, num, sel, text, py: l } = Extra;
+  const { col, num, sel, text, py: callback } = Extra;
   Extra.group("dist", "Probability distributions", "Phân bố xác suất");
-  const s = Object.entries(Dist.D).map(([t, n]) => [t, n.name, n.name]);
-  const o = ["#CF272D", "#15803D", "#AC6D9A"];
-  const h = (t, n, a) =>
+  const DISTRIBUTION_CHOICES = Object.entries(Dist.D).map(([key, entry]) => [key, entry.name, entry.name]);
+  const CURVE_COLORS = ["#CF272D", "#15803D", "#AC6D9A"];
+  const linspace = (from, to, count) =>
     Array.from(
       {
-        length: a,
+        length: count,
       },
-      (e, i) => t + ((n - t) * i) / (a - 1),
+      (item, index) => from + ((to - from) * index) / (count - 1),
     );
-  function c(t) {
-    const n = t.num(t.v.c).filter((t) => t !== null);
-    if (n.length < 3) {
-      t.fail("At least 3 numbers are needed.", "Cần ít nhất 3 số.");
+  function readColumn(context) {
+    const validNumbers = context.num(context.v.c).filter((number) => number !== null);
+    if (validNumbers.length < 3) {
+      context.fail("At least 3 numbers are needed.", "Cần ít nhất 3 số.");
     }
-    return n;
+    return validNumbers;
   }
-  function m(t) {
-    const n = Math.min(...t);
-    const a = Math.max(...t);
-    const e = Math.max(5, Math.min(40, Math.ceil(Math.sqrt(t.length))));
-    const width = (a - n) / e || 1;
-    const r = Array(e).fill(0);
-    t.forEach((t) => r[Math.min(e - 1, Math.floor((t - n) / width))]++);
+  function densityHistogram(values) {
+    const minimum = Math.min(...values);
+    const maximum2 = Math.max(...values);
+    const maximum = Math.max(5, Math.min(40, Math.ceil(Math.sqrt(values.length))));
+    const width = (maximum2 - minimum) / maximum || 1;
+    const fillResult = Array(maximum).fill(0);
+    values.forEach((value) => fillResult[Math.min(maximum - 1, Math.floor((value - minimum) / width))]++);
     return {
-      x: r.map((t, a) => n + width * (a + 0.5)),
-      y: r.map((n) => n / (t.length * width)),
+      x: fillResult.map((item, index) => minimum + width * (index + 0.5)),
+      y: fillResult.map((value) => value / (values.length * width)),
       width,
     };
   }
-  const u = (t) => ({
+  const histogramTrace = (histogram) => ({
     type: "bar",
-    x: t.x,
-    y: t.y,
-    width: t.width,
+    x: histogram.x,
+    y: histogram.y,
+    width: histogram.width,
     name: "data",
     marker: {
       color: "#7B9FC3",
@@ -49,59 +49,66 @@
       },
     },
   });
-  const d = (t, n, a, color, i) =>
+  const curveTrace = (x, y, name, color, options) =>
     Object.assign(
       {
         type: "scatter",
         mode: "lines",
-        x: t,
-        y: n,
-        name: a,
+        x,
+        y,
+        name,
         line: {
           color,
         },
       },
-      i,
+      options,
     );
-  const p = (title, traces, a) =>
+  const distributionFigure = (title, traces, options) =>
     Object.assign(
       {
         title,
         traces,
         py: [
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          ...traces.map((t) => {
-            var n;
-            if (t.type === "bar") {
-              n = a.hist;
-              return `ax.bar(${l(n.x)}, ${l(n.y)}, width=${n.width}, color="#7B9FC3", label="data")`;
-            } else if (t.mode === "markers") {
-              return `ax.plot(${l(t.x)}, ${l(t.y)}, "o", label=${l(t.name)})`;
+          ...traces.map((trace) => {
+            var hist;
+            if (trace.type === "bar") {
+              hist = options.hist;
+              return `ax.bar(${callback(hist.x)}, ${callback(hist.y)}, width=${hist.width}, color="#7B9FC3", label="data")`;
+            } else if (trace.mode === "markers") {
+              return `ax.plot(${callback(trace.x)}, ${callback(trace.y)}, "o", label=${callback(trace.name)})`;
             } else {
-              return ((t) =>
-                t.line.shape === "hv"
-                  ? `ax.step(${l(t.x)}, ${l(t.y)}, where="post", color=${l(t.line.color)}, label=${l(t.name)})`
-                  : `ax.plot(${l(t.x)}, ${l(t.y)}, color=${l(t.line.color)}, label=${l(t.name)})`)(t);
+              return ((trace) =>
+                trace.line.shape === "hv"
+                  ? `ax.step(${callback(trace.x)}, ${callback(trace.y)}, where="post", color=${callback(trace.line.color)}, label=${callback(trace.name)})`
+                  : `ax.plot(${callback(trace.x)}, ${callback(trace.y)}, color=${callback(trace.line.color)}, label=${callback(trace.name)})`)(
+                trace,
+              );
             }
           }),
           "ax.legend()",
-          `ax.set_title(${l(title)})`,
+          `ax.set_title(${callback(title)})`,
         ],
       },
-      a,
+      options,
     );
-  function f(t, a, e, i, r, color) {
-    const s = Dist.D[t];
-    const o = e === "cdf" ? s.cdf : s.pdf;
-    if (s.discrete) {
-      const c = h(Math.max(0, Math.floor(i)), Math.ceil(r), Math.ceil(r) - Math.max(0, Math.floor(i)) + 1);
-      const m = e === "cdf" && c.length ? Dist.cumulative(t, a, c[c.length - 1]) : null;
+  function distributionCurve(distribution, params, value2, value, amount, color) {
+    const item = Dist.D[distribution];
+    const cdf = value2 === "cdf" ? item.cdf : item.pdf;
+    if (item.discrete) {
+      const grid = linspace(
+        Math.max(0, Math.floor(value)),
+        Math.ceil(amount),
+        Math.ceil(amount) - Math.max(0, Math.floor(value)) + 1,
+      );
+      const cumulativeResult =
+        value2 === "cdf" && grid.length ? Dist.cumulative(distribution, params, grid[grid.length - 1]) : null;
       return {
         type: "scatter",
         mode: "markers",
-        x: c,
-        y: c.map((t) => (m ? m[t] : o(t, ...a))),
-        name: s.fn,
+        x: grid,
+        y: grid.map((item) => (cumulativeResult ? cumulativeResult[item] : cdf(item, ...params))),
+        name: item.fn,
         marker: {
           color,
           size: 9,
@@ -111,29 +118,30 @@
         },
       };
     }
-    const c = h(i, r, 300);
-    return d(
-      c,
-      c.map((t) => {
-        const n = o(t, ...a);
-        if (Number.isFinite(n)) {
-          return n;
+    const grid = linspace(value, amount, 300);
+    return curveTrace(
+      grid,
+      grid.map((item) => {
+        const cdfResult = cdf(item, ...params);
+        if (Number.isFinite(cdfResult)) {
+          return cdfResult;
         } else {
           return null;
         }
       }),
-      s.fn,
+      item.fn,
       color,
     );
   }
-  const g = (t, a, e) => Dist.D[t].params.map((t, n) => `${t} = ${e(a[n])}`).join(", ");
+  const parameterText = (distribution, values, fmt) =>
+    Dist.D[distribution].params.map((param, index) => `${param} = ${fmt(values[index])}`).join(", ");
   Extra.add("distfit", {
     group: "dist",
     name: ["Fit a distribution to data", "Khớp phân bố vào dữ liệu"],
     fn: "distribution / probability",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
-      sel("dist", "Distribution", "Phân bố", s),
+      sel("dist", "Distribution", "Phân bố", DISTRIBUTION_CHOICES),
       sel("view", "View", "Cách xem", [
         ["pdf", "Histogram + density", "Histogram + mật độ"],
         ["cdf", "Cumulative (CDF)", "Tích luỹ (CDF)"],
@@ -146,134 +154,157 @@
         "",
       ),
     ],
-    draw(t) {
-      const a = c(t);
-      const e = t.v.dist;
-      const i = Dist.D[e];
-      if (i.discrete && Math.max(...a) > 100000) {
-        t.fail(
+    draw(context) {
+      const values = readColumn(context);
+      const distribution = context.v.dist;
+      const item = Dist.D[distribution];
+      if (item.discrete && Math.max(...values) > 100000) {
+        context.fail(
           "Values are too large for a discrete distribution (max 100 000).",
           "Giá trị quá lớn cho phân bố rời rạc (tối đa 100.000).",
         );
       }
-      const r = Dist.fit(e, a, Number(t.v.trials));
-      if (e === "binomial" && r && r.params[0] !== Number(t.v.trials)) {
-        t.note(
+      const fitResult = Dist.fit(distribution, values, Number(context.v.trials));
+      if (distribution === "binomial" && fitResult && fitResult.params[0] !== Number(context.v.trials)) {
+        context.note(
           "n was taken as the largest value; enter the true number of trials to get a meaningful p.",
           "n đang lấy bằng giá trị lớn nhất; hãy nhập đúng số phép thử để p có ý nghĩa.",
         );
       }
-      if (!i.fit && !i.start) {
-        t.fail(
+      if (!item.fit && !item.start) {
+        context.fail(
           'This distribution has no data fit. Use "Distribution curve".',
           'Phân bố này không ước lượng từ dữ liệu. Hãy dùng "Đường phân bố".',
         );
       }
-      if (!r) {
-        t.fail(
+      if (!fitResult) {
+        context.fail(
           "This distribution cannot describe these data (wrong range: e.g. needs positive, 0–1 or whole numbers).",
           "Phân bố này không hợp với dữ liệu (sai miền: cần số dương, trong 0–1, hoặc số nguyên).",
         );
       }
-      const l = e === "normal" || e === "lognormal";
-      t.stat(
-        l ? "Parameters (σ with n − 1)" : "Parameters (MLE)",
-        l ? "Tham số (σ chia n − 1)" : "Tham số (hợp lý cực đại)",
-        g(e, r.params, t.fmt),
+      const condition = distribution === "normal" || distribution === "lognormal";
+      context.stat(
+        condition ? "Parameters (σ with n − 1)" : "Parameters (MLE)",
+        condition ? "Tham số (σ chia n − 1)" : "Tham số (hợp lý cực đại)",
+        parameterText(distribution, fitResult.params, context.fmt),
       );
-      if (l) {
-        t.note(
+      if (condition) {
+        context.note(
           "σ here is the usual sample standard deviation (divide by n − 1). Pure maximum likelihood divides by n and gives a slightly smaller σ, so log-likelihood, AIC and BIC can differ a little from other software.",
           "σ ở đây là độ lệch chuẩn mẫu thông thường (chia n − 1). Ước lượng hợp lý cực đại thuần chia cho n nên σ nhỏ hơn một chút; vì vậy log-likelihood, AIC, BIC có thể lệch nhẹ so với phần mềm khác.",
         );
       }
-      t.stat(
+      context.stat(
         "Log-likelihood / AIC / BIC",
         "Log-likelihood / AIC / BIC",
-        `${t.fmt(r.logLik)} / ${t.fmt(r.aic)} / ${t.fmt(r.bic)}`,
+        `${context.fmt(fitResult.logLik)} / ${context.fmt(fitResult.aic)} / ${context.fmt(fitResult.bic)}`,
       );
-      const s = `${i.fn}: ${t.head[t.v.c]}`;
-      const b = Dist.ecdf(a);
-      const y = i.discrete ? 0 : b.x[0] - (b.x[b.x.length - 1] - b.x[0]) * 0.1;
-      const x = b.x[b.x.length - 1] + (b.x[b.x.length - 1] - b.x[0]) * 0.1;
-      if (t.v.view === "prob") {
-        const l = Math.max(1, Math.ceil(a.length / 400));
-        const o = b.x.map((t, n) => n).filter((t) => t % l === 0 || t === a.length - 1);
-        if (l > 1) {
-          t.note(
-            `Probability plot shows ${o.length} of ${a.length} points.`,
-            `Đồ thị xác suất hiện ${o.length} trên ${a.length} điểm.`,
+      const text = `${item.fn}: ${context.head[context.v.c]}`;
+      const ecdfResult = Dist.ecdf(values);
+      const difference = item.discrete
+        ? 0
+        : ecdfResult.x[0] - (ecdfResult.x[ecdfResult.x.length - 1] - ecdfResult.x[0]) * 0.1;
+      const total =
+        ecdfResult.x[ecdfResult.x.length - 1] +
+        (ecdfResult.x[ecdfResult.x.length - 1] - ecdfResult.x[0]) * 0.1;
+      if (context.v.view === "prob") {
+        const maximum = Math.max(1, Math.ceil(values.length / 400));
+        const validIndexes = ecdfResult.x
+          .map((item, index) => index)
+          .filter((index) => index % maximum === 0 || index === values.length - 1);
+        if (maximum > 1) {
+          context.note(
+            `Probability plot shows ${validIndexes.length} of ${values.length} points.`,
+            `Đồ thị xác suất hiện ${validIndexes.length} trên ${values.length} điểm.`,
           );
         }
-        const h = i.discrete
-          ? Dist.cumulative(e, r.params, Math.ceil(Dist.quantile(e, 1 - 0.25 / a.length, r.params)) + 2)
+        const cumulativeResult = item.discrete
+          ? Dist.cumulative(
+              distribution,
+              fitResult.params,
+              Math.ceil(Dist.quantile(distribution, 1 - 0.25 / values.length, fitResult.params)) + 2,
+            )
           : null;
-        const c = (t) => {
-          if (!h) {
-            return Dist.quantile(e, t, r.params);
+        const quantileOf = (values) => {
+          if (!cumulativeResult) {
+            return Dist.quantile(distribution, values, fitResult.params);
           }
-          let a = 0;
-          let i = h.length - 1;
-          while (a < i) {
-            const n = (a + i) >> 1;
-            if (h[n] < t) {
-              a = n + 1;
+          let value = 0;
+          let difference = cumulativeResult.length - 1;
+          while (value < difference) {
+            const middle = (value + difference) >> 1;
+            if (cumulativeResult[middle] < values) {
+              value = middle + 1;
             } else {
-              i = n;
+              difference = middle;
             }
           }
-          return a;
+          return value;
         };
-        const m = o.map((t) => c((t + 0.5) / a.length));
-        const u = [b.x[0], b.x[b.x.length - 1]];
-        const f = [
+        const quantileOfResults = validIndexes.map((validIndex) =>
+          quantileOf((validIndex + 0.5) / values.length),
+        );
+        const items = [ecdfResult.x[0], ecdfResult.x[ecdfResult.x.length - 1]];
+        const items2 = [
           {
             type: "scatter",
             mode: "markers",
-            x: m,
-            y: o.map((t) => b.x[t]),
+            x: quantileOfResults,
+            y: validIndexes.map((validIndex) => ecdfResult.x[validIndex]),
             name: "data",
           },
-          d(u, u, "y = x", "#CF272D"),
+          curveTrace(items, items, "y = x", "#CF272D"),
         ];
-        return p(s, f, {
-          xTitle: t.tr("Theoretical quantile", "Phân vị lý thuyết"),
-          yTitle: t.head[t.v.c],
+        return distributionFigure(text, items2, {
+          xTitle: context.tr("Theoretical quantile", "Phân vị lý thuyết"),
+          yTitle: context.head[context.v.c],
         });
       }
-      if (t.v.view === "cdf") {
-        return p(
-          s,
+      if (context.v.view === "cdf") {
+        return distributionFigure(
+          text,
           [
-            d(b.x, b.F, "ECDF", "#2F6CB6", {
+            curveTrace(ecdfResult.x, ecdfResult.F, "ECDF", "#2F6CB6", {
               line: {
                 color: "#2F6CB6",
                 shape: "hv",
               },
             }),
-            f(e, r.params, "cdf", y, x, o[0]),
+            distributionCurve(distribution, fitResult.params, "cdf", difference, total, CURVE_COLORS[0]),
           ],
           {
             yTitle: "F(x)",
           },
         );
       }
-      const hist = i.discrete
+      const hist = item.discrete
         ? (() => {
-            const t = h(0, b.x[b.x.length - 1], b.x[b.x.length - 1] + 1);
-            const n = new Map();
-            a.forEach((t) => n.set(t, (n.get(t) || 0) + 1));
+            const grid = linspace(
+              0,
+              ecdfResult.x[ecdfResult.x.length - 1],
+              ecdfResult.x[ecdfResult.x.length - 1] + 1,
+            );
+            const map = new Map();
+            values.forEach((value) => map.set(value, (map.get(value) || 0) + 1));
             return {
-              x: t,
-              y: t.map((t) => (n.get(t) || 0) / a.length),
+              x: grid,
+              y: grid.map((item) => (map.get(item) || 0) / values.length),
               width: 0.8,
             };
           })()
-        : m(a);
-      return p(s, [u(hist), f(e, r.params, "pdf", y, x, o[0])], {
-        hist,
-        yTitle: i.discrete ? "P(X = k)" : t.tr("Density", "Mật độ"),
-      });
+        : densityHistogram(values);
+      return distributionFigure(
+        text,
+        [
+          histogramTrace(hist),
+          distributionCurve(distribution, fitResult.params, "pdf", difference, total, CURVE_COLORS[0]),
+        ],
+        {
+          hist,
+          yTitle: item.discrete ? "P(X = k)" : context.tr("Density", "Mật độ"),
+        },
+      );
     },
   });
   Extra.add("distrank", {
@@ -287,54 +318,73 @@
         ["count", "Counts (0, 1, 2…)", "Số đếm (0, 1, 2…)"],
       ]),
     ],
-    draw(t) {
-      const a = c(t);
-      const e = t.v.kind === "count";
-      const i = a.every((t) => t >= 0 && Number.isInteger(t));
-      if (e && !i) {
-        t.fail("Counts must be whole numbers 0, 1, 2…", "Số đếm phải là số nguyên 0, 1, 2…");
+    draw(context) {
+      const values = readColumn(context);
+      const condition = context.v.kind === "count";
+      const allMatch = values.every((value) => value >= 0 && Number.isInteger(value));
+      if (condition && !allMatch) {
+        context.fail("Counts must be whole numbers 0, 1, 2…", "Số đếm phải là số nguyên 0, 1, 2…");
       }
-      if (!e && i && new Set(a).size <= 30) {
-        t.note(
+      if (!condition && allMatch && new Set(values).size <= 30) {
+        context.note(
           'All values are whole numbers: if they are counts, choose "Counts".',
           'Mọi giá trị là số nguyên: nếu là số đếm, hãy chọn "Số đếm".',
         );
       }
-      const r = Object.keys(Dist.D)
-        .filter((t) => Dist.D[t].group === "data" || (e && Dist.D[t].group === "discrete"))
+      const sortedRecords = Object.keys(Dist.D)
+        .filter((key) => Dist.D[key].group === "data" || (condition && Dist.D[key].group === "discrete"))
         .filter(
-          (t) =>
-            !!Dist.D[t].discrete === e &&
-            !["gp", "uniform", "loguniform", "triangular", "bernoulli", "unid", "binomial"].includes(t),
+          (validKey) =>
+            !!Dist.D[validKey].discrete === condition &&
+            !["gp", "uniform", "loguniform", "triangular", "bernoulli", "unid", "binomial"].includes(
+              validKey,
+            ),
         )
-        .map((t) => ({
-          id: t,
-          f: Dist.fit(t, a),
+        .map((id) => ({
+          id,
+          f: Dist.fit(id, values),
         }))
-        .filter((t) => t.f)
-        .sort((t, n) => t.f.aic - n.f.aic);
-      if (!r.length) {
-        t.fail("No distribution could be fitted.", "Không khớp được phân bố nào.");
+        .filter((record) => record.f)
+        .sort((first, second) => first.f.aic - second.f.aic);
+      if (!sortedRecords.length) {
+        context.fail("No distribution could be fitted.", "Không khớp được phân bố nào.");
       }
-      r.slice(0, 8).forEach((a, e) =>
-        t.stat(
-          `${e + 1}. ${Dist.D[a.id].fn}`,
-          `${e + 1}. ${Dist.D[a.id].fn}`,
-          `AIC ${t.fmt(a.f.aic)} · ${g(a.id, a.f.params, t.fmt)}`,
-        ),
-      );
-      t.note(
+      sortedRecords
+        .slice(0, 8)
+        .forEach((item, index) =>
+          context.stat(
+            `${index + 1}. ${Dist.D[item.id].fn}`,
+            `${index + 1}. ${Dist.D[item.id].fn}`,
+            `AIC ${context.fmt(item.f.aic)} · ${parameterText(item.id, item.f.params, context.fmt)}`,
+          ),
+        );
+      context.note(
         "Lowest AIC is only the best of this list; check the probability plot and the process knowledge.",
         "AIC thấp nhất chỉ là tốt nhất trong danh sách này; hãy xem đồ thị xác suất và hiểu biết về quá trình.",
       );
-      const l = Math.min(...a);
-      const s = Math.max(...a);
-      const h = (s - l) * 0.1;
-      const hist = m(a);
-      const b = r.slice(0, 3).map((t, n) => f(t.id, t.f.params, "pdf", l - h, s + h, o[n]));
-      return p(`${t.head[t.v.c]}: top ${b.length}`, e ? b : [u(hist), ...b], {
-        hist,
-      });
+      const minimum = Math.min(...values);
+      const maximum = Math.max(...values);
+      const product = (maximum - minimum) * 0.1;
+      const hist = densityHistogram(values);
+      const distributionCurveResults = sortedRecords
+        .slice(0, 3)
+        .map((item, index) =>
+          distributionCurve(
+            item.id,
+            item.f.params,
+            "pdf",
+            minimum - product,
+            maximum + product,
+            CURVE_COLORS[index],
+          ),
+        );
+      return distributionFigure(
+        `${context.head[context.v.c]}: top ${distributionCurveResults.length}`,
+        condition ? distributionCurveResults : [histogramTrace(hist), ...distributionCurveResults],
+        {
+          hist,
+        },
+      );
     },
   });
   Extra.add("distplot", {
@@ -343,7 +393,7 @@
     fn: "pdf / cdf",
     noData: true,
     controls: [
-      sel("dist", "Distribution", "Phân bố", s),
+      sel("dist", "Distribution", "Phân bố", DISTRIBUTION_CHOICES),
       sel("what", "Show", "Hiện", [
         ["pdf", "Density / probability", "Mật độ / xác suất"],
         ["cdf", "Cumulative (CDF)", "Tích luỹ (CDF)"],
@@ -355,34 +405,52 @@
         "",
       ),
     ],
-    draw(t) {
-      const a = t.v.dist;
-      const e = Dist.D[a];
-      const i = t.v.p.trim() ? t.v.p.split(";").map((t) => Number(t.trim().replace(",", "."))) : e.d;
-      t.note(`Parameters in order: ${e.params.join("; ")}`, `Thứ tự tham số: ${e.params.join("; ")}`);
-      if (!Dist.valid(e, i)) {
-        t.fail(
-          `Invalid parameters. ${e.fn} needs: ${e.params.join("; ")}`,
-          `Tham số không hợp lệ. ${e.fn} cần: ${e.params.join("; ")}`,
+    draw(context) {
+      const distribution = context.v.dist;
+      const item = Dist.D[distribution];
+      const parameters = context.v.p.trim()
+        ? context.v.p.split(";").map((part) => Number(part.trim().replace(",", ".")))
+        : item.d;
+      context.note(
+        `Parameters in order: ${item.params.join("; ")}`,
+        `Thứ tự tham số: ${item.params.join("; ")}`,
+      );
+      if (!Dist.valid(item, parameters)) {
+        context.fail(
+          `Invalid parameters. ${item.fn} needs: ${item.params.join("; ")}`,
+          `Tham số không hợp lệ. ${item.fn} cần: ${item.params.join("; ")}`,
         );
       }
-      if (e.discrete && i.some((t) => t > 100000)) {
-        t.fail(
+      if (item.discrete && parameters.some((parameter) => parameter > 100000)) {
+        context.fail(
           "Parameters too large (max 100 000 for discrete distributions).",
           "Tham số quá lớn (tối đa 100.000 với phân bố rời rạc).",
         );
       }
-      let r = Dist.quantile(a, 0.001, i);
-      let l = Dist.quantile(a, 0.999, i);
-      if (e.discrete) {
-        r = Math.max(0, Math.floor(r) - 1);
-        l = Math.min(Math.ceil(l) + 1, r + 2000);
+      let quantile = Dist.quantile(distribution, 0.001, parameters);
+      let distributionQuantile = Dist.quantile(distribution, 0.999, parameters);
+      if (item.discrete) {
+        quantile = Math.max(0, Math.floor(quantile) - 1);
+        distributionQuantile = Math.min(Math.ceil(distributionQuantile) + 1, quantile + 2000);
       }
-      t.stat("Parameters", "Tham số", g(a, i, t.fmt));
-      return p(`${e.fn}: ${g(a, i, t.fmt)}`, [f(a, i, t.v.what, r, l, "#2F6CB6")], {
-        xTitle: "x",
-        yTitle: t.v.what,
-      });
+      context.stat("Parameters", "Tham số", parameterText(distribution, parameters, context.fmt));
+      return distributionFigure(
+        `${item.fn}: ${parameterText(distribution, parameters, context.fmt)}`,
+        [
+          distributionCurve(
+            distribution,
+            parameters,
+            context.v.what,
+            quantile,
+            distributionQuantile,
+            "#2F6CB6",
+          ),
+        ],
+        {
+          xTitle: "x",
+          yTitle: context.v.what,
+        },
+      );
     },
   });
   Extra.add("kde", {
@@ -390,14 +458,18 @@
     name: ["Kernel density (ksdensity)", "Mật độ hạt nhân (ksdensity)"],
     fn: "density / kde",
     controls: [col("c", "Data column", "Cột dữ liệu")],
-    draw(t) {
-      const a = c(t);
-      const e = Dist.kde(a);
-      const hist = m(a);
-      t.stat("Bandwidth", "Độ rộng hạt nhân", t.fmt(e.h));
-      return p(`ksdensity: ${t.head[t.v.c]}`, [u(hist), d(e.x, e.y, "KDE", "#CF272D")], {
-        hist,
-      });
+    draw(context) {
+      const values = readColumn(context);
+      const kdeResult = Dist.kde(values);
+      const hist = densityHistogram(values);
+      context.stat("Bandwidth", "Độ rộng hạt nhân", context.fmt(kdeResult.h));
+      return distributionFigure(
+        `ksdensity: ${context.head[context.v.c]}`,
+        [histogramTrace(hist), curveTrace(kdeResult.x, kdeResult.y, "KDE", "#CF272D")],
+        {
+          hist,
+        },
+      );
     },
   });
   Extra.add("ecdf", {
@@ -411,15 +483,15 @@
         ["linear", "Piecewise linear", "Tuyến tính từng đoạn"],
       ]),
     ],
-    draw(t) {
-      const a = Dist.ecdf(c(t));
-      return p(
-        `ECDF: ${t.head[t.v.c]}`,
+    draw(context) {
+      const ecdfResult = Dist.ecdf(readColumn(context));
+      return distributionFigure(
+        `ECDF: ${context.head[context.v.c]}`,
         [
-          d(a.x, a.F, "ECDF", "#2F6CB6", {
+          curveTrace(ecdfResult.x, ecdfResult.F, "ECDF", "#2F6CB6", {
             line: {
               color: "#2F6CB6",
-              shape: t.v.shape,
+              shape: context.v.shape,
             },
           }),
         ],
@@ -434,44 +506,53 @@
     name: ["Gaussian mixture (1 variable)", "Hỗn hợp Gauss (1 biến)"],
     fn: "mixture / gmm",
     controls: [col("c", "Data column", "Cột dữ liệu"), num("k", "Number of components", "Số thành phần", 2)],
-    draw(t) {
-      const a = c(t);
-      if (a.every((t) => t === a[0])) {
-        t.fail(
+    draw(context) {
+      const values = readColumn(context);
+      if (values.every((value) => value === values[0])) {
+        context.fail(
           "All values are identical, so there is no mixture to find.",
           "Mọi giá trị giống hệt nhau nên không có hỗn hợp nào để tách.",
         );
       }
-      const e = Math.floor(Number(t.v.k));
-      const i = e >= 1 && e <= 5 ? Dist.gmm(a, e) : null;
-      if (!i) {
-        t.fail(
+      const lower = Math.floor(Number(context.v.k));
+      const gmmResult = lower >= 1 && lower <= 5 ? Dist.gmm(values, lower) : null;
+      if (!gmmResult) {
+        context.fail(
           "Use 1–5 components and at least 3 values per component.",
           "Chọn 1–5 thành phần và ít nhất 3 giá trị cho mỗi thành phần.",
         );
       }
-      i.forEach((n, a) =>
-        t.stat(
-          `Component ${a + 1}`,
-          `Thành phần ${a + 1}`,
-          `w = ${t.fmt(n.w)}, mu = ${t.fmt(n.mu)}, sigma = ${t.fmt(n.sigma)}`,
+      gmmResult.forEach((item, index) =>
+        context.stat(
+          `Component ${index + 1}`,
+          `Thành phần ${index + 1}`,
+          `w = ${context.fmt(item.w)}, mu = ${context.fmt(item.mu)}, sigma = ${context.fmt(item.sigma)}`,
         ),
       );
-      const hist = m(a);
-      const l = Math.min(...a);
-      const s = Math.max(...a);
-      const o = h(l - hist.width * 2, s + hist.width * 2, 300);
-      const f = o.map((t) => i.reduce((a, e) => a + e.w * Dist.D.normal.pdf(t, e.mu, e.sigma), 0));
-      return p(`GMM (${e}): ${t.head[t.v.c]}`, [u(hist), d(o, f, "GMM", "#CF272D")], {
-        hist,
-      });
+      const hist = densityHistogram(values);
+      const minimum = Math.min(...values);
+      const maximum = Math.max(...values);
+      const grid = linspace(minimum - hist.width * 2, maximum + hist.width * 2, 300);
+      const totals = grid.map((item) =>
+        gmmResult.reduce(
+          (total, entry) => total + entry.w * Dist.D.normal.pdf(item, entry.mu, entry.sigma),
+          0,
+        ),
+      );
+      return distributionFigure(
+        `GMM (${lower}): ${context.head[context.v.c]}`,
+        [histogramTrace(hist), curveTrace(grid, totals, "GMM", "#CF272D")],
+        {
+          hist,
+        },
+      );
     },
   });
-  const b = (t, n, a, e, i) => [
+  const contourPython = (grid, grid2, value, title, item) => [
     "fig, ax = plt.subplots(figsize=(8, 6))",
-    `ax.contour(${l(t)}, ${l(n)}, ${l(a)}, levels=12)`,
-    ...(i ? [`ax.plot(${l(i.x)}, ${l(i.y)}, ".", color="black")`] : []),
-    `ax.set_title(${l(e)})`,
+    `ax.contour(${callback(grid)}, ${callback(grid2)}, ${callback(value)}, levels=12)`,
+    ...(item ? [`ax.plot(${callback(item.x)}, ${callback(item.y)}, ".", color="black")`] : []),
+    `ax.set_title(${callback(title)})`,
   ];
   Extra.add("bivar", {
     group: "dist",
@@ -485,40 +566,67 @@
         ["t", "Multivariate t (ν = 4)", "t nhiều biến (ν = 4)"],
       ]),
     ],
-    draw(t) {
-      const a = t.num(t.v.a);
-      const e = t.num(t.v.b);
-      const i = a.map((t, n) => t !== null && e[n] !== null);
-      const r = a.filter((t, n) => i[n]);
-      const l = e.filter((t, n) => i[n]);
-      const s = r.length;
-      const o = (t) => t.reduce((t, n) => t + n, 0) / t.length;
-      const c = o(r);
-      const m = o(l);
-      const u = Math.sqrt(r.reduce((t, n) => t + (n - c) ** 2, 0) / (s - 1));
-      const d = Math.sqrt(l.reduce((t, n) => t + (n - m) ** 2, 0) / (s - 1));
-      const p = r.reduce((t, n, a) => t + (n - c) * (l[a] - m), 0) / ((s - 1) * u * d);
-      if (!!(s < 3) || !(Math.abs(p) < 0.999999)) {
-        t.fail("Needs 3+ pairs that are not on one line.", "Cần từ 3 cặp số không nằm trên một đường thẳng.");
+    draw(context) {
+      const columnXValues = context.num(context.v.a);
+      const columnYValues = context.num(context.v.b);
+      const conditions = columnXValues.map(
+        (columnXValue, index) => columnXValue !== null && columnYValues[index] !== null,
+      );
+      const validColumnXValues = columnXValues.filter((columnXValue, index) => conditions[index]);
+      const validColumnYValues = columnYValues.filter((columnYValue, index) => conditions[index]);
+      const validColumnXValueCount = validColumnXValues.length;
+      const meanOf = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+      const average = meanOf(validColumnXValues);
+      const average2 = meanOf(validColumnYValues);
+      const root = Math.sqrt(
+        validColumnXValues.reduce(
+          (total, validColumnXValue) => total + (validColumnXValue - average) ** 2,
+          0,
+        ) /
+          (validColumnXValueCount - 1),
+      );
+      const root2 = Math.sqrt(
+        validColumnYValues.reduce(
+          (total, validColumnYValue) => total + (validColumnYValue - average2) ** 2,
+          0,
+        ) /
+          (validColumnXValueCount - 1),
+      );
+      const correlation =
+        validColumnXValues.reduce(
+          (total, validColumnXValue, index) =>
+            total + (validColumnXValue - average) * (validColumnYValues[index] - average2),
+          0,
+        ) /
+        ((validColumnXValueCount - 1) * root * root2);
+      if (!!(validColumnXValueCount < 3) || !(Math.abs(correlation) < 0.999999)) {
+        context.fail(
+          "Needs 3+ pairs that are not on one line.",
+          "Cần từ 3 cặp số không nằm trên một đường thẳng.",
+        );
       }
-      const f = h(c - u * 3.5, c + u * 3.5, 70);
-      const g = h(m - d * 3.5, m + d * 3.5, 70);
-      const y = g.map((a) => f.map((e) => Dist.bvn(e, a, c, m, u, d, p, t.v.kind === "t" ? 4 : 0)));
-      t.stat(
+      const grid = linspace(average - root * 3.5, average + root * 3.5, 70);
+      const grid2 = linspace(average2 - root2 * 3.5, average2 + root2 * 3.5, 70);
+      const bvnResults = grid2.map((item) =>
+        grid.map((entry) =>
+          Dist.bvn(entry, item, average, average2, root, root2, correlation, context.v.kind === "t" ? 4 : 0),
+        ),
+      );
+      context.stat(
         "Means / SD",
         "Trung bình / độ lệch chuẩn",
-        `${t.fmt(c)}, ${t.fmt(m)} / ${t.fmt(u)}, ${t.fmt(d)}`,
+        `${context.fmt(average)}, ${context.fmt(average2)} / ${context.fmt(root)}, ${context.fmt(root2)}`,
       );
-      t.stat("Correlation ρ", "Hệ số tương quan ρ", t.fmt(p));
-      const title = `${t.head[t.v.a]} × ${t.head[t.v.b]}`;
+      context.stat("Correlation ρ", "Hệ số tương quan ρ", context.fmt(correlation));
+      const title = `${context.head[context.v.a]} × ${context.head[context.v.b]}`;
       return {
         title,
         traces: [
           {
             type: "contour",
-            x: f,
-            y: g,
-            z: y,
+            x: grid,
+            y: grid2,
+            z: bvnResults,
             contours: {
               coloring: "lines",
             },
@@ -527,8 +635,8 @@
           {
             type: "scatter",
             mode: "markers",
-            x: r,
-            y: l,
+            x: validColumnXValues,
+            y: validColumnYValues,
             marker: {
               color: "#1C1C1C",
               size: 5,
@@ -536,11 +644,11 @@
           },
         ],
         legend: false,
-        xTitle: t.head[t.v.a],
-        yTitle: t.head[t.v.b],
-        py: b(f, g, y, title, {
-          x: r,
-          y: l,
+        xTitle: context.head[context.v.a],
+        yTitle: context.head[context.v.b],
+        py: contourPython(grid, grid2, bvnResults, title, {
+          x: validColumnXValues,
+          y: validColumnYValues,
         }),
       };
     },
@@ -560,48 +668,50 @@
       ]),
       num("th", "Parameter (ρ or θ)", "Tham số (ρ hoặc θ)", ""),
     ],
-    draw(t) {
-      const a = t.v.kind;
-      const e = {
+    draw(context) {
+      const family = context.v.kind;
+      const setting = {
         gaussian: 0.6,
         t: 0.6,
         clayton: 2,
         frank: 5,
         gumbel: 2,
-      }[a];
-      const i = t.v.th.trim() ? t.n("th") : e;
+      }[family];
+      const parameter = context.v.th.trim() ? context.n("th") : setting;
       if (
-        !(a === "gaussian" || a === "t"
-          ? i > -1 && i < 1
-          : a === "clayton"
-            ? i > 0
-            : a === "frank"
-              ? i !== 0 && i !== null
-              : i >= 1)
+        !(family === "gaussian" || family === "t"
+          ? parameter > -1 && parameter < 1
+          : family === "clayton"
+            ? parameter > 0
+            : family === "frank"
+              ? parameter !== 0 && parameter !== null
+              : parameter >= 1)
       ) {
-        t.fail(
+        context.fail(
           "Valid range: ρ in (−1, 1); Clayton θ > 0; Frank θ ≠ 0; Gumbel θ ≥ 1.",
           "Miền hợp lệ: ρ trong (−1, 1); Clayton θ > 0; Frank θ ≠ 0; Gumbel θ ≥ 1.",
         );
       }
-      const r = h(0.02, 0.98, 49);
-      const l = r.map((t) => r.map((e) => Dist.copula(a, e, t, i)));
-      const title = `${a} copula (${t.fmt(i)})`;
+      const grid = linspace(0.02, 0.98, 49);
+      const copulaResults = grid.map((item) =>
+        grid.map((entry) => Dist.copula(family, entry, item, parameter)),
+      );
+      const title = `${family} copula (${context.fmt(parameter)})`;
       return {
         title,
         traces: [
           {
             type: "contour",
-            x: r,
-            y: r,
-            z: l,
+            x: grid,
+            y: grid,
+            z: copulaResults,
             ncontours: 20,
             colorscale: window.HEATSCALE,
           },
         ],
         xTitle: "u",
         yTitle: "v",
-        py: b(r, r, l, title),
+        py: contourPython(grid, grid, copulaResults, title),
       };
     },
   });

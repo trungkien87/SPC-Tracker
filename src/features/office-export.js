@@ -1,145 +1,148 @@
 /* Excel, Word and PowerPoint export. */
-(function (e) {
+(function (window) {
   "use strict";
 
-  const t = new TextEncoder();
-  const r = (e) =>
-    String(e)
+  const textEncoder = new TextEncoder();
+  const escapeXml = (text) =>
+    String(text)
       .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
       .replace(
         /[&<>"]/g,
-        (e) =>
+        (match) =>
           ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
-          })[e],
+          })[match],
       );
-  const l = Array.from(
+  const CRC_TABLE = Array.from(
     {
       length: 256,
     },
-    (e, t) => {
-      let r = t;
-      for (let e = 0; e < 8; e++) {
-        r = r & 1 ? (r >>> 1) ^ -306674912 : r >>> 1;
+    (item, position) => {
+      let index = position;
+      for (let step = 0; step < 8; step++) {
+        index = index & 1 ? (index >>> 1) ^ -306674912 : index >>> 1;
       }
-      return r >>> 0;
+      return index >>> 0;
     },
   );
-  const a = (e) => {
-    let t = 4294967295;
-    for (let r = 0; r < e.length; r++) {
-      t = l[(t ^ e[r]) & 255] ^ (t >>> 8);
+  const crc32 = (bytes) => {
+    let value = 4294967295;
+    for (let index = 0; index < bytes.length; index++) {
+      value = CRC_TABLE[(value ^ bytes[index]) & 255] ^ (value >>> 8);
     }
-    return (t ^ -1) >>> 0;
+    return (value ^ -1) >>> 0;
   };
-  function zip(e) {
-    const r = [];
-    const l = [];
-    let n = 0;
-    const s = (e, t) => {
-      const r = new DataView(new ArrayBuffer(e));
-      let l = 0;
-      for (const [e, a] of t) {
-        if (e === 2) {
-          r.setUint16(l, a, true);
+  function zip(files) {
+    const list2 = [];
+    const list = [];
+    let total = 0;
+    const packFields = (size, fields) => {
+      const view = new DataView(new ArrayBuffer(size));
+      let total = 0;
+      for (const [value, part] of fields) {
+        if (value === 2) {
+          view.setUint16(total, part, true);
         } else {
-          r.setUint32(l, a, true);
+          view.setUint32(total, part, true);
         }
-        l += e;
+        total += value;
       }
-      return new Uint8Array(r.buffer);
+      return new Uint8Array(view.buffer);
     };
-    for (const [o, p] of e) {
-      const e = t.encode(o);
-      const i = typeof p == "string" ? t.encode(p) : p;
-      const c = [
+    for (const [part2, part] of files) {
+      const partEncode = textEncoder.encode(part2);
+      const encodeResult = typeof part == "string" ? textEncoder.encode(part) : part;
+      const items = [
         [2, 20],
         [2, 2048],
         [2, 0],
         [2, 0],
         [2, 33],
-        [4, a(i)],
-        [4, i.length],
-        [4, i.length],
-        [2, e.length],
+        [4, crc32(encodeResult)],
+        [4, encodeResult.length],
+        [4, encodeResult.length],
+        [2, partEncode.length],
         [2, 0],
       ];
-      r.push(s(30, [[4, 67324752], ...c]), e, i);
-      l.push(s(46, [[4, 33639248], [2, 20], ...c, [2, 0], [2, 0], [2, 0], [4, 0], [4, n]]), e);
-      n += 30 + e.length + i.length;
+      list2.push(packFields(30, [[4, 67324752], ...items]), partEncode, encodeResult);
+      list.push(
+        packFields(46, [[4, 33639248], [2, 20], ...items, [2, 0], [2, 0], [2, 0], [4, 0], [4, total]]),
+        partEncode,
+      );
+      total += 30 + partEncode.length + encodeResult.length;
     }
-    const o = l.reduce((e, t) => e + t.length, 0);
-    const p = [
-      ...r,
-      ...l,
-      s(22, [
+    const total3 = list.reduce((total, row) => total + row.length, 0);
+    const items = [
+      ...list2,
+      ...list,
+      packFields(22, [
         [4, 101010256],
         [2, 0],
         [2, 0],
-        [2, e.length],
-        [2, e.length],
-        [4, o],
-        [4, n],
+        [2, files.length],
+        [2, files.length],
+        [4, total3],
+        [4, total],
         [2, 0],
       ]),
     ];
-    const i = new Uint8Array(p.reduce((e, t) => e + t.length, 0));
-    let c = 0;
-    for (const e of p) {
-      i.set(e, c);
-      c += e.length;
+    const bytes = new Uint8Array(items.reduce((total, item) => total + item.length, 0));
+    let total2 = 0;
+    for (const item of items) {
+      bytes.set(item, total2);
+      total2 += item.length;
     }
-    return i;
+    return bytes;
   }
-  const s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const o = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-  const p = (e) =>
-    `${s}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${e.map(([e, t], r) => `<Relationship Id="rId${r + 1}" Type="${o}/${e}" Target="${t}"/>`).join("")}</Relationships>`;
-  const i = (e) =>
-    `${s}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${e.map(([e, t]) => `<Override PartName="${e}" ContentType="application/vnd.openxmlformats-officedocument.${t}+xml"/>`).join("")}</Types>`;
-  const c = /^-?\d+(\.\d+)?([eE]-?\d+)?$/;
-  const cellsOf = (e) => {
-    const t = String(e).split(" / ");
-    if (t.every((e) => c.test(e.trim()))) {
-      return t.map(Number);
+  const XML_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const RELATIONSHIP_BASE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const relationshipsXml = (relationships) =>
+    `${XML_HEADER}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships.map(([value, amount], index) => `<Relationship Id="rId${index + 1}" Type="${RELATIONSHIP_BASE}/${value}" Target="${amount}"/>`).join("")}</Relationships>`;
+  const contentTypesXml = (parts) =>
+    `${XML_HEADER}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${parts.map(([value, amount]) => `<Override PartName="${value}" ContentType="application/vnd.openxmlformats-officedocument.${amount}+xml"/>`).join("")}</Types>`;
+  const NUMBER_PATTERN = /^-?\d+(\.\d+)?([eE]-?\d+)?$/;
+  const cellsOf = (text) => {
+    const parts = String(text).split(" / ");
+    if (parts.every((part) => NUMBER_PATTERN.test(part.trim()))) {
+      return parts.map(Number);
     } else {
-      return [c.test(String(e).trim()) ? Number(e) : e];
+      return [NUMBER_PATTERN.test(String(text).trim()) ? Number(text) : text];
     }
   };
-  const d = (e, t = "", l = "") =>
-    `${s}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${o}">${l}<sheetData>${e
+  const worksheetXml = (rows, after = "", before = "") =>
+    `${XML_HEADER}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RELATIONSHIP_BASE}">${before}<sheetData>${rows
       .map(
-        (e, t) =>
-          `<row r="${t + 1}">${(e || [])
-            .map((l, a) => {
-              const n = `${((e) => {
-                let t = "";
-                for (e++; e > 0; e = Math.floor((e - 1) / 26)) {
-                  t = String.fromCharCode(65 + ((e - 1) % 26)) + t;
+        (row, index) =>
+          `<row r="${index + 1}">${(row || [])
+            .map((value, position) => {
+              const text = `${((index) => {
+                let text = "";
+                for (index++; index > 0; index = Math.floor((index - 1) / 26)) {
+                  text = String.fromCharCode(65 + ((index - 1) % 26)) + text;
                 }
-                return t;
-              })(a)}${t + 1}`;
-              const s = e.style || (e.bold ? 1 : 0);
-              const o = s ? ` s="${s}"` : "";
-              if (typeof l == "number" && Number.isFinite(l)) {
-                return `<c r="${n}"${o}><v>${l}</v></c>`;
-              } else if (l === "" || l == null) {
-                if (e.style) {
-                  return `<c r="${n}"${o}/>`;
+                return text;
+              })(position)}${index + 1}`;
+              const style = row.style || (row.bold ? 1 : 0);
+              const text2 = style ? ` s="${style}"` : "";
+              if (typeof value == "number" && Number.isFinite(value)) {
+                return `<c r="${text}"${text2}><v>${value}</v></c>`;
+              } else if (value === "" || value == null) {
+                if (row.style) {
+                  return `<c r="${text}"${text2}/>`;
                 } else {
                   return "";
                 }
               } else {
-                return `<c r="${n}" t="inlineStr"${o}><is><t xml:space="preserve">${r(l)}</t></is></c>`;
+                return `<c r="${text}" t="inlineStr"${text2}><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
               }
             })
             .join("")}</row>`,
       )
-      .join("")}</sheetData>${t}</worksheet>`;
-  const h = [
+      .join("")}</sheetData>${after}</worksheet>`;
+  const KEY_RESULTS = [
     /^(Conclusion|Kết luận)/,
     /p-value|\/ p\b/,
     /Cpk|Ppk|Cpm|PPM|\bCmk?\b|\bCgk?\b|MTBF|OEE|ban đầu \/ vận hành|once \/ running/,
@@ -148,120 +151,131 @@
     /out of limits|^Signals|UCL|Centre|ngoài giới hạn|Đường giữa|Tín hiệu/,
     /mean|trung bình|Sample size|Cỡ mẫu|proportion|Tỉ lệ|λ/i,
   ];
-  function pick(e, t = 7) {
-    if (e.some((e) => /^(Review:|Xét:|Approval:|Duyệt:)/.test(e[0]))) {
-      return e;
+  function pick(rows, limit = 7) {
+    if (rows.some((row) => /^(Review:|Xét:|Approval:|Duyệt:)/.test(row[0]))) {
+      return rows;
     }
-    const r = [];
-    const l = e.filter((e) => /: N \//.test(e[0]));
-    for (const a of h) {
-      for (const n of e) {
-        if (r.length < t && !r.includes(n) && !l.includes(n) && a.test(n[0])) {
-          r.push(n);
+    const list = [];
+    const validRows = rows.filter((row) => /: N \//.test(row[0]));
+    for (const keyResult of KEY_RESULTS) {
+      for (const row of rows) {
+        if (
+          list.length < limit &&
+          !list.includes(row) &&
+          !validRows.includes(row) &&
+          keyResult.test(row[0])
+        ) {
+          list.push(row);
         }
       }
     }
-    if (l.length && l.length <= t - r.length) {
-      r.push(...l);
+    if (validRows.length && validRows.length <= limit - list.length) {
+      list.push(...validRows);
     }
-    if (r.length) {
-      return r;
+    if (list.length) {
+      return list;
     } else {
-      return e.slice(0, t);
+      return rows.slice(0, limit);
     }
   }
-  const brief = (e) =>
-    Object.assign({}, e, {
-      rows: pick(e.rows),
+  const brief = (item) =>
+    Object.assign({}, item, {
+      rows: pick(item.rows),
     });
-  function xlsx(e, t, l) {
-    const a =
+  function xlsx(items, isFull, value) {
+    const text =
       '<cols><col min="1" max="1" width="52" customWidth="1"/><col min="2" max="12" width="16" customWidth="1"/></cols>';
-    const c = new Set(["chi tiết", "dữ liệu"]);
-    const h = (t, r) => {
-      if (e.length === 1) {
+    const set = new Set(["chi tiết", "dữ liệu"]);
+    const sheetName = (item, index) => {
+      if (items.length === 1) {
         return "Tóm tắt";
       }
-      let l = `${r + 1}. ${t.title.split(" / ").pop()}`
+      let text = `${index + 1}. ${item.title.split(" / ").pop()}`
         .replace(/[\[\]:*?\/\\]/g, " ")
         .slice(0, 31)
         .trim();
-      while (c.has(l.toLowerCase())) {
-        l = `${l.slice(0, 28)} ${r}`;
+      while (set.has(text.toLowerCase())) {
+        text = `${text.slice(0, 28)} ${index}`;
       }
-      c.add(l.toLowerCase());
-      return l;
+      set.add(text.toLowerCase());
+      return text;
     };
-    const g = [];
-    const f = [];
-    const $ = [];
-    e.map(brief).forEach((t, r) => {
-      const l = [
-        Object.assign([t.title], {
+    const list = [];
+    const list3 = [];
+    const list2 = [];
+    items.map(brief).forEach((item, index) => {
+      const items2 = [
+        Object.assign([item.title], {
           bold: true,
         }),
         [],
       ];
-      w(e);
-      const n = t.rows.map(([e, t]) => [e, ...cellsOf(t)]);
-      const s = Math.max(4, ...n.map((e) => e.length));
-      const o = (e, style) =>
-        Object.assign([...e, ...Array(s - e.length).fill("")], {
+      tableHeader(items);
+      const items3 = item.rows.map(([part, part2]) => [part, ...cellsOf(part2)]);
+      const maximum = Math.max(4, ...items3.map((item) => item.length));
+      const styledRow = (cells, style) =>
+        Object.assign([...cells, ...Array(maximum - cells.length).fill("")], {
           style,
         });
-      if (n.length) {
-        l.push(o(u, 2), ...n.map((e, t) => o(e, t === n.length - 1 ? 4 : 3)));
+      if (items3.length) {
+        items2.push(
+          styledRow(headerCells, 2),
+          ...items3.map((item, index) => styledRow(item, index === items3.length - 1 ? 4 : 3)),
+        );
       }
-      for (const e of t.notes) {
-        l.push([e]);
+      for (const note of item.notes) {
+        items2.push([note]);
       }
-      l.push([]);
-      let p = '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>';
-      if (t.png) {
-        const e = l.length;
-        const r = Math.round((t.height * 700) / t.width);
-        for (let e = Math.ceil(r / 20) + 1; e > 0; e--) {
-          l.push([]);
+      items2.push([]);
+      let text2 = '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>';
+      if (item.png) {
+        const itemCount = items2.length;
+        const rounded = Math.round((item.height * 700) / item.width);
+        for (let step = Math.ceil(rounded / 20) + 1; step > 0; step--) {
+          items2.push([]);
         }
-        $.push(t.png);
-        f.push({
-          sheet: g.length,
-          image: $.length,
-          xml: `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${e}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="6667500" cy="${r * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Chart ${$.length}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
+        list2.push(item.png);
+        list3.push({
+          sheet: list.length,
+          image: list2.length,
+          xml: `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${itemCount}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="6667500" cy="${rounded * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Chart ${list2.length}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
         });
-        p += '<drawing r:id="rId1"/>';
+        text2 += '<drawing r:id="rId1"/>';
       }
-      const i = d(l, p, a).replace(a, '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' + a);
-      g.push([h(t, r), i]);
+      const text3 = worksheetXml(items2, text2, text).replace(
+        text,
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' + text,
+      );
+      list.push([sheetName(item, index), text3]);
     });
-    if (l) {
-      g.push([
+    if (value) {
+      list.push([
         "Chi tiết",
-        d(
-          e.flatMap((e) => [
-            Object.assign([e.title], {
+        worksheetXml(
+          items.flatMap((item) => [
+            Object.assign([item.title], {
               bold: true,
             }),
-            ...e.rows.map(([e, t]) => [e, ...cellsOf(t)]),
-            ...e.notes.map((e) => [e]),
+            ...item.rows.map(([part, part2]) => [part, ...cellsOf(part2)]),
+            ...item.notes.map((note) => [note]),
             [],
           ]),
           "",
-          a,
+          text,
         ),
       ]);
     }
-    if (l && t) {
-      (t.sets || [t])
-        .filter((e) => e && e.length)
-        .forEach((e, t) =>
-          g.push([
-            t ? `Dữ liệu ${t + 1}` : "Dữ liệu",
-            d(
-              e.map((e, t) =>
-                t
-                  ? e
-                  : Object.assign([...e], {
+    if (value && isFull) {
+      (isFull.sets || [isFull])
+        .filter((set) => set && set.length)
+        .forEach((validSet, index) =>
+          list.push([
+            index ? `Dữ liệu ${index + 1}` : "Dữ liệu",
+            worksheetXml(
+              validSet.map((row, index) =>
+                index
+                  ? row
+                  : Object.assign([...row], {
                       bold: true,
                     }),
               ),
@@ -272,111 +286,123 @@
     return zip([
       [
         "[Content_Types].xml",
-        i([
+        contentTypesXml([
           ["/xl/workbook.xml", "spreadsheetml.sheet.main"],
           ["/xl/styles.xml", "spreadsheetml.styles"],
-          ...g.map((e, t) => [`/xl/worksheets/sheet${t + 1}.xml`, "spreadsheetml.worksheet"]),
-          ...f.map((e, t) => [`/xl/drawings/drawing${t + 1}.xml`, "drawing"]),
+          ...list.map((item, index) => [`/xl/worksheets/sheet${index + 1}.xml`, "spreadsheetml.worksheet"]),
+          ...list3.map((item, index) => [`/xl/drawings/drawing${index + 1}.xml`, "drawing"]),
         ]),
       ],
-      ["_rels/.rels", p([["officeDocument", "xl/workbook.xml"]])],
+      ["_rels/.rels", relationshipsXml([["officeDocument", "xl/workbook.xml"]])],
       [
         "xl/workbook.xml",
-        `${s}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${o}"><sheets>${g.map(([e], t) => `<sheet name="${r(e)}" sheetId="${t + 1}" r:id="rId${t + 1}"/>`).join("")}</sheets></workbook>`,
+        `${XML_HEADER}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RELATIONSHIP_BASE}"><sheets>${list.map(([part], index) => `<sheet name="${escapeXml(part)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("")}</sheets></workbook>`,
       ],
       [
         "xl/_rels/workbook.xml.rels",
-        p([...g.map((e, t) => ["worksheet", `worksheets/sheet${t + 1}.xml`]), ["styles", "styles.xml"]]),
+        relationshipsXml([
+          ...list.map((item, index) => ["worksheet", `worksheets/sheet${index + 1}.xml`]),
+          ["styles", "styles.xml"],
+        ]),
       ],
       [
         "xl/styles.xml",
-        `${s}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="3"><border/><border><top style="medium"/><bottom style="thin"/></border><border><bottom style="medium"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" fontId="1" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf><xf xfId="0" borderId="2" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+        `${XML_HEADER}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="3"><border/><border><top style="medium"/><bottom style="thin"/></border><border><bottom style="medium"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" fontId="1" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf><xf xfId="0" borderId="2" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
       ],
-      ...g.map(([, e], t) => [`xl/worksheets/sheet${t + 1}.xml`, e]),
-      ...f.flatMap((e, t) => [
+      ...list.map(([, part], index) => [`xl/worksheets/sheet${index + 1}.xml`, part]),
+      ...list3.flatMap((item, index) => [
         [
-          `xl/worksheets/_rels/sheet${e.sheet + 1}.xml.rels`,
-          p([["drawing", `../drawings/drawing${t + 1}.xml`]]),
+          `xl/worksheets/_rels/sheet${item.sheet + 1}.xml.rels`,
+          relationshipsXml([["drawing", `../drawings/drawing${index + 1}.xml`]]),
         ],
         [
-          `xl/drawings/drawing${t + 1}.xml`,
-          `${s}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${o}">${e.xml}</xdr:wsDr>`,
+          `xl/drawings/drawing${index + 1}.xml`,
+          `${XML_HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${RELATIONSHIP_BASE}">${item.xml}</xdr:wsDr>`,
         ],
-        [`xl/drawings/_rels/drawing${t + 1}.xml.rels`, p([["image", `../media/image${e.image}.png`]])],
+        [
+          `xl/drawings/_rels/drawing${index + 1}.xml.rels`,
+          relationshipsXml([["image", `../media/image${item.image}.png`]]),
+        ],
       ]),
-      ...$.map((e, t) => [`xl/media/image${t + 1}.png`, e]),
+      ...list2.map((item, index) => [`xl/media/image${index + 1}.png`, item]),
     ]);
   }
-  let u = ["Chỉ số", "Giá trị"];
-  const w = (e) => (u = e[0] && e[0].lang === "en" ? ["Statistic", "Value"] : ["Chỉ số", "Giá trị"]);
-  function docx(e, t) {
-    w(e);
-    const l = t ? e : e.map(brief);
-    const a = (e, t, l) =>
-      `<w:p>${((e, t, l) => `<w:r><w:rPr>${t ? "<w:b/>" : ""}${l ? `<w:sz w:val="${l}"/>` : ""}</w:rPr><w:t xml:space="preserve">${r(e)}</w:t></w:r>`)(e, t, l)}</w:p>`;
-    const c = (e, t) => `<w:${e} w:val="single" w:sz="${t}" w:space="0" w:color="000000"/>`;
-    let m = 0;
-    const d = l
-      .map((e) => {
-        let t = a(e.title, true, 28);
-        if (e.png) {
-          const r = ++m;
-          const l = 5940000;
-          const a = Math.round((l * e.height) / e.width);
-          t += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${l}" cy="${a}"/><wp:docPr id="${r}" name="Chart ${r}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${r}" name="image${r}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${r}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${l}" cy="${a}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  let headerCells = ["Chỉ số", "Giá trị"];
+  const tableHeader = (values) =>
+    (headerCells = values[0] && values[0].lang === "en" ? ["Statistic", "Value"] : ["Chỉ số", "Giá trị"]);
+  function docx(items, isFull) {
+    tableHeader(items);
+    const items2 = isFull ? items : items.map(brief);
+    const paragraphXml = (text, isBold, size) =>
+      `<w:p>${((text, isBold, size) => `<w:r><w:rPr>${isBold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`)(text, isBold, size)}</w:p>`;
+    const borderXml = (side, size) =>
+      `<w:${side} w:val="single" w:sz="${size}" w:space="0" w:color="000000"/>`;
+    let counter = 0;
+    const text = items2
+      .map((item) => {
+        let paragraphXmlResult = paragraphXml(item.title, true, 28);
+        if (item.png) {
+          const value = ++counter;
+          const value2 = 5940000;
+          const rounded = Math.round((value2 * item.height) / item.width);
+          paragraphXmlResult += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${value2}" cy="${rounded}"/><wp:docPr id="${value}" name="Chart ${value}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${value}" name="image${value}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${value}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${value2}" cy="${rounded}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
         }
-        var r;
-        if (e.rows.length) {
-          r = e.rows;
-          t += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${c("top", 12)}${c("bottom", 12)}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4800"/><w:gridCol w:w="4560"/></w:tblGrid>${[u, ...r].map((e, t) => `<w:tr>${e.map((e) => `<w:tc><w:tcPr>${t ? "" : `<w:tcBorders>${c("bottom", 6)}</w:tcBorders>`}</w:tcPr>${a(e, !t, 18)}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`;
+        var rows;
+        if (item.rows.length) {
+          rows = item.rows;
+          paragraphXmlResult += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borderXml("top", 12)}${borderXml("bottom", 12)}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4800"/><w:gridCol w:w="4560"/></w:tblGrid>${[headerCells, ...rows].map((item, index) => `<w:tr>${item.map((item) => `<w:tc><w:tcPr>${index ? "" : `<w:tcBorders>${borderXml("bottom", 6)}</w:tcBorders>`}</w:tcPr>${paragraphXml(item, !index, 18)}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`;
         }
-        return t + e.notes.map((e) => a(e, false, 18)).join("");
+        return paragraphXmlResult + item.notes.map((note) => paragraphXml(note, false, 18)).join("");
       })
       .join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
-    const h = l.filter((e) => e.png);
+    const validItems = items2.filter((item) => item.png);
     return zip([
-      ["[Content_Types].xml", i([["/word/document.xml", "wordprocessingml.document.main"]])],
-      ["_rels/.rels", p([["officeDocument", "word/document.xml"]])],
+      ["[Content_Types].xml", contentTypesXml([["/word/document.xml", "wordprocessingml.document.main"]])],
+      ["_rels/.rels", relationshipsXml([["officeDocument", "word/document.xml"]])],
       [
         "word/document.xml",
-        `${s}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${o}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${d}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`,
+        `${XML_HEADER}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${RELATIONSHIP_BASE}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${text}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`,
       ],
-      ["word/_rels/document.xml.rels", p(h.map((e, t) => ["image", `media/image${t + 1}.png`]))],
-      ...h.map((e, t) => [`word/media/image${t + 1}.png`, e.png]),
+      [
+        "word/_rels/document.xml.rels",
+        relationshipsXml(validItems.map((validItem, index) => ["image", `media/image${index + 1}.png`])),
+      ],
+      ...validItems.map((validItem, index) => [`word/media/image${index + 1}.png`, validItem.png]),
     ]);
   }
-  const y =
+  const SLIDE_NAMESPACES =
     'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="' +
-    o +
+    RELATIONSHIP_BASE +
     '" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
-  const b = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
-  const P = (e, t, r, l, a = "a") =>
-    `<${a}:xfrm><a:off x="${e}" y="${t}"/><a:ext cx="${r}" cy="${l}"/></${a}:xfrm>`;
-  const v = (e, t, l, a = "1F2937") =>
-    `<a:r><a:rPr lang="vi-VN" sz="${t}" b="${l ? 1 : 0}"><a:solidFill><a:srgbClr val="${a}"/></a:solidFill></a:rPr><a:t>${r(e)}</a:t></a:r>`;
-  const S = (e, t, r, l, a, n) =>
-    `<p:sp><p:nvSpPr><p:cNvPr id="${e}" name="Text ${e}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${P(t, r, l, a)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>${n.map((e) => `<a:p>${e}</a:p>`).join("")}</p:txBody></p:sp>`;
-  const C = (e, t) =>
-    t
-      ? `<a:${e} w="${t}"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:${e}>`
-      : `<a:${e} w="0"><a:noFill/></a:${e}>`;
-  function k(e, t, r, l, a) {
-    const n = [u, ...a];
-    const s = [Math.round(l * 0.55), l - Math.round(l * 0.55)];
-    const o = n
+  const GROUP_SHAPE_XML =
+    '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
+  const positionXml = (x, y, width, height, prefix = "a") =>
+    `<${prefix}:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${width}" cy="${height}"/></${prefix}:xfrm>`;
+  const textRunXml = (text, size, isBold, color = "1F2937") =>
+    `<a:r><a:rPr lang="vi-VN" sz="${size}" b="${isBold ? 1 : 0}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:rPr><a:t>${escapeXml(text)}</a:t></a:r>`;
+  const textBoxXml = (id, x, y, width, height, paragraphs) =>
+    `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${positionXml(x, y, width, height)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paragraphs.map((paragraph) => `<a:p>${paragraph}</a:p>`).join("")}</p:txBody></p:sp>`;
+  const tableBorderXml = (side, width) =>
+    width
+      ? `<a:${side} w="${width}"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:${side}>`
+      : `<a:${side} w="0"><a:noFill/></a:${side}>`;
+  function slideTableXml(x, y, width, rowHeight, rows) {
+    const items = [headerCells, ...rows];
+    const items2 = [Math.round(rowHeight * 0.55), rowHeight - Math.round(rowHeight * 0.55)];
+    const text = items
       .map(
-        (e, t) =>
-          `<a:tr h="360000">${e.map((e, r) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${v(e, 1100, !t)}</a:p></a:txBody><a:tcPr marL="60000" marR="60000">${C("lnL", 0)}${C("lnR", 0)}${C("lnT", t === 0 ? 19050 : 0)}${C("lnB", t === 0 ? 9525 : t === n.length - 1 ? 19050 : 0)}<a:noFill/></a:tcPr></a:tc>`).join("")}</a:tr>`,
+        (item, index) =>
+          `<a:tr h="360000">${item.map((item, position) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${textRunXml(item, 1100, !index)}</a:p></a:txBody><a:tcPr marL="60000" marR="60000">${tableBorderXml("lnL", 0)}${tableBorderXml("lnR", 0)}${tableBorderXml("lnT", index === 0 ? 19050 : 0)}${tableBorderXml("lnB", index === 0 ? 9525 : index === items.length - 1 ? 19050 : 0)}<a:noFill/></a:tcPr></a:tc>`).join("")}</a:tr>`,
       )
       .join("");
-    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${e}" name="Table ${e}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>${P(t, r, l, n.length * 360000, "p")}<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${s.map((e) => `<a:gridCol w="${e}"/>`).join("")}</a:tblGrid>${o}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${x}" name="Table ${x}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>${positionXml(y, width, rowHeight, items.length * 360000, "p")}<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${items2.map((item) => `<a:gridCol w="${item}"/>`).join("")}</a:tblGrid>${text}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
   }
-  const F = (e) =>
-    `${s}<p:sld ${y}><p:cSld><p:spTree>${b}${e}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
-  const L = () => {
-    const e = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
-    const t = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
-    return `${s}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="SPC Tracker"><a:themeElements><a:clrScheme name="SPC Tracker">${[
+  const slideXml = (content) =>
+    `${XML_HEADER}<p:sld ${SLIDE_NAMESPACES}><p:cSld><p:spTree>${GROUP_SHAPE_XML}${content}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+  const themeXml = () => {
+    const text = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+    const text2 = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+    return `${XML_HEADER}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="SPC Tracker"><a:themeElements><a:clrScheme name="SPC Tracker">${[
       ["dk1", "000000"],
       ["lt1", "FFFFFF"],
       ["dk2", "1F2937"],
@@ -390,137 +416,148 @@
       ["hlink", "0563C1"],
       ["folHlink", "954F72"],
     ]
-      .map(([e, t]) => `<a:${e}><a:srgbClr val="${t}"/></a:${e}>`)
+      .map(([value, amount]) => `<a:${value}><a:srgbClr val="${amount}"/></a:${value}>`)
       .join(
         "",
-      )}</a:clrScheme><a:fontScheme name="SPC Tracker"><a:majorFont>${t}</a:majorFont><a:minorFont>${t}</a:minorFont></a:fontScheme><a:fmtScheme name="SPC Tracker"><a:fillStyleLst>${e.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${e}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${"<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${e.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+      )}</a:clrScheme><a:fontScheme name="SPC Tracker"><a:majorFont>${text2}</a:majorFont><a:minorFont>${text2}</a:minorFont></a:fontScheme><a:fmtScheme name="SPC Tracker"><a:fillStyleLst>${text.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${text}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${"<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${text.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
   };
-  function pptx(e, t) {
-    w(e);
-    const r = [];
-    const l = [];
-    for (const a of e) {
-      let e = S(2, 457200, 228600, 11277600, 640000, [v(a.title, 2400, true)]);
-      const n = pick(a.rows);
-      const s = n.length > 0;
-      let o = null;
-      if (a.png) {
-        l.push(a.png);
-        o = l.length;
-        const t = s ? 7600000 : 10000000;
-        const r = Math.round((t * a.height) / a.width);
-        e += `<p:pic><p:nvPicPr><p:cNvPr id="3" name="Chart"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${P(s ? 180000 : 1096000, 960000, t, r)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  function pptx(items2, isFull) {
+    tableHeader(items2);
+    const list = [];
+    const list2 = [];
+    for (const item of items2) {
+      let textBoxXmlResult = textBoxXml(2, 457200, 228600, 11277600, 640000, [
+        textRunXml(item.title, 2400, true),
+      ]);
+      const pickResult = pick(item.rows);
+      const condition = pickResult.length > 0;
+      let picture = null;
+      if (item.png) {
+        list2.push(item.png);
+        picture = list2.length;
+        const value = condition ? 7600000 : 10000000;
+        const rounded = Math.round((value * item.height) / item.width);
+        textBoxXmlResult += `<p:pic><p:nvPicPr><p:cNvPr id="3" name="Chart"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${positionXml(condition ? 180000 : 1096000, 960000, value, rounded)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
       }
-      const p = n.length > 12;
-      if (s && !p) {
-        e += k(4, a.png ? 7900000 : 2000000, 1100000, a.png ? 4100000 : 8000000, n);
+      const condition2 = pickResult.length > 12;
+      if (condition && !condition2) {
+        textBoxXmlResult += slideTableXml(
+          4,
+          item.png ? 7900000 : 2000000,
+          1100000,
+          item.png ? 4100000 : 8000000,
+          pickResult,
+        );
       }
-      if (a.notes.length) {
-        e += S(
+      if (item.notes.length) {
+        textBoxXmlResult += textBoxXml(
           5,
           457200,
           5750000,
           11277600,
           900000,
-          a.notes.slice(0, 3).map((e) => v(e, 1100, false, "4B5563")),
+          item.notes.slice(0, 3).map((item) => textRunXml(item, 1100, false, "4B5563")),
         );
       }
-      r.push({
-        body: F(e),
-        picture: o,
+      list.push({
+        body: slideXml(textBoxXmlResult),
+        picture,
       });
-      if (s && p && !t) {
-        for (let e = 0; e < n.length; e += 12) {
-          r.push({
-            body: F(
-              S(2, 457200, 228600, 11277600, 640000, [v(a.title, 2200, true)]) +
-                k(3, 457200, 1000000, 11277600, n.slice(e, e + 12)),
+      if (condition && condition2 && !isFull) {
+        for (let step = 0; step < pickResult.length; step += 12) {
+          list.push({
+            body: slideXml(
+              textBoxXml(2, 457200, 228600, 11277600, 640000, [textRunXml(item.title, 2200, true)]) +
+                slideTableXml(3, 457200, 1000000, 11277600, pickResult.slice(step, step + 12)),
             ),
             picture: null,
           });
         }
       }
-      if (t) {
-        for (let e = 0; e < a.rows.length; e += 13) {
-          r.push({
-            body: F(
-              S(2, 457200, 228600, 11277600, 640000, [v(a.title, 2200, true)]) +
-                k(3, 457200, 1000000, 11277600, a.rows.slice(e, e + 13)),
+      if (isFull) {
+        for (let step = 0; step < item.rows.length; step += 13) {
+          list.push({
+            body: slideXml(
+              textBoxXml(2, 457200, 228600, 11277600, 640000, [textRunXml(item.title, 2200, true)]) +
+                slideTableXml(3, 457200, 1000000, 11277600, item.rows.slice(step, step + 13)),
             ),
             picture: null,
           });
         }
       }
     }
-    const a = ["slideLayout", "../slideLayouts/slideLayout1.xml"];
+    const items = ["slideLayout", "../slideLayouts/slideLayout1.xml"];
     return zip([
       [
         "[Content_Types].xml",
-        i([
+        contentTypesXml([
           ["/ppt/presentation.xml", "presentationml.presentation.main"],
           ["/ppt/slideMasters/slideMaster1.xml", "presentationml.slideMaster"],
           ["/ppt/slideLayouts/slideLayout1.xml", "presentationml.slideLayout"],
           ["/ppt/theme/theme1.xml", "theme"],
-          ...r.map((e, t) => [`/ppt/slides/slide${t + 1}.xml`, "presentationml.slide"]),
+          ...list.map((item, index) => [`/ppt/slides/slide${index + 1}.xml`, "presentationml.slide"]),
         ]),
       ],
-      ["_rels/.rels", p([["officeDocument", "ppt/presentation.xml"]])],
+      ["_rels/.rels", relationshipsXml([["officeDocument", "ppt/presentation.xml"]])],
       [
         "ppt/presentation.xml",
-        `${s}<p:presentation ${y}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${r.map((e, t) => `<p:sldId id="${256 + t}" r:id="rId${t + 3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
+        `${XML_HEADER}<p:presentation ${SLIDE_NAMESPACES}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${list.map((item, index) => `<p:sldId id="${256 + index}" r:id="rId${index + 3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
       ],
       [
         "ppt/_rels/presentation.xml.rels",
-        p([
+        relationshipsXml([
           ["slideMaster", "slideMasters/slideMaster1.xml"],
           ["theme", "theme/theme1.xml"],
-          ...r.map((e, t) => ["slide", `slides/slide${t + 1}.xml`]),
+          ...list.map((item, index) => ["slide", `slides/slide${index + 1}.xml`]),
         ]),
       ],
-      ["ppt/theme/theme1.xml", L()],
+      ["ppt/theme/theme1.xml", themeXml()],
       [
         "ppt/slideMasters/slideMaster1.xml",
-        `${s}<p:sldMaster ${y}><p:cSld><p:spTree>${b}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`,
+        `${XML_HEADER}<p:sldMaster ${SLIDE_NAMESPACES}><p:cSld><p:spTree>${GROUP_SHAPE_XML}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`,
       ],
-      ["ppt/slideMasters/_rels/slideMaster1.xml.rels", p([a, ["theme", "../theme/theme1.xml"]])],
+      [
+        "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+        relationshipsXml([items, ["theme", "../theme/theme1.xml"]]),
+      ],
       [
         "ppt/slideLayouts/slideLayout1.xml",
-        `${s}<p:sldLayout ${y} type="blank"><p:cSld name="Blank"><p:spTree>${b}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
+        `${XML_HEADER}<p:sldLayout ${SLIDE_NAMESPACES} type="blank"><p:cSld name="Blank"><p:spTree>${GROUP_SHAPE_XML}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
       ],
       [
         "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
-        p([["slideMaster", "../slideMasters/slideMaster1.xml"]]),
+        relationshipsXml([["slideMaster", "../slideMasters/slideMaster1.xml"]]),
       ],
-      ...r.flatMap((e, t) => [
-        [`ppt/slides/slide${t + 1}.xml`, e.body],
+      ...list.flatMap((item, index) => [
+        [`ppt/slides/slide${index + 1}.xml`, item.body],
         [
-          `ppt/slides/_rels/slide${t + 1}.xml.rels`,
-          p(e.picture ? [a, ["image", `../media/image${e.picture}.png`]] : [a]),
+          `ppt/slides/_rels/slide${index + 1}.xml.rels`,
+          relationshipsXml(item.picture ? [items, ["image", `../media/image${item.picture}.png`]] : [items]),
         ],
       ]),
-      ...l.map((e, t) => [`ppt/media/image${t + 1}.png`, e]),
+      ...list2.map((item, index) => [`ppt/media/image${index + 1}.png`, item]),
     ]);
   }
-  const T = (e) => (/^\s*([=+@]|-(?![\d.,]))/.test(String(e)) ? `'${e}` : e);
-  const tableHtml = (e) =>
-    (w(e), e)
-      .map((e) => {
-        const t = [u, ...e.rows];
-        return `<p><b>${r(e.title)}</b></p><table style="border-collapse:collapse">${t
+  const safeCell = (text) => (/^\s*([=+@]|-(?![\d.,]))/.test(String(text)) ? `'${text}` : text);
+  const tableHtml = (items) =>
+    (tableHeader(items), items)
+      .map((item) => {
+        const items = [headerCells, ...item.rows];
+        return `<p><b>${escapeXml(item.title)}</b></p><table style="border-collapse:collapse">${items
           .map(
-            (e, l) =>
-              `<tr>${e
-                .map((e) => {
-                  var a;
-                  a = e;
-                  return `<td style="padding:2px 10px;${l === 0 ? "border-top:2px solid #000;border-bottom:1px solid #000;font-weight:bold" : l === t.length - 1 ? "border-bottom:2px solid #000" : ""}">${r(T(a))}</td>`;
+            (item, index) =>
+              `<tr>${item
+                .map((entry) => {
+                  var item;
+                  item = entry;
+                  return `<td style="padding:2px 10px;${index === 0 ? "border-top:2px solid #000;border-bottom:1px solid #000;font-weight:bold" : index === items.length - 1 ? "border-bottom:2px solid #000" : ""}">${escapeXml(safeCell(item))}</td>`;
                 })
                 .join("")}</tr>`,
           )
-          .join("")}</table>${e.notes.map((e) => `<p>${r(e)}</p>`).join("")}`;
+          .join("")}</table>${item.notes.map((note) => `<p>${escapeXml(note)}</p>`).join("")}`;
       })
       .join("");
-  const I = {
+  const officeTools = {
     xlsx,
     docx,
     pptx,
@@ -531,179 +568,190 @@
     brief,
   };
   if (typeof module != "undefined" && module.exports) {
-    module.exports = I;
+    module.exports = officeTools;
     return;
   }
-  e.Office = I;
-  const byId = (e) => document.getElementById(e);
-  const O = (e) => {
-    const t = e.cloneNode(true);
-    const r = [...t.querySelectorAll(".vi")]
-      .map((e) => {
-        const t = e.textContent;
-        e.remove();
-        return t;
+  window.Office = officeTools;
+  const byId = (id) => document.getElementById(id);
+  const cellText = (cell) => {
+    const copy = cell.cloneNode(true);
+    const text = [...copy.querySelectorAll(".vi")]
+      .map((item) => {
+        const text = item.textContent;
+        item.remove();
+        return text;
       })
       .join(" ");
-    if (r) {
-      return `${t.textContent.trim()} / ${r.trim()}`;
+    if (text) {
+      return `${copy.textContent.trim()} / ${text.trim()}`;
     } else {
-      return t.textContent.trim();
+      return copy.textContent.trim();
     }
   };
-  const N = (e) => ({
-    rows: [...e.querySelectorAll("tr")].map((e) => [O(e.cells[0]), e.cells[1] ? O(e.cells[1]) : ""]),
-    notes: [...e.querySelectorAll("p")].map(O),
+  const readStatistics = (panel) => ({
+    rows: [...panel.querySelectorAll("tr")].map((item) => [
+      cellText(item.cells[0]),
+      item.cells[1] ? cellText(item.cells[1]) : "",
+    ]),
+    notes: [...panel.querySelectorAll("p")].map(cellText),
   });
-  const E = () => {
-    const e = byId("type");
-    return (e.options[e.selectedIndex] || {}).text || "Chart";
+  const chartTitle = () => {
+    const typeElement = byId("type");
+    return (typeElement.options[typeElement.selectedIndex] || {}).text || "Chart";
   };
-  const G = async () => {
-    const t = e.SPCReport ? e.SPCReport() : [];
-    if (!t.length) {
-      const t = await e.SPCApp.inReportLanguage(async (lang) => {
-        const r = await (async () => {
-          const t = byId("chart");
-          if (!t.data || !t.data.length) {
+  const collectItems = async () => {
+    const spcReportResult = window.SPCReport ? window.SPCReport() : [];
+    if (!spcReportResult.length) {
+      const inReportLanguageResult = await window.SPCApp.inReportLanguage(async (lang) => {
+        const value = await (async () => {
+          const chartElement = byId("chart");
+          if (!chartElement.data || !chartElement.data.length) {
             return null;
           }
-          const height = t.style.height
-            ? Math.max(540, Math.round((t._fullLayout && t._fullLayout.height) || 0))
+          const height = chartElement.style.height
+            ? Math.max(540, Math.round((chartElement._fullLayout && chartElement._fullLayout.height) || 0))
             : 600;
-          const l = Object.assign(
+          const settings = Object.assign(
             {
-              title: E(),
+              title: chartTitle(),
               width: 900,
               height,
             },
-            N(e.SPCSources.attach(byId("stats").cloneNode(true))),
+            readStatistics(window.SPCSources.attach(byId("stats").cloneNode(true))),
           );
-          const a = await e.Plotly.toImage(t, {
+          const image = await window.Plotly.toImage(chartElement, {
             format: "png",
             width: 900,
             height,
             scale: 2,
           });
-          l.png = Uint8Array.from(atob(a.slice(a.indexOf(",") + 1)), (e) => e.charCodeAt(0));
-          return l;
+          settings.png = Uint8Array.from(atob(image.slice(image.indexOf(",") + 1)), (item) =>
+            item.charCodeAt(0),
+          );
+          return settings;
         })();
         return (
-          r &&
-          Object.assign(r, {
+          value &&
+          Object.assign(value, {
             lang,
           })
         );
       });
-      if (t) {
-        return [t];
+      if (inReportLanguageResult) {
+        return [inReportLanguageResult];
       } else {
         return [];
       }
     }
-    return t.map((e) => {
-      const t = document.createElement("div");
-      t.innerHTML = e.stats;
+    return spcReportResult.map((item) => {
+      const container = document.createElement("div");
+      container.innerHTML = item.stats;
       return Object.assign(
         {
-          title: e.title,
-          lang: e.lang,
-          table: e.table,
+          title: item.title,
+          lang: item.lang,
+          table: item.table,
           width: 900,
           height: 540,
-          png: Uint8Array.from(atob(e.image.slice(e.image.indexOf(",") + 1)), (e) => e.charCodeAt(0)),
+          png: Uint8Array.from(atob(item.image.slice(item.image.indexOf(",") + 1)), (item) =>
+            item.charCodeAt(0),
+          ),
         },
-        N(t),
+        readStatistics(container),
       );
     });
   };
-  const R = (e, t, type) => {
-    const l = document.createElement("a");
-    l.href = URL.createObjectURL(
-      new Blob([e], {
+  const downloadFile = (content, filename, type) => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([content], {
         type,
       }),
     );
-    l.download = t;
-    l.click();
-    setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
-  const B = () => byId("fullOut").checked;
-  let A = false;
-  const _ = (e) => async () => {
-    if (!A) {
-      A = true;
+  const wantsFullReport = () => byId("fullOut").checked;
+  let isExporting = false;
+  const runOnce = (task) => async () => {
+    if (!isExporting) {
+      isExporting = true;
       try {
-        await e();
+        await task();
       } finally {
-        A = false;
+        isExporting = false;
       }
     }
   };
-  byId("xlsOut").onclick = _(async () => {
-    const t = await G();
-    if (t.length) {
-      R(
+  byId("xlsOut").onclick = runOnce(async () => {
+    const items = await collectItems();
+    if (items.length) {
+      downloadFile(
         xlsx(
-          t,
-          t[0].table
+          items,
+          items[0].table
             ? {
-                sets: [...new Set(t.map((e) => e.table))],
+                sets: [...new Set(items.map((item) => item.table))],
               }
-            : e.SPCApp.table(),
-          B(),
+            : window.SPCApp.table(),
+          wantsFullReport(),
         ),
         "spc-tracker.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );
     }
   });
-  byId("docOut").onclick = _(async () => {
-    const e = await G();
-    if (e.length) {
-      R(
-        docx(e, B()),
+  byId("docOut").onclick = runOnce(async () => {
+    const items = await collectItems();
+    if (items.length) {
+      downloadFile(
+        docx(items, wantsFullReport()),
         "spc-tracker.docx",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       );
     }
   });
-  byId("pptOut").onclick = _(async () => {
-    const e = await G();
-    if (e.length) {
-      R(
-        pptx(e, B()),
+  byId("pptOut").onclick = runOnce(async () => {
+    const items = await collectItems();
+    if (items.length) {
+      downloadFile(
+        pptx(items, wantsFullReport()),
         "spc-tracker.pptx",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       );
     }
   });
-  byId("tblCopy").onclick = _(async () => {
+  byId("tblCopy").onclick = runOnce(async () => {
     if (!byId("chart").data || !byId("stats").querySelector("tr")) {
       return;
     }
-    const e = Object.assign(
+    const settings2 = Object.assign(
       {
-        title: E(),
+        title: chartTitle(),
         lang: byId("lang").textContent === "EN+VI" ? "en" : "vi",
       },
-      N(byId("stats")),
+      readStatistics(byId("stats")),
     );
-    const t = B() ? e : brief(e);
-    const r = tableHtml([t]);
-    const l = [t.title, ...t.rows.map((e) => e.map(T).join("\t")), ...t.notes].join("\n");
-    const a = (e) => {
-      e.clipboardData.setData("text/html", r);
-      e.clipboardData.setData("text/plain", l);
-      e.preventDefault();
+    const settings = wantsFullReport() ? settings2 : brief(settings2);
+    const tableHtmlResult = tableHtml([settings]);
+    const text = [
+      settings.title,
+      ...settings.rows.map((row) => row.map(safeCell).join("\t")),
+      ...settings.notes,
+    ].join("\n");
+    const writeClipboard = (event) => {
+      event.clipboardData.setData("text/html", tableHtmlResult);
+      event.clipboardData.setData("text/plain", text);
+      event.preventDefault();
     };
-    document.addEventListener("copy", a, {
+    document.addEventListener("copy", writeClipboard, {
       once: true,
     });
-    const n = document.execCommand("copy");
-    document.removeEventListener("copy", a);
-    const s = byId("tblCopy");
-    s.dataset.done = n ? "✓" : "✗";
-    setTimeout(() => delete s.dataset.done, 1500);
+    const execCommandResult = document.execCommand("copy");
+    document.removeEventListener("copy", writeClipboard);
+    const tblCopyElement = byId("tblCopy");
+    tblCopyElement.dataset.done = execCommandResult ? "✓" : "✗";
+    setTimeout(() => delete tblCopyElement.dataset.done, 1500);
   });
 })(typeof window != "undefined" ? window : globalThis);

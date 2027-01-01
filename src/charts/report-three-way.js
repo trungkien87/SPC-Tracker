@@ -5,7 +5,7 @@
   const Extra = window.Extra;
   const Spc = window.Spc;
   const { col, num, text } = Extra;
-  const i = Extra.sheetKit;
+  const sheetKit = Extra.sheetKit;
   const {
     sheet,
     HEAD,
@@ -19,14 +19,14 @@
     rgba,
     sum,
     mean,
-    sd: $,
+    sd: callback,
     conclude,
     trust,
     judge,
-  } = i;
-  const { NAVY, BLUE, TEAL, GREY, OK: S, BAD, WARN } = i.C;
-  const A = Extra.py;
-  const N = (n) => [...new Set(n)];
+  } = sheetKit;
+  const { NAVY, BLUE, TEAL, GREY, OK: ok, BAD, WARN } = sheetKit.C;
+  const toPython = Extra.py;
+  const unique = (values) => [...new Set(values)];
   Extra.add("threeway", {
     group: "spc",
     name: [
@@ -59,350 +59,430 @@
       ...HEAD,
       LANG,
     ],
-    draw(e) {
-      const a = speak(e);
-      const l = e.num(e.v.c);
-      const i = Math.round(e.n("n"));
-      const h = e.v.b >= 0 ? e.text(e.v.b) : null;
-      const o = e.v.q >= 0 ? e.text(e.v.q) : null;
-      const g = (n) => {
-        if (!String(e.v[n] ?? "").trim()) {
+    draw(context) {
+      const say = speak(context);
+      const measurementValues = context.num(context.v.c);
+      const rounded = Math.round(context.n("n"));
+      const sampleNumberLabels = context.v.b >= 0 ? context.text(context.v.b) : null;
+      const positionLabels = context.v.q >= 0 ? context.text(context.v.q) : null;
+      const readLimit = (index) => {
+        if (!String(context.v[index] ?? "").trim()) {
           return null;
         }
-        const t = e.n(n);
-        if (!Number.isFinite(t)) {
-          e.fail("LSL / USL must be numbers.", "LSL / USL phải là số.");
+        const number = context.n(index);
+        if (!Number.isFinite(number)) {
+          context.fail("LSL / USL must be numbers.", "LSL / USL phải là số.");
         }
-        return t;
+        return number;
       };
-      const E = {
-        lsl: g("lsl"),
-        usl: g("usl"),
-        tl: String(e.v.lsl ?? "").trim(),
-        tu: String(e.v.usl ?? "").trim(),
+      const settings = {
+        lsl: readLimit("lsl"),
+        usl: readLimit("usl"),
+        tl: String(context.v.lsl ?? "").trim(),
+        tu: String(context.v.usl ?? "").trim(),
       };
-      const q = E.lsl !== null || E.usl !== null;
-      if (E.lsl !== null && E.usl !== null && E.lsl >= E.usl) {
-        e.fail("LSL must be below USL.", "LSL phải nhỏ hơn USL.");
+      const condition2 = settings.lsl !== null || settings.usl !== null;
+      if (settings.lsl !== null && settings.usl !== null && settings.lsl >= settings.usl) {
+        context.fail("LSL must be below USL.", "LSL phải nhỏ hơn USL.");
       }
-      if ((h && e.v.b === e.v.c) || (o && (e.v.q === e.v.c || e.v.q === e.v.b))) {
-        e.fail(
+      if (
+        (sampleNumberLabels && context.v.b === context.v.c) ||
+        (positionLabels && (context.v.q === context.v.c || context.v.q === context.v.b))
+      ) {
+        context.fail(
           "Measurement, sample and position must be different columns.",
           "Cột số đo, lần lấy mẫu và vị trí phải khác nhau.",
         );
       }
-      if (!h && (!(i >= 2) || !(i <= 50))) {
-        e.fail("Values per sample must be 2 to 50.", "Số đo trong một lần lấy mẫu phải từ 2 đến 50.");
+      if (!sampleNumberLabels && (!(rounded >= 2) || !(rounded <= 50))) {
+        context.fail("Values per sample must be 2 to 50.", "Số đo trong một lần lấy mẫu phải từ 2 đến 50.");
       }
-      const U = h
-        ? N(h.filter((n, t) => n && l[t] !== null)).map((n) => ({
-            name: n,
-            id: l.map((n, t) => t).filter((t) => h[t] === n && l[t] !== null),
+      const records2 = sampleNumberLabels
+        ? unique(
+            sampleNumberLabels.filter(
+              (sampleNumberLabel, index) => sampleNumberLabel && measurementValues[index] !== null,
+            ),
+          ).map((name) => ({
+            name,
+            id: measurementValues
+              .map((measurementValue, index) => index)
+              .filter((index) => sampleNumberLabels[index] === name && measurementValues[index] !== null),
           }))
         : Array.from(
             {
-              length: Math.floor(l.length / i),
+              length: Math.floor(measurementValues.length / rounded),
             },
-            (n, t) => ({
-              name: String(t + 1),
+            (item, index) => ({
+              name: String(index + 1),
               id: Array.from(
                 {
-                  length: i,
+                  length: rounded,
                 },
-                (n, e) => t * i + e,
-              ).filter((n) => l[n] !== null),
+                (item, position) => index * rounded + position,
+              ).filter((item) => measurementValues[item] !== null),
             }),
           );
-      const R = new Map();
-      U.forEach((n) => R.set(n.id.length, (R.get(n.id.length) || 0) + 1));
-      const O = h ? [...R].sort((n, t) => t[1] - n[1] || t[0] - n[0])[0]?.[0] : i;
-      const B = U.filter((n) => n.id.length === O).map((n) => ({
-        name: n.name,
-        id: n.id,
-        v: n.id.map((n) => l[n]),
-      }));
-      const H = B.length;
-      const X = U.length - H;
-      if (!(O >= 2) || !(O <= 50)) {
-        e.fail("Each sample needs 2 to 50 values.", "Mỗi lần lấy mẫu cần từ 2 đến 50 số đo.");
+      const map = new Map();
+      records2.forEach((record) => map.set(record.id.length, (map.get(record.id.length) || 0) + 1));
+      const firstItem = sampleNumberLabels
+        ? [...map].sort((first, second) => second[1] - first[1] || second[0] - first[0])[0]?.[0]
+        : rounded;
+      const records = records2
+        .filter((record) => record.id.length === firstItem)
+        .map((validRecord) => ({
+          name: validRecord.name,
+          id: validRecord.id,
+          v: validRecord.id.map((item) => measurementValues[item]),
+        }));
+      const recordCount = records.length;
+      const difference = records2.length - recordCount;
+      if (!(firstItem >= 2) || !(firstItem <= 50)) {
+        context.fail("Each sample needs 2 to 50 values.", "Mỗi lần lấy mẫu cần từ 2 đến 50 số đo.");
       }
-      if (H < 8) {
-        e.fail(
-          `Needs at least 8 complete samples; found ${H}.`,
-          `Cần ít nhất 8 lần lấy mẫu đủ số đo; đang có ${H}.`,
+      if (recordCount < 8) {
+        context.fail(
+          `Needs at least 8 complete samples; found ${recordCount}.`,
+          `Cần ít nhất 8 lần lấy mẫu đủ số đo; đang có ${recordCount}.`,
         );
       }
-      if (H > 200) {
-        e.fail("At most 200 samples.", "Tối đa 200 lần lấy mẫu.");
+      if (recordCount > 200) {
+        context.fail("At most 200 samples.", "Tối đa 200 lần lấy mẫu.");
       }
-      if (X) {
-        e.note(
-          `${X} sample(s) without exactly ${O} values were left out.`,
-          `Đã bỏ ${X} lần lấy mẫu không có đúng ${O} số đo.`,
+      if (difference) {
+        context.note(
+          `${difference} sample(s) without exactly ${firstItem} values were left out.`,
+          `Đã bỏ ${difference} lần lấy mẫu không có đúng ${firstItem} số đo.`,
         );
       }
-      const F = B.flatMap((n) => n.v);
-      const P = B.map((n) => mean(n.v));
-      const G = B.map((n) => $(n.v));
-      const j = P.map((n, t) => (t ? Math.abs(n - P[t - 1]) : null));
-      const I = mean(j.slice(1));
-      const z = mean(P);
-      const D = H * (O - 1);
-      const K = Math.sqrt(sum(G.map((n) => n * n)) / H) / Spc.c4(D + 1);
-      const V = I / 1.128;
-      if (!(K > 0) || !(V > 0)) {
-        e.fail(
+      const lines = records.flatMap((record) => record.v);
+      const averages = records.map((record) => mean(record.v));
+      const callbackResults = records.map((record) => callback(record.v));
+      const magnitudes = averages.map((average, index) =>
+        index ? Math.abs(average - averages[index - 1]) : null,
+      );
+      const partAverage = mean(magnitudes.slice(1));
+      const average = mean(averages);
+      const recordCountProduct = recordCount * (firstItem - 1);
+      const between =
+        Math.sqrt(
+          sum(callbackResults.map((callbackResult) => callbackResult * callbackResult)) / recordCount,
+        ) / Spc.c4(recordCountProduct + 1);
+      const ratio = partAverage / 1.128;
+      if (!(between > 0) || !(ratio > 0)) {
+        context.fail(
           "The values do not vary inside or between the samples.",
           "Số đo không thay đổi trong một lần hoặc giữa các lần lấy mẫu.",
         );
       }
-      const W = Math.sqrt(Math.max(0, V * V - (K * K) / O));
-      const Y = Math.sqrt(W * W + K * K);
-      const _ = (W * 100 * W) / (Y * Y);
-      const Q = V * 3;
-      const J = I * 3.267;
-      const Z = Spc.c4(O);
-      const nn = Z * K;
-      const tn = nn + K * 3 * Math.sqrt(1 - Z * Z);
-      const en = Math.max(0, nn - K * 3 * Math.sqrt(1 - Z * Z));
-      const an = (K * 3) / Math.sqrt(O);
-      const ln = Spc.checkRules(P, z, V, "nelson");
-      const sn = (n) => ln.filter((t) => t.rules.includes(n)).map((n) => n.i);
-      const hn = sn(1);
-      const on = sn(2);
-      const rn = sn(3);
-      const mn = j.map((n, t) => (n !== null && n > J ? t : -1)).filter((n) => n >= 0);
-      const cn = G.map((n, t) => (n > tn ? t : -1)).filter((n) => n >= 0);
-      const gn = P.filter((n) => Math.abs(n - z) > an).length;
-      const un = (O * sum(P.map((n) => (n - z) ** 2))) / (H - 1) / (sum(G.map((n) => n * n)) / H);
-      const pn = Extra.stats.util.fTail(un, H - 1, D);
-      const dn = pn < 0.01;
-      const fn = H < 20;
-      const vn = B.filter((n) =>
-        n.v.some((n) => (E.lsl !== null && n < E.lsl) || (E.usl !== null && n > E.usl)),
-      );
-      const $n = F.filter((n) => (E.lsl !== null && n < E.lsl) || (E.usl !== null && n > E.usl)).length;
-      const yn = q ? Extra.cap.indices(mean(F), Y, E.lsl, E.usl) : null;
-      const bn = o ? N(F.map((n, t) => o[B[Math.floor(t / O)].id[t % O]])) : [];
-      if (o && bn.length > 24) {
-        e.fail("At most 24 positions.", "Tối đa 24 vị trí.");
-      }
-      const kn =
-        o && bn.length === O && bn.length > 1 && B.every((n) => new Set(n.id.map((n) => o[n])).size === O);
-      const xn = bn.map((n) =>
-        B.flatMap((t, e) =>
-          t.id.map((a, l) => (o[a] === n ? t.v[l] - P[e] : null)).filter((n) => n !== null),
+      const maximumRoot = Math.sqrt(Math.max(0, ratio * ratio - (between * between) / firstItem));
+      const root = Math.sqrt(maximumRoot * maximumRoot + between * between);
+      const _ = (maximumRoot * 100 * maximumRoot) / (root * root);
+      const mean2 = ratio * 3;
+      const averageProduct = partAverage * 3.267;
+      const value2 = Spc.c4(firstItem);
+      const product = value2 * between;
+      const total = product + between * 3 * Math.sqrt(1 - value2 * value2);
+      const maximum = Math.max(0, product - between * 3 * Math.sqrt(1 - value2 * value2));
+      const ratio2 = (between * 3) / Math.sqrt(firstItem);
+      const violations = Spc.checkRules(averages, average, ratio, "nelson");
+      const pointsWithRule = (value) =>
+        violations
+          .filter((violation) => violation.rules.includes(value))
+          .map((validViolation) => validViolation.i);
+      const pointsWithRuleResult2 = pointsWithRule(1);
+      const pointsWithRuleResult3 = pointsWithRule(2);
+      const pointsWithRuleResult = pointsWithRule(3);
+      const validIndexes = magnitudes
+        .map((magnitude, index) => (magnitude !== null && magnitude > averageProduct ? index : -1))
+        .filter((index) => index >= 0);
+      const validIndexes2 = callbackResults
+        .map((callbackResult, index) => (callbackResult > total ? index : -1))
+        .filter((index) => index >= 0);
+      const validAverageCount = averages.filter((average2) => Math.abs(average2 - average) > ratio2).length;
+      const ratio3 =
+        (firstItem * sum(averages.map((average2) => (average2 - average) ** 2))) /
+        (recordCount - 1) /
+        (sum(callbackResults.map((callbackResult) => callbackResult * callbackResult)) / recordCount);
+      const pValue = Extra.stats.util.fTail(ratio3, recordCount - 1, recordCountProduct);
+      const pValueCondition = pValue < 0.01;
+      const recordCountCondition = recordCount < 20;
+      const validRecords = records.filter((record) =>
+        record.v.some(
+          (input) =>
+            (settings.lsl !== null && input < settings.lsl) ||
+            (settings.usl !== null && input > settings.usl),
         ),
       );
-      const Ln = xn.map(mean);
-      let wn = null;
-      if (kn) {
-        const t = H * sum(Ln.map((n) => n * n));
-        const e = sum(xn.flatMap((n, t) => n.map((n) => (n - Ln[t]) ** 2)));
-        const a = (H - 1) * (O - 1);
-        wn = e > 0 ? Extra.stats.util.fTail(t / (O - 1) / (e / a), O - 1, a) : 0;
+      const validFlattenedCount = lines.filter(
+        (value) =>
+          (settings.lsl !== null && value < settings.lsl) || (settings.usl !== null && value > settings.usl),
+      ).length;
+      const indicesResult = condition2
+        ? Extra.cap.indices(mean(lines), root, settings.lsl, settings.usl)
+        : null;
+      const uniquePositionLabels = positionLabels
+        ? unique(
+            lines.map(
+              (item, index) => positionLabels[records[Math.floor(index / firstItem)].id[index % firstItem]],
+            ),
+          )
+        : [];
+      if (positionLabels && uniquePositionLabels.length > 24) {
+        context.fail("At most 24 positions.", "Tối đa 24 vị trí.");
       }
-      if (o && !kn) {
-        e.note(
+      const condition3 =
+        positionLabels &&
+        uniquePositionLabels.length === firstItem &&
+        uniquePositionLabels.length > 1 &&
+        records.every((record) => new Set(record.id.map((item) => positionLabels[item])).size === firstItem);
+      const flatteneds = uniquePositionLabels.map((value) =>
+        records.flatMap((record, index) =>
+          record.id
+            .map((item, position) =>
+              positionLabels[item] === value ? record.v[position] - averages[index] : null,
+            )
+            .filter((difference) => difference !== null),
+        ),
+      );
+      const mapped = flatteneds.map(mean);
+      let value = null;
+      if (condition3) {
+        const recordCountProduct = recordCount * sum(mapped.map((value) => value * value));
+        const total = sum(
+          flatteneds.flatMap((lines2, index) => lines2.map((value) => (value - mapped[index]) ** 2)),
+        );
+        const product = (recordCount - 1) * (firstItem - 1);
+        value =
+          total > 0
+            ? Extra.stats.util.fTail(
+                recordCountProduct / (firstItem - 1) / (total / product),
+                firstItem - 1,
+                product,
+              )
+            : 0;
+      }
+      if (positionLabels && !condition3) {
+        context.note(
           "The position effect is shown but not tested: every sample must hold every position exactly once.",
           "Chỉ vẽ ảnh hưởng của vị trí, không kiểm định: mỗi lần lấy mẫu phải có đủ mọi vị trí, mỗi vị trí một số đo.",
         );
       }
-      const Cn = wn !== null && wn < 0.01;
-      const Sn = Ln.indexOf(Math.max(...Ln));
-      const Mn = Ln.indexOf(Math.min(...Ln));
-      const Tn = places(F);
-      const An = (n, t = Tn + 1) => n.toFixed(t);
-      const Nn = (n) =>
-        N(n)
-          .sort((n, t) => n - t)
+      const condition = value !== null && value < 0.01;
+      const position = mapped.indexOf(Math.max(...mapped));
+      const minimumPosition = mapped.indexOf(Math.min(...mapped));
+      const placesResult = places(lines);
+      const formatValue = (value, digits = placesResult + 1) => value.toFixed(digits);
+      const subgroupNames = (part) =>
+        unique(part)
+          .sort((first, second) => first - second)
           .slice(0, 6)
-          .map((n) => B[n].name)
-          .join(", ") + (N(n).length > 6 ? "…" : "");
-      const En = N([...hn, ...on]);
-      const qn = N([...En, ...mn, ...cn]);
-      const Un = (n) => (n < 0.001 ? "< 0.001" : "= " + n.toFixed(3));
-      const level = $n ? "bad" : qn.length || fn || rn.length || Cn ? "warn" : "ok";
-      const On = sheet(e, 1800);
-      let Bn = On.header(
-        e.title || a("THREE-WAY CONTROL CHART", "BIỂU ĐỒ KIỂM SOÁT THREE-WAY"),
-        `${H} ${a("samples", "lần lấy mẫu")} × ${O} ${a("values", "số đo")}`,
+          .map((item) => records[item].name)
+          .join(", ") + (unique(part).length > 6 ? "…" : "");
+      const uniqueItems = unique([...pointsWithRuleResult2, ...pointsWithRuleResult3]);
+      const uniqueItems2 = unique([...uniqueItems, ...validIndexes, ...validIndexes2]);
+      const formatP = (pValue) => (pValue < 0.001 ? "< 0.001" : "= " + pValue.toFixed(3));
+      const level = validFlattenedCount
+        ? "bad"
+        : uniqueItems2.length || recordCountCondition || pointsWithRuleResult.length || condition
+          ? "warn"
+          : "ok";
+      const report = sheet(context, 1800);
+      let top = report.header(
+        context.title || say("THREE-WAY CONTROL CHART", "BIỂU ĐỒ KIỂM SOÁT THREE-WAY"),
+        `${recordCount} ${say("samples", "lần lấy mẫu")} × ${firstItem} ${say("values", "số đo")}`,
         {
           level,
-          text: $n
-            ? a("PARTS OUT OF SPEC", "CÓ HÀNG NGOÀI DUNG SAI")
-            : qn.length
-              ? a("NOT STABLE YET", "CHƯA ỔN ĐỊNH")
-              : Cn
-                ? a("POSITIONS DIFFER", "VỊ TRÍ LỆCH NHAU")
-                : fn || rn.length
-                  ? a("LOOK CLOSER", "CẦN THEO DÕI THÊM")
-                  : a("STABLE", "ỔN ĐỊNH"),
+          text: validFlattenedCount
+            ? say("PARTS OUT OF SPEC", "CÓ HÀNG NGOÀI DUNG SAI")
+            : uniqueItems2.length
+              ? say("NOT STABLE YET", "CHƯA ỔN ĐỊNH")
+              : condition
+                ? say("POSITIONS DIFFER", "VỊ TRÍ LỆCH NHAU")
+                : recordCountCondition || pointsWithRuleResult.length
+                  ? say("LOOK CLOSER", "CẦN THEO DÕI THÊM")
+                  : say("STABLE", "ỔN ĐỊNH"),
         },
         [
-          [a("Part", "Chi tiết"), e.v.part],
-          [a("Characteristic", "Đặc tính"), e.head[e.v.c]],
-          [a("Specification", "Giới hạn kỹ thuật"), q ? spec(E) : ""],
-          [a("Machine / line", "Máy / dây chuyền"), e.v.mc],
-          [a("Measuring device", "Thiết bị đo"), e.v.gauge],
-          [a("Position", "Vị trí"), o ? `${e.head[e.v.q]} (${bn.length})` : ""],
-          [a("Prepared by", "Người lập"), e.v.who],
-          [a("Report date", "Ngày lập"), today()],
+          [say("Part", "Chi tiết"), context.v.part],
+          [say("Characteristic", "Đặc tính"), context.head[context.v.c]],
+          [say("Specification", "Giới hạn kỹ thuật"), condition2 ? spec(settings) : ""],
+          [say("Machine / line", "Máy / dây chuyền"), context.v.mc],
+          [say("Measuring device", "Thiết bị đo"), context.v.gauge],
+          [
+            say("Position", "Vị trí"),
+            positionLabels ? `${context.head[context.v.q]} (${uniquePositionLabels.length})` : "",
+          ],
+          [say("Prepared by", "Người lập"), context.v.who],
+          [say("Report date", "Ngày lập"), today()],
         ],
       );
-      Bn = On.tiles(Bn, [
+      top = report.tiles(top, [
         [
-          a("Signals: mean", "Bất thường: trung bình"),
-          String(En.length),
-          `/ ${H} ${a("samples", "lần")}`,
-          En.length ? "warn" : "ok",
+          say("Signals: mean", "Bất thường: trung bình"),
+          String(uniqueItems.length),
+          `/ ${recordCount} ${say("samples", "lần")}`,
+          uniqueItems.length ? "warn" : "ok",
         ],
         [
-          a("Signals: between", "Bất thường: giữa các lần"),
-          String(mn.length),
-          a("jumps between samples", "bước nhảy giữa hai lần"),
-          mn.length ? "warn" : "ok",
+          say("Signals: between", "Bất thường: giữa các lần"),
+          String(validIndexes.length),
+          say("jumps between samples", "bước nhảy giữa hai lần"),
+          validIndexes.length ? "warn" : "ok",
         ],
         [
-          a("Signals: within", "Bất thường: trong một lần"),
-          String(cn.length),
-          a("spread inside a sample", "phân tán trong một lần"),
-          cn.length ? "warn" : "ok",
+          say("Signals: within", "Bất thường: trong một lần"),
+          String(validIndexes2.length),
+          say("spread inside a sample", "phân tán trong một lần"),
+          validIndexes2.length ? "warn" : "ok",
         ],
         [
-          a("Variation between samples", "Biến động giữa các lần"),
+          say("Variation between samples", "Biến động giữa các lần"),
           `${_.toFixed(0)}%`,
-          a("of the total variance", "của phương sai tổng"),
+          say("of the total variance", "của phương sai tổng"),
           "",
         ],
         [
-          a("An X̄ chart would alarm", "Nếu dùng X̄ thường sẽ báo"),
-          String(gn),
-          `/ ${H} ${a("samples", "lần")}`,
+          say("An X̄ chart would alarm", "Nếu dùng X̄ thường sẽ báo"),
+          String(validAverageCount),
+          `/ ${recordCount} ${say("samples", "lần")}`,
           "",
         ],
-        ...(yn
+        ...(indicesResult
           ? [
               [
-                a("Cpk (between + within)", "Cpk (giữa + trong)"),
-                two(yn.k),
-                $n
-                  ? `${$n} ${a("values out of spec", "số đo ngoài")}`
-                  : qn.length
-                    ? a("not stable: for reference", "chưa ổn định: tham khảo")
-                    : a("no value out of spec", "không số đo nào ngoài"),
-                $n ? "bad" : qn.length ? "warn" : "",
+                say("Cpk (between + within)", "Cpk (giữa + trong)"),
+                two(indicesResult.k),
+                validFlattenedCount
+                  ? `${validFlattenedCount} ${say("values out of spec", "số đo ngoài")}`
+                  : uniqueItems2.length
+                    ? say("not stable: for reference", "chưa ổn định: tham khảo")
+                    : say("no value out of spec", "không số đo nào ngoài"),
+                validFlattenedCount ? "bad" : uniqueItems2.length ? "warn" : "",
               ],
             ]
           : []),
       ]);
-      const Hn = [
-        En.length
-          ? a(`the mean gives a signal at sample ${Nn(En)}`, `trung bình bất thường ở lần ${Nn(En)}`)
+      const validItems = [
+        uniqueItems.length
+          ? say(
+              `the mean gives a signal at sample ${subgroupNames(uniqueItems)}`,
+              `trung bình bất thường ở lần ${subgroupNames(uniqueItems)}`,
+            )
           : "",
-        mn.length ? a(`a jump arrives at sample ${Nn(mn)}`, `có bước nhảy khi sang lần ${Nn(mn)}`) : "",
-        cn.length
-          ? a(`the spread inside sample ${Nn(cn)} is too large`, `phân tán trong lần ${Nn(cn)} quá lớn`)
+        validIndexes.length
+          ? say(
+              `a jump arrives at sample ${subgroupNames(validIndexes)}`,
+              `có bước nhảy khi sang lần ${subgroupNames(validIndexes)}`,
+            )
+          : "",
+        validIndexes2.length
+          ? say(
+              `the spread inside sample ${subgroupNames(validIndexes2)} is too large`,
+              `phân tán trong lần ${subgroupNames(validIndexes2)} quá lớn`,
+            )
           : "",
       ].filter(Boolean);
-      Bn = conclude(
-        On,
-        Bn,
-        a,
+      top = conclude(
+        report,
+        top,
+        say,
         level,
-        ($n
-          ? a(
-              `${$n} value(s) are out of spec: hold those parts first. `,
-              `Có ${$n} số đo ngoài dung sai: giữ lại các chi tiết đó trước. `,
+        (validFlattenedCount
+          ? say(
+              `${validFlattenedCount} value(s) are out of spec: hold those parts first. `,
+              `Có ${validFlattenedCount} số đo ngoài dung sai: giữ lại các chi tiết đó trước. `,
             )
           : "") +
-          (Hn.length
-            ? a(`The process is not stable: ${Hn.join("; ")}.`, `Quá trình chưa ổn định: ${Hn.join("; ")}.`)
-            : rn.length
-              ? a(
-                  `No point is beyond the limits, but the mean may be drifting up to sample ${Nn(rn.slice(-1))}.`,
-                  `Không điểm nào vượt giới hạn, nhưng trung bình có thể đang trôi, tới lần ${Nn(rn.slice(-1))}.`,
+          (validItems.length
+            ? say(
+                `The process is not stable: ${validItems.join("; ")}.`,
+                `Quá trình chưa ổn định: ${validItems.join("; ")}.`,
+              )
+            : pointsWithRuleResult.length
+              ? say(
+                  `No point is beyond the limits, but the mean may be drifting up to sample ${subgroupNames(pointsWithRuleResult.slice(-1))}.`,
+                  `Không điểm nào vượt giới hạn, nhưng trung bình có thể đang trôi, tới lần ${subgroupNames(pointsWithRuleResult.slice(-1))}.`,
                 )
-              : a(
+              : say(
                   "Mean, difference between samples and spread inside a sample show no signal.",
                   "Trung bình, chênh giữa các lần và phân tán trong một lần đều không có bất thường.",
                 )) +
-          (fn
-            ? a(
-                ` Only ${H} samples, so the limits are provisional.`,
-                ` Mới có ${H} lần lấy mẫu nên giới hạn chỉ là tạm tính.`,
+          (recordCountCondition
+            ? say(
+                ` Only ${recordCount} samples, so the limits are provisional.`,
+                ` Mới có ${recordCount} lần lấy mẫu nên giới hạn chỉ là tạm tính.`,
               )
             : "") +
-          (Cn
-            ? a(
-                ` Positions differ: ${bn[Sn]} is ${An(Ln[Sn] - Ln[Mn])} above ${bn[Mn]}.`,
-                ` Các vị trí khác nhau: ${bn[Sn]} cao hơn ${bn[Mn]} ${An(Ln[Sn] - Ln[Mn])}.`,
+          (condition
+            ? say(
+                ` Positions differ: ${uniquePositionLabels[position]} is ${formatValue(mapped[position] - mapped[minimumPosition])} above ${uniquePositionLabels[minimumPosition]}.`,
+                ` Các vị trí khác nhau: ${uniquePositionLabels[position]} cao hơn ${uniquePositionLabels[minimumPosition]} ${formatValue(mapped[position] - mapped[minimumPosition])}.`,
               )
             : ""),
       );
-      Bn = trust(On, Bn, a, a("Is this the right chart?", "Dùng biểu đồ này có hợp không?"), [
+      top = trust(report, top, say, say("Is this the right chart?", "Dùng biểu đồ này có hợp không?"), [
         [
-          a("Amount of data", "Lượng dữ liệu"),
-          `${H} ${a("samples", "lần")} × ${O}`,
-          a("20 to 25 samples or more", "từ 20 đến 25 lần trở lên"),
-          fn ? judge("warn", a("little", "còn ít")) : judge("ok", a("met", "đạt")),
+          say("Amount of data", "Lượng dữ liệu"),
+          `${recordCount} ${say("samples", "lần")} × ${firstItem}`,
+          say("20 to 25 samples or more", "từ 20 đến 25 lần trở lên"),
+          recordCountCondition ? judge("warn", say("little", "còn ít")) : judge("ok", say("met", "đạt")),
         ],
         [
-          a("Samples really differ", "Các lần khác nhau thật"),
-          `F = ${un.toFixed(1)}, p ${Un(pn)}`,
-          a("p < 0.01, otherwise X̄–s is enough", "p < 0,01; nếu không thì X̄–s là đủ"),
-          dn
-            ? judge("ok", a("three-way fits", "hợp three-way"))
-            : judge("none", a("X̄–s is enough", "X̄–s là đủ")),
+          say("Samples really differ", "Các lần khác nhau thật"),
+          `F = ${ratio3.toFixed(1)}, p ${formatP(pValue)}`,
+          say("p < 0.01, otherwise X̄–s is enough", "p < 0,01; nếu không thì X̄–s là đủ"),
+          pValueCondition
+            ? judge("ok", say("three-way fits", "hợp three-way"))
+            : judge("none", say("X̄–s is enough", "X̄–s là đủ")),
         ],
         [
-          a("Positions alike", "Các vị trí giống nhau"),
-          wn === null
-            ? o
-              ? a("not tested", "không kiểm định")
-              : a("no position column", "chưa có cột vị trí")
-            : `p ${Un(wn)}`,
+          say("Positions alike", "Các vị trí giống nhau"),
+          value === null
+            ? positionLabels
+              ? say("not tested", "không kiểm định")
+              : say("no position column", "chưa có cột vị trí")
+            : `p ${formatP(value)}`,
           "p ≥ 0.01",
-          wn === null
-            ? judge("none", a("not checked", "chưa kiểm"))
-            : Cn
-              ? judge("warn", a("they differ", "có khác nhau"))
-              : judge("ok", a("met", "đạt")),
+          value === null
+            ? judge("none", say("not checked", "chưa kiểm"))
+            : condition
+              ? judge("warn", say("they differ", "có khác nhau"))
+              : judge("ok", say("met", "đạt")),
         ],
       ]);
-      const Xn = P.map((n, t) => t + 1);
-      const Fn = (n, t, e, a, l, i, s, h, o) => {
-        On.panel(0.016, 0.984, Bn, Bn + n, t, e);
-        const r = [...a.filter((n) => n !== null), i, ...(s === null ? [] : [s])];
-        const m = (Math.max(...r) - Math.min(...r)) * 0.12 || 1;
-        const c = On.axis(
+      const totals = averages.map((average, index) => index + 1);
+      const drawChartPanel = (amount, sayResult, value3, y, average, value2, value, item, callback) => {
+        report.panel(0.016, 0.984, top, top + amount, sayResult, value3);
+        const items = [...y.filter((value) => value !== null), value2, ...(value === null ? [] : [value])];
+        const product = (Math.max(...items) - Math.min(...items)) * 0.12 || 1;
+        const axis = report.axis(
           0.078,
           0.905,
-          Bn + 34,
-          Bn + n - 24,
+          top + 34,
+          top + amount - 24,
           {
-            range: [0.4, H + 0.6],
+            range: [0.4, recordCount + 0.6],
             nticks: 12,
           },
           {
-            range: [o ? Math.min(...r) - m : 0, Math.max(...r) + m],
+            range: [callback ? Math.min(...items) - product : 0, Math.max(...items) + product],
             nticks: 5,
-            tickformat: `.${Math.max(1, Tn)}f`,
+            tickformat: `.${Math.max(1, placesResult)}f`,
           },
         );
-        if (o) {
-          o(c);
+        if (callback) {
+          callback(axis);
         }
         [
-          [i, "UCL", WARN],
-          [l, "CL", S],
-          ...(s === null || (!o && s === 0) ? [] : [[s, "LCL", WARN]]),
-        ].forEach(([n, t, color]) => {
-          On.seg(c, 0, 1, n, n, color, {
+          [value2, "UCL", WARN],
+          [average, "CL", ok],
+          ...(value === null || (!callback && value === 0) ? [] : [[value, "LCL", WARN]]),
+        ].forEach(([part, value, color]) => {
+          report.seg(axis, 0, 1, part, part, color, {
             px: true,
-            dash: t === "CL" ? "solid" : "dash",
+            dash: value === "CL" ? "solid" : "dash",
           });
-          On.mark(c, 1, n, `${t} ${An(n)}`, {
+          report.mark(axis, 1, part, `${value} ${formatValue(part)}`, {
             px: true,
             at: "left",
             dx: 4,
@@ -410,259 +490,286 @@
             size: 10,
           });
         });
-        On.put(c, {
+        report.put(axis, {
           type: "scatter",
           mode: "lines+markers",
-          x: Xn,
-          y: a,
-          customdata: B.map((n) => n.name),
+          x: totals,
+          y,
+          customdata: records.map((record) => record.name),
           hovertemplate: "%{customdata}: %{y}<extra></extra>",
           line: {
             color: rgba(BLUE, 0.7),
             width: 1.3,
           },
           marker: {
-            size: a.map((n, t) => (h.includes(t) ? 9 : H > 80 ? 4 : 6)),
-            color: a.map((n, t) => (h.includes(t) ? BAD : BLUE)),
+            size: y.map((entry, index) => (item.includes(index) ? 9 : recordCount > 80 ? 4 : 6)),
+            color: y.map((entry, index) => (item.includes(index) ? BAD : BLUE)),
           },
         });
-        Bn += n + 12;
+        top += amount + 12;
       };
-      Fn(
+      drawChartPanel(
         226,
-        a("1. Sample means", "1. Trung bình từng lần lấy mẫu"),
-        a("grey band = limits an X̄ chart would use", "dải xám = giới hạn nếu dùng biểu đồ X̄ thường"),
-        P,
-        z,
-        z + Q,
-        z - Q,
-        En,
-        (n) =>
-          On.area(n, 0, 1, z - an, z + an, "rgba(102,102,102,0.14)", {
+        say("1. Sample means", "1. Trung bình từng lần lấy mẫu"),
+        say("grey band = limits an X̄ chart would use", "dải xám = giới hạn nếu dùng biểu đồ X̄ thường"),
+        averages,
+        average,
+        average + mean2,
+        average - mean2,
+        uniqueItems,
+        (value) =>
+          report.area(value, 0, 1, average - ratio2, average + ratio2, "rgba(102,102,102,0.14)", {
             px: true,
           }),
       );
-      Fn(
+      drawChartPanel(
         166,
-        a(
+        say(
           "2. Between samples: step from the previous one (MR)",
           "2. Giữa các lần: chênh so với lần trước (MR)",
         ),
         "UCL = 3.267·MR̄",
-        j,
-        I,
-        J,
+        magnitudes,
+        partAverage,
+        averageProduct,
         null,
-        mn,
+        validIndexes,
       );
-      Fn(
+      drawChartPanel(
         166,
-        a("3. Within a sample: standard deviation (s)", "3. Trong một lần: độ lệch chuẩn (s)"),
+        say("3. Within a sample: standard deviation (s)", "3. Trong một lần: độ lệch chuẩn (s)"),
         "",
-        G,
-        nn,
-        tn,
-        en,
-        cn,
+        callbackResults,
+        product,
+        total,
+        maximum,
+        validIndexes2,
       );
-      if (o) {
-        On.panel(
+      if (positionLabels) {
+        report.panel(
           0.016,
           0.984,
-          Bn,
-          Bn + 200,
-          a(
+          top,
+          top + 200,
+          say(
             "Difference from the sample mean, by position",
             "Chênh so với trung bình của lần đó, theo vị trí",
           ),
-          a("dot = one value, bar = mean", "chấm = một số đo, vạch = trung bình"),
+          say("dot = one value, bar = mean", "chấm = một số đo, vạch = trung bình"),
         );
-        const n = On.axis(
+        const axis = report.axis(
           0.078,
           0.972,
-          Bn + 34,
-          Bn + 174,
+          top + 34,
+          top + 174,
           {
-            range: [-0.6, bn.length - 0.4],
-            tickvals: bn.map((n, t) => t),
-            ticktext: bn.map((n) =>
-              e.safe(
-                ((n, t) => (String(n).length > t ? String(n).slice(0, t - 1) + "…" : String(n)))(
-                  n,
-                  bn.length > 12 ? 5 : 12,
+            range: [-0.6, uniquePositionLabels.length - 0.4],
+            tickvals: uniquePositionLabels.map((item, index) => index),
+            ticktext: uniquePositionLabels.map((item) =>
+              context.safe(
+                ((item, value) =>
+                  String(item).length > value ? String(item).slice(0, value - 1) + "…" : String(item))(
+                  item,
+                  uniquePositionLabels.length > 12 ? 5 : 12,
                 ),
               ),
             ),
           },
           {
             nticks: 5,
-            tickformat: `.${Math.max(1, Tn)}f`,
+            tickformat: `.${Math.max(1, placesResult)}f`,
           },
         );
-        On.seg(n, 0, 1, 0, 0, GREY, {
+        report.seg(axis, 0, 1, 0, 0, GREY, {
           px: true,
         });
-        xn.forEach((t, e) => {
-          On.put(n, {
+        flatteneds.forEach((lines2, index) => {
+          report.put(axis, {
             type: "scatter",
             mode: "markers",
-            x: t.map((n, a) => e - 0.22 + ((((a * 7) % t.length) + 0.5) * 0.44) / t.length),
-            y: t,
+            x: lines2.map(
+              (item, position) =>
+                index - 0.22 + ((((position * 7) % lines2.length) + 0.5) * 0.44) / lines2.length,
+            ),
+            y: lines2,
             marker: {
               size: 4,
               color: rgba(TEAL, 0.45),
             },
             hoverinfo: "y",
           });
-          On.put(n, {
+          report.put(axis, {
             type: "scatter",
             mode: "lines",
-            x: [e - 0.3, e + 0.3],
-            y: [Ln[e], Ln[e]],
+            x: [index - 0.3, index + 0.3],
+            y: [mapped[index], mapped[index]],
             line: {
-              color: !Cn || (e !== Sn && e !== Mn) ? NAVY : BAD,
+              color: !condition || (index !== position && index !== minimumPosition) ? NAVY : BAD,
               width: 3,
             },
           });
-          On.mark(n, e + 0.31, Ln[e], `${Ln[e] >= 0 ? "+" : "−"}${An(Math.abs(Ln[e]))}`, {
-            at: "left",
-            size: 10,
-            color: NAVY,
-          });
+          report.mark(
+            axis,
+            index + 0.31,
+            mapped[index],
+            `${mapped[index] >= 0 ? "+" : "−"}${formatValue(Math.abs(mapped[index]))}`,
+            {
+              at: "left",
+              size: 10,
+              color: NAVY,
+            },
+          );
         });
-        Bn += 212;
+        top += 212;
       }
-      const Pn = "right";
-      const Gn = (n, t, e) => [[n, null, true], An(t, Tn + 2), `${((t * 100 * t) / (Y * Y)).toFixed(0)}%`, e];
-      Bn = On.table(
-        Bn,
+      const text = "right";
+      const componentRow = (sayResult, root2, sayResult2) => [
+        [sayResult, null, true],
+        formatValue(root2, placesResult + 2),
+        `${((root2 * 100 * root2) / (root * root)).toFixed(0)}%`,
+        sayResult2,
+      ];
+      top = report.table(
+        top,
         [
-          [a("Source of variation", "Nguồn biến động"), 0.026],
-          ["σ", 0.4, Pn],
-          [a("Share of variance", "Tỉ trọng phương sai"), 0.58, Pn],
-          [a("Where to look", "Tìm ở đâu"), 0.62],
+          [say("Source of variation", "Nguồn biến động"), 0.026],
+          ["σ", 0.4, text],
+          [say("Share of variance", "Tỉ trọng phương sai"), 0.58, text],
+          [say("Where to look", "Tìm ở đâu"), 0.62],
         ],
         [
-          Gn(
-            a("Between samples", "Giữa các lần lấy mẫu"),
-            W,
-            a("time, batch, set-up, temperature, tool", "thời gian, lô, set-up, nhiệt độ, dao"),
+          componentRow(
+            say("Between samples", "Giữa các lần lấy mẫu"),
+            maximumRoot,
+            say("time, batch, set-up, temperature, tool", "thời gian, lô, set-up, nhiệt độ, dao"),
           ),
-          Gn(
-            a("Within a sample", "Trong một lần lấy mẫu"),
-            K,
-            a("position, cavity, fixture, measuring", "vị trí, khoang, đồ gá, phép đo"),
+          componentRow(
+            say("Within a sample", "Trong một lần lấy mẫu"),
+            between,
+            say("position, cavity, fixture, measuring", "vị trí, khoang, đồ gá, phép đo"),
           ),
-          Gn(a("Together", "Gộp lại"), Y, yn ? `Cpk = ${two(yn.k)}` : ""),
+          componentRow(
+            say("Together", "Gộp lại"),
+            root,
+            indicesResult ? `Cpk = ${two(indicesResult.k)}` : "",
+          ),
         ],
       );
-      const jn = [];
-      if ($n) {
-        jn.push(
-          a(
-            `${$n} value(s) out of spec in sample ${vn
+      const list = [];
+      if (validFlattenedCount) {
+        list.push(
+          say(
+            `${validFlattenedCount} value(s) out of spec in sample ${validRecords
               .slice(0, 6)
-              .map((n) => n.name)
+              .map((item) => item.name)
               .join(", ")}: hold those parts and sort the production around them.`,
-            `${$n} số đo ngoài dung sai ở lần ${vn
+            `${validFlattenedCount} số đo ngoài dung sai ở lần ${validRecords
               .slice(0, 6)
-              .map((n) => n.name)
+              .map((item) => item.name)
               .join(", ")}: giữ lại các chi tiết đó và lọc hàng làm quanh thời điểm ấy.`,
           ),
         );
       }
-      if (En.length || mn.length) {
-        jn.push(
-          a(
-            `Sample ${Nn([...En, ...mn])}: look for something that changed over time (batch, set-up, tool, temperature, shift).`,
-            `Lần ${Nn([...En, ...mn])}: tìm thứ thay đổi theo thời gian (lô, set-up, dao, nhiệt độ, ca).`,
+      if (uniqueItems.length || validIndexes.length) {
+        list.push(
+          say(
+            `Sample ${subgroupNames([...uniqueItems, ...validIndexes])}: look for something that changed over time (batch, set-up, tool, temperature, shift).`,
+            `Lần ${subgroupNames([...uniqueItems, ...validIndexes])}: tìm thứ thay đổi theo thời gian (lô, set-up, dao, nhiệt độ, ca).`,
           ),
         );
       }
-      if (cn.length) {
-        jn.push(
-          a(
-            `Sample ${Nn(cn)}: look inside the sample (one position, clamping, a wrong reading). Measure again first.`,
-            `Lần ${Nn(cn)}: tìm nguyên nhân bên trong lần đó (một vị trí, kẹp phôi, đọc nhầm). Đo lại trước.`,
+      if (validIndexes2.length) {
+        list.push(
+          say(
+            `Sample ${subgroupNames(validIndexes2)}: look inside the sample (one position, clamping, a wrong reading). Measure again first.`,
+            `Lần ${subgroupNames(validIndexes2)}: tìm nguyên nhân bên trong lần đó (một vị trí, kẹp phôi, đọc nhầm). Đo lại trước.`,
           ),
         );
       }
-      if (Cn) {
-        jn.push(
-          a(
-            `${bn[Sn]} and ${bn[Mn]} differ by ${An(Ln[Sn] - Ln[Mn])} on average (p ${Un(wn)}): correct the position or cavity; adjusting the whole machine does not help.`,
-            `${bn[Sn]} và ${bn[Mn]} chênh trung bình ${An(Ln[Sn] - Ln[Mn])} (p ${Un(wn)}): sửa đúng vị trí hoặc khoang đó; chỉnh cả máy không giải quyết được.`,
+      if (condition) {
+        list.push(
+          say(
+            `${uniquePositionLabels[position]} and ${uniquePositionLabels[minimumPosition]} differ by ${formatValue(mapped[position] - mapped[minimumPosition])} on average (p ${formatP(value)}): correct the position or cavity; adjusting the whole machine does not help.`,
+            `${uniquePositionLabels[position]} và ${uniquePositionLabels[minimumPosition]} chênh trung bình ${formatValue(mapped[position] - mapped[minimumPosition])} (p ${formatP(value)}): sửa đúng vị trí hoặc khoang đó; chỉnh cả máy không giải quyết được.`,
           ),
         );
       }
-      if (dn) {
-        if (gn > En.length) {
-          jn.push(
-            a(
-              `An ordinary X̄ chart would alarm at ${gn} of ${H} samples because it ignores the normal difference between samples: use the limits of this chart.`,
-              `Biểu đồ X̄ thường sẽ báo ở ${gn} / ${H} lần, vì nó bỏ qua chênh lệch bình thường giữa các lần: hãy dùng giới hạn của biểu đồ này.`,
+      if (pValueCondition) {
+        if (validAverageCount > uniqueItems.length) {
+          list.push(
+            say(
+              `An ordinary X̄ chart would alarm at ${validAverageCount} of ${recordCount} samples because it ignores the normal difference between samples: use the limits of this chart.`,
+              `Biểu đồ X̄ thường sẽ báo ở ${validAverageCount} / ${recordCount} lần, vì nó bỏ qua chênh lệch bình thường giữa các lần: hãy dùng giới hạn của biểu đồ này.`,
             ),
           );
         }
       } else {
-        jn.push(
-          a(
+        list.push(
+          say(
             "The samples do not differ more than the values inside them: an ordinary X̄–s chart is enough and reacts faster.",
             "Các lần lấy mẫu không khác nhau nhiều hơn chênh lệch bên trong: dùng biểu đồ X̄–s thường là đủ và nhạy hơn.",
           ),
         );
       }
-      if (fn) {
-        jn.push(
-          a(
-            `Collect at least 20 to 25 samples (now ${H}), then fix the limits.`,
-            `Lấy đủ từ 20 đến 25 lần (hiện có ${H}) rồi mới chốt giới hạn.`,
+      if (recordCountCondition) {
+        list.push(
+          say(
+            `Collect at least 20 to 25 samples (now ${recordCount}), then fix the limits.`,
+            `Lấy đủ từ 20 đến 25 lần (hiện có ${recordCount}) rồi mới chốt giới hạn.`,
           ),
         );
       }
       if (level === "ok") {
-        jn.push(
-          a(
+        list.push(
+          say(
             "Keep the current settings and continue with these limits.",
             "Giữ thông số hiện tại và tiếp tục dùng các giới hạn này.",
           ),
         );
       }
-      if (qn.length === 1) {
-        e.note(
+      if (uniqueItems2.length === 1) {
+        context.note(
           "A single signal can be chance. Look for a cause before changing the process.",
           "Chỉ một tín hiệu thì có thể là ngẫu nhiên. Tìm nguyên nhân trước khi chỉnh quá trình.",
         );
       }
-      e.stat(
+      context.stat(
         "Mean: CL / UCL / LCL",
         "Trung bình: CL / UCL / LCL",
-        `${An(z, Tn + 2)} / ${An(z + Q, Tn + 2)} / ${An(z - Q, Tn + 2)}`,
+        `${formatValue(average, placesResult + 2)} / ${formatValue(average + mean2, placesResult + 2)} / ${formatValue(average - mean2, placesResult + 2)}`,
       );
-      e.stat("MR: CL / UCL", "MR: CL / UCL", `${An(I, Tn + 2)} / ${An(J, Tn + 2)}`);
-      e.stat(
+      context.stat(
+        "MR: CL / UCL",
+        "MR: CL / UCL",
+        `${formatValue(partAverage, placesResult + 2)} / ${formatValue(averageProduct, placesResult + 2)}`,
+      );
+      context.stat(
         "s: CL / UCL / LCL",
         "s: CL / UCL / LCL",
-        `${An(nn, Tn + 2)} / ${An(tn, Tn + 2)} / ${An(en, Tn + 2)}`,
+        `${formatValue(product, placesResult + 2)} / ${formatValue(total, placesResult + 2)} / ${formatValue(maximum, placesResult + 2)}`,
       );
-      e.stat(
+      context.stat(
         "σ between / within / together",
         "σ giữa / trong / gộp",
-        `${An(W, Tn + 3)} / ${An(K, Tn + 3)} / ${An(Y, Tn + 3)}`,
+        `${formatValue(maximumRoot, placesResult + 3)} / ${formatValue(between, placesResult + 3)} / ${formatValue(root, placesResult + 3)}`,
       );
-      if (yn) {
-        e.stat("Cpk (between + within)", "Cpk (giữa + trong)", yn.k.toFixed(3));
+      if (indicesResult) {
+        context.stat("Cpk (between + within)", "Cpk (giữa + trong)", indicesResult.k.toFixed(3));
       }
-      Bn = On.actions(Bn, a("Suggested actions", "Đề xuất hành động"), jn, level);
-      Bn = On.sign(Bn, [a("Prepared", "Người lập"), a("Checked", "Kiểm tra"), a("Approved", "Phê duyệt")]);
-      jn.forEach((n, t) => e.stat(`Action ${t + 1}`, `Hành động ${t + 1}`, n));
-      return On.done(Bn, `Three-way: ${e.head[e.v.c]}`, [
-        `g = np.array(${A(B.map((n) => n.v))})`,
+      top = report.actions(top, say("Suggested actions", "Đề xuất hành động"), list, level);
+      top = report.sign(top, [
+        say("Prepared", "Người lập"),
+        say("Checked", "Kiểm tra"),
+        say("Approved", "Phê duyệt"),
+      ]);
+      list.forEach((item, index) => context.stat(`Action ${index + 1}`, `Hành động ${index + 1}`, item));
+      return report.done(top, `Three-way: ${context.head[context.v.c]}`, [
+        `g = np.array(${toPython(records.map((record) => record.v))})`,
         "m, s = g.mean(axis=1), g.std(axis=1, ddof=1); mr = np.abs(np.diff(m))",
         "fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True); x = np.arange(1, len(m) + 1)",
         'ax[0].plot(x, m, "o-"); [ax[0].axhline(q, color="red", ls="--") for q in (m.mean() - 3 * mr.mean() / 1.128, m.mean() + 3 * mr.mean() / 1.128)]',
         'ax[1].plot(x[1:], mr, "o-"); ax[1].axhline(3.267 * mr.mean(), color="red", ls="--")',
-        `ax[2].plot(x, s, "o-"); ax[2].axhline(${tn}, color="red", ls="--")`,
+        `ax[2].plot(x, s, "o-"); ax[2].axhline(${total}, color="red", ls="--")`,
         'ax[0].set_ylabel("mean"); ax[1].set_ylabel("MR"); ax[2].set_ylabel("s")',
       ]);
     },

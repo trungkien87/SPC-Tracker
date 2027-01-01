@@ -1,51 +1,65 @@
 /* SPC formulas: control limits, run rules, capability, reliability, sampling plans. Exposes Spc. No DOM access. */
-(function (t) {
+(function (self) {
   "use strict";
 
-  const e = (t) => t.reduce((t, e) => t + e, 0);
-  const n = (t) => e(t) / t.length;
-  const a = (t) => {
-    const a = n(t);
-    return Math.sqrt(e(t.map((t) => (t - a) ** 2)) / (t.length - 1));
+  const sumOf = (values) => values.reduce((total, sumOf) => total + sumOf, 0);
+  const meanOf = (values) => sumOf(values) / values.length;
+  const deviationOf = (values) => {
+    const average = meanOf(values);
+    return Math.sqrt(sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1));
   };
-  const r = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078];
-  const o = [0, 0, 0.853, 0.888, 0.88, 0.864, 0.848, 0.833, 0.82, 0.808, 0.797];
-  function l(t) {
-    t -= 1;
-    let e = 0.9999999999998099;
+  const D2_FACTORS = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078];
+  const D3_FACTORS = [0, 0, 0.853, 0.888, 0.88, 0.864, 0.848, 0.833, 0.82, 0.808, 0.797];
+  function logGamma(x) {
+    x -= 1;
+    let total = 0.9999999999998099;
     [
       676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905,
       -0.13857109526572012, 0.000009984369578019572, 1.5056327351493116e-7,
-    ].forEach((n, a) => (e += n / (t + a + 1)));
-    const n = t + 7.5;
-    return Math.log(Math.PI * 2) * 0.5 + (t + 0.5) * Math.log(n) - n + Math.log(e);
+    ].forEach((item, index) => (total += item / (x + index + 1)));
+    const xTotal = x + 7.5;
+    return Math.log(Math.PI * 2) * 0.5 + (x + 0.5) * Math.log(xTotal) - xTotal + Math.log(total);
   }
-  const s = (t) => Math.sqrt(2 / (t - 1)) * Math.exp(l(t / 2) - l((t - 1) / 2));
-  const h = (t, e, n, a) => (r) =>
+  const c4Factor = (size) =>
+    Math.sqrt(2 / (size - 1)) * Math.exp(logGamma(size / 2) - logGamma((size - 1) / 2));
+  const pointsBeyond = (scores, limit, needed, span) => (value) =>
     [1, -1].some(
-      (o) => o * t[r] > e && t.slice(Math.max(0, r + 1 - a), r + 1).filter((t) => o * t > e).length >= n,
+      (item) =>
+        item * scores[value] > limit &&
+        scores.slice(Math.max(0, value + 1 - span), value + 1).filter((value) => item * value > limit)
+          .length >= needed,
     );
-  const c = {
-    beyond: (t) => (e) => Math.abs(t[e]) > 3,
-    nine: (t) => h(t, 0, 9, 9),
-    eight: (t) => h(t, 0, 8, 8),
-    trend: (t, e) => (t) =>
-      t >= 5 && [1, -1].some((n) => [0, 1, 2, 3, 4].every((a) => n * (e[t - a] - e[t - a - 1]) > 0)),
-    seven: (t) => h(t, 0, 7, 7),
-    trend7: (t, e) => (t) =>
-      t >= 6 && [1, -1].some((n) => [0, 1, 2, 3, 4, 5].every((a) => n * (e[t - a] - e[t - a - 1]) > 0)),
-    alternate: (t, e) => (t) =>
-      t >= 13 &&
+  const RUN_RULES = {
+    beyond: (scores) => (index) => Math.abs(scores[index]) > 3,
+    nine: (scores) => pointsBeyond(scores, 0, 9, 9),
+    eight: (scores) => pointsBeyond(scores, 0, 8, 8),
+    trend: (scores, values) => (value) =>
+      value >= 5 &&
+      [1, -1].some((item) =>
+        [0, 1, 2, 3, 4].every((entry) => item * (values[value - entry] - values[value - entry - 1]) > 0),
+      ),
+    seven: (scores) => pointsBeyond(scores, 0, 7, 7),
+    trend7: (scores, values) => (value) =>
+      value >= 6 &&
+      [1, -1].some((item) =>
+        [0, 1, 2, 3, 4, 5].every((entry) => item * (values[value - entry] - values[value - entry - 1]) > 0),
+      ),
+    alternate: (scores, values) => (value) =>
+      value >= 13 &&
       Array.from(
         {
           length: 12,
         },
-        (n, a) => (e[t - a] - e[t - a - 1]) * (e[t - a - 1] - e[t - a - 2]),
-      ).every((t) => t < 0),
-    twoOfThree: (t) => h(t, 2, 2, 3),
-    fourOfFive: (t) => h(t, 1, 4, 5),
-    within: (t) => (e) => e >= 14 && t.slice(e - 14, e + 1).every((t) => Math.abs(t) < 1),
-    outside: (t) => (e) => e >= 7 && t.slice(e - 7, e + 1).every((t) => Math.abs(t) > 1),
+        (item, index) =>
+          (values[value - index] - values[value - index - 1]) *
+          (values[value - index - 1] - values[value - index - 2]),
+      ).every((value) => value < 0),
+    twoOfThree: (scores) => pointsBeyond(scores, 2, 2, 3),
+    fourOfFive: (scores) => pointsBeyond(scores, 1, 4, 5),
+    within: (values) => (value) =>
+      value >= 14 && values.slice(value - 14, value + 1).every((item) => Math.abs(item) < 1),
+    outside: (scores) => (value) =>
+      value >= 7 && scores.slice(value - 7, value + 1).every((item) => Math.abs(item) > 1),
   };
   const SETS = {
     basic: ["beyond", "eight"],
@@ -53,378 +67,439 @@
     we: ["beyond", "twoOfThree", "fourOfFive", "eight"],
     nelson: ["beyond", "nine", "trend", "alternate", "twoOfThree", "fourOfFive", "within", "outside"],
   };
-  function normCdf(t) {
-    const e = Math.abs(t) / Math.SQRT2;
-    const n = 1 / (1 + e * 0.5);
-    const a =
-      n *
+  function normCdf(z) {
+    const magnitudeRatio = Math.abs(z) / Math.SQRT2;
+    const ratio = 1 / (1 + magnitudeRatio * 0.5);
+    const product =
+      ratio *
       Math.exp(
-        -e * e -
+        -magnitudeRatio * magnitudeRatio -
           1.26551223 +
-          n *
+          ratio *
             (1.00002368 +
-              n *
+              ratio *
                 (0.37409196 +
-                  n *
+                  ratio *
                     (0.09678418 +
-                      n *
-                        (n *
+                      ratio *
+                        (ratio *
                           (0.27886807 +
-                            n * (n * (1.48851587 + n * (n * 0.17087277 - 0.82215223)) - 1.13520398)) -
+                            ratio *
+                              (ratio * (1.48851587 + ratio * (ratio * 0.17087277 - 0.82215223)) -
+                                1.13520398)) -
                           0.18628806)))),
       );
-    if (t >= 0) {
-      return 1 - a / 2;
+    if (z >= 0) {
+      return 1 - product / 2;
     } else {
-      return a / 2;
+      return product / 2;
     }
   }
-  function normInv(t) {
-    const e = [
+  function normInv(probability) {
+    const items = [
       -39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716,
       2.506628277459239,
     ];
-    const n = [
+    const items3 = [
       -54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572,
     ];
-    const a = [
+    const items2 = [
       -0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968,
       2.938163982698783,
     ];
-    const r = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
-    const o = (t) =>
-      (((((a[0] * t + a[1]) * t + a[2]) * t + a[3]) * t + a[4]) * t + a[5]) /
-      ((((r[0] * t + r[1]) * t + r[2]) * t + r[3]) * t + 1);
-    if (t < 0.02425) {
-      return o(Math.sqrt(Math.log(t) * -2));
+    const items4 = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    const rationalApproximation = (probability) =>
+      (((((items2[0] * probability + items2[1]) * probability + items2[2]) * probability + items2[3]) *
+        probability +
+        items2[4]) *
+        probability +
+        items2[5]) /
+      ((((items4[0] * probability + items4[1]) * probability + items4[2]) * probability + items4[3]) *
+        probability +
+        1);
+    if (probability < 0.02425) {
+      return rationalApproximation(Math.sqrt(Math.log(probability) * -2));
     }
-    if (t > 0.97575) {
-      return -o(Math.sqrt(Math.log(1 - t) * -2));
+    if (probability > 0.97575) {
+      return -rationalApproximation(Math.sqrt(Math.log(1 - probability) * -2));
     }
-    const l = t - 0.5;
-    const s = l * l;
+    const difference = probability - 0.5;
+    const product = difference * difference;
     return (
-      ((((((e[0] * s + e[1]) * s + e[2]) * s + e[3]) * s + e[4]) * s + e[5]) * l) /
-      (((((n[0] * s + n[1]) * s + n[2]) * s + n[3]) * s + n[4]) * s + 1)
+      ((((((items[0] * product + items[1]) * product + items[2]) * product + items[3]) * product + items[4]) *
+        product +
+        items[5]) *
+        difference) /
+      (((((items3[0] * product + items3[1]) * product + items3[2]) * product + items3[3]) * product +
+        items3[4]) *
+        product +
+        1)
     );
   }
-  const M = (t, e) => (Math.abs(e) < 1e-9 ? Math.log(t) : (Math.pow(t, e) - 1) / e);
-  const f = {
-    boxcox: function (t) {
-      const r = t.length;
-      if (r < 8 || t.some((t) => !(t > 0)) || !(a(t) > 0)) {
+  const boxCoxValue = (value, lambda) =>
+    Math.abs(lambda) < 1e-9 ? Math.log(value) : (Math.pow(value, lambda) - 1) / lambda;
+  const spcTools = {
+    boxcox: function (values) {
+      const valueCount = values.length;
+      if (valueCount < 8 || values.some((value) => !(value > 0)) || !(deviationOf(values) > 0)) {
         return null;
       }
-      const o = e(t.map(Math.log));
-      const l = (a) => {
-        const l = t.map((t) => M(t, a));
-        const s = n(l);
-        return (-r / 2) * Math.log(e(l.map((t) => (t - s) ** 2)) / r) + (a - 1) * o;
+      const total = sumOf(values.map(Math.log));
+      const boxCoxLikelihood = (value) => {
+        const boxCoxValueResults = values.map((amount) => boxCoxValue(amount, value));
+        const average = meanOf(boxCoxValueResults);
+        return (
+          (-valueCount / 2) *
+            Math.log(
+              sumOf(boxCoxValueResults.map((boxCoxValueResult) => (boxCoxValueResult - average) ** 2)) /
+                valueCount,
+            ) +
+          (value - 1) * total
+        );
       };
-      let s = -5;
-      let h = 5;
-      for (let t = 0; t < 100; t++) {
-        const t = s + (h - s) / 3;
-        const e = h - (h - s) / 3;
-        if (l(t) < l(e)) {
-          s = t;
+      let number = -5;
+      let value = 5;
+      for (let step = 0; step < 100; step++) {
+        const total = number + (value - number) / 3;
+        const difference = value - (value - number) / 3;
+        if (boxCoxLikelihood(total) < boxCoxLikelihood(difference)) {
+          number = total;
         } else {
-          h = e;
+          value = difference;
         }
       }
-      const lambda = (s + h) / 2;
+      const lambda = (number + value) / 2;
       return {
         lambda,
-        y: t.map((t) => M(t, lambda)),
-        at: (t) => M(t, lambda),
+        y: values.map((value) => boxCoxValue(value, lambda)),
+        at: (value) => boxCoxValue(value, lambda),
         atLimit: Math.abs(lambda) > 4.99,
       };
     },
-    c4: s,
+    c4: c4Factor,
     SETS,
-    checkRules: function (t, e, n, a) {
-      if (!(n > 0)) {
+    checkRules: function (values, center, sigma, ruleSet) {
+      if (!(sigma > 0)) {
         return [];
       }
-      const r = t.map((t) => (t - e) / n);
-      const o = SETS[a].map((e) => c[e](r, t));
-      return t
-        .map((t, e) => ({
-          i: e,
-          rules: o.map((t, n) => (t(e) ? n + 1 : 0)).filter(Boolean),
+      const ratios = values.map((value) => (value - center) / sigma);
+      const mapped = SETS[ruleSet].map((item) => RUN_RULES[item](ratios, values));
+      return values
+        .map((value, index) => ({
+          i: index,
+          rules: mapped.map((callback, position) => (callback(index) ? position + 1 : 0)).filter(Boolean),
         }))
-        .filter((t) => t.rules.length);
+        .filter((record) => record.rules.length);
     },
-    xbar: function (t, e, l, h) {
-      if (!Number.isInteger(e) || e < 2 || (l === "R" && e > 10) || e > 100) {
+    xbar: function (values, size, method, baseCount) {
+      if (!Number.isInteger(size) || size < 2 || (method === "R" && size > 10) || size > 100) {
         return null;
       }
-      const count = Math.floor(t.length / e);
+      const count = Math.floor(values.length / size);
       if (count < 2) {
         return null;
       }
-      const u = Array.from(
+      const list = Array.from(
         {
           length: count,
         },
-        (n, a) => t.slice(a * e, (a + 1) * e),
+        (item, index) => values.slice(index * size, (index + 1) * size),
       );
-      const means = u.map(n);
-      const spreads = u.map((t) => (l === "R" ? Math.max(...t) - Math.min(...t) : a(t)));
-      const base = h >= 2 && h < count ? h : count;
-      const center = n(means.slice(0, base));
-      const sBar = n(spreads.slice(0, base));
-      const g = l === "R" ? r[e] : s(e);
-      const sigma = sBar / g;
-      const b = l === "R" ? (o[e] * 3) / r[e] : (Math.sqrt(1 - g * g) * 3) / g;
+      const means = list.map(meanOf);
+      const spreads = list.map((row) =>
+        method === "R" ? Math.max(...row) - Math.min(...row) : deviationOf(row),
+      );
+      const base = baseCount >= 2 && baseCount < count ? baseCount : count;
+      const center = meanOf(means.slice(0, base));
+      const sBar = meanOf(spreads.slice(0, base));
+      const d2Factor = method === "R" ? D2_FACTORS[size] : c4Factor(size);
+      const sigma = sBar / d2Factor;
+      const ratio =
+        method === "R"
+          ? (D3_FACTORS[size] * 3) / D2_FACTORS[size]
+          : (Math.sqrt(1 - d2Factor * d2Factor) * 3) / d2Factor;
       return {
-        n: e,
+        n: size,
         count,
-        used: count * e,
+        used: count * size,
         means,
         spreads,
         center,
         sigma,
-        se: sigma / Math.sqrt(e),
-        ucl: center + (sigma * 3) / Math.sqrt(e),
-        lcl: center - (sigma * 3) / Math.sqrt(e),
+        se: sigma / Math.sqrt(size),
+        ucl: center + (sigma * 3) / Math.sqrt(size),
+        lcl: center - (sigma * 3) / Math.sqrt(size),
         sBar,
-        sUcl: (1 + b) * sBar,
-        sLcl: Math.max(0, 1 - b) * sBar,
+        sUcl: (1 + ratio) * sBar,
+        sLcl: Math.max(0, 1 - ratio) * sBar,
         base,
       };
     },
-    attribute: function (t, n, a, r) {
-      const o = t !== "c";
-      if (n.length < 2 || n.some((t) => !(t >= 0))) {
+    attribute: function (type, counts, sizes, baseCount) {
+      const condition = type !== "c";
+      if (counts.length < 2 || counts.some((count) => !(count >= 0))) {
         return null;
       }
-      if (o && (!a || a.some((t) => !(t > 0)))) {
+      if (condition && (!sizes || sizes.some((size) => !(size > 0)))) {
         return null;
       }
-      if ((t === "p" || t === "np") && n.some((t, e) => t > a[e])) {
+      if ((type === "p" || type === "np") && counts.some((count, index) => count > sizes[index])) {
         return null;
       }
-      if (t === "np" && a.some((t) => t !== a[0])) {
+      if (type === "np" && sizes.some((size) => size !== sizes[0])) {
         return null;
       }
-      const l = e(n);
-      const s = t === "c" ? l / n.length : l / e(a);
-      let h = null;
-      if ((t === "p" || t === "u") && s > 0 && (t !== "p" || !(s >= 1))) {
-        const r = n.map((e, n) => (e / a[n] - s) / Math.sqrt((t === "p" ? s * (1 - s) : s) / a[n]));
-        h = e(r.slice(1).map((t, e) => Math.abs(t - r[e]))) / (r.length - 1) / 1.128;
+      const total = sumOf(counts);
+      const ratio = type === "c" ? total / counts.length : total / sumOf(sizes);
+      let sigmaZ = null;
+      if ((type === "p" || type === "u") && ratio > 0 && (type !== "p" || !(ratio >= 1))) {
+        const ratios = counts.map(
+          (count, index) =>
+            (count / sizes[index] - ratio) /
+            Math.sqrt((type === "p" ? ratio * (1 - ratio) : ratio) / sizes[index]),
+        );
+        sigmaZ =
+          sumOf(ratios.slice(1).map((value, index) => Math.abs(value - ratios[index]))) /
+          (ratios.length - 1) /
+          1.128;
       }
-      const c = r && h > 0 ? h : 1;
-      const points = n.map((e, n) => {
-        const r = o ? a[n] : 1;
-        const value = t === "p" || t === "u" ? e / r : e;
-        const h = t === "np" ? r * s : s;
-        const u =
-          t === "p"
-            ? c * Math.sqrt((s * (1 - s)) / r)
-            : t === "u"
-              ? c * Math.sqrt(s / r)
-              : t === "np"
-                ? Math.sqrt(r * s * (1 - s))
-                : Math.sqrt(s);
+      const sigmaZ2 = baseCount && sigmaZ > 0 ? sigmaZ : 1;
+      const points = counts.map((count, index) => {
+        const size = condition ? sizes[index] : 1;
+        const value = type === "p" || type === "u" ? count / size : count;
+        const product = type === "np" ? size * ratio : ratio;
+        const product2 =
+          type === "p"
+            ? sigmaZ2 * Math.sqrt((ratio * (1 - ratio)) / size)
+            : type === "u"
+              ? sigmaZ2 * Math.sqrt(ratio / size)
+              : type === "np"
+                ? Math.sqrt(size * ratio * (1 - ratio))
+                : Math.sqrt(ratio);
         return {
           value,
-          cl: h,
-          ucl: t === "p" ? Math.min(1, h + u * 3) : t === "np" ? Math.min(r, h + u * 3) : h + u * 3,
-          lcl: Math.max(0, h - u * 3),
+          cl: product,
+          ucl:
+            type === "p"
+              ? Math.min(1, product + product2 * 3)
+              : type === "np"
+                ? Math.min(size, product + product2 * 3)
+                : product + product2 * 3,
+          lcl: Math.max(0, product - product2 * 3),
         };
       });
       return {
         points,
-        sigmaZ: h,
+        sigmaZ,
         center: points[0].cl,
-        out: points.map((t, e) => (t.value > t.ucl || t.value < t.lcl ? e : -1)).filter((t) => t >= 0),
+        out: points
+          .map((point, index) => (point.value > point.ucl || point.value < point.lcl ? index : -1))
+          .filter((index) => index >= 0),
       };
     },
-    accel: function (t, e, n, a) {
-      const r = (t, e) => Math.exp(a.ea * 11604.518 * (1 / (t + 273.15) - 1 / (e + 273.15)));
-      if (t === "arr") {
-        return r(e, n);
-      } else if (t === "peck") {
-        return r(e, n) * (a.rhTest / a.rhUse) ** a.n;
+    accel: function (model, useStress, testStress, constants) {
+      const arrheniusFactor = (useStress, testStress) =>
+        Math.exp(constants.ea * 11604.518 * (1 / (useStress + 273.15) - 1 / (testStress + 273.15)));
+      if (model === "arr") {
+        return arrheniusFactor(useStress, testStress);
+      } else if (model === "peck") {
+        return arrheniusFactor(useStress, testStress) * (constants.rhTest / constants.rhUse) ** constants.n;
       } else {
-        return (n / e) ** a.n;
+        return (testStress / useStress) ** constants.n;
       }
     },
-    ewma: function (t, e, n, a, r) {
-      let o = e;
-      return t.map((t, l) => {
-        o = a * t + (1 - a) * o;
-        const s = r * n * Math.sqrt((a / (2 - a)) * (1 - (1 - a) ** ((l + 1) * 2)));
+    ewma: function (values, center, sigma, lambda, limitWidth) {
+      let center2 = center;
+      return values.map((value, index) => {
+        center2 = lambda * value + (1 - lambda) * center2;
+        const product =
+          limitWidth * sigma * Math.sqrt((lambda / (2 - lambda)) * (1 - (1 - lambda) ** ((index + 1) * 2)));
         return {
-          value: o,
-          cl: e,
-          ucl: e + s,
-          lcl: e - s,
+          value: center2,
+          cl: center,
+          ucl: center + product,
+          lcl: center - product,
         };
       });
     },
-    movingAverage: function (t, e, a, r) {
-      return t.map((o, l) => {
-        const s = t.slice(Math.max(0, l - r + 1), l + 1);
-        const h = (a * 3) / Math.sqrt(s.length);
+    movingAverage: function (values, center, sigma, window) {
+      return values.map((value, index) => {
+        const part = values.slice(Math.max(0, index - window + 1), index + 1);
+        const ratio = (sigma * 3) / Math.sqrt(part.length);
         return {
-          value: n(s),
-          cl: e,
-          ucl: e + h,
-          lcl: e - h,
+          value: meanOf(part),
+          cl: center,
+          ucl: center + ratio,
+          lcl: center - ratio,
         };
       });
     },
-    cusum: function (t, e, n, a, r) {
-      let o = 0;
-      let l = 0;
-      const s = r * n;
-      const h = a * n;
-      return t.map((t) => {
-        o = Math.max(0, o + t - e - h);
-        l = Math.max(0, l + e - h - t);
+    cusum: function (values, target, sigma, limitWidth, slack) {
+      let upper = 0;
+      let lower = 0;
+      const slackProduct = slack * sigma;
+      const product = limitWidth * sigma;
+      return values.map((value) => {
+        upper = Math.max(0, upper + value - target - product);
+        lower = Math.max(0, lower + target - product - value);
         return {
-          hi: o,
-          lo: l,
-          H: s,
+          hi: upper,
+          lo: lower,
+          H: slackProduct,
         };
       });
     },
     normCdf,
     normInv,
-    andersonDarling: function (t) {
-      const r = t.length;
-      const o = r > 1 ? a(t) : 0;
-      if (r < 8 || !(o > 0)) {
+    andersonDarling: function (values) {
+      const valueCount = values.length;
+      const deviation = valueCount > 1 ? deviationOf(values) : 0;
+      if (valueCount < 8 || !(deviation > 0)) {
         return null;
       }
-      const l = n(t);
-      const s = t
+      const average = meanOf(values);
+      const minimums = values
         .slice()
-        .sort((t, e) => t - e)
-        .map((t) => Math.min(0.999999999999999, Math.max(1e-15, normCdf((t - l) / o))));
-      const h = -r - e(s.map((t, e) => (e * 2 + 1) * (Math.log(t) + Math.log(1 - s[r - 1 - e])))) / r;
-      const c = h * (1 + 0.75 / r + 2.25 / (r * r));
-      const u =
-        c >= 13
+        .sort((first, second) => first - second)
+        .map((value) => Math.min(0.999999999999999, Math.max(1e-15, normCdf((value - average) / deviation))));
+      const difference =
+        -valueCount -
+        sumOf(
+          minimums.map(
+            (minimum, index) =>
+              (index * 2 + 1) * (Math.log(minimum) + Math.log(1 - minimums[valueCount - 1 - index])),
+          ),
+        ) /
+          valueCount;
+      const product = difference * (1 + 0.75 / valueCount + 2.25 / (valueCount * valueCount));
+      const exponential =
+        product >= 13
           ? 0
-          : c >= 0.6
-            ? Math.exp(1.2937 - c * 5.709 + c * 0.0186 * c)
-            : c > 0.34
-              ? Math.exp(0.9177 - c * 4.279 - c * 1.38 * c)
-              : c > 0.2
-                ? 1 - Math.exp(c * 42.796 - 8.318 - c * 59.938 * c)
-                : 1 - Math.exp(c * 101.14 - 13.436 - c * 223.73 * c);
+          : product >= 0.6
+            ? Math.exp(1.2937 - product * 5.709 + product * 0.0186 * product)
+            : product > 0.34
+              ? Math.exp(0.9177 - product * 4.279 - product * 1.38 * product)
+              : product > 0.2
+                ? 1 - Math.exp(product * 42.796 - 8.318 - product * 59.938 * product)
+                : 1 - Math.exp(product * 101.14 - 13.436 - product * 223.73 * product);
       return {
-        a2: h,
-        p: Math.min(1, Math.max(0, u)),
+        a2: difference,
+        p: Math.min(1, Math.max(0, exponential)),
       };
     },
-    qq: function (t) {
-      const e = t.slice().sort((t, e) => t - e);
-      const r = e.length;
+    qq: function (values) {
+      const sorted = values.slice().sort((first, second) => first - second);
+      const sortedCount = sorted.length;
       return {
-        x: e,
-        z: e.map((t, e) => normInv((e + 0.625) / (r + 0.25))),
-        mean: n(e),
-        sd: a(e),
+        x: sorted,
+        z: sorted.map((item, index) => normInv((index + 0.625) / (sortedCount + 0.25))),
+        mean: meanOf(sorted),
+        sd: deviationOf(sorted),
       };
     },
-    ppm: (t, e, n, a) =>
-      e > 0
-        ? ((n === null ? 0 : normCdf((n - t) / e)) + (a === null ? 0 : normCdf((t - a) / e))) * 1000000
+    ppm: (mean, sigma, lsl, usl) =>
+      sigma > 0
+        ? ((lsl === null ? 0 : normCdf((lsl - mean) / sigma)) +
+            (usl === null ? 0 : normCdf((mean - usl) / sigma))) *
+          1000000
         : null,
-    cpkInterval: (t, e) => {
-      const n = Math.sqrt(1 / (e * 9) + (t * t) / ((e - 1) * 2)) * 1.96;
-      return [t - n, t + n];
+    cpkInterval: (cpk, count) => {
+      const product = Math.sqrt(1 / (count * 9) + (cpk * cpk) / ((count - 1) * 2)) * 1.96;
+      return [cpk - product, cpk + product];
     },
-    coarse: (t, e, n) => {
-      if (t.length < 20 || e === null || n === null) {
+    coarse: (values, lsl, usl) => {
+      if (values.length < 20 || lsl === null || usl === null) {
         return null;
       }
-      const a = [...new Set(t)].sort((t, e) => t - e);
-      const r = Math.min(...a.slice(1).map((t, e) => t - a[e]));
-      const o = r / (n - e);
-      if (!(o > 0.1001) || !Number.isFinite(o)) {
+      const sortedItems = [...new Set(values)].sort((first, second) => first - second);
+      const minimum = Math.min(...sortedItems.slice(1).map((value, index) => value - sortedItems[index]));
+      const ratio = minimum / (usl - lsl);
+      if (!(ratio > 0.1001) || !Number.isFinite(ratio)) {
         return null;
       }
-      const l = String(Number(r.toPrecision(3)));
+      const text = String(Number(minimum.toPrecision(3)));
       return [
-        `Readings move in steps of ${l}, coarser than 1/10 of the tolerance: spread is hidden and Cp/Cpk can look better or worse than reality. Use a finer gage and check Gage R&R first.`,
-        `Số đo nhảy theo bước ${l}, thô hơn 1/10 dung sai: độ phân tán bị che nên Cp/Cpk có thể đẹp hoặc xấu hơn thực tế. Nên dùng thiết bị đo mịn hơn và kiểm Gage R&R trước.`,
+        `Readings move in steps of ${text}, coarser than 1/10 of the tolerance: spread is hidden and Cp/Cpk can look better or worse than reality. Use a finer gage and check Gage R&R first.`,
+        `Số đo nhảy theo bước ${text}, thô hơn 1/10 dung sai: độ phân tán bị che nên Cp/Cpk có thể đẹp hoặc xấu hơn thực tế. Nên dùng thiết bị đo mịn hơn và kiểm Gage R&R trước.`,
       ];
     },
-    pooledSigma: function (t, a) {
-      const r = Math.floor(t.length / a);
-      if (a < 2 || r < 2) {
+    pooledSigma: function (values, size) {
+      const lower = Math.floor(values.length / size);
+      if (size < 2 || lower < 2) {
         return null;
       }
-      let o = 0;
-      for (let l = 0; l < r; l++) {
-        const r = t.slice(l * a, (l + 1) * a);
-        const s = n(r);
-        o += e(r.map((t) => (t - s) ** 2));
+      let total = 0;
+      for (let step = 0; step < lower; step++) {
+        const part = values.slice(step * size, (step + 1) * size);
+        const average = meanOf(part);
+        total += sumOf(part.map((value) => (value - average) ** 2));
       }
-      const l = r * (a - 1);
-      return Math.sqrt(o / l) / s(l + 1);
+      const product = lower * (size - 1);
+      return Math.sqrt(total / product) / c4Factor(product + 1);
     },
-    shortrun: function (t, e, a) {
-      const r = new Map();
+    shortrun: function (parts2, targets, sigmas) {
+      const map = new Map();
       const run = [];
-      t.forEach((e, n) => {
-        run.push(n && t[n - 1].part === e.part ? run[n - 1] : n);
-        if (!r.has(e.part)) {
-          r.set(e.part, {
-            part: e.part,
+      parts2.forEach((part, index) => {
+        run.push(index && parts2[index - 1].part === part.part ? run[index - 1] : index);
+        if (!map.has(part.part)) {
+          map.set(part.part, {
+            part: part.part,
             x: [],
             mr: [],
-            target: e.target ?? null,
+            target: part.target ?? null,
           });
         }
-        const a = r.get(e.part);
-        a.x.push(e.x);
-        if (run[n] !== n) {
-          a.mr.push(Math.abs(e.x - t[n - 1].x));
+        const entry = map.get(part.part);
+        entry.x.push(part.x);
+        if (run[index] !== index) {
+          entry.mr.push(Math.abs(part.x - parts2[index - 1].x));
         }
       });
-      const parts = [...r.values()];
-      const s = parts.flatMap((t) => t.mr);
-      parts.forEach((t) => {
-        t.n = t.x.length;
-        t.center = t.target ?? n(t.x);
-        t.own = t.mr.length ? n(t.mr) / 1.128 : null;
+      const parts = [...map.values()];
+      const lines = parts.flatMap((part) => part.mr);
+      parts.forEach((part) => {
+        part.n = part.x.length;
+        part.center = part.target ?? meanOf(part.x);
+        part.own = part.mr.length ? meanOf(part.mr) / 1.128 : null;
       });
-      const h = e === "dnom" ? "pooled" : a;
-      const c = s.length ? n(s) / 1.128 : null;
-      const u = parts.filter((t) => t.center !== 0).flatMap((t) => t.mr.map((e) => e / Math.abs(t.center)));
-      parts.forEach((t) => {
-        t.sigma =
-          h === "part"
-            ? t.own
-            : h === "relative"
-              ? u.length
-                ? (n(u) / 1.128) * Math.abs(t.center)
+      const text = targets === "dnom" ? "pooled" : sigmas;
+      const ratio = lines.length ? meanOf(lines) / 1.128 : null;
+      const lines2 = parts
+        .filter((part) => part.center !== 0)
+        .flatMap((validPart) => validPart.mr.map((value) => value / Math.abs(validPart.center)));
+      parts.forEach((part) => {
+        part.sigma =
+          text === "part"
+            ? part.own
+            : text === "relative"
+              ? lines2.length
+                ? (meanOf(lines2) / 1.128) * Math.abs(part.center)
                 : null
-              : c;
+              : ratio;
       });
-      const bad = parts.filter((t) => !(t.sigma > 0) || !Number.isFinite(t.sigma)).map((t) => t.part);
+      const bad = parts
+        .filter((part) => !(part.sigma > 0) || !Number.isFinite(part.sigma))
+        .map((validPart) => validPart.part);
       if (bad.length) {
         return {
           bad,
         };
       }
-      const p = t.map((t) => t.x - r.get(t.part).center);
-      const M = e === "zmr";
-      const value = M ? t.map((t, e) => p[e] / r.get(t.part).sigma) : p;
-      const m = value.map((t, e) => (run[e] === e ? null : Math.abs(t - value[e - 1])));
-      const sigma = M ? 1 : c;
-      const x = M ? 0 : n(p);
-      const center = Math.abs(x) < sigma * 1e-9 ? 0 : x;
+      const differences = parts2.map((part) => part.x - map.get(part.part).center);
+      const condition = targets === "zmr";
+      const value = condition
+        ? parts2.map((part, index) => differences[index] / map.get(part.part).sigma)
+        : differences;
+      const magnitudes = value.map((amount, index) =>
+        run[index] === index ? null : Math.abs(amount - value[index - 1]),
+      );
+      const sigma = condition ? 1 : ratio;
+      const average = condition ? 0 : meanOf(differences);
+      const center = Math.abs(average) < sigma * 1e-9 ? 0 : average;
       return {
         value,
-        mr: m,
+        mr: magnitudes,
         run,
         parts,
         center,
@@ -435,420 +510,492 @@
         sigma,
       };
     },
-    weibull: function (t, e) {
-      const n = t.length;
-      const a = e.filter(Boolean).length;
-      if (a < 2 || t.some((t) => !(t > 0)) || new Set(t.filter((t, n) => e[n])).size < 2) {
+    weibull: function (times, failed) {
+      const timeCount = times.length;
+      const validFailedCount = failed.filter(Boolean).length;
+      if (
+        validFailedCount < 2 ||
+        times.some((time) => !(time > 0)) ||
+        new Set(times.filter((time, index) => failed[index])).size < 2
+      ) {
         return null;
       }
-      const r = Math.max(...t);
-      const o = t.map((t) => Math.log(t / r));
-      const s = o.reduce((t, n, a) => t + (e[a] ? n : 0), 0) / a;
-      const h = (t) => {
-        let e = 0;
-        let n = 0;
-        for (const a of o) {
-          const r = Math.exp(t * a);
-          e += r;
-          n += r * a;
+      const maximum = Math.max(...times);
+      const logarithms = times.map((time) => Math.log(time / maximum));
+      const ratio3 =
+        logarithms.reduce((total, logarithm, index) => total + (failed[index] ? logarithm : 0), 0) /
+        validFailedCount;
+      const shapeEquation = (value) => {
+        let total = 0;
+        let total2 = 0;
+        for (const logarithm of logarithms) {
+          const exponential = Math.exp(value * logarithm);
+          total += exponential;
+          total2 += exponential * logarithm;
         }
-        return n / e - 1 / t - s;
+        return total2 / total - 1 / value - ratio3;
       };
-      let c = 0.001;
-      let u = 1;
-      while (h(u) < 0 && u < 1000000) {
-        u *= 2;
+      let value2 = 0.001;
+      let value = 1;
+      while (shapeEquation(value) < 0 && value < 1000000) {
+        value *= 2;
       }
-      for (let t = 0; t < 200; t++) {
-        const t = (c + u) / 2;
-        if (h(t) < 0) {
-          c = t;
+      for (let step = 0; step < 200; step++) {
+        const ratio = (value2 + value) / 2;
+        if (shapeEquation(ratio) < 0) {
+          value2 = ratio;
         } else {
-          u = t;
+          value = ratio;
         }
       }
-      const beta = (c + u) / 2;
-      const eta = r * Math.pow(o.reduce((t, e) => t + Math.exp(beta * e), 0) / a, 1 / beta);
-      let M = 0;
-      let f = 0;
-      let m = 0;
-      for (const e of t) {
-        const t = beta * Math.log(e / eta);
-        const n = Math.exp(t);
-        M += n;
-        f += n * t;
-        m += n * t * t;
+      const beta = (value2 + value) / 2;
+      const eta =
+        maximum *
+        Math.pow(
+          logarithms.reduce((total, logarithm) => total + Math.exp(beta * logarithm), 0) / validFailedCount,
+          1 / beta,
+        );
+      let total = 0;
+      let total2 = 0;
+      let total4 = 0;
+      for (const time of times) {
+        const product = beta * Math.log(time / eta);
+        const exponential = Math.exp(product);
+        total += exponential;
+        total2 += exponential * product;
+        total4 += exponential * product * product;
       }
-      let g = 0;
-      t.forEach((t, n) => {
-        if (e[n]) {
-          g += beta * Math.log(t / eta);
+      let total5 = 0;
+      times.forEach((time, index) => {
+        if (failed[index]) {
+          total5 += beta * Math.log(time / eta);
         }
       });
-      const x = beta * beta * M;
-      const b = beta * (a - M - f);
-      const d = f - g + m;
-      const q = x * d - b * b;
-      const v = d / q;
-      const w = x / q;
-      const R = -b / q;
-      const y = 1.959963984540054;
-      const S = (t, e) => [t * Math.exp(-y * Math.sqrt(e)), t * Math.exp(y * Math.sqrt(e))];
-      const life = (t) => eta * Math.pow(-Math.log(1 - t), 1 / beta);
-      const N = t.map((t, n) => [t, e[n]]).sort((t, e) => t[0] - e[0] || e[1] - t[1]);
+      const product2 = beta * beta * total;
+      const product = beta * (validFailedCount - total - total2);
+      const total6 = total2 - total5 + total4;
+      const difference = product2 * total6 - product * product;
+      const ratio = total6 / difference;
+      const ratio2 = product2 / difference;
+      const ratio4 = -product / difference;
+      const value3 = 1.959963984540054;
+      const lifeInterval = (value, amount) => [
+        value * Math.exp(-value3 * Math.sqrt(amount)),
+        value * Math.exp(value3 * Math.sqrt(amount)),
+      ];
+      const life = (share) => eta * Math.pow(-Math.log(1 - share), 1 / beta);
+      const sortedItems = times
+        .map((time, index) => [time, failed[index]])
+        .sort((first, second) => first[0] - second[0] || second[1] - first[1]);
       const points = [];
-      let z = 0;
-      N.forEach(([t, e], a) => {
-        if (e) {
-          z += (n + 1 - z) / (1 + n - a);
+      let total3 = 0;
+      sortedItems.forEach(([part, part2], index) => {
+        if (part2) {
+          total3 += (timeCount + 1 - total3) / (1 + timeCount - index);
           points.push({
-            t,
-            F: (z - 0.3) / (n + 0.4),
+            t: part,
+            F: (total3 - 0.3) / (timeCount + 0.4),
           });
         }
       });
       return {
-        n,
-        r: a,
+        n: timeCount,
+        r: validFailedCount,
         beta,
         eta,
-        betaRange: S(beta, w),
-        etaRange: S(eta, v),
+        betaRange: lifeInterval(beta, ratio2),
+        etaRange: lifeInterval(eta, ratio),
         life,
-        lifeRange: (t) => {
-          const e = -Math.log(-Math.log(1 - t)) / beta;
-          return S(life(t), v + e * e * w + e * 2 * R);
+        lifeRange: (share) => {
+          const logarithmRatio = -Math.log(-Math.log(1 - share)) / beta;
+          return lifeInterval(
+            life(share),
+            ratio + logarithmRatio * logarithmRatio * ratio2 + logarithmRatio * 2 * ratio4,
+          );
         },
-        mttf: eta * Math.exp(l(1 + 1 / beta)),
+        mttf: eta * Math.exp(logGamma(1 + 1 / beta)),
         points,
       };
     },
-    weibullExtra: function (t, n, a) {
-      const r = a.points.map((t) => [Math.log(-Math.log(1 - t.F)), Math.log(t.t)]);
-      const o = e(r.map((t) => t[0])) / r.length;
-      const l = e(r.map((t) => t[1])) / r.length;
-      const s = e(r.map((t) => (t[0] - o) ** 2));
-      const h = e(r.map((t) => (t[0] - o) * (t[1] - l))) / s;
-      const logLik = e(
-        t.map((t, e) => {
-          const r = a.beta * Math.log(t / a.eta);
-          return (n[e] ? Math.log(a.beta / t) + r : 0) - Math.exp(r);
+    weibullExtra: function (times, failed, fit) {
+      const items = fit.points.map((point) => [Math.log(-Math.log(1 - point.F)), Math.log(point.t)]);
+      const ratio = sumOf(items.map((item) => item[0])) / items.length;
+      const ratio2 = sumOf(items.map((item) => item[1])) / items.length;
+      const total = sumOf(items.map((item) => (item[0] - ratio) ** 2));
+      const ratio3 = sumOf(items.map((item) => (item[0] - ratio) * (item[1] - ratio2))) / total;
+      const logLik = sumOf(
+        times.map((time, index) => {
+          const product = fit.beta * Math.log(time / fit.eta);
+          return (failed[index] ? Math.log(fit.beta / time) + product : 0) - Math.exp(product);
         }),
       );
       return {
         rr: {
-          beta: 1 / h,
-          eta: Math.exp(l - h * o),
+          beta: 1 / ratio3,
+          eta: Math.exp(ratio2 - ratio3 * ratio),
         },
         logLik,
         aic: 4 - logLik * 2,
       };
     },
-    lognormal: function (t, n, a) {
-      const r = t.length;
-      const o = n.filter(Boolean).length;
-      const l = t.map(Math.log);
-      const s = l.filter((t, e) => n[e]);
+    lognormal: function (times, failed, confidence) {
+      const timeCount = times.length;
+      const validFailedCount = failed.filter(Boolean).length;
+      const mapped = times.map(Math.log);
+      const kept = mapped.filter((item, index) => failed[index]);
       if (
-        o < 2 ||
-        t.some((t) => !(t > 0)) ||
-        new Set(s).size < 2 ||
-        (a && (o < 3 || new Set(a.filter((t, e) => n[e])).size < 2))
+        validFailedCount < 2 ||
+        times.some((time) => !(time > 0)) ||
+        new Set(kept).size < 2 ||
+        (confidence &&
+          (validFailedCount < 3 || new Set(confidence.filter((item, index) => failed[index])).size < 2))
       ) {
         return null;
       }
-      const h = a ? e(a) / r : 0;
-      const c = a ? Math.sqrt(e(a.map((t) => (t - h) ** 2)) / r) : 1;
-      const u = a ? a.map((t) => (t - h) / c) : l.map(() => 0);
-      const M = (t) => normCdf(-t);
-      const f = (t) =>
-        t > 25 ? t + 1 / t : ((t) => Math.exp((-t * t) / 2) / Math.sqrt(Math.PI * 2))(t) / M(t);
-      const m = ([t, a, r]) => {
-        const o = Math.exp(r);
-        return e(
-          l.map((e, l) => {
-            const s = (e - t - a * u[l]) / o;
-            if (n[l]) {
-              return (-s * s) / 2 - r - 0.9189385332046727 - e;
+      const ratio3 = confidence ? sumOf(confidence) / timeCount : 0;
+      const root = confidence
+        ? Math.sqrt(sumOf(confidence.map((value) => (value - ratio3) ** 2)) / timeCount)
+        : 1;
+      const ratios = confidence ? confidence.map((value) => (value - ratio3) / root) : mapped.map(() => 0);
+      const normalSurvival = (value) => normCdf(-value);
+      const normalHazard = (value) =>
+        value > 25
+          ? value + 1 / value
+          : ((value) => Math.exp((-value * value) / 2) / Math.sqrt(Math.PI * 2))(value) /
+            normalSurvival(value);
+      const logLikelihood = ([amount, value2, value]) => {
+        const exponential = Math.exp(value);
+        return sumOf(
+          mapped.map((value3, index) => {
+            const ratio = (value3 - amount - value2 * ratios[index]) / exponential;
+            if (failed[index]) {
+              return (-ratio * ratio) / 2 - value - 0.9189385332046727 - value3;
             } else {
-              return ((t) => (t > 25 ? (-t * t) / 2 - Math.log(t * Math.sqrt(Math.PI * 2)) : Math.log(M(t))))(
-                s,
-              );
+              return ((ratio) =>
+                ratio > 25
+                  ? (-ratio * ratio) / 2 - Math.log(ratio * Math.sqrt(Math.PI * 2))
+                  : Math.log(normalSurvival(ratio)))(ratio);
             }
           }),
         );
       };
-      let g = e(l) / r;
-      let x = a ? e(l.map((t, e) => t * u[e])) / r : 0;
-      let b = Math.max(0.000001, Math.sqrt(e(l.map((t, e) => (t - g - x * u[e]) ** 2)) / r));
-      for (let t = 0; t < 50000; t++) {
-        const t = [];
-        const o = [];
-        l.forEach((e, a) => {
-          if (n[a]) {
-            t.push(e);
-            o.push(0);
+      let ratio2 = sumOf(mapped) / timeCount;
+      let ratio = confidence ? sumOf(mapped.map((value, index) => value * ratios[index])) / timeCount : 0;
+      let maximum = Math.max(
+        0.000001,
+        Math.sqrt(
+          sumOf(mapped.map((value, index) => (value - ratio2 - ratio * ratios[index]) ** 2)) / timeCount,
+        ),
+      );
+      for (let step = 0; step < 50000; step++) {
+        const list = [];
+        const list2 = [];
+        mapped.forEach((value, index) => {
+          if (failed[index]) {
+            list.push(value);
+            list2.push(0);
             return;
           }
-          const r = g + x * u[a];
-          const l = (e - r) / b;
-          const s = f(l);
-          t.push(r + b * s);
-          o.push(Math.max(0, b * b * (1 + l * s - s * s)));
+          const total = ratio2 + ratio * ratios[index];
+          const ratio3 = (value - total) / maximum;
+          const normalHazardResult = normalHazard(ratio3);
+          list.push(total + maximum * normalHazardResult);
+          list2.push(
+            Math.max(
+              0,
+              maximum * maximum * (1 + ratio3 * normalHazardResult - normalHazardResult * normalHazardResult),
+            ),
+          );
         });
-        const s = e(t) / r;
-        const h = a ? e(t.map((t, e) => t * u[e])) / r : 0;
-        const c = Math.sqrt(e(t.map((t, e) => (t - s - h * u[e]) ** 2 + o[e])) / r);
-        if (!(c > 1e-9)) {
+        const ratio3 = sumOf(list) / timeCount;
+        const ratio4 = confidence ? sumOf(list.map((value, index) => value * ratios[index])) / timeCount : 0;
+        const root = Math.sqrt(
+          sumOf(list.map((value, index) => (value - ratio3 - ratio4 * ratios[index]) ** 2 + list2[index])) /
+            timeCount,
+        );
+        if (!(root > 1e-9)) {
           return null;
         }
-        const i = Math.abs(s - g) + Math.abs(h - x) + Math.abs(c - b);
-        g = s;
-        x = h;
-        b = c;
-        if (i < (1 + Math.abs(g)) * 1e-13) {
+        const total = Math.abs(ratio3 - ratio2) + Math.abs(ratio4 - ratio) + Math.abs(root - maximum);
+        ratio2 = ratio3;
+        ratio = ratio4;
+        maximum = root;
+        if (total < (1 + Math.abs(ratio2)) * 1e-13) {
           break;
         }
       }
-      const d = [g, x, Math.log(b)];
-      const q = a ? [0, 1, 2] : [0, 2];
-      const v = Math.max(0.001, Math.min(1, b)) * 0.001;
-      const w = [v, v, 0.001];
-      const R = (t, e, n, a) => {
-        const r = d.slice();
-        r[t] += e;
-        r[n] += a;
-        return m(r);
+      const items3 = [ratio2, ratio, Math.log(maximum)];
+      const items2 = confidence ? [0, 1, 2] : [0, 2];
+      const product = Math.max(0.001, Math.min(1, maximum)) * 0.001;
+      const items = [product, product, 0.001];
+      const shiftedLikelihood = (item, entry, item2, item3) => {
+        const part = items3.slice();
+        part[item] += entry;
+        part[item2] += item3;
+        return logLikelihood(part);
       };
-      const y = (function (t) {
-        const e = t.length;
-        const n = t.map((t, e) => [...t, ...t.map((t, n) => (e === n ? 1 : 0))]);
-        for (let t = 0; t < e; t++) {
-          let a = t;
-          for (let r = t + 1; r < e; r++) {
-            if (Math.abs(n[r][t]) > Math.abs(n[a][t])) {
-              a = r;
+      const values = (function (ratios) {
+        const ratioCount = ratios.length;
+        const items = ratios.map((ratio, index) => [
+          ...ratio,
+          ...ratio.map((item, position) => (index === position ? 1 : 0)),
+        ]);
+        for (let index = 0; index < ratioCount; index++) {
+          let index2 = index;
+          for (let index3 = index + 1; index3 < ratioCount; index3++) {
+            if (Math.abs(items[index3][index]) > Math.abs(items[index2][index])) {
+              index2 = index3;
             }
           }
-          if (!(Math.abs(n[a][t]) > 1e-12)) {
+          if (!(Math.abs(items[index2][index]) > 1e-12)) {
             return null;
           }
-          [n[t], n[a]] = [n[a], n[t]];
-          const r = n[t][t];
-          n[t] = n[t].map((t) => t / r);
-          for (let a = 0; a < e; a++) {
-            if (a !== t) {
-              const e = n[a][t];
-              n[a] = n[a].map((a, r) => a - e * n[t][r]);
+          [items[index], items[index2]] = [items[index2], items[index]];
+          const itemEntry = items[index][index];
+          items[index] = items[index].map((value) => value / itemEntry);
+          for (let index2 = 0; index2 < ratioCount; index2++) {
+            if (index2 !== index) {
+              const itemEntry = items[index2][index];
+              items[index2] = items[index2].map(
+                (value, position) => value - itemEntry * items[index][position],
+              );
             }
           }
         }
-        return n.map((t) => t.slice(e));
+        return items.map((item) => item.slice(ratioCount));
       })(
-        q.map((t) =>
-          q.map(
-            (e) =>
-              -(R(t, w[t], e, w[e]) - R(t, w[t], e, -w[e]) - R(t, -w[t], e, w[e]) + R(t, -w[t], e, -w[e])) /
-              (w[t] * 4 * w[e]),
+        items2.map((item) =>
+          items2.map(
+            (entry) =>
+              -(
+                shiftedLikelihood(item, items[item], entry, items[entry]) -
+                shiftedLikelihood(item, items[item], entry, -items[entry]) -
+                shiftedLikelihood(item, -items[item], entry, items[entry]) +
+                shiftedLikelihood(item, -items[item], entry, -items[entry])
+              ) /
+              (items[item] * 4 * items[entry]),
           ),
         ),
       );
-      const logLik = m(d);
-      const k = 1.959963984540054;
-      const N = y ? Math.sqrt(y[q.length - 1][q.length - 1]) : NaN;
-      const E = a && y ? Math.sqrt(y[1][1]) : NaN;
+      const logLik = logLikelihood(items3);
+      const value = 1.959963984540054;
+      const root2 = values ? Math.sqrt(values[items2.length - 1][items2.length - 1]) : NaN;
+      const root3 = confidence && values ? Math.sqrt(values[1][1]) : NaN;
       return {
-        n: r,
-        r: o,
-        mu: g,
-        sigma: b,
-        sigmaRange: [b * Math.exp(-k * N), b * Math.exp(k * N)],
-        slope: x / c,
-        slopeRange: [(x - k * E) / c, (x + k * E) / c],
+        n: timeCount,
+        r: validFailedCount,
+        mu: ratio2,
+        sigma: maximum,
+        sigmaRange: [maximum * Math.exp(-value * root2), maximum * Math.exp(value * root2)],
+        slope: ratio / root,
+        slopeRange: [(ratio - value * root3) / root, (ratio + value * root3) / root],
         logLik,
-        aic: q.length * 2 - logLik * 2,
-        lifeAt: (t, n) => {
-          const r = normInv(n);
-          const o = a ? [1, (t - h) / c, r * b] : [1, r * b];
-          const l = y ? Math.sqrt(Math.max(0, e(o.map((t, n) => t * e(o.map((t, e) => t * y[n][e])))))) : NaN;
-          const s = g + x * (a ? (t - h) / c : 0) + r * b;
+        aic: items2.length * 2 - logLik * 2,
+        lifeAt: (stress, share) => {
+          const quantile = normInv(share);
+          const items = confidence
+            ? [1, (stress - ratio3) / root, quantile * maximum]
+            : [1, quantile * maximum];
+          const root2 = values
+            ? Math.sqrt(
+                Math.max(
+                  0,
+                  sumOf(
+                    items.map(
+                      (item, index) =>
+                        item * sumOf(items.map((item, position) => item * values[index][position])),
+                    ),
+                  ),
+                ),
+              )
+            : NaN;
+          const total = ratio2 + ratio * (confidence ? (stress - ratio3) / root : 0) + quantile * maximum;
           return {
-            life: Math.exp(s),
-            range: [Math.exp(s - k * l), Math.exp(s + k * l)],
+            life: Math.exp(total),
+            range: [Math.exp(total - value * root2), Math.exp(total + value * root2)],
           };
         },
       };
     },
   };
-  const m = (t, e, n) => {
-    if (n >= 1) {
+  const binomialCdf = (accepted, size, probability) => {
+    if (probability >= 1) {
       return 1;
     }
-    if (n <= 0) {
-      if (e >= t) {
+    if (probability <= 0) {
+      if (size >= accepted) {
         return 1;
       } else {
         return 0;
       }
     }
-    let a = t * Math.log(n);
-    let r = 0;
-    for (let o = 0; o <= e && o <= t; o++) {
-      r += Math.exp(a);
-      a += Math.log((t - o) / (o + 1)) + Math.log((1 - n) / n);
+    let product = accepted * Math.log(probability);
+    let total = 0;
+    for (let step = 0; step <= size && step <= accepted; step++) {
+      total += Math.exp(product);
+      product += Math.log((accepted - step) / (step + 1)) + Math.log((1 - probability) / probability);
     }
-    return Math.min(1, r);
+    return Math.min(1, total);
   };
-  f.demoSize = function (t, e, n, a, r) {
-    const o = Math.pow(t, Math.pow(a, r));
-    const l = (t) => m(t, n, o) <= 1 - e + 1e-12;
-    let s = n + 1;
-    while (!l(s)) {
-      s *= 2;
-      if (s > 10000000) {
+  spcTools.demoSize = function (reliability, confidence, allowedFailures2, lifeRatio, shape) {
+    const power = Math.pow(reliability, Math.pow(lifeRatio, shape));
+    const acceptsGoodLots = (value) => binomialCdf(value, allowedFailures2, power) <= 1 - confidence + 1e-12;
+    let total = allowedFailures2 + 1;
+    while (!acceptsGoodLots(total)) {
+      total *= 2;
+      if (total > 10000000) {
         return null;
       }
     }
-    let h = n;
-    while (s - h > 1) {
-      const t = (h + s) >> 1;
-      if (l(t)) {
-        s = t;
+    let allowedFailures = allowedFailures2;
+    while (total - allowedFailures > 1) {
+      const middle = (allowedFailures + total) >> 1;
+      if (acceptsGoodLots(middle)) {
+        total = middle;
       } else {
-        h = t;
+        allowedFailures = middle;
       }
     }
-    return s;
+    return total;
   };
-  f.demoBound = function (t, e, n, a, r) {
-    if (e >= t) {
+  spcTools.demoBound = function (size, failures, confidence, lifeRatio, shape) {
+    if (failures >= size) {
       return 0;
     }
-    let o = 0;
-    let l = 1;
-    for (let a = 0; a < 100; a++) {
-      const a = (o + l) / 2;
-      if (m(t, e, a) > 1 - n) {
-        l = a;
+    let value = 0;
+    let value2 = 1;
+    for (let step = 0; step < 100; step++) {
+      const ratio = (value + value2) / 2;
+      if (binomialCdf(size, failures, ratio) > 1 - confidence) {
+        value2 = ratio;
       } else {
-        o = a;
+        value = ratio;
       }
     }
-    return Math.pow(o, 1 / Math.pow(a, r));
+    return Math.pow(value, 1 / Math.pow(lifeRatio, shape));
   };
-  f.chiSqTail = function (t, e) {
-    if (!(t > 0)) {
+  spcTools.chiSqTail = function (statistic, degrees) {
+    if (!(statistic > 0)) {
       return 1;
     }
-    const n = e / 2;
-    const a = t / 2;
-    const r = Math.exp(
-      -a +
-        n * Math.log(a) -
-        ((t) => {
-          const e = [
+    const ratio = degrees / 2;
+    const statisticRatio = statistic / 2;
+    const exponential = Math.exp(
+      -statisticRatio +
+        ratio * Math.log(statisticRatio) -
+        ((ratio) => {
+          const items = [
             76.18009172947146, -86.50532032941678, 24.01409824083091, -1.231739572450155,
             0.001208650973866179, -0.000005395239384953,
           ];
-          let n = t + 5.5;
-          n -= (t + 0.5) * Math.log(n);
-          let a = 1.000000000190015;
-          let r = t;
-          for (const t of e) {
-            a += t / ++r;
+          let total = ratio + 5.5;
+          total -= (ratio + 0.5) * Math.log(total);
+          let total2 = 1.000000000190015;
+          let ratio2 = ratio;
+          for (const item of items) {
+            total2 += item / ++ratio2;
           }
-          return -n + Math.log((a * 2.5066282746310007) / t);
-        })(n),
+          return -total + Math.log((total2 * 2.5066282746310007) / ratio);
+        })(ratio),
     );
-    if (a < n + 1) {
-      let t = 1 / n;
-      let e = t;
-      for (let r = 1; r < 500; r++) {
-        t *= a / (n + r);
-        e += t;
+    if (statisticRatio < ratio + 1) {
+      let ratio2 = 1 / ratio;
+      let ratio3 = ratio2;
+      for (let step = 1; step < 500; step++) {
+        ratio2 *= statisticRatio / (ratio + step);
+        ratio3 += ratio2;
       }
-      return 1 - r * e;
+      return 1 - exponential * ratio3;
     }
-    let o = a + 1 - n;
-    let l = 1e300;
-    let s = 1 / o;
-    let h = s;
-    for (let t = 1; t < 500; t++) {
-      const e = -t * (t - n);
-      o += 2;
-      s = 1 / (e * s + o || 1e-300);
-      l = o + e / l || 1e-300;
-      h *= s * l;
+    let difference = statisticRatio + 1 - ratio;
+    let value = 1e300;
+    let ratio2 = 1 / difference;
+    let ratio3 = ratio2;
+    for (let step = 1; step < 500; step++) {
+      const product = -step * (step - ratio);
+      difference += 2;
+      ratio2 = 1 / (product * ratio2 + difference || 1e-300);
+      value = difference + product / value || 1e-300;
+      ratio3 *= ratio2 * value;
     }
-    return r * h;
+    return exponential * ratio3;
   };
-  f.alt = function (t, n, a) {
-    const r = t.length;
-    const o = a.filter(Boolean).length;
-    if (o < 3 || t.some((t) => !(t > 0)) || n.some((t) => !Number.isFinite(t))) {
+  spcTools.alt = function (times, stresses, failed) {
+    const timeCount = times.length;
+    const validFailedCount = failed.filter(Boolean).length;
+    if (
+      validFailedCount < 3 ||
+      times.some((time) => !(time > 0)) ||
+      stresses.some((stress) => !Number.isFinite(stress))
+    ) {
       return null;
     }
-    if (new Set(n.filter((t, e) => a[e])).size < 2 || new Set(t.filter((t, e) => a[e])).size < 2) {
+    if (
+      new Set(stresses.filter((stress, index) => failed[index])).size < 2 ||
+      new Set(times.filter((time, index) => failed[index])).size < 2
+    ) {
       return null;
     }
-    const l = t.map(Math.log);
-    const s = e(l) / r;
-    const h = e(n) / r;
-    const c = Math.sqrt(e(n.map((t) => (t - h) ** 2)) / r);
-    const u = n.map((t) => (t - h) / c);
-    const i = l.map((t) => t - s);
-    const p = ([t, e, n]) => {
-      if (!(t > 0)) {
+    const mapped = times.map(Math.log);
+    const ratio2 = sumOf(mapped) / timeCount;
+    const ratio = sumOf(stresses) / timeCount;
+    const root = Math.sqrt(sumOf(stresses.map((stress) => (stress - ratio) ** 2)) / timeCount);
+    const ratios = stresses.map((stress) => (stress - ratio) / root);
+    const differences = mapped.map((value) => value - ratio2);
+    const stressLikelihood = ([value, amount, value2]) => {
+      if (!(value > 0)) {
         return -Infinity;
       }
-      let s = o * Math.log(t);
-      for (let o = 0; o < r; o++) {
-        const r = t * i[o] - e - n * u[o];
-        if (a[o]) {
-          s += r - l[o];
+      let product = validFailedCount * Math.log(value);
+      for (let index = 0; index < timeCount; index++) {
+        const difference = value * differences[index] - amount - value2 * ratios[index];
+        if (failed[index]) {
+          product += difference - mapped[index];
         }
-        s -= Math.exp(r);
+        product -= Math.exp(difference);
       }
-      return s;
+      return product;
     };
-    const M = (t) => {
-      const e = t.map((t, e) => [...t, ...[0, 1, 2].map((t) => +(e === t))]);
-      for (let t = 0; t < 3; t++) {
-        let n = t;
-        for (let a = t + 1; a < 3; a++) {
-          if (Math.abs(e[a][t]) > Math.abs(e[n][t])) {
-            n = a;
+    const invert3 = (matrix) => {
+      const items = matrix.map((row, index) => [...row, ...[0, 1, 2].map((item) => +(index === item))]);
+      for (let index = 0; index < 3; index++) {
+        let index2 = index;
+        for (let index3 = index + 1; index3 < 3; index3++) {
+          if (Math.abs(items[index3][index]) > Math.abs(items[index2][index])) {
+            index2 = index3;
           }
         }
-        [e[t], e[n]] = [e[n], e[t]];
-        if (!(Math.abs(e[t][t]) > 1e-12)) {
+        [items[index], items[index2]] = [items[index2], items[index]];
+        if (!(Math.abs(items[index][index]) > 1e-12)) {
           return null;
         }
-        const a = e[t][t];
-        e[t] = e[t].map((t) => t / a);
-        for (let n = 0; n < 3; n++) {
-          if (n !== t) {
-            const a = e[n][t];
-            e[n] = e[n].map((n, r) => n - a * e[t][r]);
+        const itemEntry = items[index][index];
+        items[index] = items[index].map((value) => value / itemEntry);
+        for (let index2 = 0; index2 < 3; index2++) {
+          if (index2 !== index) {
+            const itemEntry = items[index2][index];
+            items[index2] = items[index2].map(
+              (value, position) => value - itemEntry * items[index][position],
+            );
           }
         }
       }
-      return e.map((t) => t.slice(3));
+      return items.map((item) => item.slice(3));
     };
-    const f = (t) => {
-      const grad = [o / t[0], 0, 0];
+    const gradientAndInformation = (values) => {
+      const grad = [validFailedCount / values[0], 0, 0];
       const info = [
-        [o / (t[0] * t[0]), 0, 0],
+        [validFailedCount / (values[0] * values[0]), 0, 0],
         [0, 0, 0],
         [0, 0, 0],
       ];
-      for (let o = 0; o < r; o++) {
-        const r = Math.exp(t[0] * i[o] - t[1] - t[2] * u[o]);
-        const l = [i[o], -1, -u[o]];
-        for (let t = 0; t < 3; t++) {
-          grad[t] += (a[o] ? l[t] : 0) - r * l[t];
-          for (let e = 0; e < 3; e++) {
-            info[t][e] += r * l[t] * l[e];
+      for (let index = 0; index < timeCount; index++) {
+        const exponential = Math.exp(values[0] * differences[index] - values[1] - values[2] * ratios[index]);
+        const items = [differences[index], -1, -ratios[index]];
+        for (let index2 = 0; index2 < 3; index2++) {
+          grad[index2] += (failed[index] ? items[index2] : 0) - exponential * items[index2];
+          for (let index = 0; index < 3; index++) {
+            info[index2][index] += exponential * items[index2] * items[index];
           }
         }
       }
@@ -857,150 +1004,169 @@
         info,
       };
     };
-    let m = [1, Math.log(r / o), 0];
-    let g = p(m);
-    let x = false;
-    for (let t = 0; t < 300 && !x; t++) {
-      const { grad, info } = f(m);
-      const n = M(info);
-      if (!n) {
+    let items = [1, Math.log(timeCount / validFailedCount), 0];
+    let stressLikelihoodResult = stressLikelihood(items);
+    let flag = false;
+    for (let step = 0; step < 300 && !flag; step++) {
+      const { grad, info } = gradientAndInformation(items);
+      const invert3Result = invert3(info);
+      if (!invert3Result) {
         return null;
       }
-      const a = n.map((e) => e.reduce((e, n, a) => e + n * grad[a], 0));
-      let r = 1;
-      let o = false;
-      for (; r > 1e-12; r /= 2) {
-        const t = m.map((t, e) => t + r * a[e]);
-        const e = p(t);
-        if (e >= g - 1e-12) {
-          m = t;
-          g = e;
-          o = true;
+      const totals = invert3Result.map((row) =>
+        row.reduce((total, value, index) => total + value * grad[index], 0),
+      );
+      let value = 1;
+      let flag2 = false;
+      for (; value > 1e-12; value /= 2) {
+        const totals2 = items.map((item, index) => item + value * totals[index]);
+        const stressLikelihoodResult2 = stressLikelihood(totals2);
+        if (stressLikelihoodResult2 >= stressLikelihoodResult - 1e-12) {
+          items = totals2;
+          stressLikelihoodResult = stressLikelihoodResult2;
+          flag2 = true;
           break;
         }
       }
-      x = !o || Math.max(...a.map(Math.abs)) * r < 1e-10;
+      flag = !flag2 || Math.max(...totals.map(Math.abs)) * value < 1e-10;
     }
-    const b = f(m);
-    const d = M(b.info);
-    if (!d || Math.max(...b.grad.map(Math.abs)) > 0.0001 || m[0] > 1000) {
+    const derivatives = gradientAndInformation(items);
+    const invert3Result = invert3(derivatives.info);
+    if (!invert3Result || Math.max(...derivatives.grad.map(Math.abs)) > 0.0001 || items[0] > 1000) {
       return null;
     }
-    const [beta, v, w] = m;
-    const R = 1.959963984540054;
-    const y = (t) => t.reduce((e, n, a) => e + n * t.reduce((t, e, n) => t + e * d[a][n], 0), 0);
-    const slope = w / beta / c;
-    const k = Math.sqrt(y([-w / (beta * beta), 0, 1 / beta])) / c;
-    const N = Math.sqrt(d[0][0]) / beta;
+    const [beta, value3, value2] = items;
+    const value = 1.959963984540054;
+    const quadraticForm = (values) =>
+      values.reduce(
+        (total, value, index) =>
+          total +
+          value *
+            values.reduce((total, value, position) => total + value * invert3Result[index][position], 0),
+        0,
+      );
+    const slope = value2 / beta / root;
+    const ratio3 = Math.sqrt(quadraticForm([-value2 / (beta * beta), 0, 1 / beta])) / root;
+    const ratio4 = Math.sqrt(invert3Result[0][0]) / beta;
     return {
-      n: r,
-      r: o,
+      n: timeCount,
+      r: validFailedCount,
       beta,
-      betaRange: [beta * Math.exp(-R * N), beta * Math.exp(R * N)],
+      betaRange: [beta * Math.exp(-value * ratio4), beta * Math.exp(value * ratio4)],
       slope,
-      slopeRange: [slope - R * k, slope + R * k],
-      intercept: s + v / beta - slope * h,
-      logLik: g,
-      lifeAt: (t, e) => {
-        const n = (t - h) / c;
-        const a = Math.log(-Math.log(1 - e));
-        const r = s + (v + w * n + a) / beta;
-        const o = Math.sqrt(y([-(v + w * n + a) / (beta * beta), 1 / beta, n / beta]));
+      slopeRange: [slope - value * ratio3, slope + value * ratio3],
+      intercept: ratio2 + value3 / beta - slope * ratio,
+      logLik: stressLikelihoodResult,
+      lifeAt: (stress, share) => {
+        const ratio3 = (stress - ratio) / root;
+        const logarithm = Math.log(-Math.log(1 - share));
+        const total = ratio2 + (value3 + value2 * ratio3 + logarithm) / beta;
+        const root2 = Math.sqrt(
+          quadraticForm([-(value3 + value2 * ratio3 + logarithm) / (beta * beta), 1 / beta, ratio3 / beta]),
+        );
         return {
-          life: Math.exp(r),
-          range: [Math.exp(r - R * o), Math.exp(r + R * o)],
+          life: Math.exp(total),
+          range: [Math.exp(total - value * root2), Math.exp(total + value * root2)],
         };
       },
     };
   };
-  f.sprt = function (t, e, n, a) {
-    if (!(t > 0) || !(e > t) || !(e < 1) || !(n > 0) || !(n < 0.5) || !(a > 0) || !(a < 0.5)) {
+  spcTools.sprt = function (goodRate, badRate, alpha, beta) {
+    if (
+      !(goodRate > 0) ||
+      !(badRate > goodRate) ||
+      !(badRate < 1) ||
+      !(alpha > 0) ||
+      !(alpha < 0.5) ||
+      !(beta > 0) ||
+      !(beta < 0.5)
+    ) {
       return null;
     }
-    const r = Math.log(e / t);
-    const o = Math.log((1 - t) / (1 - e));
-    const l = Math.log((1 - a) / n);
-    const s = Math.log(a / (1 - n));
-    const hRej = l / (r + o);
-    const hAcc = s / (r + o);
-    const u = o / (r + o);
+    const logarithm2 = Math.log(badRate / goodRate);
+    const logarithm = Math.log((1 - goodRate) / (1 - badRate));
+    const logarithm3 = Math.log((1 - beta) / alpha);
+    const logarithm4 = Math.log(beta / (1 - alpha));
+    const hRej = logarithm3 / (logarithm2 + logarithm);
+    const hAcc = logarithm4 / (logarithm2 + logarithm);
+    const deviation = logarithm / (logarithm2 + logarithm);
     return {
-      exact: (t) => {
-        let e = new Map([[0, 1]]);
-        let n = 1;
-        let a = 0;
-        let r = 0;
-        for (let o = 1; n > 1e-9 && o <= 300000; o++) {
-          const l = new Map();
-          const s = hRej + u * o - 1e-9;
-          const i = hAcc + u * o + 1e-9;
-          for (const [h, c] of e) {
-            for (const [e, u] of [
-              [h, c * (1 - t)],
-              [h + 1, c * t],
+      exact: (defectRate) => {
+        let map = new Map([[0, 1]]);
+        let value = 1;
+        let accept = 0;
+        let asn = 0;
+        for (let step = 1; value > 1e-9 && step <= 300000; step++) {
+          const map2 = new Map();
+          const difference = hRej + deviation * step - 1e-9;
+          const total = hAcc + deviation * step + 1e-9;
+          for (const [value2, value3] of map) {
+            for (const [value5, value4] of [
+              [value2, value3 * (1 - defectRate)],
+              [value2 + 1, value3 * defectRate],
             ]) {
-              if (e >= s) {
-                r += o * u;
-                n -= u;
-              } else if (e <= i) {
-                a += u;
-                r += o * u;
-                n -= u;
+              if (value5 >= difference) {
+                asn += step * value4;
+                value -= value4;
+              } else if (value5 <= total) {
+                accept += value4;
+                asn += step * value4;
+                value -= value4;
               } else {
-                l.set(e, (l.get(e) || 0) + u);
+                map2.set(value5, (map2.get(value5) || 0) + value4);
               }
             }
           }
-          e = l;
+          map = map2;
         }
-        if (n > 0.000001) {
+        if (value > 0.000001) {
           return null;
         } else {
           return {
-            accept: a,
-            asn: r,
+            accept,
+            asn,
           };
         }
       },
       hRej,
       hAcc,
-      s: u,
-      firstAccept: Math.ceil(-hAcc / u - 1e-9),
-      run(t) {
-        let e = 0;
+      s: deviation,
+      firstAccept: Math.ceil(-hAcc / deviation - 1e-9),
+      run(outcomes) {
+        let total = 0;
         const path = [];
-        for (let a = 0; a < t.length; a++) {
-          e += t[a];
-          path.push(e);
-          if (e >= hRej + u * (a + 1) - 1e-9) {
+        for (let index = 0; index < outcomes.length; index++) {
+          total += outcomes[index];
+          path.push(total);
+          if (total >= hRej + deviation * (index + 1) - 1e-9) {
             return {
               path,
-              n: a + 1,
-              d: e,
+              n: index + 1,
+              d: total,
               verdict: "reject",
             };
           }
-          if (e <= hAcc + u * (a + 1) + 1e-9) {
+          if (total <= hAcc + deviation * (index + 1) + 1e-9) {
             return {
               path,
-              n: a + 1,
-              d: e,
+              n: index + 1,
+              d: total,
               verdict: "accept",
             };
           }
         }
         return {
           path,
-          n: t.length,
-          d: e,
+          n: outcomes.length,
+          d: total,
           verdict: "continue",
         };
       },
     };
   };
   if (typeof module != "undefined" && module.exports) {
-    module.exports = f;
+    module.exports = spcTools;
   } else {
-    t.Spc = f;
+    self.Spc = spcTools;
   }
 })(typeof self != "undefined" ? self : this);

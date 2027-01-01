@@ -4,275 +4,378 @@
 
   const Extra = window.Extra;
   const Dist = window.Dist;
-  const { col, sel, text, py: i } = Extra;
+  const { col, sel, text, py: callback } = Extra;
   const { sum, mean, ssq, invert, fTail, tCdf, pText, conf, CONF, add } = Extra.stats.util;
-  const f = (e, t) => sum(e.map((e, n) => e * t[n]));
-  const b = (e) => [...new Set(e)];
-  const $ = (e, n) => Dist.quantile("t", 1 - e / 2, [n]);
-  const v = (e, t, n, a) => ({
-    name: e,
-    ss: t,
-    df: n,
-    ms: t / n,
-    f: a ? t / n / a.ms : null,
-    p: a ? fTail(t / n / a.ms, n, a.df) : null,
+  const dotProduct = (left, right) => sum(left.map((value, index) => value * right[index]));
+  const unique = (values) => [...new Set(values)];
+  const tQuantile = (alpha, degrees) => Dist.quantile("t", 1 - alpha / 2, [degrees]);
+  const anovaRow = (name, sumOfSquares, degrees, errorRow) => ({
+    name,
+    ss: sumOfSquares,
+    df: degrees,
+    ms: sumOfSquares / degrees,
+    f: errorRow ? sumOfSquares / degrees / errorRow.ms : null,
+    p: errorRow ? fTail(sumOfSquares / degrees / errorRow.ms, degrees, errorRow.df) : null,
   });
-  function y(e, t) {
-    const inv = invert(e.map((t) => e.map((e) => f(t, e))));
+  function leastSquares(columns, response) {
+    const inv = invert(columns.map((column) => columns.map((column2) => dotProduct(column, column2))));
     if (!inv) {
       return null;
     }
-    const a = e.map((e) => f(e, t));
-    const beta = inv.map((e) => f(e, a));
-    const fitted = t.map((t, n) => sum(beta.map((t, a) => t * e[a][n])));
+    const products = columns.map((column) => dotProduct(column, response));
+    const beta = inv.map((item) => dotProduct(item, products));
+    const fitted = response.map((item, index) =>
+      sum(beta.map((value, position) => value * columns[position][index])),
+    );
     return {
       inv,
       beta,
       fitted,
-      sse: sum(t.map((e, t) => (e - fitted[t]) ** 2)),
+      sse: sum(response.map((value, index) => (value - fitted[index]) ** 2)),
     };
   }
-  const k = (e, t) => t.slice(0, -1).map((n) => e.map((e) => (e === n ? 1 : e === t[t.length - 1] ? -1 : 0)));
-  function splitplot(e, t, n, a, s) {
-    const i = b(t);
-    const c = b(n);
-    const l = b(a);
-    const m = i.length;
-    const p = c.length;
-    const u = l.length;
-    if (m < 2 || p < 2 || u < 2) {
+  const effectColumns = (lines, values) =>
+    values
+      .slice(0, -1)
+      .map((value) =>
+        lines.map((amount) => (amount === value ? 1 : amount === values[values.length - 1] ? -1 : 0)),
+      );
+  function splitplot(response, blocks, wholeFactor, subFactor, options) {
+    const uniqueBlocks = unique(blocks);
+    const uniqueWholeFactor = unique(wholeFactor);
+    const uniqueSubFactor = unique(subFactor);
+    const uniqueBlockCount = uniqueBlocks.length;
+    const uniqueWholeFactorCount = uniqueWholeFactor.length;
+    const uniqueSubFactorCount = uniqueSubFactor.length;
+    if (uniqueBlockCount < 2 || uniqueWholeFactorCount < 2 || uniqueSubFactorCount < 2) {
       return {
         bad: "few",
       };
     }
     if (
-      e.length !== m * p * u ||
-      new Set(e.map((e, s) => JSON.stringify([t[s], n[s], a[s]]))).size !== e.length
+      response.length !== uniqueBlockCount * uniqueWholeFactorCount * uniqueSubFactorCount ||
+      new Set(
+        response.map((item, index) => JSON.stringify([blocks[index], wholeFactor[index], subFactor[index]])),
+      ).size !== response.length
     ) {
       return {
         bad: "cells",
       };
     }
-    const g = mean(e);
-    const d = (t) => mean(e.filter((e, n) => t(n)));
-    const f = (e) => sum(e.map((e) => (e - g) ** 2));
-    const $ = i.map((e) => d((n) => t[n] === e));
-    const y = c.map((e) => d((t) => n[t] === e));
-    const k = l.map((e) => d((t) => a[t] === e));
-    const w = i.flatMap((e) => c.map((a) => d((s) => t[s] === e && n[s] === a)));
-    const cell = c.map((e) => l.map((t) => d((s) => n[s] === e && a[s] === t)));
-    const A = p * u * f($);
-    const S = m * u * f(y);
-    const M = u * f(w);
-    const T = m * p * f(k);
-    const j = m * f(cell.flat()) - S - T;
-    const total = ssq(e);
-    const errA = s
-      ? v("Error a (plots)", M - S, p * (m - 1))
-      : v("Error a (block × A)", M - A - S, (m - 1) * (p - 1));
-    const errB = v("Error b", total - M - T - j, p * (m - 1) * (u - 1));
+    const average = mean(response);
+    const meanWhere = (callback) => mean(response.filter((item, index) => callback(index)));
+    const squaredDeviations = (values) => sum(values.map((value) => (value - average) ** 2));
+    const meanWhereResults3 = uniqueBlocks.map((uniqueBlock) =>
+      meanWhere((index) => blocks[index] === uniqueBlock),
+    );
+    const meanWhereResults = uniqueWholeFactor.map((value) =>
+      meanWhere((index) => wholeFactor[index] === value),
+    );
+    const meanWhereResults2 = uniqueSubFactor.map((value) =>
+      meanWhere((index) => subFactor[index] === value),
+    );
+    const lines = uniqueBlocks.flatMap((uniqueBlock) =>
+      uniqueWholeFactor.map((value) =>
+        meanWhere((index) => blocks[index] === uniqueBlock && wholeFactor[index] === value),
+      ),
+    );
+    const cell = uniqueWholeFactor.map((value) =>
+      uniqueSubFactor.map((amount) =>
+        meanWhere((index) => wholeFactor[index] === value && subFactor[index] === amount),
+      ),
+    );
+    const product4 = uniqueWholeFactorCount * uniqueSubFactorCount * squaredDeviations(meanWhereResults3);
+    const product = uniqueBlockCount * uniqueSubFactorCount * squaredDeviations(meanWhereResults);
+    const product2 = uniqueSubFactorCount * squaredDeviations(lines);
+    const product3 = uniqueBlockCount * uniqueWholeFactorCount * squaredDeviations(meanWhereResults2);
+    const difference = uniqueBlockCount * squaredDeviations(cell.flat()) - product - product3;
+    const total = ssq(response);
+    const errA = options
+      ? anovaRow("Error a (plots)", product2 - product, uniqueWholeFactorCount * (uniqueBlockCount - 1))
+      : anovaRow(
+          "Error a (block × A)",
+          product2 - product4 - product,
+          (uniqueBlockCount - 1) * (uniqueWholeFactorCount - 1),
+        );
+    const errB = anovaRow(
+      "Error b",
+      total - product2 - product3 - difference,
+      uniqueWholeFactorCount * (uniqueBlockCount - 1) * (uniqueSubFactorCount - 1),
+    );
     if (!(errB.ss > total * 1e-12) || !(errA.ss > total * 1e-12)) {
       return {
         bad: "noerror",
       };
     }
     const sed = {
-      A: Math.sqrt((errA.ms * 2) / (m * u)),
-      B: Math.sqrt((errB.ms * 2) / (m * p)),
-      BinA: Math.sqrt((errB.ms * 2) / m),
-      AinB: Math.sqrt((((u - 1) * errB.ms + errA.ms) * 2) / (m * u)),
+      A: Math.sqrt((errA.ms * 2) / (uniqueBlockCount * uniqueSubFactorCount)),
+      B: Math.sqrt((errB.ms * 2) / (uniqueBlockCount * uniqueWholeFactorCount)),
+      BinA: Math.sqrt((errB.ms * 2) / uniqueBlockCount),
+      AinB: Math.sqrt(
+        (((uniqueSubFactorCount - 1) * errB.ms + errA.ms) * 2) / (uniqueBlockCount * uniqueSubFactorCount),
+      ),
     };
     return {
-      a: c,
-      b: l,
-      r: m,
-      g,
-      mA: y,
-      mB: k,
+      a: uniqueWholeFactor,
+      b: uniqueSubFactor,
+      r: uniqueBlockCount,
+      g: average,
+      mA: meanWhereResults,
+      mB: meanWhereResults2,
       cell,
       total,
-      block: s ? null : v("Block", A, m - 1, errA),
-      A: v("A", S, p - 1, errA),
+      block: options ? null : anovaRow("Block", product4, uniqueBlockCount - 1, errA),
+      A: anovaRow("A", product, uniqueWholeFactorCount - 1, errA),
       errA,
-      B: v("B", T, u - 1, errB),
-      AB: v("AB", j, (p - 1) * (u - 1), errB),
+      B: anovaRow("B", product3, uniqueSubFactorCount - 1, errB),
+      AB: anovaRow("AB", difference, (uniqueWholeFactorCount - 1) * (uniqueSubFactorCount - 1), errB),
       errB,
       sed,
-      cvA: (Math.sqrt(errA.ms) * 100) / Math.abs(g),
-      cvB: (Math.sqrt(errB.ms) * 100) / Math.abs(g),
+      cvA: (Math.sqrt(errA.ms) * 100) / Math.abs(average),
+      cvB: (Math.sqrt(errB.ms) * 100) / Math.abs(average),
     };
   }
-  function repeated(e, t) {
-    const n = e[0].length;
-    const a = e.length;
-    const s = b(t);
-    const i = s.length;
-    const c = a - i;
-    if (n < 2 || c < 1 || s.some((e) => t.filter((t) => t === e).length < 2)) {
+  function repeated(columns, groups) {
+    const firstColumnCount = columns[0].length;
+    const columnCount = columns.length;
+    const uniqueGroups = unique(groups);
+    const uniqueGroupCount = uniqueGroups.length;
+    const difference = columnCount - uniqueGroupCount;
+    if (
+      firstColumnCount < 2 ||
+      difference < 1 ||
+      uniqueGroups.some((uniqueGroup) => groups.filter((group) => group === uniqueGroup).length < 2)
+    ) {
       return null;
     }
-    const p = e.map(mean);
-    const u = s.map((e) => t.flatMap((t, n) => (t === e ? [n] : [])));
-    const cell = u.map((t) => e[0].map((n, a) => mean(t.map((t) => e[t][a]))));
-    const d = n * sum(u.map((e) => ssq(e.map((e) => p[e]))));
-    const f = n * ssq(p) - d;
-    const $ = e.flatMap((e, t) => e.map((e) => e - p[t]));
-    const w = e.flatMap((e) => e.map((e, t) => t));
-    const x = e.flatMap((e, n) => e.map(() => t[n]));
-    const A = k(
-      w,
-      e[0].map((e, t) => t),
+    const mapped = columns.map(mean);
+    const flatteneds = uniqueGroups.map((uniqueGroup) =>
+      groups.flatMap((group, index) => (group === uniqueGroup ? [index] : [])),
     );
-    const S = (i > 1 ? k(x, s) : []).flatMap((e) => A.map((t) => e.map((e, n) => e * t[n])));
-    const M = y([...A, ...S], $);
-    if (!M) {
+    const cell = flatteneds.map((lines5) =>
+      columns[0].map((item, index) => mean(lines5.map((item) => columns[item][index]))),
+    );
+    const product =
+      firstColumnCount * sum(flatteneds.map((lines5) => ssq(lines5.map((item) => mapped[item]))));
+    const difference3 = firstColumnCount * ssq(mapped) - product;
+    const lines = columns.flatMap((column, index) => column.map((value) => value - mapped[index]));
+    const lines3 = columns.flatMap((column) => column.map((item, index) => index));
+    const lines4 = columns.flatMap((column, index) => column.map(() => groups[index]));
+    const effectColumnsResult = effectColumns(
+      lines3,
+      columns[0].map((item, index) => index),
+    );
+    const lines2 = (uniqueGroupCount > 1 ? effectColumns(lines4, uniqueGroups) : []).flatMap((row) =>
+      effectColumnsResult.map((row2) => row.map((value, index) => value * row2[index])),
+    );
+    const leastSquaresResult = leastSquares([...effectColumnsResult, ...lines2], lines);
+    if (!leastSquaresResult) {
       return null;
     }
-    const T = c * (n - 1);
-    const j = ssq(e.flat());
-    if (!(M.sse > j * 1e-12) || !(d > j * 1e-12)) {
+    const product2 = difference * (firstColumnCount - 1);
+    const sumOfSquares = ssq(columns.flat());
+    if (!(leastSquaresResult.sse > sumOfSquares * 1e-12) || !(product > sumOfSquares * 1e-12)) {
       return {
         bad: true,
       };
     }
-    const err = v("Error", M.sse, T);
-    const subj = v("Subject", d, c, err);
-    const G = e[0].map((t, n) =>
-      e[0].map(
-        (t, a) =>
-          sum(u.map((t, s) => sum(t.map((t) => (e[t][n] - cell[s][n]) * (e[t][a] - cell[s][a]))))) / c,
+    const err = anovaRow("Error", leastSquaresResult.sse, product2);
+    const subj = anovaRow("Subject", product, difference, err);
+    const ratios = columns[0].map((item, index) =>
+      columns[0].map(
+        (item, position) =>
+          sum(
+            flatteneds.map((lines5, index2) =>
+              sum(
+                lines5.map(
+                  (item) =>
+                    (columns[item][index] - cell[index2][index]) *
+                    (columns[item][position] - cell[index2][position]),
+                ),
+              ),
+            ),
+          ) / difference,
       ),
     );
-    const N = G.map(mean);
-    const E = mean(N);
-    const F = G.map((e, t) => e.map((e, n) => e - N[t] - N[n] + E));
-    const q = Math.min(1, sum(F.map((e, t) => e[t])) ** 2 / ((n - 1) * sum(F.flat().map((e) => e * e))));
-    const O = n - 1;
-    const D = O * (c - O * q);
-    const H = D > 0 ? Math.max(q, Math.min(1, ((c + 1) * O * q - 2) / D)) : 1;
-    const z = (e, t, n) => {
-      const a = v(e, (n.length ? y(n, $).sse : sum($.map((e) => e * e))) - M.sse, t.length, err);
-      a.pGG = fTail(a.f, a.df * q, T * q);
-      a.pHF = fTail(a.f, a.df * H, T * H);
-      return a;
+    const meanMapped = ratios.map(mean);
+    const average = mean(meanMapped);
+    const totals = ratios.map((ratio, index) =>
+      ratio.map((value, position) => value - meanMapped[index] - meanMapped[position] + average),
+    );
+    const minimum = Math.min(
+      1,
+      sum(totals.map((total, index) => total[index])) ** 2 /
+        ((firstColumnCount - 1) * sum(totals.flat().map((value) => value * value))),
+    );
+    const difference2 = firstColumnCount - 1;
+    const product3 = difference2 * (difference - difference2 * minimum);
+    const maximum =
+      product3 > 0
+        ? Math.max(minimum, Math.min(1, ((difference + 1) * difference2 * minimum - 2) / product3))
+        : 1;
+    const testEffect = (value, values2, values) => {
+      const anovaRowResult = anovaRow(
+        value,
+        (values.length ? leastSquares(values, lines).sse : sum(lines.map((value) => value * value))) -
+          leastSquaresResult.sse,
+        values2.length,
+        err,
+      );
+      anovaRowResult.pGG = fTail(anovaRowResult.f, anovaRowResult.df * minimum, product2 * minimum);
+      anovaRowResult.pHF = fTail(anovaRowResult.f, anovaRowResult.df * maximum, product2 * maximum);
+      return anovaRowResult;
     };
-    const time = z("Time", A, S);
-    const inter = i > 1 ? z("Group × time", S, A) : null;
+    const time = testEffect("Time", effectColumnsResult, lines2);
+    const inter = uniqueGroupCount > 1 ? testEffect("Group × time", lines2, effectColumnsResult) : null;
     const pairs = [];
-    const L = (n * (n - 1)) / 2;
-    const _ = sum(u.map((e) => 1 / e.length)) / (i * i);
-    for (let e = 0; e < n; e++) {
-      for (let t = e + 1; t < n; t++) {
-        const n = mean(cell.map((n) => n[t] - n[e]));
-        const a = G[e][e] + G[t][t] - G[e][t] * 2;
-        const s = Math.sqrt(Math.max(0, a) * _);
+    const ratio = (firstColumnCount * (firstColumnCount - 1)) / 2;
+    const _ = sum(flatteneds.map((lines5) => 1 / lines5.length)) / (uniqueGroupCount * uniqueGroupCount);
+    for (let index = 0; index < firstColumnCount; index++) {
+      for (let index2 = index + 1; index2 < firstColumnCount; index2++) {
+        const average = mean(cell.map((row) => row[index2] - row[index]));
+        const difference2 = ratios[index][index] + ratios[index2][index2] - ratios[index][index2] * 2;
+        const root = Math.sqrt(Math.max(0, difference2) * _);
         pairs.push({
-          s: e,
-          t,
-          d: n,
-          p: s > Math.sqrt(j) * 1e-12 ? Math.min(1, L * 2 * tCdf(-Math.abs(n / s), c)) : n ? 0 : 1,
+          s: index,
+          t: index2,
+          d: average,
+          p:
+            root > Math.sqrt(sumOfSquares) * 1e-12
+              ? Math.min(1, ratio * 2 * tCdf(-Math.abs(average / root), difference))
+              : average
+                ? 0
+                : 1,
         });
       }
     }
     return {
-      G: s,
-      T: n,
-      N: a,
+      G: uniqueGroups,
+      T: firstColumnCount,
+      N: columnCount,
       cell,
-      sizes: u.map((e) => e.length),
-      sd: u.map((t, n) =>
-        cell[n].map((n, a) => Math.sqrt(sum(t.map((t) => (e[t][a] - n) ** 2)) / (t.length - 1))),
+      sizes: flatteneds.map((lines5) => lines5.length),
+      sd: flatteneds.map((lines5, index) =>
+        cell[index].map((value, index) =>
+          Math.sqrt(sum(lines5.map((item) => (columns[item][index] - value) ** 2)) / (lines5.length - 1)),
+        ),
       ),
-      group: i > 1 ? v("Group", f, i - 1, subj) : null,
+      group: uniqueGroupCount > 1 ? anovaRow("Group", difference3, uniqueGroupCount - 1, subj) : null,
       subj,
       time,
       inter,
       err,
-      gg: q,
-      hf: H,
+      gg: minimum,
+      hf: maximum,
       pairs,
     };
   }
-  function ancova(e, t, n) {
-    const a = b(n);
-    const s = a.length;
-    const i = e.length;
-    const c = i - s - 1;
-    const p = mean(t);
-    const u = Math.sqrt(ssq(t) / (i - 1));
-    if (s < 2 || c < 1 || !(u > 0)) {
+  function ancova(response, covariate, groups) {
+    const uniqueGroups = unique(groups);
+    const uniqueGroupCount = uniqueGroups.length;
+    const responseCount = response.length;
+    const difference = responseCount - uniqueGroupCount - 1;
+    const average = mean(covariate);
+    const root = Math.sqrt(ssq(covariate) / (responseCount - 1));
+    if (uniqueGroupCount < 2 || difference < 1 || !(root > 0)) {
       return null;
     }
-    const g = t.map((e) => (e - p) / u);
-    const d = e.map(() => 1);
-    const $ = k(n, a);
-    const w = y([d, g, ...$], e);
-    if (!w || !(w.sse > ssq(e) * 1e-12)) {
+    const ratios = covariate.map((value) => (value - average) / root);
+    const mapped = response.map(() => 1);
+    const effectColumnsResult = effectColumns(groups, uniqueGroups);
+    const leastSquaresResult = leastSquares([mapped, ratios, ...effectColumnsResult], response);
+    if (!leastSquaresResult || !(leastSquaresResult.sse > ssq(response) * 1e-12)) {
       return null;
     }
-    const err = v("Error", w.sse, c);
-    const A = y([d, g], e).sse;
-    const S = y([d, ...$], e).sse;
-    const M = y([d, g, ...$, ...$.map((e) => e.map((e, t) => e * g[t]))], e);
-    const T = i - s * 2;
-    const j = a.every((e) => new Set(t.filter((t, a) => n[a] === e)).size > 1);
+    const err = anovaRow("Error", leastSquaresResult.sse, difference);
+    const sse = leastSquares([mapped, ratios], response).sse;
+    const sse2 = leastSquares([mapped, ...effectColumnsResult], response).sse;
+    const leastSquaresResult2 = leastSquares(
+      [
+        mapped,
+        ratios,
+        ...effectColumnsResult,
+        ...effectColumnsResult.map((row) => row.map((value, index) => value * ratios[index])),
+      ],
+      response,
+    );
+    const df = responseCount - uniqueGroupCount * 2;
+    const allMatch = uniqueGroups.every(
+      (uniqueGroup) => new Set(covariate.filter((item, index) => groups[index] === uniqueGroup)).size > 1,
+    );
     const slopes =
-      M && T > 0 && j && M.sse > ssq(e) * 1e-12
-        ? v("Slopes", w.sse - M.sse, s - 1, {
-            ms: M.sse / T,
-            df: T,
+      leastSquaresResult2 && df > 0 && allMatch && leastSquaresResult2.sse > ssq(response) * 1e-12
+        ? anovaRow("Slopes", leastSquaresResult.sse - leastSquaresResult2.sse, uniqueGroupCount - 1, {
+            ms: leastSquaresResult2.sse / df,
+            df,
           })
         : null;
-    const C = (e) => [1, 0, ...a.slice(0, -1).map((t, n) => (e === s - 1 ? -1 : n === e ? 1 : 0))];
-    const G = (e) =>
+    const groupContrast = (value) => [
+      1,
+      0,
+      ...uniqueGroups
+        .slice(0, -1)
+        .map((item, index) => (value === uniqueGroupCount - 1 ? -1 : index === value ? 1 : 0)),
+    ];
+    const standardError = (value) =>
       Math.sqrt(
         err.ms *
-          f(
-            e,
-            w.inv.map((t) => f(t, e)),
+          dotProduct(
+            value,
+            leastSquaresResult.inv.map((item) => dotProduct(item, value)),
           ),
       );
-    const adj = a.map((a, s) => ({
-      name: a,
-      n: n.filter((e) => e === a).length,
-      raw: mean(e.filter((e, t) => n[t] === a)),
-      x: mean(t.filter((e, t) => n[t] === a)),
-      mean: f(C(s), w.beta),
-      se: G(C(s)),
+    const adj = uniqueGroups.map((uniqueGroup, index) => ({
+      name: uniqueGroup,
+      n: groups.filter((group) => group === uniqueGroup).length,
+      raw: mean(response.filter((item, index) => groups[index] === uniqueGroup)),
+      x: mean(covariate.filter((item, index) => groups[index] === uniqueGroup)),
+      mean: dotProduct(groupContrast(index), leastSquaresResult.beta),
+      se: standardError(groupContrast(index)),
     }));
     const pairs = [];
-    const F = (s * (s - 1)) / 2;
-    for (let e = 0; e < s; e++) {
-      for (let t = e + 1; t < s; t++) {
-        const n = C(e).map((e, n) => e - C(t)[n]);
-        const a = f(n, w.beta);
-        const s = G(n);
+    const ratio = (uniqueGroupCount * (uniqueGroupCount - 1)) / 2;
+    for (let step = 0; step < uniqueGroupCount; step++) {
+      for (let step2 = step + 1; step2 < uniqueGroupCount; step2++) {
+        const differences = groupContrast(step).map((value, index) => value - groupContrast(step2)[index]);
+        const product = dotProduct(differences, leastSquaresResult.beta);
+        const standardErrorResult = standardError(differences);
         pairs.push({
-          i: e,
-          j: t,
-          d: a,
-          se: s,
-          p: Math.min(1, F * 2 * tCdf(-Math.abs(a / s), c)),
+          i: step,
+          j: step2,
+          d: product,
+          se: standardErrorResult,
+          p: Math.min(1, ratio * 2 * tCdf(-Math.abs(product / standardErrorResult), difference)),
         });
       }
     }
-    const q = sum(a.map((e) => ssq(t.filter((t, a) => n[a] === e))));
-    const balance = q > 0 ? fTail((ssq(t) - q) / (s - 1) / (q / (i - s)), s - 1, i - s) : 0;
+    const total = sum(
+      uniqueGroups.map((uniqueGroup) =>
+        ssq(covariate.filter((item, index) => groups[index] === uniqueGroup)),
+      ),
+    );
+    const balance =
+      total > 0
+        ? fTail(
+            (ssq(covariate) - total) / (uniqueGroupCount - 1) / (total / (responseCount - uniqueGroupCount)),
+            uniqueGroupCount - 1,
+            responseCount - uniqueGroupCount,
+          )
+        : 0;
     return {
-      G: a,
-      n: i,
-      xm: p,
-      slope: w.beta[1] / u,
-      group: v("Group", A - w.sse, s - 1, err),
-      cov: v("Covariate", S - w.sse, 1, err),
-      covFirst: ssq(e) - A,
+      G: uniqueGroups,
+      n: responseCount,
+      xm: average,
+      slope: leastSquaresResult.beta[1] / root,
+      group: anovaRow("Group", sse - leastSquaresResult.sse, uniqueGroupCount - 1, err),
+      cov: anovaRow("Covariate", sse2 - leastSquaresResult.sse, 1, err),
+      covFirst: ssq(response) - sse,
       err,
-      r2: 1 - w.sse / ssq(e),
+      r2: 1 - leastSquaresResult.sse / ssq(response),
       slopes,
       adj,
       pairs,
       balance,
-      line: (e) => (t) => adj[e].mean + (w.beta[1] / u) * (t - p),
+      line: (group) => (value) => adj[group].mean + (leastSquaresResult.beta[1] / root) * (value - average),
     };
   }
   Object.assign(Extra.stats, {
@@ -280,57 +383,61 @@
     repeated,
     ancova,
   });
-  const S = ["DF / SS / MS / F / p", "bậc tự do / SS / MS / F / p"];
-  const M = (e, t, n, a) =>
-    e.stat(
-      `${t}: ${a.f === null ? "DF / SS / MS" : S[0]}`,
-      `${n}: ${a.f === null ? "bậc tự do / SS / MS" : S[1]}`,
-      `${a.df} / ${e.fmt(a.ss)} / ${e.fmt(a.ms)}${a.f === null ? "" : ` / ${e.fmt(a.f)} / ${pText(a.p)}`}`,
+  const ANOVA_HEADINGS = ["DF / SS / MS / F / p", "bậc tự do / SS / MS / F / p"];
+  const showAnovaRow = (context, value, amount, item) =>
+    context.stat(
+      `${value}: ${item.f === null ? "DF / SS / MS" : ANOVA_HEADINGS[0]}`,
+      `${amount}: ${item.f === null ? "bậc tự do / SS / MS" : ANOVA_HEADINGS[1]}`,
+      `${item.df} / ${context.fmt(item.ss)} / ${context.fmt(item.ms)}${item.f === null ? "" : ` / ${context.fmt(item.f)} / ${pText(item.p)}`}`,
     );
-  const T = (e, t) => {
-    if (new Set(t.map(Number)).size !== t.length) {
-      e.fail("Each role must be a different column.", "Mỗi vai trò phải là một cột khác nhau.");
+  const requireDistinct = (context, columns) => {
+    if (new Set(columns.map(Number)).size !== columns.length) {
+      context.fail("Each role must be a different column.", "Mỗi vai trò phải là một cột khác nhau.");
     }
   };
-  const j = (e, t, n) => {
-    const a = t.map((t) => e.num(t));
-    const s = n.map((t) => e.text(t).map((e) => String(e).trim()));
-    const i = a[0].length;
-    const o = Array.from(
+  const completeColumns = (context, numberKeys, labelKeys) => {
+    const numbers = numberKeys.map((numberKey) => context.num(numberKey));
+    const mapped = labelKeys.map((labelKey) => context.text(labelKey).map((label) => String(label).trim()));
+    const firstNumberCount = numbers[0].length;
+    const list = Array.from(
       {
-        length: i,
+        length: firstNumberCount,
       },
-      (e, t) => a.every((e) => e[t] !== null) && s.every((e) => e[t] !== ""),
+      (item, index) =>
+        numbers.every((number) => number[index] !== null) && mapped.every((row) => row[index] !== ""),
     );
-    const r = o.filter(
-      (e, t) => !e && ((e) => a.some((t) => t[e] !== null) || s.some((t) => t[e] !== ""))(t),
+    const validListCount = list.filter(
+      (item, index) =>
+        !item &&
+        ((index) =>
+          numbers.some((number) => number[index] !== null) || mapped.some((row) => row[index] !== ""))(index),
     ).length;
-    if (r) {
-      e.note(
-        `${r} rows with an empty or non-numeric cell skipped.`,
-        `Bỏ qua ${r} dòng có ô trống hoặc không phải số.`,
+    if (validListCount) {
+      context.note(
+        `${validListCount} rows with an empty or non-numeric cell skipped.`,
+        `Bỏ qua ${validListCount} dòng có ô trống hoặc không phải số.`,
       );
     }
     return {
-      nums: a.map((e) => e.filter((e, t) => o[t])),
-      texts: s.map((e) => e.filter((e, t) => o[t])),
+      nums: numbers.map((number) => number.filter((item, index) => list[index])),
+      texts: mapped.map((row) => row.filter((item, index) => list[index])),
     };
   };
-  const B = (e, t, n, a, s) =>
-    a.map((a, i) =>
+  const interactionTraces = (context, values2, values3, values4, values) =>
+    values4.map((value, index) =>
       Object.assign(
         {
           type: "scatter",
           mode: "lines+markers",
-          x: n.map(e.safe),
-          y: a,
-          name: e.safe(t[i]),
+          x: values3.map(context.safe),
+          y: value,
+          name: context.safe(values2[index]),
         },
-        s
+        values
           ? {
               error_y: {
                 type: "data",
-                array: s[i],
+                array: values[index],
                 width: 4,
                 thickness: 1,
               },
@@ -338,11 +445,14 @@
           : {},
       ),
     );
-  const C = (e, t, n, a) => [
+  const interactionPython = (values, value, values2, title) => [
     "fig, ax = plt.subplots(figsize=(9, 5))",
-    ...n.map((n, a) => `ax.plot(${i(t)}, ${i(n)}, "o-", label=${i(e[a])})`),
+    ...values2.map(
+      (amount, index) =>
+        `ax.plot(${callback(value)}, ${callback(amount)}, "o-", label=${callback(values[index])})`,
+    ),
     "ax.legend()",
-    `ax.set_title(${i(a)})`,
+    `ax.set_title(${callback(title)})`,
   ];
   add(
     "splitplot",
@@ -371,96 +481,127 @@
       ]),
       CONF,
     ],
-    (e) => {
-      T(e, [e.v.y, e.v.k, e.v.a, e.v.b]);
-      const t = conf(e);
-      const n = j(e, [e.v.y], [e.v.k, e.v.a, e.v.b]);
-      const a = n.nums[0];
-      const [s, i, o] = n.texts;
-      const r = e.v.plan === "crd";
-      if ([s, i, o].some((e) => new Set(e).size > 30)) {
-        e.fail("More than 30 levels: check the chosen columns.", "Hơn 30 mức: kiểm tra lại cột đã chọn.");
+    (context) => {
+      requireDistinct(context, [context.v.y, context.v.k, context.v.a, context.v.b]);
+      const confResult = conf(context);
+      const columns = completeColumns(context, [context.v.y], [context.v.k, context.v.a, context.v.b]);
+      const firstNum = columns.nums[0];
+      const [part, part2, part3] = columns.texts;
+      const condition = context.v.plan === "crd";
+      if ([part, part2, part3].some((item) => new Set(item).size > 30)) {
+        context.fail(
+          "More than 30 levels: check the chosen columns.",
+          "Hơn 30 mức: kiểm tra lại cột đã chọn.",
+        );
       }
-      const h = splitplot(a, s, i, o, r);
-      if (h.bad === "few") {
-        e.fail(
+      const splitplotResult = splitplot(firstNum, part, part2, part3, condition);
+      if (splitplotResult.bad === "few") {
+        context.fail(
           "Needs at least 2 blocks (or replicates), 2 levels of A and 2 levels of B.",
           "Cần ít nhất 2 khối (hoặc lần lặp), 2 mức A và 2 mức B.",
         );
       }
-      if (h.bad === "cells") {
-        e.fail(
+      if (splitplotResult.bad === "cells") {
+        context.fail(
           "Every block × A × B combination must appear exactly once (balanced design, no missing cells).",
           "Mỗi tổ hợp khối × A × B phải có đúng một số đo (thiết kế cân bằng, không thiếu ô).",
         );
       }
-      if (h.bad) {
-        e.fail(
+      if (splitplotResult.bad) {
+        context.fail(
           "No variation left for one of the error terms.",
           "Không còn biến động để ước lượng một trong hai sai số.",
         );
       }
-      const xTitle = e.head[e.v.a];
-      const l = e.head[e.v.b];
-      const m = e.fmt;
-      if (h.block) {
-        M(e, `Block (${e.head[e.v.k]})`, `Khối (${e.head[e.v.k]})`, h.block);
+      const xTitle = context.head[context.v.a];
+      const headEntry = context.head[context.v.b];
+      const fmt = context.fmt;
+      if (splitplotResult.block) {
+        showAnovaRow(
+          context,
+          `Block (${context.head[context.v.k]})`,
+          `Khối (${context.head[context.v.k]})`,
+          splitplotResult.block,
+        );
       }
-      M(e, `${xTitle} (whole plot)`, `${xTitle} (ô chính)`, h.A);
-      M(e, "Error a (tests the whole-plot factor)", "Sai số a (dùng cho yếu tố ô chính)", h.errA);
-      M(e, `${l} (subplot)`, `${l} (ô phụ)`, h.B);
-      M(e, `${xTitle} × ${l}`, `${xTitle} × ${l}`, h.AB);
-      M(
-        e,
+      showAnovaRow(context, `${xTitle} (whole plot)`, `${xTitle} (ô chính)`, splitplotResult.A);
+      showAnovaRow(
+        context,
+        "Error a (tests the whole-plot factor)",
+        "Sai số a (dùng cho yếu tố ô chính)",
+        splitplotResult.errA,
+      );
+      showAnovaRow(context, `${headEntry} (subplot)`, `${headEntry} (ô phụ)`, splitplotResult.B);
+      showAnovaRow(context, `${xTitle} × ${headEntry}`, `${xTitle} × ${headEntry}`, splitplotResult.AB);
+      showAnovaRow(
+        context,
         "Error b (tests the subplot factor and interaction)",
         "Sai số b (dùng cho yếu tố ô phụ và tương tác)",
-        h.errB,
+        splitplotResult.errB,
       );
-      e.stat(
+      context.stat(
         "CV: whole plot / subplot",
         "CV: ô chính / ô phụ",
-        `${h.cvA.toFixed(2)}% / ${h.cvB.toFixed(2)}%`,
+        `${splitplotResult.cvA.toFixed(2)}% / ${splitplotResult.cvB.toFixed(2)}%`,
       );
-      const p = $(1 - t, h.errA.df);
-      const g = $(1 - t, h.errB.df);
+      const tValue2 = tQuantile(1 - confResult, splitplotResult.errA.df);
+      const tValue = tQuantile(1 - confResult, splitplotResult.errB.df);
       [
-        [`${xTitle}`, h.sed.A, p],
-        [`${l}`, h.sed.B, g],
-      ].forEach(([t, n, a]) =>
-        e.stat(`${t}: SE of difference / LSD`, `${t}: sai số chuẩn của hiệu / LSD`, `${m(n)} / ${m(a * n)}`),
+        [`${xTitle}`, splitplotResult.sed.A, tValue2],
+        [`${headEntry}`, splitplotResult.sed.B, tValue],
+      ].forEach(([value, amount, value2]) =>
+        context.stat(
+          `${value}: SE of difference / LSD`,
+          `${value}: sai số chuẩn của hiệu / LSD`,
+          `${fmt(amount)} / ${fmt(value2 * amount)}`,
+        ),
       );
-      e.stat(
-        `${l} at the same ${xTitle}: SE of difference / LSD`,
-        `${l} trong cùng ${xTitle}: sai số chuẩn của hiệu / LSD`,
-        `${m(h.sed.BinA)} / ${m(g * h.sed.BinA)}`,
+      context.stat(
+        `${headEntry} at the same ${xTitle}: SE of difference / LSD`,
+        `${headEntry} trong cùng ${xTitle}: sai số chuẩn của hiệu / LSD`,
+        `${fmt(splitplotResult.sed.BinA)} / ${fmt(tValue * splitplotResult.sed.BinA)}`,
       );
-      h.a.forEach(
-        (t, n) => n < 15 && e.stat(`${xTitle} = ${t}: mean`, `${xTitle} = ${t}: trung bình`, m(h.mA[n])),
+      splitplotResult.a.forEach(
+        (value, index) =>
+          index < 15 &&
+          context.stat(
+            `${xTitle} = ${value}: mean`,
+            `${xTitle} = ${value}: trung bình`,
+            fmt(splitplotResult.mA[index]),
+          ),
       );
-      h.b.forEach((t, n) => n < 15 && e.stat(`${l} = ${t}: mean`, `${l} = ${t}: trung bình`, m(h.mB[n])));
-      e.note(
+      splitplotResult.b.forEach(
+        (value, index) =>
+          index < 15 &&
+          context.stat(
+            `${headEntry} = ${value}: mean`,
+            `${headEntry} = ${value}: trung bình`,
+            fmt(splitplotResult.mB[index]),
+          ),
+      );
+      context.note(
         "LSD does not correct for many comparisons: use it only when the F test is significant and for a few planned comparisons.",
         "LSD không hiệu chỉnh khi so nhiều cặp: chỉ dùng khi kiểm định F có ý nghĩa và cho vài cặp đã định trước.",
       );
-      if (h.AB.p < 1 - t) {
-        e.note(
+      if (splitplotResult.AB.p < 1 - confResult) {
+        context.note(
           "The interaction is significant: compare levels of one factor within each level of the other, not the overall means.",
           "Tương tác có ý nghĩa: hãy so các mức của yếu tố này trong từng mức của yếu tố kia, không so trung bình chung.",
         );
       }
-      if (h.errA.df < 5) {
-        e.note(
-          `Only ${h.errA.df} degrees of freedom for error a: the test of the whole-plot factor is weak.`,
-          `Sai số a chỉ có ${h.errA.df} bậc tự do: kiểm định yếu tố ô chính yếu, dễ bỏ sót khác biệt.`,
+      if (splitplotResult.errA.df < 5) {
+        context.note(
+          `Only ${splitplotResult.errA.df} degrees of freedom for error a: the test of the whole-plot factor is weak.`,
+          `Sai số a chỉ có ${splitplotResult.errA.df} bậc tự do: kiểm định yếu tố ô chính yếu, dễ bỏ sót khác biệt.`,
         );
       }
-      const title = `Split-plot: ${e.head[e.v.y]}`;
+      const title = `Split-plot: ${context.head[context.v.y]}`;
       return {
-        traces: B(
-          e,
-          h.b.map((e) => `${l} = ${e}`),
-          h.a,
-          h.b.map((e, t) => h.cell.map((e) => e[t])),
+        traces: interactionTraces(
+          context,
+          splitplotResult.b.map((value) => `${headEntry} = ${value}`),
+          splitplotResult.a,
+          splitplotResult.b.map((item, index) => splitplotResult.cell.map((row) => row[index])),
         ),
         layout: {
           xaxis: {
@@ -470,11 +611,11 @@
         },
         title,
         xTitle,
-        yTitle: e.head[e.v.y],
-        py: C(
-          h.b.map((e) => `${l} = ${e}`),
-          h.a,
-          h.b.map((e, t) => h.cell.map((e) => e[t])),
+        yTitle: context.head[context.v.y],
+        py: interactionPython(
+          splitplotResult.b.map((value) => `${headEntry} = ${value}`),
+          splitplotResult.a,
+          splitplotResult.b.map((item, index) => splitplotResult.cell.map((row) => row[index])),
           title,
         ),
       };
@@ -519,209 +660,243 @@
       }),
       CONF,
     ],
-    (e) => {
-      const t = conf(e);
-      const showlegend = Number(e.v.g) >= 0;
-      const a = e.v.shape === "wide";
-      const s = Number(e.v.t);
-      const i = Number(e.v.y);
-      const o = Number(e.v.s);
-      const h = Number(e.v.g);
-      T(e, [e.v.s, e.v.t, e.v.y, ...(showlegend ? [e.v.g] : [])]);
-      let c;
-      let l = [];
-      let m = [];
-      let g = 0;
-      let d = 0;
-      if (a) {
-        if (i <= s) {
-          e.fail(
+    (context) => {
+      const confResult = conf(context);
+      const showlegend = Number(context.v.g) >= 0;
+      const condition = context.v.shape === "wide";
+      const number = Number(context.v.t);
+      const number2 = Number(context.v.y);
+      const subjectColumnNumber = Number(context.v.s);
+      const groupColumnNumber = Number(context.v.g);
+      requireDistinct(context, [context.v.s, context.v.t, context.v.y, ...(showlegend ? [context.v.g] : [])]);
+      let headEntries;
+      let list = [];
+      let list2 = [];
+      let counter = 0;
+      let counter2 = 0;
+      if (condition) {
+        if (number2 <= number) {
+          context.fail(
             "The last reading column must be to the right of the first one.",
             "Cột đo cuối phải nằm bên phải cột đo đầu.",
           );
         }
-        const t = Array.from(
+        const settingsList = Array.from(
           {
-            length: i - s + 1,
+            length: number2 - number + 1,
           },
-          (e, t) => s + t,
+          (item, index) => number + index,
         );
-        if (t.includes(o) || (showlegend && t.includes(h))) {
-          e.fail(
+        if (
+          settingsList.includes(subjectColumnNumber) ||
+          (showlegend && settingsList.includes(groupColumnNumber))
+        ) {
+          context.fail(
             "The subject and group columns must be outside the reading columns.",
             "Cột đối tượng và cột nhóm phải nằm ngoài các cột đo.",
           );
         }
-        c = t.map((t) => e.head[t]);
-        const a = t.map((t) => e.num(t));
-        const r = showlegend ? e.text(h).map((e) => String(e).trim()) : null;
-        const p = e.text(o).map((e) => String(e).trim());
-        const u = new Set();
-        a[0].forEach((t, n) => {
-          const s = a.map((e) => e[n]);
-          if (s.every((e) => e === null)) {
+        headEntries = settingsList.map((item) => context.head[item]);
+        const numbers = settingsList.map((item) => context.num(item));
+        const mapped = showlegend
+          ? context.text(groupColumnNumber).map((label) => String(label).trim())
+          : null;
+        const mapped2 = context.text(subjectColumnNumber).map((label) => String(label).trim());
+        const set = new Set();
+        numbers[0].forEach((item, index) => {
+          const numberEntries = numbers.map((number) => number[index]);
+          if (numberEntries.every((numberEntry) => numberEntry === null)) {
             return;
           }
-          if (s.some((e) => e === null) || (r && !r[n]) || !p[n]) {
-            g++;
+          if (
+            numberEntries.some((numberEntry) => numberEntry === null) ||
+            (mapped && !mapped[index]) ||
+            !mapped2[index]
+          ) {
+            counter++;
             return;
           }
-          const i = JSON.stringify([r ? r[n] : "", p[n]]);
-          if (u.has(i)) {
-            e.fail(
+          const json = JSON.stringify([mapped ? mapped[index] : "", mapped2[index]]);
+          if (set.has(json)) {
+            context.fail(
               "A subject appears on more than one row. Use one row per subject.",
               "Có đối tượng nằm ở nhiều dòng. Bảng ngang cần mỗi đối tượng một dòng.",
             );
           }
-          u.add(i);
-          l.push(s);
-          m.push(r ? r[n] : "");
+          set.add(json);
+          list.push(numberEntries);
+          list2.push(mapped ? mapped[index] : "");
         });
       } else {
-        const t = j(e, [e.v.y], [e.v.s, e.v.t, ...(showlegend ? [e.v.g] : [])]);
-        const [a, s, i] = t.texts;
-        const o = new Map();
-        c = b(s);
-        if (c.length > 30) {
-          e.fail(
+        const columns = completeColumns(
+          context,
+          [context.v.y],
+          [context.v.s, context.v.t, ...(showlegend ? [context.v.g] : [])],
+        );
+        const [values3, values2, values] = columns.texts;
+        const map = new Map();
+        headEntries = unique(values2);
+        if (headEntries.length > 30) {
+          context.fail(
             "More than 30 times: check the chosen columns.",
             "Hơn 30 thời điểm: kiểm tra lại cột đã chọn.",
           );
         }
-        if (c.every((e) => Number.isFinite(Number(e)))) {
-          c.sort((e, t) => e - t);
+        if (headEntries.every((headEntry) => Number.isFinite(Number(headEntry)))) {
+          headEntries.sort((first, second) => first - second);
         }
-        t.nums[0].forEach((e, t) => {
-          const n = JSON.stringify([i ? i[t] : "", a[t]]);
-          if (!o.has(n)) {
-            o.set(n, {
-              g: i ? i[t] : "",
-              r: c.map(() => []),
+        columns.nums[0].forEach((item, index) => {
+          const json = JSON.stringify([values ? values[index] : "", values3[index]]);
+          if (!map.has(json)) {
+            map.set(json, {
+              g: values ? values[index] : "",
+              r: headEntries.map(() => []),
             });
           }
-          o.get(n).r[c.indexOf(s[t])].push(e);
+          map.get(json).r[headEntries.indexOf(values2[index])].push(item);
         });
-        for (const e of o.values()) {
-          if (e.r.some((e) => !e.length)) {
-            g++;
+        for (const value of map.values()) {
+          if (value.r.some((row) => !row.length)) {
+            counter++;
           } else {
-            if (e.r.some((e) => e.length > 1)) {
-              d++;
+            if (value.r.some((row) => row.length > 1)) {
+              counter2++;
             }
-            l.push(e.r.map(mean));
-            m.push(e.g);
+            list.push(value.r.map(mean));
+            list2.push(value.g);
           }
         }
       }
-      if (g) {
-        e.note(
-          `${g} subjects without a reading at every time were left out.`,
-          `Đã bỏ ${g} đối tượng không đủ số đo ở mọi thời điểm.`,
+      if (counter) {
+        context.note(
+          `${counter} subjects without a reading at every time were left out.`,
+          `Đã bỏ ${counter} đối tượng không đủ số đo ở mọi thời điểm.`,
         );
       }
-      if (d) {
-        e.note(
-          `${d} subjects have several readings at one time; their average is used.`,
-          `${d} đối tượng có nhiều số đo ở một thời điểm; app dùng trung bình của chúng.`,
+      if (counter2) {
+        context.note(
+          `${counter2} subjects have several readings at one time; their average is used.`,
+          `${counter2} đối tượng có nhiều số đo ở một thời điểm; app dùng trung bình của chúng.`,
         );
       }
-      const f = l.length > 1 ? repeated(l, m) : null;
-      if (!f) {
-        e.fail(
+      const repeatedResult = list.length > 1 ? repeated(list, list2) : null;
+      if (!repeatedResult) {
+        context.fail(
           "Needs at least 2 times and at least 2 complete subjects in every group. Each subject must be measured at every time.",
           "Cần ít nhất 2 thời điểm và mỗi nhóm ít nhất 2 đối tượng đủ số đo. Mỗi đối tượng phải được đo ở mọi thời điểm.",
         );
       }
-      if (f.bad) {
-        e.fail("No variation left to estimate the error.", "Không còn biến động để ước lượng sai số.");
+      if (repeatedResult.bad) {
+        context.fail("No variation left to estimate the error.", "Không còn biến động để ước lượng sai số.");
       }
-      const xTitle = a ? e.tr("Time", "Thời điểm") : e.head[s];
-      const y = a ? "Time" : e.head[s];
-      const k = a ? "Thời điểm" : e.head[s];
-      const w = showlegend ? e.head[h] : "";
-      const A = e.fmt;
-      const S = 1 - t;
-      e.stat("Subjects / times", "Số đối tượng / số thời điểm", `${f.N} / ${f.T}`);
-      if (f.group) {
-        M(e, `${w} (between subjects)`, `${w} (giữa các đối tượng)`, f.group);
-      }
-      M(e, "Subjects", "Đối tượng", f.subj);
-      M(e, `${y} (within subjects)`, `${k} (trong đối tượng)`, f.time);
-      if (f.inter) {
-        M(e, `${w} × ${y}`, `${w} × ${k}`, f.inter);
-      }
-      M(e, "Error (within subjects)", "Sai số (trong đối tượng)", f.err);
-      if (f.T > 2) {
-        e.stat(
-          "ε Greenhouse-Geisser / Huynh-Feldt",
-          "ε Greenhouse-Geisser / Huynh-Feldt",
-          `${f.gg.toFixed(3)} / ${f.hf.toFixed(3)}`,
+      const xTitle = condition ? context.tr("Time", "Thời điểm") : context.head[number];
+      const text = condition ? "Time" : context.head[number];
+      const text2 = condition ? "Thời điểm" : context.head[number];
+      const headEntry = showlegend ? context.head[groupColumnNumber] : "";
+      const fmt = context.fmt;
+      const conclusion = 1 - confResult;
+      context.stat(
+        "Subjects / times",
+        "Số đối tượng / số thời điểm",
+        `${repeatedResult.N} / ${repeatedResult.T}`,
+      );
+      if (repeatedResult.group) {
+        showAnovaRow(
+          context,
+          `${headEntry} (between subjects)`,
+          `${headEntry} (giữa các đối tượng)`,
+          repeatedResult.group,
         );
-        for (const [t, n, a] of [
-          [y, k, f.time],
-          ...(f.inter ? [[`${w} × ${y}`, `${w} × ${k}`, f.inter]] : []),
+      }
+      showAnovaRow(context, "Subjects", "Đối tượng", repeatedResult.subj);
+      showAnovaRow(context, `${text} (within subjects)`, `${text2} (trong đối tượng)`, repeatedResult.time);
+      if (repeatedResult.inter) {
+        showAnovaRow(context, `${headEntry} × ${text}`, `${headEntry} × ${text2}`, repeatedResult.inter);
+      }
+      showAnovaRow(context, "Error (within subjects)", "Sai số (trong đối tượng)", repeatedResult.err);
+      if (repeatedResult.T > 2) {
+        context.stat(
+          "ε Greenhouse-Geisser / Huynh-Feldt",
+          "ε Greenhouse-Geisser / Huynh-Feldt",
+          `${repeatedResult.gg.toFixed(3)} / ${repeatedResult.hf.toFixed(3)}`,
+        );
+        for (const [value, value2, item] of [
+          [text, text2, repeatedResult.time],
+          ...(repeatedResult.inter
+            ? [[`${headEntry} × ${text}`, `${headEntry} × ${text2}`, repeatedResult.inter]]
+            : []),
         ]) {
-          e.stat(
-            `${t}: corrected p, GG / HF`,
-            `${n}: p đã hiệu chỉnh, GG / HF`,
-            `${pText(a.pGG)} / ${pText(a.pHF)}`,
+          context.stat(
+            `${value}: corrected p, GG / HF`,
+            `${value2}: p đã hiệu chỉnh, GG / HF`,
+            `${pText(item.pGG)} / ${pText(item.pHF)}`,
           );
         }
-        if (f.gg < 0.75) {
-          e.note(
+        if (repeatedResult.gg < 0.75) {
+          context.note(
             "ε is below 0.75: readings close in time are more alike than distant ones. Report the Greenhouse-Geisser p-value.",
             "ε dưới 0,75: các lần đo gần nhau giống nhau hơn các lần đo xa nhau. Hãy báo cáo p theo Greenhouse-Geisser.",
           );
-        } else if (f.gg < 0.999) {
-          e.note(
+        } else if (repeatedResult.gg < 0.999) {
+          context.note(
             "Report a corrected p-value (Huynh-Feldt is usual when ε is 0.75 or more).",
             "Nên báo cáo p đã hiệu chỉnh (ε từ 0,75 trở lên thường dùng Huynh-Feldt).",
           );
         }
       }
-      e.stat(
+      context.stat(
         "Conclusion",
         "Kết luận",
-        f.time.pGG < S
-          ? e.tr(
+        repeatedResult.time.pGG < conclusion
+          ? context.tr(
               "The mean changes over time (corrected p)",
               "Trung bình thay đổi theo thời điểm (p đã hiệu chỉnh)",
             )
-          : e.tr(
+          : context.tr(
               "Not enough evidence of a change over time",
               "Chưa đủ bằng chứng là có thay đổi theo thời điểm",
             ),
       );
-      if (f.inter && f.inter.pGG < S) {
-        e.note(
+      if (repeatedResult.inter && repeatedResult.inter.pGG < conclusion) {
+        context.note(
           "The group × time interaction is significant: groups change differently, so compare them at each time.",
           "Tương tác nhóm × thời điểm có ý nghĩa: các nhóm thay đổi khác nhau, hãy so nhóm tại từng thời điểm.",
         );
       }
-      if (f.T <= 6) {
-        f.pairs.forEach((t) =>
-          e.stat(
-            `${c[t.t]} − ${c[t.s]}`,
-            `${c[t.t]} − ${c[t.s]}`,
-            `${A(t.d)}, p (Bonferroni) ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)}`,
+      if (repeatedResult.T <= 6) {
+        repeatedResult.pairs.forEach((pair) =>
+          context.stat(
+            `${headEntries[pair.t]} − ${headEntries[pair.s]}`,
+            `${headEntries[pair.t]} − ${headEntries[pair.s]}`,
+            `${fmt(pair.d)}, p (Bonferroni) ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
           ),
         );
       } else {
-        e.note(
+        context.note(
           "Pairwise comparisons are shown for up to 6 times.",
           "So từng cặp chỉ hiện khi tối đa 6 thời điểm.",
         );
       }
-      e.note(
+      context.note(
         "Error bars are 95% intervals of each mean. They show spread between subjects and are not a test of the change over time.",
         "Vạch sai số là khoảng tin cậy 95% của từng trung bình. Chúng cho thấy khác biệt giữa các đối tượng, không dùng để kiểm định thay đổi theo thời điểm.",
       );
-      const G = showlegend ? f.G.map((e) => `${w} = ${e}`) : [e.tr("Mean", "Trung bình")];
-      const N = f.sd.map((e, t) => e.map((e) => ($(0.05, f.sizes[t] - 1) * e) / Math.sqrt(f.sizes[t])));
-      const yTitle = a ? e.tr("Reading", "Số đo") : e.head[i];
-      const title = a ? e.tr("Repeated measures", "Đo lặp") : `Repeated measures: ${e.head[i]}`;
+      const mapped = showlegend
+        ? repeatedResult.G.map((value) => `${headEntry} = ${value}`)
+        : [context.tr("Mean", "Trung bình")];
+      const ratios = repeatedResult.sd.map((row, index) =>
+        row.map(
+          (value) =>
+            (tQuantile(0.05, repeatedResult.sizes[index] - 1) * value) /
+            Math.sqrt(repeatedResult.sizes[index]),
+        ),
+      );
+      const yTitle = condition ? context.tr("Reading", "Số đo") : context.head[number2];
+      const title = condition
+        ? context.tr("Repeated measures", "Đo lặp")
+        : `Repeated measures: ${context.head[number2]}`;
       return {
-        traces: B(e, G, c, f.cell, N),
+        traces: interactionTraces(context, mapped, headEntries, repeatedResult.cell, ratios),
         layout: {
           xaxis: {
             type: "category",
@@ -731,7 +906,7 @@
         title,
         xTitle,
         yTitle,
-        py: C(G, c, f.cell, title),
+        py: interactionPython(mapped, headEntries, repeatedResult.cell, title),
       };
     },
   );
@@ -753,102 +928,111 @@
       }),
       CONF,
     ],
-    (e) => {
-      T(e, [e.v.y, e.v.g, e.v.x]);
-      const t = conf(e);
-      const n = j(e, [e.v.y, e.v.x], [e.v.g]);
-      const [a, s] = n.nums;
-      const o = n.texts[0];
-      if (new Set(o).size > 15) {
-        e.fail("At most 15 groups: check the group column.", "Tối đa 15 nhóm: kiểm tra lại cột nhóm.");
+    (context) => {
+      requireDistinct(context, [context.v.y, context.v.g, context.v.x]);
+      const confResult = conf(context);
+      const columns = completeColumns(context, [context.v.y, context.v.x], [context.v.g]);
+      const [values, values2] = columns.nums;
+      const firstText = columns.texts[0];
+      if (new Set(firstText).size > 15) {
+        context.fail("At most 15 groups: check the group column.", "Tối đa 15 nhóm: kiểm tra lại cột nhóm.");
       }
-      const r = a.length > 3 ? ancova(a, s, o) : null;
-      if (!r) {
-        e.fail(
+      const ancovaResult = values.length > 3 ? ancova(values, values2, firstText) : null;
+      if (!ancovaResult) {
+        context.fail(
           "Cannot fit: needs 2 or more groups, more rows than groups + 1, a covariate that varies inside the groups and some scatter in the response.",
           "Không khớp được: cần từ 2 nhóm, số dòng nhiều hơn số nhóm + 1, hiệp biến phải thay đổi trong nhóm và đáp ứng phải có biến động.",
         );
       }
-      const h = e.head[e.v.g];
-      const xTitle = e.head[e.v.x];
-      const l = e.fmt;
-      const m = $(1 - t, r.err.df);
-      M(e, `${h} (adjusted)`, `${h} (đã hiệu chỉnh)`, r.group);
-      M(e, `${xTitle} (covariate, adjusted)`, `${xTitle} (hiệp biến, đã hiệu chỉnh)`, r.cov);
-      M(e, "Error", "Sai số", r.err);
-      e.stat("Common slope / R-sq", "Độ dốc chung / R²", `${l(r.slope)} / ${(r.r2 * 100).toFixed(2)}%`);
-      if (r.slopes) {
-        e.stat(
+      const headEntry = context.head[context.v.g];
+      const xTitle = context.head[context.v.x];
+      const fmt = context.fmt;
+      const tValue = tQuantile(1 - confResult, ancovaResult.err.df);
+      showAnovaRow(context, `${headEntry} (adjusted)`, `${headEntry} (đã hiệu chỉnh)`, ancovaResult.group);
+      showAnovaRow(
+        context,
+        `${xTitle} (covariate, adjusted)`,
+        `${xTitle} (hiệp biến, đã hiệu chỉnh)`,
+        ancovaResult.cov,
+      );
+      showAnovaRow(context, "Error", "Sai số", ancovaResult.err);
+      context.stat(
+        "Common slope / R-sq",
+        "Độ dốc chung / R²",
+        `${fmt(ancovaResult.slope)} / ${(ancovaResult.r2 * 100).toFixed(2)}%`,
+      );
+      if (ancovaResult.slopes) {
+        context.stat(
           "Equal slopes test: F / p",
           "Kiểm định các độ dốc bằng nhau: F / p",
-          `${l(r.slopes.f)} / ${pText(r.slopes.p)}`,
+          `${fmt(ancovaResult.slopes.f)} / ${pText(ancovaResult.slopes.p)}`,
         );
       }
-      e.stat(
+      context.stat(
         "Conclusion",
         "Kết luận",
-        r.group.p < 1 - t
-          ? e.tr("Adjusted group means differ", "Trung bình hiệu chỉnh của các nhóm khác nhau")
-          : e.tr(
+        ancovaResult.group.p < 1 - confResult
+          ? context.tr("Adjusted group means differ", "Trung bình hiệu chỉnh của các nhóm khác nhau")
+          : context.tr(
               "Not enough evidence that adjusted means differ",
               "Chưa đủ bằng chứng là trung bình hiệu chỉnh khác nhau",
             ),
       );
-      r.adj.forEach((n) =>
-        e.stat(
-          `${n.name}: N / raw mean / adjusted mean (${t * 100}% CI)`,
-          `${n.name}: N / trung bình gốc / trung bình hiệu chỉnh (KTC ${t * 100}%)`,
-          `${n.n} / ${l(n.raw)} / ${l(n.mean)} (${l(n.mean - m * n.se)} … ${l(n.mean + m * n.se)})`,
+      ancovaResult.adj.forEach((item) =>
+        context.stat(
+          `${item.name}: N / raw mean / adjusted mean (${confResult * 100}% CI)`,
+          `${item.name}: N / trung bình gốc / trung bình hiệu chỉnh (KTC ${confResult * 100}%)`,
+          `${item.n} / ${fmt(item.raw)} / ${fmt(item.mean)} (${fmt(item.mean - tValue * item.se)} … ${fmt(item.mean + tValue * item.se)})`,
         ),
       );
-      if (r.G.length <= 6) {
-        r.pairs.forEach((t) =>
-          e.stat(
-            `${r.G[t.i]} − ${r.G[t.j]} (adjusted)`,
-            `${r.G[t.i]} − ${r.G[t.j]} (đã hiệu chỉnh)`,
-            `${l(t.d)}, p (Bonferroni) ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)}`,
+      if (ancovaResult.G.length <= 6) {
+        ancovaResult.pairs.forEach((pair) =>
+          context.stat(
+            `${ancovaResult.G[pair.i]} − ${ancovaResult.G[pair.j]} (adjusted)`,
+            `${ancovaResult.G[pair.i]} − ${ancovaResult.G[pair.j]} (đã hiệu chỉnh)`,
+            `${fmt(pair.d)}, p (Bonferroni) ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
           ),
         );
       }
-      e.note(
-        `Adjusted means are read at ${xTitle} = ${l(r.xm)}, the overall mean.`,
-        `Trung bình hiệu chỉnh lấy tại ${xTitle} = ${l(r.xm)}, là trung bình chung.`,
+      context.note(
+        `Adjusted means are read at ${xTitle} = ${fmt(ancovaResult.xm)}, the overall mean.`,
+        `Trung bình hiệu chỉnh lấy tại ${xTitle} = ${fmt(ancovaResult.xm)}, là trung bình chung.`,
       );
-      if (r.slopes && r.slopes.p < 0.05) {
-        e.note(
+      if (ancovaResult.slopes && ancovaResult.slopes.p < 0.05) {
+        context.note(
           "The slopes differ between groups (p < 0.05): one adjusted difference does not describe all values of the covariate. Do not rely on the comparison above.",
           "Độ dốc khác nhau giữa các nhóm (p < 0,05): một con số chênh lệch không đúng cho mọi giá trị hiệp biến. Không nên dựa vào phép so ở trên.",
         );
       }
-      if (!r.slopes) {
-        e.note(
+      if (!ancovaResult.slopes) {
+        context.note(
           "Too few rows per group to test whether the slopes are equal.",
           "Mỗi nhóm quá ít dòng để kiểm tra các độ dốc có bằng nhau không.",
         );
       }
-      if (r.balance < 0.05) {
-        e.note(
+      if (ancovaResult.balance < 0.05) {
+        context.note(
           "The covariate itself differs between groups. If the treatment could have changed it, or groups were not randomised, the adjustment can mislead.",
           "Bản thân hiệp biến đã khác nhau giữa các nhóm. Nếu xử lý có thể làm thay đổi nó, hoặc nhóm không được chia ngẫu nhiên, phép hiệu chỉnh có thể gây hiểu sai.",
         );
       }
-      const g = ["#2F6CB6", "#129ECB", "#AC6D9A", "#4D6905", "#12687A", "#A0745C", "#796640"];
-      const title = `ANCOVA: ${e.head[e.v.y]}`;
+      const items = ["#2F6CB6", "#129ECB", "#AC6D9A", "#4D6905", "#12687A", "#A0745C", "#796640"];
+      const title = `ANCOVA: ${context.head[context.v.y]}`;
       const traces = [];
-      const b = ["fig, ax = plt.subplots(figsize=(9, 5))"];
-      r.G.forEach((t, n) => {
-        const h = s.filter((e, n) => o[n] === t);
-        const c = a.filter((e, n) => o[n] === t);
-        const l = [Math.min(...h), Math.max(...h)];
-        const m = l.map(r.line(n));
-        const color = g[n % g.length];
+      const items2 = ["fig, ax = plt.subplots(figsize=(9, 5))"];
+      ancovaResult.G.forEach((value, index) => {
+        const validValues = values2.filter((amount, index) => firstText[index] === value);
+        const validValues2 = values.filter((amount, index) => firstText[index] === value);
+        const x = [Math.min(...validValues), Math.max(...validValues)];
+        const y = x.map(ancovaResult.line(index));
+        const color = items[index % items.length];
         traces.push(
           {
             type: "scatter",
             mode: "markers",
-            x: h,
-            y: c,
-            name: e.safe(t),
+            x: validValues,
+            y: validValues2,
+            name: context.safe(value),
             marker: {
               color,
             },
@@ -856,8 +1040,8 @@
           {
             type: "scatter",
             mode: "lines",
-            x: l,
-            y: m,
+            x,
+            y,
             line: {
               color,
             },
@@ -865,9 +1049,9 @@
             hoverinfo: "skip",
           },
         );
-        b.push(
-          `ax.plot(${i(h)}, ${i(c)}, "o", color="${color}", label=${i(t)})`,
-          `ax.plot(${i(l)}, ${i(m)}, color="${color}")`,
+        items2.push(
+          `ax.plot(${callback(validValues)}, ${callback(validValues2)}, "o", color="${color}", label=${callback(value)})`,
+          `ax.plot(${callback(x)}, ${callback(y)}, color="${color}")`,
         );
       });
       return {
@@ -877,8 +1061,8 @@
         },
         title,
         xTitle,
-        yTitle: e.head[e.v.y],
-        py: [...b, "ax.legend()", `ax.set_title(${i(title)})`],
+        yTitle: context.head[context.v.y],
+        py: [...items2, "ax.legend()", `ax.set_title(${callback(title)})`],
       };
     },
   );

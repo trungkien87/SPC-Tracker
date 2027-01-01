@@ -5,17 +5,22 @@
   const Extra = window.Extra;
   const Spc = window.Spc;
   const { col, num, text, sel } = Extra;
-  const o = Extra.sheetKit;
-  const { sheet, HEAD, LANG, speak, today, limits, spec, span, places, two, rgba, sum, mean } = o;
-  const { NAVY, BLUE, TEAL, GREY, OK: E, BAD, WARN, MUTED } = o.C;
-  const P = Extra.py;
-  const M = (t, n) => (String(t).length > n ? String(t).slice(0, n - 1) + "…" : String(t));
-  const S = (t) => [...new Set(t)];
-  const T = (t, n, e, h, a, i, o, l) => {
-    e = n.actions(e, h("Suggested actions", "Đề xuất hành động"), a, i);
-    e = n.sign(e, [h("Prepared", "Người lập"), h("Checked", "Kiểm tra"), h("Approved", "Phê duyệt")]);
-    a.forEach((n, e) => t.stat(`Action ${e + 1}`, `Hành động ${e + 1}`, n));
-    return n.done(e, o, l);
+  const sheetKit = Extra.sheetKit;
+  const { sheet, HEAD, LANG, speak, today, limits, spec, span, places, two, rgba, sum, mean } = sheetKit;
+  const { NAVY, BLUE, TEAL, GREY, OK: ok, BAD, WARN, MUTED } = sheetKit.C;
+  const toPython = Extra.py;
+  const shortText = (text, limit) =>
+    String(text).length > limit ? String(text).slice(0, limit - 1) + "…" : String(text);
+  const unique = (values) => [...new Set(values)];
+  const finishSheet = (context, sheet, height, say, actions, actionTop, width, title) => {
+    height = sheet.actions(height, say("Suggested actions", "Đề xuất hành động"), actions, actionTop);
+    height = sheet.sign(height, [
+      say("Prepared", "Người lập"),
+      say("Checked", "Kiểm tra"),
+      say("Approved", "Phê duyệt"),
+    ]);
+    actions.forEach((action, index) => context.stat(`Action ${index + 1}`, `Hành động ${index + 1}`, action));
+    return sheet.done(height, width, title);
   };
   Extra.add("acceptchart", {
     group: "spc",
@@ -36,257 +41,328 @@
       ...HEAD,
       LANG,
     ],
-    draw(e) {
-      const h = speak(e);
-      const a = limits(e);
-      const i = Math.round(e.n("n"));
-      const r = e.n("p1") / 100;
-      const s = e.n("al") / 100;
-      const f = e.num(e.v.c);
-      const b = Array.from(
+    draw(context) {
+      const say = speak(context);
+      const contextLimits = limits(context);
+      const rounded = Math.round(context.n("n"));
+      const ratio3 = context.n("p1") / 100;
+      const falseAlarmRiskRatio = context.n("al") / 100;
+      const measurementValues = context.num(context.v.c);
+      const settingsList = Array.from(
         {
-          length: Math.floor(f.length / i),
+          length: Math.floor(measurementValues.length / rounded),
         },
-        (t, n) => f.slice(n * i, n * i + i),
+        (item, index) => measurementValues.slice(index * rounded, index * rounded + rounded),
       );
-      const $ = b.filter((t) => t.every((t) => t !== null));
-      const C = $.flat();
-      const M = $.length;
-      if (!(i >= 2) || !(i <= 25)) {
-        e.fail("Subgroup size must be 2 to 25.", "Cỡ nhóm con từ 2 đến 25.");
+      const validList = settingsList.filter((row) => row.every((value) => value !== null));
+      const plainText = validList.flat();
+      const validListCount = validList.length;
+      if (!(rounded >= 2) || !(rounded <= 25)) {
+        context.fail("Subgroup size must be 2 to 25.", "Cỡ nhóm con từ 2 đến 25.");
       }
-      if (!(r > 0) || !(r < 0.2) || !(s > 0) || !(s < 0.5)) {
-        e.fail(
+      if (!(ratio3 > 0) || !(ratio3 < 0.2) || !(falseAlarmRiskRatio > 0) || !(falseAlarmRiskRatio < 0.5)) {
+        context.fail(
           "Acceptable share: above 0 and below 20%; risk: above 0 and below 50%.",
           "Tỉ lệ lỗi: trên 0 và dưới 20%; rủi ro: trên 0 và dưới 50%.",
         );
       }
-      if (M < 5) {
-        e.fail("Needs at least 5 subgroups.", "Cần ít nhất 5 nhóm.");
+      if (validListCount < 5) {
+        context.fail("Needs at least 5 subgroups.", "Cần ít nhất 5 nhóm.");
       }
-      if (M < b.length) {
-        e.note(
-          b.length - M + " subgroup(s) with an empty cell were left out; the others keep their order.",
-          `Đã bỏ ${b.length - M} nhóm có ô trống; các nhóm khác giữ nguyên thứ tự.`,
+      if (validListCount < settingsList.length) {
+        context.note(
+          settingsList.length -
+            validListCount +
+            " subgroup(s) with an empty cell were left out; the others keep their order.",
+          `Đã bỏ ${settingsList.length - validListCount} nhóm có ô trống; các nhóm khác giữ nguyên thứ tự.`,
         );
       }
-      const S = $.map(mean);
-      const F = Spc.pooledSigma(C.slice(0, M * i), i);
-      if (!(F > 0)) {
-        e.fail("All values inside the subgroups are equal.", "Số đo trong từng nhóm bằng nhau hết.");
+      const y = validList.map(mean);
+      const pooledSigmaResult = Spc.pooledSigma(plainText.slice(0, validListCount * rounded), rounded);
+      if (!(pooledSigmaResult > 0)) {
+        context.fail("All values inside the subgroups are equal.", "Số đo trong từng nhóm bằng nhau hết.");
       }
-      const D = -Spc.normInv(r);
-      const N = -Spc.normInv(s);
-      const q = F / Math.sqrt(i);
-      const H = a.usl === null ? null : a.usl - D * F;
-      const j = a.lsl === null ? null : a.lsl + D * F;
-      if (H !== null && j !== null && H <= j) {
-        e.fail(
-          `This chart needs a small spread: 2 × ${D.toFixed(2)}σ = ${e.fmt(D * 2 * F)} is wider than the tolerance ${e.fmt(a.usl - a.lsl)}. Inspect 100%, reduce the spread, and use an X̄ chart meanwhile.`,
-          `Biểu đồ này cần độ phân tán nhỏ: 2 × ${D.toFixed(2)}σ = ${e.fmt(D * 2 * F)} rộng hơn dung sai ${e.fmt(a.usl - a.lsl)}. Hãy kiểm 100%, giảm phân tán, và tạm dùng biểu đồ X̄.`,
+      const quantile = -Spc.normInv(ratio3);
+      const quantile2 = -Spc.normInv(falseAlarmRiskRatio);
+      const ratio4 = pooledSigmaResult / Math.sqrt(rounded);
+      const acceptableProcessLevels =
+        contextLimits.usl === null ? null : contextLimits.usl - quantile * pooledSigmaResult;
+      const acceptableProcessLevels2 =
+        contextLimits.lsl === null ? null : contextLimits.lsl + quantile * pooledSigmaResult;
+      if (
+        acceptableProcessLevels !== null &&
+        acceptableProcessLevels2 !== null &&
+        acceptableProcessLevels <= acceptableProcessLevels2
+      ) {
+        context.fail(
+          `This chart needs a small spread: 2 × ${quantile.toFixed(2)}σ = ${context.fmt(quantile * 2 * pooledSigmaResult)} is wider than the tolerance ${context.fmt(contextLimits.usl - contextLimits.lsl)}. Inspect 100%, reduce the spread, and use an X̄ chart meanwhile.`,
+          `Biểu đồ này cần độ phân tán nhỏ: 2 × ${quantile.toFixed(2)}σ = ${context.fmt(quantile * 2 * pooledSigmaResult)} rộng hơn dung sai ${context.fmt(contextLimits.usl - contextLimits.lsl)}. Hãy kiểm 100%, giảm phân tán, và tạm dùng biểu đồ X̄.`,
         );
       }
-      const R = H === null ? null : H + N * q;
-      const B = j === null ? null : j - N * q;
-      const L = mean(S);
-      const Q = S.map((t, n) => ((R !== null && t > R) || (B !== null && t < B) ? n : -1)).filter(
-        (t) => t >= 0,
+      const acceptanceControlLimits =
+        acceptableProcessLevels === null ? null : acceptableProcessLevels + quantile2 * ratio4;
+      const acceptanceControlLimits2 =
+        acceptableProcessLevels2 === null ? null : acceptableProcessLevels2 - quantile2 * ratio4;
+      const average = mean(y);
+      const validIndexes = y
+        .map((value, index) =>
+          (acceptanceControlLimits !== null && value > acceptanceControlLimits) ||
+          (acceptanceControlLimits2 !== null && value < acceptanceControlLimits2)
+            ? index
+            : -1,
+        )
+        .filter((index) => index >= 0);
+      const validYCount = y.filter((value) => Math.abs(value - average) > ratio4 * 3).length;
+      const totals = y.map((item, index) => index + 1);
+      const average2 = mean(totals);
+      const total = sum(totals.map((total) => (total - average2) ** 2));
+      const driftPerSubgroup =
+        sum(totals.map((total, index) => (total - average2) * (y[index] - average))) / total;
+      const root = Math.sqrt(
+        sum(totals.map((total, index) => (y[index] - average - driftPerSubgroup * (total - average2)) ** 2)) /
+          (validListCount - 2),
       );
-      const X = S.filter((t) => Math.abs(t - L) > q * 3).length;
-      const G = S.map((t, n) => n + 1);
-      const I = mean(G);
-      const K = sum(G.map((t) => (t - I) ** 2));
-      const U = sum(G.map((t, n) => (t - I) * (S[n] - L))) / K;
-      const z = Math.sqrt(sum(G.map((t, n) => (S[n] - L - U * (t - I)) ** 2)) / (M - 2));
-      const Y = Math.abs(U) / (z / Math.sqrt(K));
-      const V = Extra.stats.util.tail(Y, (n) => Extra.stats.util.tCdf(n, M - 2), "two");
-      const W = V < 0.01;
-      const J = U > 0 ? H : j;
-      const Z = W && J !== null ? (J - (L + U * (M - I))) / U : null;
-      const _ = $.map((t) => o.sd(t));
-      const tt = Spc.c4(i);
-      const nt = tt * F;
-      const et = F * 3 * Math.sqrt(1 - tt * tt);
-      const ht = _.map((t, n) => (t > nt + et ? n : -1)).filter((t) => t >= 0);
-      const at = places(C);
-      const it = (t, n = at + 1) => t.toFixed(n);
-      const level = Q.length ? "bad" : ht.length || (Z !== null && Z < 5) ? "warn" : "ok";
-      const lt = sheet(e, 1300);
-      let rt = lt.header(
-        e.title || h("ACCEPTANCE CONTROL CHART", "BIỂU ĐỒ KIỂM SOÁT CHẤP NHẬN"),
-        `${M} ${h("subgroups", "nhóm")} × ${i} · ${h("the mean may move as long as few parts are out of spec", "trung bình được phép dời, miễn là ít hàng ngoài giới hạn")}`,
+      const magnitudeRatio = Math.abs(driftPerSubgroup) / (root / Math.sqrt(total));
+      const tailResult = Extra.stats.util.tail(
+        magnitudeRatio,
+        (value) => Extra.stats.util.tCdf(value, validListCount - 2),
+        "two",
+      );
+      const condition = tailResult < 0.01;
+      const acceptableProcessLevels3 =
+        driftPerSubgroup > 0 ? acceptableProcessLevels : acceptableProcessLevels2;
+      const ratio =
+        condition && acceptableProcessLevels3 !== null
+          ? (acceptableProcessLevels3 - (average + driftPerSubgroup * (validListCount - average2))) /
+            driftPerSubgroup
+          : null;
+      const _ = validList.map((item) => sheetKit.sd(item));
+      const value = Spc.c4(rounded);
+      const product = value * pooledSigmaResult;
+      const product2 = pooledSigmaResult * 3 * Math.sqrt(1 - value * value);
+      const validIndexes2 = _.map((value, index) => (value > product + product2 ? index : -1)).filter(
+        (index) => index >= 0,
+      );
+      const placesResult = places(plainText);
+      const formatValue = (value, digits = placesResult + 1) => value.toFixed(digits);
+      const level = validIndexes.length
+        ? "bad"
+        : validIndexes2.length || (ratio !== null && ratio < 5)
+          ? "warn"
+          : "ok";
+      const report = sheet(context, 1300);
+      let top = report.header(
+        context.title || say("ACCEPTANCE CONTROL CHART", "BIỂU ĐỒ KIỂM SOÁT CHẤP NHẬN"),
+        `${validListCount} ${say("subgroups", "nhóm")} × ${rounded} · ${say("the mean may move as long as few parts are out of spec", "trung bình được phép dời, miễn là ít hàng ngoài giới hạn")}`,
         {
           level,
-          text: Q.length
-            ? h("ADJUST NOW", "CẦN CHỈNH NGAY")
+          text: validIndexes.length
+            ? say("ADJUST NOW", "CẦN CHỈNH NGAY")
             : level === "warn"
-              ? h("PREPARE TO ADJUST", "CHUẨN BỊ CHỈNH")
-              : h("KEEP RUNNING", "CHẠY TIẾP"),
+              ? say("PREPARE TO ADJUST", "CHUẨN BỊ CHỈNH")
+              : say("KEEP RUNNING", "CHẠY TIẾP"),
         },
         [
-          [h("Part", "Chi tiết"), e.v.part],
-          [h("Characteristic", "Đặc tính"), e.head[e.v.c]],
-          [h("Specification", "Giới hạn kỹ thuật"), spec(a)],
+          [say("Part", "Chi tiết"), context.v.part],
+          [say("Characteristic", "Đặc tính"), context.head[context.v.c]],
+          [say("Specification", "Giới hạn kỹ thuật"), spec(contextLimits)],
           [
-            h("Acceptance limits (mean)", "Giới hạn chấp nhận (trung bình)"),
-            `${B === null ? "" : it(B)} … ${R === null ? "" : it(R)}`,
+            say("Acceptance limits (mean)", "Giới hạn chấp nhận (trung bình)"),
+            `${acceptanceControlLimits2 === null ? "" : formatValue(acceptanceControlLimits2)} … ${acceptanceControlLimits === null ? "" : formatValue(acceptanceControlLimits)}`,
           ],
-          [h("Machine / line", "Máy / dây chuyền"), e.v.mc],
-          [h("Measuring device", "Thiết bị đo"), e.v.gauge],
-          [h("Prepared by", "Người lập"), e.v.who],
-          [h("Report date", "Ngày lập"), today()],
+          [say("Machine / line", "Máy / dây chuyền"), context.v.mc],
+          [say("Measuring device", "Thiết bị đo"), context.v.gauge],
+          [say("Prepared by", "Người lập"), context.v.who],
+          [say("Report date", "Ngày lập"), today()],
         ],
       );
-      rt = lt.tiles(rt, [
+      top = report.tiles(top, [
         [
-          h("Beyond acceptance limits", "Vượt giới hạn chấp nhận"),
-          String(Q.length),
-          `/ ${M} ${h("subgroups", "nhóm")}`,
-          Q.length ? "bad" : "ok",
+          say("Beyond acceptance limits", "Vượt giới hạn chấp nhận"),
+          String(validIndexes.length),
+          `/ ${validListCount} ${say("subgroups", "nhóm")}`,
+          validIndexes.length ? "bad" : "ok",
         ],
         [
-          h("Drift per subgroup", "Trôi mỗi nhóm"),
-          W ? `${U > 0 ? "+" : ""}${U.toFixed(at + 2)}` : h("none", "không rõ"),
-          "p " + (V < 0.001 ? "< 0.001" : "= " + V.toFixed(3)),
-          W ? "warn" : "ok",
+          say("Drift per subgroup", "Trôi mỗi nhóm"),
+          condition
+            ? `${driftPerSubgroup > 0 ? "+" : ""}${driftPerSubgroup.toFixed(placesResult + 2)}`
+            : say("none", "không rõ"),
+          "p " + (tailResult < 0.001 ? "< 0.001" : "= " + tailResult.toFixed(3)),
+          condition ? "warn" : "ok",
         ],
         [
-          h("Subgroups left", "Còn chạy được"),
-          Z === null ? "—" : Z <= 0 ? "0" : "≈ " + Math.floor(Z),
-          Z === null
-            ? h("no clear drift", "không thấy trôi")
-            : h("subgroups until adjustment", "nhóm nữa thì phải chỉnh"),
-          Z === null ? "" : Z < 5 ? "warn" : "ok",
+          say("Subgroups left", "Còn chạy được"),
+          ratio === null ? "—" : ratio <= 0 ? "0" : "≈ " + Math.floor(ratio),
+          ratio === null
+            ? say("no clear drift", "không thấy trôi")
+            : say("subgroups until adjustment", "nhóm nữa thì phải chỉnh"),
+          ratio === null ? "" : ratio < 5 ? "warn" : "ok",
         ],
-        [h("Spread inside subgroups", "Phân tán trong nhóm"), it(F, at + 2), "σ", ""],
         [
-          h("An X̄ chart would alarm", "Biểu đồ X̄ thường sẽ báo"),
-          String(X),
-          h("subgroups (±3σ of the mean)", "nhóm (±3σ của trung bình)"),
+          say("Spread inside subgroups", "Phân tán trong nhóm"),
+          formatValue(pooledSigmaResult, placesResult + 2),
+          "σ",
+          "",
+        ],
+        [
+          say("An X̄ chart would alarm", "Biểu đồ X̄ thường sẽ báo"),
+          String(validYCount),
+          say("subgroups (±3σ of the mean)", "nhóm (±3σ của trung bình)"),
           "",
         ],
       ]);
-      const st = a.lsl !== null && a.usl !== null;
-      const ct = (st ? a.usl - a.lsl : Math.abs((a.usl ?? a.lsl) - L) * 2) / F;
-      const gt = X > 0 || W;
-      const mt = ct >= 10;
-      const ut = ct < 6;
-      const pt = ut ? "all" : gt ? (mt && !ht.length ? "here" : "fix") : "xbar";
-      rt = o.conclude(
-        lt,
-        rt,
-        h,
-        pt === "here" ? "ok" : "warn",
-        pt === "all"
-          ? h(
-              `Spread too large (room of only ${ct.toFixed(1)}σ): no control chart protects the customer here. Inspect 100% and reduce the spread first.`,
-              `Phân tán quá lớn (chỉ còn ${ct.toFixed(1)}σ): không biểu đồ nào bảo vệ được khách hàng. Kiểm 100% và giảm phân tán trước.`,
+      const condition3 = contextLimits.lsl !== null && contextLimits.usl !== null;
+      const ratio2 =
+        (condition3
+          ? contextLimits.usl - contextLimits.lsl
+          : Math.abs((contextLimits.usl ?? contextLimits.lsl) - average) * 2) / pooledSigmaResult;
+      const condition4 = validYCount > 0 || condition;
+      const condition2 = ratio2 >= 10;
+      const condition5 = ratio2 < 6;
+      const recommendedChart = condition5
+        ? "all"
+        : condition4
+          ? condition2 && !validIndexes2.length
+            ? "here"
+            : "fix"
+          : "xbar";
+      top = sheetKit.conclude(
+        report,
+        top,
+        say,
+        recommendedChart === "here" ? "ok" : "warn",
+        recommendedChart === "all"
+          ? say(
+              `Spread too large (room of only ${ratio2.toFixed(1)}σ): no control chart protects the customer here. Inspect 100% and reduce the spread first.`,
+              `Phân tán quá lớn (chỉ còn ${ratio2.toFixed(1)}σ): không biểu đồ nào bảo vệ được khách hàng. Kiểm 100% và giảm phân tán trước.`,
             )
-          : pt === "xbar"
-            ? h(
+          : recommendedChart === "xbar"
+            ? say(
                 "The mean does not move more than chance: use the normal X̄ chart, it sees a change sooner and keeps the process on target.",
                 "Trung bình không dời quá mức ngẫu nhiên: nên dùng biểu đồ X̄ thường, vì báo thay đổi sớm hơn và giữ quá trình đúng tâm.",
               )
-            : pt === "here"
-              ? h(
+            : recommendedChart === "here"
+              ? say(
                   "This chart fits: the mean moves, and the spread is small and stable against the tolerance.",
                   "Dùng biểu đồ này là hợp: trung bình có dời, còn phân tán nhỏ và ổn định so với dung sai.",
                 )
-              : mt
-                ? h(
+              : condition2
+                ? say(
                     "The mean moves but the spread is not stable: find that cause before relying on this chart.",
                     "Trung bình có dời nhưng phân tán chưa ổn định: tìm nguyên nhân đó trước khi dựa vào biểu đồ này.",
                   )
-                : h(
-                    `The mean moves and the room is only ${ct.toFixed(1)}σ (10σ is usual): keep the X̄ chart, remove the cause of the shifts or reduce the spread.`,
-                    `Trung bình có dời mà khoảng trống chỉ ${ct.toFixed(1)}σ (thường cần 10σ): giữ biểu đồ X̄, loại nguyên nhân làm dời hoặc giảm phân tán.`,
+                : say(
+                    `The mean moves and the room is only ${ratio2.toFixed(1)}σ (10σ is usual): keep the X̄ chart, remove the cause of the shifts or reduce the spread.`,
+                    `Trung bình có dời mà khoảng trống chỉ ${ratio2.toFixed(1)}σ (thường cần 10σ): giữ biểu đồ X̄, loại nguyên nhân làm dời hoặc giảm phân tán.`,
                   ),
       );
-      rt = o.trust(lt, rt, h, h("Is this the right chart?", "Dùng biểu đồ này có hợp không?"), [
+      top = sheetKit.trust(
+        report,
+        top,
+        say,
+        say("Is this the right chart?", "Dùng biểu đồ này có hợp không?"),
         [
-          h("Spread against the tolerance", "Phân tán so với dung sai"),
-          `${st ? h("tolerance", "dung sai") : h("2 × distance to the limit", "2 × khoảng cách tới giới hạn")} = ${ct.toFixed(1)}σ`,
-          h("10σ or more", "từ 10σ"),
-          mt ? o.judge("ok", h("met", "đạt")) : o.judge(ut ? "bad" : "warn", h("too large", "quá lớn")),
+          [
+            say("Spread against the tolerance", "Phân tán so với dung sai"),
+            `${condition3 ? say("tolerance", "dung sai") : say("2 × distance to the limit", "2 × khoảng cách tới giới hạn")} = ${ratio2.toFixed(1)}σ`,
+            say("10σ or more", "từ 10σ"),
+            condition2
+              ? sheetKit.judge("ok", say("met", "đạt"))
+              : sheetKit.judge(condition5 ? "bad" : "warn", say("too large", "quá lớn")),
+          ],
+          [
+            say("The mean really moves", "Trung bình có dời thật"),
+            `${validYCount} / ${validListCount} ${say("outside ±3σ", "nhóm ngoài ±3σ")}${condition ? say(", steady drift", ", trôi dần") : ""}`,
+            say("yes; if not, X̄ is better", "có; nếu không thì X̄ tốt hơn"),
+            condition4 ? sheetKit.judge("ok", say("yes", "có")) : sheetKit.judge("warn", say("no", "không")),
+          ],
+          [
+            say("Spread is stable", "Phân tán ổn định"),
+            validIndexes2.length
+              ? `${validIndexes2.length} ${say("subgroup(s) too wide", "nhóm phân tán lớn")}`
+              : say("no signal", "không có bất thường"),
+            say("no subgroup above the limit", "không nhóm nào vượt giới hạn"),
+            validIndexes2.length
+              ? sheetKit.judge("warn", say("unstable", "chưa ổn"))
+              : sheetKit.judge("ok", say("met", "đạt")),
+          ],
         ],
-        [
-          h("The mean really moves", "Trung bình có dời thật"),
-          `${X} / ${M} ${h("outside ±3σ", "nhóm ngoài ±3σ")}${W ? h(", steady drift", ", trôi dần") : ""}`,
-          h("yes; if not, X̄ is better", "có; nếu không thì X̄ tốt hơn"),
-          gt ? o.judge("ok", h("yes", "có")) : o.judge("warn", h("no", "không")),
-        ],
-        [
-          h("Spread is stable", "Phân tán ổn định"),
-          ht.length
-            ? `${ht.length} ${h("subgroup(s) too wide", "nhóm phân tán lớn")}`
-            : h("no signal", "không có bất thường"),
-          h("no subgroup above the limit", "không nhóm nào vượt giới hạn"),
-          ht.length ? o.judge("warn", h("unstable", "chưa ổn")) : o.judge("ok", h("met", "đạt")),
-        ],
-      ]);
-      e.stat(
+      );
+      context.stat(
         "Recommended chart",
         "Biểu đồ nên dùng",
         {
-          all: h("100% inspection", "kiểm 100%"),
-          xbar: h("normal X̄ chart", "X̄ thường"),
-          here: h("acceptance chart", "biểu đồ chấp nhận"),
-          fix: h("X̄ chart, reduce shifts or spread", "X̄ thường, giảm dời hoặc giảm phân tán"),
-        }[pt],
+          all: say("100% inspection", "kiểm 100%"),
+          xbar: say("normal X̄ chart", "X̄ thường"),
+          here: say("acceptance chart", "biểu đồ chấp nhận"),
+          fix: say("X̄ chart, reduce shifts or spread", "X̄ thường, giảm dời hoặc giảm phân tán"),
+        }[recommendedChart],
       );
-      lt.panel(
+      report.panel(
         0.016,
         0.984,
-        rt,
-        rt + 320,
-        h("Subgroup means", "Trung bình từng nhóm"),
-        h("green zone = run without adjusting", "vùng xanh = chạy, không cần chỉnh"),
+        top,
+        top + 320,
+        say("Subgroup means", "Trung bình từng nhóm"),
+        say("green zone = run without adjusting", "vùng xanh = chạy, không cần chỉnh"),
       );
-      const dt = Z !== null && Z > 0 ? Math.min(Math.ceil(Z) + 1, M) : 0;
-      const range = span(S, a, 0.1);
-      const bt = lt.axis(
+      const minimum = ratio !== null && ratio > 0 ? Math.min(Math.ceil(ratio) + 1, validListCount) : 0;
+      const range = span(y, contextLimits, 0.1);
+      const axis = report.axis(
         0.085,
         0.972,
-        rt + 36,
-        rt + 292,
+        top + 36,
+        top + 292,
         {
-          range: [0, M + dt + 1],
+          range: [0, validListCount + minimum + 1],
           nticks: 12,
         },
         {
           range,
           nticks: 8,
-          tickformat: `.${at}f`,
+          tickformat: `.${placesResult}f`,
         },
       );
-      lt.area(bt, 0, 1, j ?? range[0], H ?? range[1], "rgba(21,128,61,0.08)", {
-        px: true,
-      });
+      report.area(
+        axis,
+        0,
+        1,
+        acceptableProcessLevels2 ?? range[0],
+        acceptableProcessLevels ?? range[1],
+        "rgba(21,128,61,0.08)",
+        {
+          px: true,
+        },
+      );
       [
-        [B, "bottom"],
-        [R, "top"],
-      ].forEach(([t, n]) => {
-        if (t !== null) {
-          lt.seg(bt, 0, 1, t, t, WARN, {
+        [acceptanceControlLimits2, "bottom"],
+        [acceptanceControlLimits, "top"],
+      ].forEach(([value, part]) => {
+        if (value !== null) {
+          report.seg(axis, 0, 1, value, value, WARN, {
             px: true,
             dash: "dash",
           });
-          lt.mark(bt, 0, t, h("acceptance limit ", "giới hạn chấp nhận ") + it(t), {
+          report.mark(axis, 0, value, say("acceptance limit ", "giới hạn chấp nhận ") + formatValue(value), {
             px: true,
             at: "left",
-            v: n,
+            v: part,
             color: WARN,
             dx: 4,
           });
         }
       });
-      o.specLines(lt, bt, a, "y");
-      if (W) {
-        lt.put(bt, {
+      sheetKit.specLines(report, axis, contextLimits, "y");
+      if (condition) {
+        report.put(axis, {
           type: "scatter",
           mode: "lines",
-          x: [1, M + dt],
-          y: [L + U * (1 - I), L + U * (M + dt - I)],
+          x: [1, validListCount + minimum],
+          y: [
+            average + driftPerSubgroup * (1 - average2),
+            average + driftPerSubgroup * (validListCount + minimum - average2),
+          ],
           line: {
             color: GREY,
             width: 1.6,
@@ -295,48 +371,48 @@
           hoverinfo: "skip",
         });
       }
-      lt.put(bt, {
+      report.put(axis, {
         type: "scatter",
         mode: "lines+markers",
-        x: G,
-        y: S,
+        x: totals,
+        y,
         line: {
           color: BLUE,
           width: 1.5,
         },
         marker: {
           size: 7,
-          color: S.map((t, n) => (Q.includes(n) ? BAD : BLUE)),
+          color: y.map((item, index) => (validIndexes.includes(index) ? BAD : BLUE)),
         },
       });
-      rt += 332;
-      lt.panel(
+      top += 332;
+      report.panel(
         0.016,
         0.984,
-        rt,
-        rt + 170,
-        h("Spread inside each subgroup (s)", "Phân tán trong từng nhóm (s)"),
-        h("must stay stable, the limits depend on it", "phải ổn định, vì giới hạn tính từ số này"),
+        top,
+        top + 170,
+        say("Spread inside each subgroup (s)", "Phân tán trong từng nhóm (s)"),
+        say("must stay stable, the limits depend on it", "phải ổn định, vì giới hạn tính từ số này"),
       );
-      const kt = lt.axis(
+      const axis2 = report.axis(
         0.085,
         0.972,
-        rt + 34,
-        rt + 142,
+        top + 34,
+        top + 142,
         {
-          range: [0, M + dt + 1],
+          range: [0, validListCount + minimum + 1],
           nticks: 12,
         },
         {
           rangemode: "tozero",
           nticks: 4,
-          tickformat: `.${at + 1}f`,
+          tickformat: `.${placesResult + 1}f`,
         },
       );
-      lt.put(kt, {
+      report.put(axis2, {
         type: "scatter",
         mode: "lines+markers",
-        x: G,
+        x: totals,
         y: _,
         line: {
           color: TEAL,
@@ -344,91 +420,106 @@
         },
         marker: {
           size: 6,
-          color: _.map((t, n) => (ht.includes(n) ? BAD : TEAL)),
+          color: _.map((item, index) => (validIndexes2.includes(index) ? BAD : TEAL)),
         },
       });
-      lt.seg(kt, 0, 1, nt, nt, E, {
+      report.seg(axis2, 0, 1, product, product, ok, {
         px: true,
       });
-      lt.seg(kt, 0, 1, nt + et, nt + et, BAD, {
+      report.seg(axis2, 0, 1, product + product2, product + product2, BAD, {
         px: true,
         dash: "dash",
       });
-      rt += 182;
-      const yt = [];
-      if (Q.length) {
-        yt.push(
-          h(
-            `Subgroup ${Q.slice(0, 6)
-              .map((t) => "#" + (t + 1))
+      top += 182;
+      const list = [];
+      if (validIndexes.length) {
+        list.push(
+          say(
+            `Subgroup ${validIndexes
+              .slice(0, 6)
+              .map((value) => "#" + (value + 1))
               .join(
                 ", ",
               )} beyond the acceptance limits: adjust the machine and sort the parts made since the last good subgroup.`,
-            `Nhóm ${Q.slice(0, 6)
-              .map((t) => "#" + (t + 1))
+            `Nhóm ${validIndexes
+              .slice(0, 6)
+              .map((value) => "#" + (value + 1))
               .join(", ")} vượt giới hạn chấp nhận: chỉnh máy và lọc hàng làm từ nhóm đạt gần nhất.`,
           ),
         );
       }
-      if (Z !== null && Z > 0) {
-        yt.push(
-          h(
-            `At the present wear, adjust or change the tool within about ${Math.floor(Z)} more subgroups. Start value after adjustment: near ${it(U > 0 ? (j ?? L) : (H ?? L))} to use the whole zone.`,
-            `Với tốc độ mòn hiện tại, chỉnh hoặc thay dao trong khoảng ${Math.floor(Z)} nhóm nữa. Sau khi chỉnh, đặt gần ${it(U > 0 ? (j ?? L) : (H ?? L))} để dùng hết vùng cho phép.`,
+      if (ratio !== null && ratio > 0) {
+        list.push(
+          say(
+            `At the present wear, adjust or change the tool within about ${Math.floor(ratio)} more subgroups. Start value after adjustment: near ${formatValue(driftPerSubgroup > 0 ? (acceptableProcessLevels2 ?? average) : (acceptableProcessLevels ?? average))} to use the whole zone.`,
+            `Với tốc độ mòn hiện tại, chỉnh hoặc thay dao trong khoảng ${Math.floor(ratio)} nhóm nữa. Sau khi chỉnh, đặt gần ${formatValue(driftPerSubgroup > 0 ? (acceptableProcessLevels2 ?? average) : (acceptableProcessLevels ?? average))} để dùng hết vùng cho phép.`,
           ),
         );
       }
-      if (ht.length) {
-        yt.push(
-          h(
-            `Subgroup ${ht
+      if (validIndexes2.length) {
+        list.push(
+          say(
+            `Subgroup ${validIndexes2
               .slice(0, 6)
-              .map((t) => "#" + (t + 1))
+              .map((value) => "#" + (value + 1))
               .join(
                 ", ",
               )}: spread jumped. Check clamping and material; the limits are not valid while the spread is unstable.`,
-            `Nhóm ${ht
+            `Nhóm ${validIndexes2
               .slice(0, 6)
-              .map((t) => "#" + (t + 1))
+              .map((value) => "#" + (value + 1))
               .join(
                 ", ",
               )}: phân tán tăng vọt. Kiểm kẹp phôi và vật liệu; giới hạn không còn đúng khi phân tán chưa ổn định.`,
           ),
         );
       }
-      if (X && !Q.length && pt === "here") {
-        yt.push(
-          h(
-            `A normal X̄ chart would stop the machine ${X} times here although few parts are at risk: agree with quality on using this chart for this characteristic.`,
-            `Biểu đồ X̄ thường sẽ bắt dừng máy ${X} lần dù rất ít hàng có nguy cơ: thống nhất với bộ phận chất lượng về việc dùng biểu đồ này cho đặc tính này.`,
+      if (validYCount && !validIndexes.length && recommendedChart === "here") {
+        list.push(
+          say(
+            `A normal X̄ chart would stop the machine ${validYCount} times here although few parts are at risk: agree with quality on using this chart for this characteristic.`,
+            `Biểu đồ X̄ thường sẽ bắt dừng máy ${validYCount} lần dù rất ít hàng có nguy cơ: thống nhất với bộ phận chất lượng về việc dùng biểu đồ này cho đặc tính này.`,
           ),
         );
       }
-      if (!yt.length) {
-        yt.push(h("Keep running without adjustment.", "Chạy tiếp, không cần chỉnh."));
+      if (!list.length) {
+        list.push(say("Keep running without adjustment.", "Chạy tiếp, không cần chỉnh."));
       }
-      e.stat("σ within", "σ trong nhóm", F.toPrecision(5));
-      e.stat(
+      context.stat("σ within", "σ trong nhóm", pooledSigmaResult.toPrecision(5));
+      context.stat(
         "Acceptable process levels",
         "Mức trung bình chấp nhận được",
-        `${j === null ? "—" : it(j)} … ${H === null ? "—" : it(H)}`,
+        `${acceptableProcessLevels2 === null ? "—" : formatValue(acceptableProcessLevels2)} … ${acceptableProcessLevels === null ? "—" : formatValue(acceptableProcessLevels)}`,
       );
-      e.stat(
+      context.stat(
         "Acceptance control limits",
         "Giới hạn kiểm soát chấp nhận",
-        `${B === null ? "—" : it(B, at + 2)} … ${R === null ? "—" : it(R, at + 2)}`,
+        `${acceptanceControlLimits2 === null ? "—" : formatValue(acceptanceControlLimits2, placesResult + 2)} … ${acceptanceControlLimits === null ? "—" : formatValue(acceptanceControlLimits, placesResult + 2)}`,
       );
-      e.stat("Drift per subgroup", "Trôi mỗi nhóm", U.toPrecision(4));
-      e.note(
+      context.stat("Drift per subgroup", "Trôi mỗi nhóm", driftPerSubgroup.toPrecision(4));
+      context.note(
         "Use only when the spread inside subgroups is small and stable and the drift has a known cause (tool wear, batch). It does not aim at the target value.",
         "Chỉ dùng khi phân tán trong nhóm nhỏ, ổn định và biết rõ vì sao trung bình trôi (dao mòn, đổi lô). Biểu đồ này không giữ quá trình ở đúng tâm.",
       );
-      return T(e, lt, rt, h, yt, level, h("Acceptance control chart", "Biểu đồ kiểm soát chấp nhận"), [
-        `m = ${P(S)}`,
-        'fig, ax = plt.subplots(figsize=(10, 5)); ax.plot(range(1, len(m) + 1), m, "o-")',
-        ...[B, R].filter((t) => t !== null).map((t) => `ax.axhline(${t}, color="orange", ls="--")`),
-        ...[a.lsl, a.usl].filter((t) => t !== null).map((t) => `ax.axhline(${t}, color="red")`),
-      ]);
+      return finishSheet(
+        context,
+        report,
+        top,
+        say,
+        list,
+        level,
+        say("Acceptance control chart", "Biểu đồ kiểm soát chấp nhận"),
+        [
+          `m = ${toPython(y)}`,
+          'fig, ax = plt.subplots(figsize=(10, 5)); ax.plot(range(1, len(m) + 1), m, "o-")',
+          ...[acceptanceControlLimits2, acceptanceControlLimits]
+            .filter((item) => item !== null)
+            .map((validItem) => `ax.axhline(${validItem}, color="orange", ls="--")`),
+          ...[contextLimits.lsl, contextLimits.usl]
+            .filter((item) => item !== null)
+            .map((validItem) => `ax.axhline(${validItem}, color="red")`),
+        ],
+      );
     },
   });
   Extra.add("oee", {
@@ -492,219 +583,258 @@
         },
       ),
       num("need", "OEE target, %", "OEE mục tiêu, %", 85),
-      HEAD.find((t) => t.id === "who"),
+      HEAD.find((item) => item.id === "who"),
       LANG,
     ],
-    draw(t) {
-      const n = speak(t);
-      const e = t.n("need");
-      const h = ["p", "s", "i", "t", "k"];
-      const a = h.map((n) => t.num(t.v[n]));
-      const i = t.v.g >= 0 ? t.text(t.v.g) : null;
-      const o = t.v.d >= 0 ? t.text(t.v.d) : null;
-      const r = t.v.w >= 0;
-      const s = r ? t.num(t.v.w) : null;
-      if (r && h.some((n) => t.v[n] === t.v.w)) {
-        t.fail(
+    draw(context) {
+      const say = speak(context);
+      const oeeTarget = context.n("need");
+      const items3 = ["p", "s", "i", "t", "k"];
+      const numbers = items3.map((item) => context.num(context.v[item]));
+      const machineLabels = context.v.g >= 0 ? context.text(context.v.g) : null;
+      const dateLabels = context.v.d >= 0 ? context.text(context.v.d) : null;
+      const condition = context.v.w >= 0;
+      const reworkedPartsValues = condition ? context.num(context.v.w) : null;
+      if (condition && items3.some((item) => context.v[item] === context.v.w)) {
+        context.fail(
           "The rework column must differ from the other columns.",
           "Cột hàng làm lại phải khác các cột kia.",
         );
       }
-      if (new Set(h.map((n) => t.v[n])).size < 5) {
-        t.fail("Choose five different number columns.", "Hãy chọn năm cột số khác nhau.");
+      if (new Set(items3.map((item) => context.v[item])).size < 5) {
+        context.fail("Choose five different number columns.", "Hãy chọn năm cột số khác nhau.");
       }
-      if (!(e > 0) || !(e <= 100)) {
-        t.fail("The target must be between 0 and 100.", "Mục tiêu phải trong khoảng 0–100.");
+      if (!(oeeTarget > 0) || !(oeeTarget <= 100)) {
+        context.fail("The target must be between 0 and 100.", "Mục tiêu phải trong khoảng 0–100.");
       }
-      const m = a[0]
-        .map((t, e) => ({
-          row: e + 1,
-          g: i ? i[e] : n("All", "Toàn bộ"),
-          d: o ? o[e] : "#" + (e + 1),
-          p: a[0][e],
-          s: a[1][e],
-          i: a[2][e],
-          t: a[3][e],
-          k: a[4][e],
-          w: (s && s[e]) || 0,
+      const validRecords = numbers[0]
+        .map((item, index) => ({
+          row: index + 1,
+          g: machineLabels ? machineLabels[index] : say("All", "Toàn bộ"),
+          d: dateLabels ? dateLabels[index] : "#" + (index + 1),
+          p: numbers[0][index],
+          s: numbers[1][index],
+          i: numbers[2][index],
+          t: numbers[3][index],
+          k: numbers[4][index],
+          w: (reworkedPartsValues && reworkedPartsValues[index]) || 0,
         }))
-        .filter((t) => h.every((n) => t[n] !== null));
-      if (!m.length) {
-        t.fail("No complete rows.", "Không có dòng đủ dữ liệu.");
+        .filter((record) => items3.every((item) => record[item] !== null));
+      if (!validRecords.length) {
+        context.fail("No complete rows.", "Không có dòng đủ dữ liệu.");
       }
-      const u = m.find(
-        (t) => !(t.p > 0) || t.s < 0 || t.s > t.p || !(t.i > 0) || t.t < 0 || t.k < 0 || t.k > t.t,
+      const match = validRecords.find(
+        (validRecord) =>
+          !(validRecord.p > 0) ||
+          validRecord.s < 0 ||
+          validRecord.s > validRecord.p ||
+          !(validRecord.i > 0) ||
+          validRecord.t < 0 ||
+          validRecord.k < 0 ||
+          validRecord.k > validRecord.t,
       );
-      if (u) {
-        t.fail(
-          `Data row ${u.row}: check downtime ≤ planned time, good ≤ made, cycle time above 0.`,
-          `Dòng dữ liệu ${u.row}: kiểm lại dừng ≤ kế hoạch, hàng đạt ≤ tổng, chu kỳ lớn hơn 0.`,
+      if (match) {
+        context.fail(
+          `Data row ${match.row}: check downtime ≤ planned time, good ≤ made, cycle time above 0.`,
+          `Dòng dữ liệu ${match.row}: kiểm lại dừng ≤ kế hoạch, hàng đạt ≤ tổng, chu kỳ lớn hơn 0.`,
         );
       }
-      const p = m.find((t) => t.w < 0 || t.k + t.w > t.t);
-      if (p) {
-        t.fail(
-          `Data row ${p.row}: good + reworked is more than made. Count as good only the parts that were right the first time.`,
-          `Dòng dữ liệu ${p.row}: hàng đạt + làm lại nhiều hơn tổng. Cột hàng đạt chỉ tính hàng đạt ngay lần đầu.`,
+      const match2 = validRecords.find(
+        (validRecord) => validRecord.w < 0 || validRecord.k + validRecord.w > validRecord.t,
+      );
+      if (match2) {
+        context.fail(
+          `Data row ${match2.row}: good + reworked is more than made. Count as good only the parts that were right the first time.`,
+          `Dòng dữ liệu ${match2.row}: hàng đạt + làm lại nhiều hơn tổng. Cột hàng đạt chỉ tính hàng đạt ngay lần đầu.`,
         );
       }
-      const d = (t) => {
-        const n = sum(t.map((t) => t.p));
-        const run = n - sum(t.map((t) => t.s));
-        const net = sum(t.map((t) => t.i * t.t)) / 60;
-        const good = sum(t.map((t) => t.i * t.k)) / 60;
+      const calculateOee = (values) => {
+        const pValue = sum(values.map((value) => value.p));
+        const run = pValue - sum(values.map((value) => value.s));
+        const net = sum(values.map((value) => value.i * value.t)) / 60;
+        const good = sum(values.map((value) => value.i * value.k)) / 60;
         return {
-          p: n,
+          p: pValue,
           run,
           net,
           good,
-          redo: sum(t.map((t) => t.i * t.w)) / 60,
-          A: run / n,
+          redo: sum(values.map((value) => value.i * value.w)) / 60,
+          A: run / pValue,
           P: run > 0 ? net / run : 0,
           Q: net > 0 ? good / net : 0,
-          O: good / n,
+          O: good / pValue,
         };
       };
-      const f = d(m);
-      const y = S(m.map((t) => t.g))
-        .map((t) =>
+      const oee = calculateOee(validRecords);
+      const sortedSettings = unique(validRecords.map((validRecord) => validRecord.g))
+        .map((uniqueGroup) =>
           Object.assign(
             {
-              n: t,
+              n: uniqueGroup,
             },
-            d(m.filter((n) => n.g === t)),
+            calculateOee(validRecords.filter((validRecord) => validRecord.g === uniqueGroup)),
           ),
         )
-        .sort((t, n) => t.O - n.O);
-      const v = S(m.map((t) => t.d)).map((t) =>
+        .sort((first, second) => first.O - second.O);
+      const settings = unique(validRecords.map((validRecord) => validRecord.d)).map((uniqueDifference) =>
         Object.assign(
           {
-            n: t,
+            n: uniqueDifference,
           },
-          d(m.filter((n) => n.d === t)),
+          calculateOee(validRecords.filter((validRecord) => validRecord.d === uniqueDifference)),
         ),
       );
-      const C = (t) => (t * 100).toFixed(1) + "%";
-      const F = m.filter((t) => (t.i * t.t) / 60 > (t.p - t.s) * 1.001);
-      const D = [
-        [n("Downtime", "Dừng máy"), f.p - f.run],
-        [n("Slow running and short stops", "Chạy chậm, dừng vặt"), f.run - f.net],
-        ...(r
+      const formatPercent = (value) => (value * 100).toFixed(1) + "%";
+      const kept = validRecords.filter(
+        (validRecord) => (validRecord.i * validRecord.t) / 60 > (validRecord.p - validRecord.s) * 1.001,
+      );
+      const items = [
+        [say("Downtime", "Dừng máy"), oee.p - oee.run],
+        [say("Slow running and short stops", "Chạy chậm, dừng vặt"), oee.run - oee.net],
+        ...(condition
           ? [
-              [n("Scrap", "Phế phẩm"), f.net - f.good - f.redo],
-              [n("Rework", "Hàng làm lại"), f.redo],
+              [say("Scrap", "Phế phẩm"), oee.net - oee.good - oee.redo],
+              [say("Rework", "Hàng làm lại"), oee.redo],
             ]
-          : [[n("Scrap and rework", "Hàng lỗi, làm lại"), f.net - f.good]]),
+          : [[say("Scrap and rework", "Hàng lỗi, làm lại"), oee.net - oee.good]]),
       ];
-      const N = D.reduce((t, n) => (n[1] > t[1] ? n : t));
-      const q = f.O * 100;
-      const level = F.length ? "warn" : q >= e ? "ok" : q >= e * 0.85 ? "warn" : "bad";
-      const j = sheet(t, 1300);
-      const R = "right";
-      const B = (t) => (t / 60).toFixed(1);
-      if (y.length > 12) {
-        t.fail("At most 12 machines.", "Tối đa 12 máy.");
+      const total = items.reduce((total, item) => (item[1] > total[1] ? item : total));
+      const product = oee.O * 100;
+      const level = kept.length
+        ? "warn"
+        : product >= oeeTarget
+          ? "ok"
+          : product >= oeeTarget * 0.85
+            ? "warn"
+            : "bad";
+      const report = sheet(context, 1300);
+      const text = "right";
+      const formatHours = (value) => (value / 60).toFixed(1);
+      if (sortedSettings.length > 12) {
+        context.fail("At most 12 machines.", "Tối đa 12 máy.");
       }
-      if (v.length > 100) {
-        t.fail("At most 100 dates / shifts.", "Tối đa 100 ngày / ca.");
+      if (settings.length > 100) {
+        context.fail("At most 100 dates / shifts.", "Tối đa 100 ngày / ca.");
       }
-      let L = null;
-      if (t.v.h1 >= 0 || t.v.h2 >= 0) {
-        const e = t.v.h1 >= 0 ? t.v.h1 : t.v.h2;
-        const a = t.v.h2 >= 0 ? t.v.h2 : e;
-        const i = Array.from(
+      let values = null;
+      if (context.v.h1 >= 0 || context.v.h2 >= 0) {
+        const firstColumnDowntimeByCause = context.v.h1 >= 0 ? context.v.h1 : context.v.h2;
+        const lastColumnDowntimeByCause = context.v.h2 >= 0 ? context.v.h2 : firstColumnDowntimeByCause;
+        const list = Array.from(
           {
-            length: Math.abs(a - e) + 1,
+            length: Math.abs(lastColumnDowntimeByCause - firstColumnDowntimeByCause) + 1,
           },
-          (t, n) => Math.min(e, a) + n,
+          (item, index) => Math.min(firstColumnDowntimeByCause, lastColumnDowntimeByCause) + index,
         );
-        if (i.some((n) => h.some((e) => t.v[e] === n) || n === t.v.g || n === t.v.d)) {
-          t.fail(
+        if (
+          list.some(
+            (value) =>
+              items3.some((item) => context.v[item] === value) ||
+              value === context.v.g ||
+              value === context.v.d,
+          )
+        ) {
+          context.fail(
             "The cause columns must stand together and not include the other chosen columns.",
             "Các cột nguyên nhân phải nằm liền nhau và không gồm cột đã chọn ở trên.",
           );
         }
-        if (i.length > 20) {
-          t.fail("At most 20 causes.", "Tối đa 20 nguyên nhân.");
+        if (list.length > 20) {
+          context.fail("At most 20 causes.", "Tối đa 20 nguyên nhân.");
         }
-        const o = i.map((n) => t.num(n));
-        m.forEach((n) => {
-          const e = o.map((t) => t[n.row - 1] || 0);
-          const h = sum(e);
-          if (e.some((t) => t < 0) || h > n.s + Math.max(0.5, n.s * 0.01)) {
-            t.fail(
-              `Data row ${n.row}: downtime by cause adds up to ${+h.toFixed(2)} min, but the downtime column says ${n.s}.`,
-              `Dòng dữ liệu ${n.row}: các nguyên nhân cộng lại ${+h.toFixed(2)} phút, nhưng cột thời gian dừng ghi ${n.s}.`,
+        const numbers = list.map((item) => context.num(item));
+        validRecords.forEach((validRecord) => {
+          const numberEntries = numbers.map((number) => number[validRecord.row - 1] || 0);
+          const total = sum(numberEntries);
+          if (
+            numberEntries.some((numberEntry) => numberEntry < 0) ||
+            total > validRecord.s + Math.max(0.5, validRecord.s * 0.01)
+          ) {
+            context.fail(
+              `Data row ${validRecord.row}: downtime by cause adds up to ${+total.toFixed(2)} min, but the downtime column says ${validRecord.s}.`,
+              `Dòng dữ liệu ${validRecord.row}: các nguyên nhân cộng lại ${+total.toFixed(2)} phút, nhưng cột thời gian dừng ghi ${validRecord.s}.`,
             );
           }
         });
-        L = i
-          .map((n, e) => ({
-            n: t.head[n],
-            t: sum(m.map((t) => o[e][t.row - 1] || 0)),
+        values = list
+          .map((item, index) => ({
+            n: context.head[item],
+            t: sum(validRecords.map((validRecord) => numbers[index][validRecord.row - 1] || 0)),
           }))
-          .filter((t) => t.t > 0)
-          .sort((t, n) => n.t - t.t);
-        const l = f.p - f.run - sum(L.map((t) => t.t));
-        if (l > Math.max(0.5, (f.p - f.run) * 0.01)) {
-          L.push({
-            n: n("Not recorded", "Chưa ghi nguyên nhân"),
-            t: l,
+          .filter((record) => record.t > 0)
+          .sort((first, second) => second.t - first.t);
+        const difference = oee.p - oee.run - sum(values.map((value) => value.t));
+        if (difference > Math.max(0.5, (oee.p - oee.run) * 0.01)) {
+          values.push({
+            n: say("Not recorded", "Chưa ghi nguyên nhân"),
+            t: difference,
             blank: true,
           });
         }
-        if (!L.length) {
-          L = null;
+        if (!values.length) {
+          values = null;
         }
       }
-      let Q = j.header(
-        t.title || n("OEE REPORT", "BÁO CÁO OEE"),
-        `${y.length} ${n("machine(s)", "máy")} · ${v.length} ${n("period(s)", "kỳ")} · ${B(f.p)} ${n("planned hours", "giờ kế hoạch")}`,
+      let top = report.header(
+        context.title || say("OEE REPORT", "BÁO CÁO OEE"),
+        `${sortedSettings.length} ${say("machine(s)", "máy")} · ${settings.length} ${say("period(s)", "kỳ")} · ${formatHours(oee.p)} ${say("planned hours", "giờ kế hoạch")}`,
         {
           level,
-          text: F.length ? n("CHECK DATA", "KIỂM DỮ LIỆU") : `OEE ${q.toFixed(1)}%`,
+          text: kept.length ? say("CHECK DATA", "KIỂM DỮ LIỆU") : `OEE ${product.toFixed(1)}%`,
         },
         [
-          [n("Target", "Mục tiêu"), `OEE ≥ ${e}%`],
-          [n("Period", "Thời gian"), `${v[0].n} → ${v[v.length - 1].n}`],
-          [n("Prepared by", "Người lập"), t.v.who],
-          [n("Report date", "Ngày lập"), today()],
+          [say("Target", "Mục tiêu"), `OEE ≥ ${oeeTarget}%`],
+          [say("Period", "Thời gian"), `${settings[0].n} → ${settings[settings.length - 1].n}`],
+          [say("Prepared by", "Người lập"), context.v.who],
+          [say("Report date", "Ngày lập"), today()],
         ],
       );
-      Q = j.tiles(Q, [
-        ["OEE", C(f.O), `${n("target", "mục tiêu")} ${e}%`, q >= e ? "ok" : "bad"],
-        [n("Availability", "Sẵn sàng (A)"), C(f.A), n("running / planned", "chạy / kế hoạch"), ""],
+      top = report.tiles(top, [
         [
-          n("Performance", "Hiệu suất (P)"),
-          C(f.P),
-          n("ideal time / running", "giờ chuẩn / giờ chạy"),
-          F.length ? "warn" : "",
+          "OEE",
+          formatPercent(oee.O),
+          `${say("target", "mục tiêu")} ${oeeTarget}%`,
+          product >= oeeTarget ? "ok" : "bad",
         ],
-        [n("Quality", "Chất lượng (Q)"), C(f.Q), n("good / made", "hàng đạt / tổng"), ""],
-        [n("Biggest loss", "Mất nhiều nhất"), `${B(N[1])} h`, N[0], "warn"],
+        [
+          say("Availability", "Sẵn sàng (A)"),
+          formatPercent(oee.A),
+          say("running / planned", "chạy / kế hoạch"),
+          "",
+        ],
+        [
+          say("Performance", "Hiệu suất (P)"),
+          formatPercent(oee.P),
+          say("ideal time / running", "giờ chuẩn / giờ chạy"),
+          kept.length ? "warn" : "",
+        ],
+        [say("Quality", "Chất lượng (Q)"), formatPercent(oee.Q), say("good / made", "hàng đạt / tổng"), ""],
+        [say("Biggest loss", "Mất nhiều nhất"), `${formatHours(total[1])} h`, total[0], "warn"],
       ]);
-      j.panel(
+      report.panel(
         0.016,
         0.555,
-        Q,
-        Q + 280,
-        n("Where the planned hours go", "Giờ kế hoạch đi đâu"),
-        n("hours", "giờ"),
+        top,
+        top + 280,
+        say("Where the planned hours go", "Giờ kế hoạch đi đâu"),
+        say("hours", "giờ"),
       );
-      const X = j.axis(
+      const axis = report.axis(
         0.07,
         0.545,
-        Q + 40,
-        Q + 236,
+        top + 40,
+        top + 236,
         {
-          range: [-0.6, 0.6 + (r ? 5 : 4)],
-          tickvals: r ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4],
+          range: [-0.6, 0.6 + (condition ? 5 : 4)],
+          tickvals: condition ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4],
           ticktext: [
-            n("Planned", "Kế hoạch"),
-            n("Down", "Dừng"),
-            n("Slow", "Chạy chậm"),
-            ...(r ? [n("Scrap", "Phế phẩm"), n("Rework", "Làm lại")] : [n("Defects", "Hàng lỗi")]),
-            n("Useful", "Hữu ích"),
+            say("Planned", "Kế hoạch"),
+            say("Down", "Dừng"),
+            say("Slow", "Chạy chậm"),
+            ...(condition
+              ? [say("Scrap", "Phế phẩm"), say("Rework", "Làm lại")]
+              : [say("Defects", "Hàng lỗi")]),
+            say("Useful", "Hữu ích"),
           ],
         },
         {
@@ -712,97 +842,109 @@
           nticks: 6,
         },
       );
-      const G = [
-        [0, f.p, NAVY],
-        [f.run, f.p, BAD],
-        [Math.min(f.net, f.run), Math.max(f.net, f.run), WARN],
-        ...(r
+      const items4 = [
+        [0, oee.p, NAVY],
+        [oee.run, oee.p, BAD],
+        [Math.min(oee.net, oee.run), Math.max(oee.net, oee.run), WARN],
+        ...(condition
           ? [
-              [f.good + f.redo, f.net, "#80529A"],
-              [f.good, f.good + f.redo, "#12687A"],
+              [oee.good + oee.redo, oee.net, "#80529A"],
+              [oee.good, oee.good + oee.redo, "#12687A"],
             ]
-          : [[f.good, f.net, "#80529A"]]),
-        [0, f.good, E],
+          : [[oee.good, oee.net, "#80529A"]]),
+        [0, oee.good, ok],
       ];
-      G.forEach(([t, n, color], h) => {
-        j.put(X, {
+      items4.forEach(([value, amount, color], index) => {
+        report.put(axis, {
           type: "bar",
-          x: [h],
-          y: [(n - t) / 60],
-          base: [t / 60],
+          x: [index],
+          y: [(amount - value) / 60],
+          base: [value / 60],
           width: 0.62,
           marker: {
             color: rgba(color, 0.85),
           },
           hovertemplate: "%{y:.1f}<extra></extra>",
         });
-        j.mark(
-          X,
-          h,
-          n / 60,
-          `${h && h < G.length - 1 ? "−" : ""}${B(n - t)} (${(((n - t) * 100) / f.p).toFixed(0)}%)`,
+        report.mark(
+          axis,
+          index,
+          amount / 60,
+          `${index && index < items4.length - 1 ? "−" : ""}${formatHours(amount - value)} (${(((amount - value) * 100) / oee.p).toFixed(0)}%)`,
           {
             v: "bottom",
             color,
           },
         );
       });
-      [f.p, f.run, f.net, ...(r ? [f.good + f.redo] : []), f.good].forEach((t, n) =>
-        j.seg(X, n + 0.31, n + 0.69, t / 60, t / 60, GREY, {
-          width: 1,
-        }),
+      [oee.p, oee.run, oee.net, ...(condition ? [oee.good + oee.redo] : []), oee.good].forEach(
+        (item, index) =>
+          report.seg(axis, index + 0.31, index + 0.69, item / 60, item / 60, GREY, {
+            width: 1,
+          }),
       );
-      j.panel(
+      report.panel(
         0.567,
         0.984,
-        Q,
-        Q + 280,
-        y.length > 1
-          ? n("By machine, lowest first", "Theo máy, thấp nhất ở trên")
-          : n("Factors", "Ba yếu tố"),
+        top,
+        top + 280,
+        sortedSettings.length > 1
+          ? say("By machine, lowest first", "Theo máy, thấp nhất ở trên")
+          : say("Factors", "Ba yếu tố"),
       );
-      const I =
-        y.length > 1
-          ? y.map((t) => [t.n, t.O * 100])
+      const items2 =
+        sortedSettings.length > 1
+          ? sortedSettings.map((sortedSetting) => [sortedSetting.n, sortedSetting.O * 100])
           : [
-              ["A", f.A * 100],
-              ["P", f.P * 100],
-              ["Q", f.Q * 100],
+              ["A", oee.A * 100],
+              ["P", oee.P * 100],
+              ["Q", oee.Q * 100],
             ];
-      const K = j.axis(
+      const axis2 = report.axis(
         0.665,
         0.955,
-        Q + 40,
-        Q + 252,
+        top + 40,
+        top + 252,
         {
           range: [0, 118],
           tickvals: [0, 25, 50, 75, 100],
           ticksuffix: "%",
         },
         {
-          range: [I.length - 0.4, -0.6],
-          tickvals: I.map((t, n) => n),
-          ticktext: I.map((n) => t.safe(M(n[0], 12))),
+          range: [items2.length - 0.4, -0.6],
+          tickvals: items2.map((item, index) => index),
+          ticktext: items2.map((item) => context.safe(shortText(item[0], 12))),
           showgrid: false,
         },
       );
-      j.put(K, {
+      report.put(axis2, {
         type: "bar",
         orientation: "h",
-        x: I.map((t) => t[1]),
-        y: I.map((t, n) => n),
+        x: items2.map((item) => item[1]),
+        y: items2.map((item, index) => index),
         width: 0.6,
         marker: {
-          color: I.map((t) => rgba(y.length < 2 ? BLUE : t[1] >= e ? E : t[1] >= e * 0.85 ? WARN : BAD, 0.8)),
+          color: items2.map((item) =>
+            rgba(
+              sortedSettings.length < 2
+                ? BLUE
+                : item[1] >= oeeTarget
+                  ? ok
+                  : item[1] >= oeeTarget * 0.85
+                    ? WARN
+                    : BAD,
+              0.8,
+            ),
+          ),
         },
       });
-      I.forEach((t, n) =>
-        j.mark(
-          K,
-          t[1],
-          n,
-          t[1].toFixed(1) + "%",
-          t[1] > 20
+      items2.forEach((item, index) =>
+        report.mark(
+          axis2,
+          item[1],
+          index,
+          item[1].toFixed(1) + "%",
+          item[1] > 20
             ? {
                 at: "right",
                 dx: -6,
@@ -814,59 +956,59 @@
               },
         ),
       );
-      if (y.length > 1) {
-        j.seg(K, e, e, 0, 1, NAVY, {
+      if (sortedSettings.length > 1) {
+        report.seg(axis2, oeeTarget, oeeTarget, 0, 1, NAVY, {
           py: true,
           dash: "dash",
         });
       }
-      Q += 292;
-      if (L) {
-        const e = L.slice(0, 10);
-        const h = sum(L.map((t) => t.t));
-        const a = 62 + e.length * 26;
-        j.panel(
+      top += 292;
+      if (values) {
+        const part = values.slice(0, 10);
+        const mappedTotal = sum(values.map((value) => value.t));
+        const total = 62 + part.length * 26;
+        report.panel(
           0.016,
           0.984,
-          Q,
-          Q + a,
-          n("Downtime by cause", "Dừng máy theo nguyên nhân"),
-          n("minutes, share, running total", "phút, tỉ trọng, cộng dồn"),
+          top,
+          top + total,
+          say("Downtime by cause", "Dừng máy theo nguyên nhân"),
+          say("minutes, share, running total", "phút, tỉ trọng, cộng dồn"),
         );
-        const i = j.axis(
+        const axis = report.axis(
           0.24,
           0.8,
-          Q + 36,
-          Q + a - 12,
+          top + 36,
+          top + total - 12,
           {
-            range: [0, Math.max(...e.map((t) => t.t)) * 1.02],
+            range: [0, Math.max(...part.map((item) => item.t)) * 1.02],
             showticklabels: false,
           },
           {
-            range: [e.length - 0.4, -0.6],
-            tickvals: e.map((t, n) => n),
-            ticktext: e.map((n) => t.safe(M(n.n, 28))),
+            range: [part.length - 0.4, -0.6],
+            tickvals: part.map((item, index) => index),
+            ticktext: part.map((item) => context.safe(shortText(item.n, 28))),
             showgrid: false,
           },
         );
-        j.put(i, {
+        report.put(axis, {
           type: "bar",
           orientation: "h",
-          x: e.map((t) => t.t),
-          y: e.map((t, n) => n),
+          x: part.map((item) => item.t),
+          y: part.map((item, index) => index),
           width: 0.64,
           marker: {
-            color: e.map((t, n) => rgba(t.blank ? GREY : n ? WARN : BAD, 0.8)),
+            color: part.map((item, index) => rgba(item.blank ? GREY : index ? WARN : BAD, 0.8)),
           },
         });
-        let o = 0;
-        e.forEach((t, e) => {
-          o += t.t;
-          j.mark(
-            i,
+        let total2 = 0;
+        part.forEach((item, index) => {
+          total2 += item.t;
+          report.mark(
+            axis,
             1,
-            e,
-            `${t.t.toFixed(0)} ${n("min", "phút")} · ${((t.t * 100) / h).toFixed(0)}% · ${((o * 100) / h).toFixed(0)}%`,
+            index,
+            `${item.t.toFixed(0)} ${say("min", "phút")} · ${((item.t * 100) / mappedTotal).toFixed(0)}% · ${((total2 * 100) / mappedTotal).toFixed(0)}%`,
             {
               px: true,
               at: "left",
@@ -874,26 +1016,35 @@
             },
           );
         });
-        Q += a + 12;
+        top += total + 12;
       }
-      if (v.length > 1) {
-        j.panel(0.016, 0.984, Q, Q + 220, n("OEE over time", "OEE theo thời gian"), "OEE · A · P · Q");
-        const h = Math.ceil(v.length / 12);
-        const a = j.axis(
+      if (settings.length > 1) {
+        report.panel(
+          0.016,
+          0.984,
+          top,
+          top + 220,
+          say("OEE over time", "OEE theo thời gian"),
+          "OEE · A · P · Q",
+        );
+        const upper = Math.ceil(settings.length / 12);
+        const axis = report.axis(
           0.07,
           0.972,
-          Q + 36,
-          Q + 192,
+          top + 36,
+          top + 192,
           {
-            range: [-0.5, v.length - 0.5],
-            tickvals: v.map((t, n) => n).filter((t) => t % h === 0),
-            ticktext: v.filter((t, n) => n % h === 0).map((n) => t.safe(M(n.n, 10))),
+            range: [-0.5, settings.length - 0.5],
+            tickvals: settings.map((setting, index) => index).filter((index) => index % upper === 0),
+            ticktext: settings
+              .filter((setting, index) => index % upper === 0)
+              .map((validSetting) => context.safe(shortText(validSetting.n, 10))),
             tickangle: 0,
           },
           {
             range: [
-              Math.max(0, Math.min(...v.map((t) => t.O)) * 100 - 12),
-              Math.max(105, Math.max(...v.map((t) => t.P)) * 100 + 3),
+              Math.max(0, Math.min(...settings.map((setting) => setting.O)) * 100 - 12),
+              Math.max(105, Math.max(...settings.map((setting) => setting.P)) * 100 + 3),
             ],
             ticksuffix: "%",
             nticks: 6,
@@ -903,200 +1054,207 @@
           ["A", "#7B9FC3"],
           ["P", "#DCB87A"],
           ["Q", "#83B77E"],
-        ].forEach(([t, color]) =>
-          j.put(a, {
+        ].forEach(([index, color]) =>
+          report.put(axis, {
             type: "scatter",
             mode: "lines",
-            x: v.map((t, n) => n),
-            y: v.map((n) => n[t] * 100),
+            x: settings.map((setting, index) => index),
+            y: settings.map((setting) => setting[index] * 100),
             line: {
               color,
               width: 1.6,
             },
           }),
         );
-        j.put(a, {
+        report.put(axis, {
           type: "scatter",
           mode: "lines+markers",
-          x: v.map((t, n) => n),
-          y: v.map((t) => t.O * 100),
+          x: settings.map((setting, index) => index),
+          y: settings.map((setting) => setting.O * 100),
           line: {
             color: NAVY,
             width: 2.2,
           },
           marker: {
             size: 7,
-            color: v.map((t) => (t.O * 100 >= e ? E : BAD)),
+            color: settings.map((setting) => (setting.O * 100 >= oeeTarget ? ok : BAD)),
           },
         });
-        j.seg(a, 0, 1, e, e, E, {
+        report.seg(axis, 0, 1, oeeTarget, oeeTarget, ok, {
           px: true,
           dash: "dash",
         });
-        const i = [
+        const sortedRecords = [
           ["A", "#2F6CB6"],
           ["P", "#B88513"],
           ["Q", "#54954F"],
           ["O", NAVY],
         ]
-          .map(([t, n]) => ({
-            q: t,
-            c: n,
-            v: v[v.length - 1][t] * 100,
+          .map(([index, part]) => ({
+            q: index,
+            c: part,
+            v: settings[settings.length - 1][index] * 100,
           }))
-          .sort((t, n) => t.v - n.v);
-        const o =
+          .sort((first, second) => first.v - second.v);
+        const product =
           (14 / 156) *
-          (Math.max(105, Math.max(...v.map((t) => t.P)) * 100 + 3) -
-            Math.max(0, Math.min(...v.map((t) => t.O)) * 100 - 12));
-        i.forEach((t, n) => {
-          t.y = n ? Math.max(t.v, i[n - 1].y + o) : t.v;
+          (Math.max(105, Math.max(...settings.map((setting) => setting.P)) * 100 + 3) -
+            Math.max(0, Math.min(...settings.map((setting) => setting.O)) * 100 - 12));
+        sortedRecords.forEach((sortedRecord, index) => {
+          sortedRecord.y = index
+            ? Math.max(sortedRecord.v, sortedRecords[index - 1].y + product)
+            : sortedRecord.v;
         });
-        i.forEach(({ q: t, c: color, y: e }) =>
-          j.mark(a, v.length - 1, e, t === "O" ? "OEE" : t, {
+        sortedRecords.forEach(({ q: quantity, c: color, y }) =>
+          report.mark(axis, settings.length - 1, y, quantity === "O" ? "OEE" : quantity, {
             at: "left",
             dx: 6,
             color,
           }),
         );
-        Q += 232;
+        top += 232;
       }
-      Q = j.table(
-        Q,
+      top = report.table(
+        top,
         [
-          [n("Machine", "Máy"), 0.026],
-          [n("Planned h", "Giờ kế hoạch"), 0.34, R],
-          ["A", 0.46, R],
-          ["P", 0.57, R],
-          ["Q", 0.68, R],
-          ["OEE", 0.8, R],
-          [n("Lost hours", "Giờ mất"), 0.974, R],
+          [say("Machine", "Máy"), 0.026],
+          [say("Planned h", "Giờ kế hoạch"), 0.34, text],
+          ["A", 0.46, text],
+          ["P", 0.57, text],
+          ["Q", 0.68, text],
+          ["OEE", 0.8, text],
+          [say("Lost hours", "Giờ mất"), 0.974, text],
         ],
         [
-          ...y,
-          ...(y.length > 1
+          ...sortedSettings,
+          ...(sortedSettings.length > 1
             ? [
                 Object.assign(
                   {
-                    n: n("Total", "Cộng"),
+                    n: say("Total", "Cộng"),
                   },
-                  f,
+                  oee,
                 ),
               ]
             : []),
-        ].map((t) => [
-          [M(t.n, 24), null, true],
-          B(t.p),
-          C(t.A),
-          C(t.P),
-          C(t.Q),
-          [C(t.O), t.O * 100 >= e ? E : BAD, true],
-          B(t.p - t.good),
+        ].map((item) => [
+          [shortText(item.n, 24), null, true],
+          formatHours(item.p),
+          formatPercent(item.A),
+          formatPercent(item.P),
+          formatPercent(item.Q),
+          [formatPercent(item.O), item.O * 100 >= oeeTarget ? ok : BAD, true],
+          formatHours(item.p - item.good),
         ]),
       );
-      const U = [];
-      if (F.length) {
-        U.push(
-          n(
-            `${F.length} row(s) made parts faster than the ideal cycle time allows (first: data row ${F[0].row}). The cycle time or the downtime is wrong; correct it before using this OEE.`,
-            `${F.length} dòng làm nhanh hơn chu kỳ chuẩn cho phép (đầu tiên: dòng ${F[0].row}). Chu kỳ chuẩn hoặc giờ dừng ghi sai; sửa lại trước khi dùng OEE này.`,
+      const list = [];
+      if (kept.length) {
+        list.push(
+          say(
+            `${kept.length} row(s) made parts faster than the ideal cycle time allows (first: data row ${kept[0].row}). The cycle time or the downtime is wrong; correct it before using this OEE.`,
+            `${kept.length} dòng làm nhanh hơn chu kỳ chuẩn cho phép (đầu tiên: dòng ${kept[0].row}). Chu kỳ chuẩn hoặc giờ dừng ghi sai; sửa lại trước khi dùng OEE này.`,
           ),
         );
       }
-      if (L && L[0]) {
-        const t = L.find((t) => !t.blank);
-        const e = L.find((t) => t.blank);
-        const h = sum(L.map((t) => t.t));
-        if (t) {
-          U.push(
-            n(
-              `"${t.n}" causes ${((t.t * 100) / h).toFixed(0)}% of the downtime (${t.t.toFixed(0)} min). Removing it would lift availability from ${C(f.A)} to ${C((f.run + t.t) / f.p)}.`,
-              `"${t.n}" gây ${((t.t * 100) / h).toFixed(0)}% thời gian dừng (${t.t.toFixed(0)} phút). Loại được nó thì độ sẵn sàng từ ${C(f.A)} lên ${C((f.run + t.t) / f.p)}.`,
+      if (values && values[0]) {
+        const match = values.find((value) => !value.blank);
+        const match2 = values.find((value) => value.blank);
+        const total = sum(values.map((value) => value.t));
+        if (match) {
+          list.push(
+            say(
+              `"${match.n}" causes ${((match.t * 100) / total).toFixed(0)}% of the downtime (${match.t.toFixed(0)} min). Removing it would lift availability from ${formatPercent(oee.A)} to ${formatPercent((oee.run + match.t) / oee.p)}.`,
+              `"${match.n}" gây ${((match.t * 100) / total).toFixed(0)}% thời gian dừng (${match.t.toFixed(0)} phút). Loại được nó thì độ sẵn sàng từ ${formatPercent(oee.A)} lên ${formatPercent((oee.run + match.t) / oee.p)}.`,
             ),
           );
         }
-        if (e && e.t > h * 0.2) {
-          U.push(
-            n(
-              `${((e.t * 100) / h).toFixed(0)}% of the downtime has no cause written down: record it first.`,
-              `${((e.t * 100) / h).toFixed(0)}% thời gian dừng chưa ghi nguyên nhân: ghi đủ trước đã.`,
+        if (match2 && match2.t > total * 0.2) {
+          list.push(
+            say(
+              `${((match2.t * 100) / total).toFixed(0)}% of the downtime has no cause written down: record it first.`,
+              `${((match2.t * 100) / total).toFixed(0)}% thời gian dừng chưa ghi nguyên nhân: ghi đủ trước đã.`,
             ),
           );
         }
       }
-      if (!L || N !== D[0]) {
-        U.push(
-          N === D[0]
-            ? n(
-                `Downtime costs ${B(N[1])} h: list the stops by cause, start with change-over and the longest breakdown.`,
-                `Dừng máy mất ${B(N[1])} giờ: liệt kê lần dừng theo nguyên nhân, bắt đầu từ đổi mã và lần hỏng lâu nhất.`,
+      if (!values || total !== items[0]) {
+        list.push(
+          total === items[0]
+            ? say(
+                `Downtime costs ${formatHours(total[1])} h: list the stops by cause, start with change-over and the longest breakdown.`,
+                `Dừng máy mất ${formatHours(total[1])} giờ: liệt kê lần dừng theo nguyên nhân, bắt đầu từ đổi mã và lần hỏng lâu nhất.`,
               )
-            : N === D[1]
-              ? n(
-                  `Slow running costs ${B(N[1])} h: measure the real cycle time and record stops shorter than 5 minutes.`,
-                  `Chạy chậm mất ${B(N[1])} giờ: đo lại chu kỳ thật và ghi cả những lần dừng dưới 5 phút.`,
+            : total === items[1]
+              ? say(
+                  `Slow running costs ${formatHours(total[1])} h: measure the real cycle time and record stops shorter than 5 minutes.`,
+                  `Chạy chậm mất ${formatHours(total[1])} giờ: đo lại chu kỳ thật và ghi cả những lần dừng dưới 5 phút.`,
                 )
-              : N === D[3]
-                ? n(
-                    `Rework costs ${B(N[1])} h of machine time, before the time spent on the rework itself: fix its first cause.`,
-                    `Hàng làm lại mất ${B(N[1])} giờ máy, chưa kể giờ ngồi sửa: xử lý nguyên nhân gây làm lại nhiều nhất.`,
+              : total === items[3]
+                ? say(
+                    `Rework costs ${formatHours(total[1])} h of machine time, before the time spent on the rework itself: fix its first cause.`,
+                    `Hàng làm lại mất ${formatHours(total[1])} giờ máy, chưa kể giờ ngồi sửa: xử lý nguyên nhân gây làm lại nhiều nhất.`,
                   )
-                : n(
-                    `Defects cost ${B(N[1])} h: make a Pareto of defect types.`,
-                    `Hàng lỗi mất ${B(N[1])} giờ: làm Pareto theo loại lỗi.`,
+                : say(
+                    `Defects cost ${formatHours(total[1])} h: make a Pareto of defect types.`,
+                    `Hàng lỗi mất ${formatHours(total[1])} giờ: làm Pareto theo loại lỗi.`,
                   ),
         );
       }
-      if (y.length > 1 && y[0].O * 100 < e) {
-        const t = y[0];
-        const e = [
-          ["A", t.A, n("availability", "sẵn sàng")],
-          ["P", t.P, n("performance", "hiệu suất")],
-          ["Q", t.Q, n("quality", "chất lượng")],
-        ].sort((t, n) => t[1] - n[1])[0];
-        U.push(
-          n(
-            `${t.n} is lowest (${C(t.O)}), held back by ${e[2]} ${C(e[1])}. Compare it with ${y[y.length - 1].n} (${C(y[y.length - 1].O)}).`,
-            `${t.n} thấp nhất (${C(t.O)}), kéo xuống bởi yếu tố ${e[2]} ${C(e[1])}. So với ${y[y.length - 1].n} (${C(y[y.length - 1].O)}).`,
+      if (sortedSettings.length > 1 && sortedSettings[0].O * 100 < oeeTarget) {
+        const firstSetting = sortedSettings[0];
+        const firstItem = [
+          ["A", firstSetting.A, say("availability", "sẵn sàng")],
+          ["P", firstSetting.P, say("performance", "hiệu suất")],
+          ["Q", firstSetting.Q, say("quality", "chất lượng")],
+        ].sort((first, second) => first[1] - second[1])[0];
+        list.push(
+          say(
+            `${firstSetting.n} is lowest (${formatPercent(firstSetting.O)}), held back by ${firstItem[2]} ${formatPercent(firstItem[1])}. Compare it with ${sortedSettings[sortedSettings.length - 1].n} (${formatPercent(sortedSettings[sortedSettings.length - 1].O)}).`,
+            `${firstSetting.n} thấp nhất (${formatPercent(firstSetting.O)}), kéo xuống bởi yếu tố ${firstItem[2]} ${formatPercent(firstItem[1])}. So với ${sortedSettings[sortedSettings.length - 1].n} (${formatPercent(sortedSettings[sortedSettings.length - 1].O)}).`,
           ),
         );
       }
-      if (q < e && !F.length) {
-        U.push(
-          n(
-            `Halving the biggest loss alone would bring OEE from ${C(f.O)} to about ${(q + q * (N === D[0] ? (f.p - f.run) / 2 / f.run : N === D[1] ? (f.run - f.net) / 2 / f.net : (f.net - f.good) / 2 / f.good)).toFixed(1)}%.`,
-            `Chỉ cần giảm một nửa khoản mất lớn nhất, OEE sẽ từ ${C(f.O)} lên khoảng ${(q + q * (N === D[0] ? (f.p - f.run) / 2 / f.run : N === D[1] ? (f.run - f.net) / 2 / f.net : (f.net - f.good) / 2 / f.good)).toFixed(1)}%.`,
+      if (product < oeeTarget && !kept.length) {
+        list.push(
+          say(
+            `Halving the biggest loss alone would bring OEE from ${formatPercent(oee.O)} to about ${(product + product * (total === items[0] ? (oee.p - oee.run) / 2 / oee.run : total === items[1] ? (oee.run - oee.net) / 2 / oee.net : (oee.net - oee.good) / 2 / oee.good)).toFixed(1)}%.`,
+            `Chỉ cần giảm một nửa khoản mất lớn nhất, OEE sẽ từ ${formatPercent(oee.O)} lên khoảng ${(product + product * (total === items[0] ? (oee.p - oee.run) / 2 / oee.run : total === items[1] ? (oee.run - oee.net) / 2 / oee.net : (oee.net - oee.good) / 2 / oee.good)).toFixed(1)}%.`,
           ),
         );
       }
-      if (r) {
-        const n = sum(m.map((t) => t.w));
-        const e = sum(m.map((t) => t.t));
-        const h = sum(m.map((t) => t.k));
-        const a = (t) => `${+t.toFixed(3)} (${e > 0 ? ((t * 100) / e).toFixed(2) : "0.00"}%)`;
-        t.stat(
+      if (condition) {
+        const goodFirstTime = sum(validRecords.map((validRecord) => validRecord.w));
+        const total = sum(validRecords.map((validRecord) => validRecord.t));
+        const keysGoodFirstTime = sum(validRecords.map((validRecord) => validRecord.k));
+        const withPercentOfTolerance = (goodFirstTime) =>
+          `${+goodFirstTime.toFixed(3)} (${total > 0 ? ((goodFirstTime * 100) / total).toFixed(2) : "0.00"}%)`;
+        context.stat(
           "Good first time / reworked / scrapped",
           "Đạt lần đầu / làm lại / phế phẩm",
-          `${a(h)} / ${a(n)} / ${a(e - h - n)}`,
+          `${withPercentOfTolerance(keysGoodFirstTime)} / ${withPercentOfTolerance(goodFirstTime)} / ${withPercentOfTolerance(total - keysGoodFirstTime - goodFirstTime)}`,
         );
-        t.note(
+        context.note(
           "Reworked parts count as a quality loss even when they are sold later: OEE measures parts that were right the first time.",
           "Hàng làm lại vẫn tính là mất chất lượng dù sau đó bán được: OEE chỉ tính hàng đạt ngay lần đầu.",
         );
       }
-      t.stat("A / P / Q", "A / P / Q", `${C(f.A)} / ${C(f.P)} / ${C(f.Q)}`);
-      t.stat("OEE", "OEE", (f.O * 100).toFixed(3) + "%");
-      t.note(
+      context.stat(
+        "A / P / Q",
+        "A / P / Q",
+        `${formatPercent(oee.A)} / ${formatPercent(oee.P)} / ${formatPercent(oee.Q)}`,
+      );
+      context.stat("OEE", "OEE", (oee.O * 100).toFixed(3) + "%");
+      context.note(
         "Planned time = shift time minus breaks and planned maintenance. Use the same rule for every machine, or OEE cannot be compared.",
         "Giờ kế hoạch = giờ ca trừ nghỉ và bảo trì có kế hoạch. Mọi máy phải tính cùng một cách thì OEE mới so được.",
       );
-      t.note(
+      context.note(
         "Totals are weighted by time, not the average of the daily percentages. OEE of different products or lines is not directly comparable.",
         "Số tổng tính theo thời gian, không phải trung bình các tỉ lệ từng ngày. Không so trực tiếp OEE giữa các sản phẩm hoặc dây chuyền khác nhau.",
       );
-      return T(t, j, Q, n, U, level, "OEE", [
-        `names, o = ${P(y.map((t) => t.n))}, ${P(y.map((t) => t.O * 100))}`,
-        `fig, ax = plt.subplots(figsize=(8, 5)); ax.barh(names, o); ax.axvline(${e}, color="green", ls="--")`,
+      return finishSheet(context, report, top, say, list, level, "OEE", [
+        `names, o = ${toPython(sortedSettings.map((sortedSetting) => sortedSetting.n))}, ${toPython(sortedSettings.map((sortedSetting) => sortedSetting.O * 100))}`,
+        `fig, ax = plt.subplots(figsize=(8, 5)); ax.barh(names, o); ax.axvline(${oeeTarget}, color="green", ls="--")`,
       ]);
     },
   });

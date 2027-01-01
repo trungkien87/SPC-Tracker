@@ -2,108 +2,110 @@
 (function () {
   "use strict";
 
-  const byId = (e) => document.getElementById(e);
-  const t = byId("repAdd");
-  const n = byId("repSave");
-  const a = byId("repClear");
-  const o = byId("repCount");
-  const c = [];
-  let r = false;
-  const l = () => {
-    o.textContent = c.length ? String(c.length) : "";
-    n.disabled = a.disabled = !c.length;
+  const byId = (id) => document.getElementById(id);
+  const addButton = byId("repAdd");
+  const saveButton = byId("repSave");
+  const clearButton = byId("repClear");
+  const countBadge = byId("repCount");
+  const reportItems = [];
+  let isBusy = false;
+  const updateReportCount = () => {
+    countBadge.textContent = reportItems.length ? String(reportItems.length) : "";
+    saveButton.disabled = clearButton.disabled = !reportItems.length;
   };
-  t.onclick = async () => {
-    const t = byId("chart");
-    if (!r && t.data && t.data.length && !(c.length >= 30)) {
-      r = true;
+  addButton.onclick = async () => {
+    const chartElement = byId("chart");
+    if (!isBusy && chartElement.data && chartElement.data.length && !(reportItems.length >= 30)) {
+      isBusy = true;
       try {
         await window.SPCApp.inReportLanguage(async (lang) => {
-          const a = window.SPCSources.attach(byId("stats").cloneNode(true));
+          const attachResult = window.SPCSources.attach(byId("stats").cloneNode(true));
           const source = byId("dataInfo").textContent;
           const title = (byId("type").selectedOptions[0] || {}).text || "Chart";
-          let l = window.SPCApp.table();
-          const i = c.find((e) => JSON.stringify(e.table) === JSON.stringify(l));
-          if (i) {
-            l = i.table;
+          let top = window.SPCApp.table();
+          const match = reportItems.find(
+            (reportItem) => JSON.stringify(reportItem.table) === JSON.stringify(top),
+          );
+          if (match) {
+            top = match.table;
           }
-          const image = await window.Plotly.toImage(t, {
+          const image = await window.Plotly.toImage(chartElement, {
             format: "png",
             width: 900,
-            height: t.style.height
-              ? Math.max(540, Math.round((t._fullLayout && t._fullLayout.height) || 0))
+            height: chartElement.style.height
+              ? Math.max(540, Math.round((chartElement._fullLayout && chartElement._fullLayout.height) || 0))
               : 600,
             scale: 2,
           });
-          c.push({
+          reportItems.push({
             image,
-            stats: a.innerHTML,
+            stats: attachResult.innerHTML,
             source,
             title,
             lang,
-            table: l,
+            table: top,
           });
         });
       } finally {
-        r = false;
-        l();
+        isBusy = false;
+        updateReportCount();
       }
     }
   };
-  a.onclick = () => {
-    c.length = 0;
-    l();
+  clearButton.onclick = () => {
+    reportItems.length = 0;
+    updateReportCount();
   };
-  n.onclick = () => {
-    const e = document.implementation.createHTMLDocument("SPC Tracker report");
-    const t = e.createElement("meta");
-    t.setAttribute("charset", "utf-8");
-    const n = e.createElement("style");
-    n.textContent =
+  saveButton.onclick = () => {
+    const htmlDocument = document.implementation.createHTMLDocument("SPC Tracker report");
+    const element = htmlDocument.createElement("meta");
+    element.setAttribute("charset", "utf-8");
+    const styleElement = htmlDocument.createElement("style");
+    styleElement.textContent =
       'body{font:14px/1.4 "Segoe UI",sans-serif;margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #CFCFCF;padding:3px 8px}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}';
-    e.head.prepend(t);
-    e.head.append(n);
-    const a = e.createElement("h1");
-    a.textContent = `SPC Tracker · Báo cáo phân tích / Analysis report (${new Date().toLocaleDateString("vi-VN")})`;
-    e.body.append(a);
-    for (const t of c) {
-      const n = e.createElement("section");
-      const a = e.createElement("img");
-      const o = e.createElement("div");
-      const c = e.createElement("p");
-      a.src = t.image;
-      a.alt = "chart";
-      o.innerHTML = t.stats;
-      o.querySelectorAll("button, input, .fixPanel").forEach((e) => e.remove());
-      const r = e.createElement("h2");
-      r.textContent = t.title;
-      n.append(r);
-      c.className = "src";
-      c.textContent = t.source;
-      n.append(a, o, c);
-      e.body.append(n);
+    htmlDocument.head.prepend(element);
+    htmlDocument.head.append(styleElement);
+    const element2 = htmlDocument.createElement("h1");
+    element2.textContent = `SPC Tracker · Báo cáo phân tích / Analysis report (${new Date().toLocaleDateString("vi-VN")})`;
+    htmlDocument.body.append(element2);
+    for (const reportItem of reportItems) {
+      const element = htmlDocument.createElement("section");
+      const element2 = htmlDocument.createElement("img");
+      const container = htmlDocument.createElement("div");
+      const paragraph = htmlDocument.createElement("p");
+      element2.src = reportItem.image;
+      element2.alt = "chart";
+      container.innerHTML = reportItem.stats;
+      container.querySelectorAll("button, input, .fixPanel").forEach((fixPanel) => fixPanel.remove());
+      const element3 = htmlDocument.createElement("h2");
+      element3.textContent = reportItem.title;
+      element.append(element3);
+      paragraph.className = "src";
+      paragraph.textContent = reportItem.source;
+      element.append(element2, container, paragraph);
+      htmlDocument.body.append(element);
     }
-    const o = document.createElement("a");
-    o.href = URL.createObjectURL(
-      new Blob(["<!doctype html>", e.documentElement.outerHTML], {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob(["<!doctype html>", htmlDocument.documentElement.outerHTML], {
         type: "text/html",
       }),
     );
-    o.download = "spc-tracker-bao-cao.html";
-    o.click();
-    setTimeout(() => URL.revokeObjectURL(o.href), 1000);
+    link.download = "spc-tracker-bao-cao.html";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
-  window.SPCReport = () => c.slice();
-  window.SPCReport.drop = (e) => {
-    c.splice(e, 1);
-    l();
+  window.SPCReport = () => reportItems.slice();
+  window.SPCReport.drop = (index) => {
+    reportItems.splice(index, 1);
+    updateReportCount();
   };
-  window.SPCReport.move = (e, t) => {
-    const n = e + t;
-    if (n >= 0 && n < c.length) {
-      c.splice(n, 0, c.splice(e, 1)[0]);
-      l();
+  window.SPCReport.move = (index, step) => {
+    const total = index + step;
+    if (total >= 0 && total < reportItems.length) {
+      reportItems.splice(total, 0, reportItems.splice(index, 1)[0]);
+      updateReportCount();
     }
   };
-  l();
+  updateReportCount();
 })();

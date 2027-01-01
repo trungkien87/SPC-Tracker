@@ -2,14 +2,18 @@
 (function () {
   "use strict";
 
-  const byId = (i) => document.getElementById(i);
+  const byId = (id) => document.getElementById(id);
   const SPCUI = window.SPCUI;
   const SPCApp = window.SPCApp;
-  const c = '<path class="k" d="M4 3v22h27"/>';
-  const e = '<path class="r" d="M6 7h24M6 21h24"/>';
-  const s = {
-    imr: e + '<path class="k" d="M6 14l4-3 4 5 4-4 4 3 4-6 4 5"/><circle class="g" cx="26" cy="9" r="2"/>',
-    xbar: e + '<path class="k" d="M7 10v8M13 9v7M19 12v7M25 9v8"/><path class="g2" d="M7 14l6-2 6 4 6-3"/>',
+  const AXES_ICON = '<path class="k" d="M4 3v22h27"/>';
+  const LIMITS_ICON = '<path class="r" d="M6 7h24M6 21h24"/>';
+  const CHART_ICONS = {
+    imr:
+      LIMITS_ICON +
+      '<path class="k" d="M6 14l4-3 4 5 4-4 4 3 4-6 4 5"/><circle class="g" cx="26" cy="9" r="2"/>',
+    xbar:
+      LIMITS_ICON +
+      '<path class="k" d="M7 10v8M13 9v7M19 12v7M25 9v8"/><path class="g2" d="M7 14l6-2 6 4 6-3"/>',
     attr: '<path class="r" d="M5 8h5v-2h6v3h6v-2h8"/><path class="k" d="M6 19l5-4 5 3 5-6 5 4 4-2"/><path class="g2" d="M5 24h25"/>',
     capreport:
       '<path class="f" d="M9 24v-5h4v-7h4v-4h4v6h4v10z"/><path class="k" d="M4 24h28"/><path class="r" d="M6 4v20M30 4v20"/>',
@@ -19,59 +23,63 @@
     gage: '<path class="k" d="M4 7h28v5H4zM8 12v9l4 3v-12M20 12v9l-4 3v-12"/><path class="g2" d="M9 7v3M14 7v2M19 7v3M24 7v2M29 7v3"/>',
     gagetype1:
       '<circle class="k" cx="18" cy="14" r="10"/><path class="g2" d="M18 14l5-5"/><path class="r" d="M18 4v3M28 14h-3M8 14h3"/>',
-    line: c + '<path class="g2" d="M7 20l6-7 6 4 10-11"/>',
-    bar: c + '<path class="f" d="M8 25V14h5v11zM16 25V8h5v17zM24 25v-8h5v8z"/>',
-    hist: c + '<path class="f" d="M6 25v-4h5v-7h5V8h5v5h5v7h4v5z"/>',
+    line: AXES_ICON + '<path class="g2" d="M7 20l6-7 6 4 10-11"/>',
+    bar: AXES_ICON + '<path class="f" d="M8 25V14h5v11zM16 25V8h5v17zM24 25v-8h5v8z"/>',
+    hist: AXES_ICON + '<path class="f" d="M6 25v-4h5v-7h5V8h5v5h5v7h4v5z"/>',
     scatter:
-      c +
+      AXES_ICON +
       '<g class="d"><circle cx="9" cy="20" r="1.8"/><circle cx="13" cy="15" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="22" cy="10" r="1.8"/><circle cx="28" cy="8" r="1.8"/></g><path class="r" d="M7 21L30 6"/>',
     box: '<path class="k" d="M11 3v5M11 19v6M25 6v5M25 21v4"/><path class="f" d="M6 8h10v11H6zM20 11h10v10H20z"/><path class="r" d="M6 14h10M20 15h10"/>',
     pareto:
-      c +
+      AXES_ICON +
       '<path class="f" d="M7 25V11h5v14zM13 25v-9h5v9zM19 25v-5h5v5zM25 25v-3h5v3z"/><path class="g2" d="M9 11l7-4 7-2 6-1"/>',
     ttest2:
       '<path class="k" d="M4 24h28"/><path class="f" d="M5 24c5 0 5-15 9-15s4 15 9 15z"/><path class="g2" d="M13 24c5 0 5-15 9-15s4 15 9 15"/>',
     anova1:
       '<path class="k" d="M8 5v16M18 9v15M28 4v13"/><g class="d"><circle cx="8" cy="13" r="2.6"/><circle cx="18" cy="17" r="2.6"/><circle cx="28" cy="10" r="2.6"/></g><path class="r" d="M4 14h28"/>',
     regress:
-      c +
+      AXES_ICON +
       '<path class="g2" d="M6 23C14 22 20 16 30 5"/><g class="d"><circle cx="10" cy="19" r="1.8"/><circle cx="19" cy="18" r="1.8"/><circle cx="25" cy="9" r="1.8"/></g>',
     doe: '<path class="f" d="M7 12h12v12H7z"/><path class="k" d="M7 12l5-5h12v12l-5 5M19 12l5-5M19 24l5-5"/>',
-    weibullan: c + '<path class="g2" d="M7 6C11 6 12 21 31 23"/>',
+    weibullan: AXES_ICON + '<path class="g2" d="M7 6C11 6 12 21 31 23"/>',
     surf: '<path class="k" d="M18 5l13 7-13 7-13-7z"/><path class="g2" d="M5 19l13 7 13-7M10 9v7M26 9v7M18 5v17"/>',
   };
   /* glyphs for the other tabs: k = ink, r = reference, g2 = accent, f = filled */
-  const pg = '<path class="k" d="M8 3h20v23H8z"/>';
-  const nx = '<path class="k" d="M4 24h28"/>';
+  const PAGE_ICON = '<path class="k" d="M8 3h20v23H8z"/>';
+  const BASELINE_ICON = '<path class="k" d="M4 24h28"/>';
   const bell = '<path class="k" d="M4 24h28"/><path class="f" d="M7 24c6 0 6-17 11-17s5 17 11 17z"/>';
-  Object.assign(s, {
+  Object.assign(CHART_ICONS, {
     threeway:
       '<path class="r" d="M5 9h26M5 18h26M5 27h26"/><path class="g2" d="M6 5l6-2 6 4 6-3 6 2M6 14l6-2 6 3 6-3 6 1M6 23l6-1 6 2 6-3 6 2"/>',
-    ma: e + '<path class="k" d="M6 17l4-7 4 9 4-8 4 7 4-8 4 5"/><path class="g2" d="M6 14c8 2 14-1 24-2"/>',
+    ma:
+      LIMITS_ICON +
+      '<path class="k" d="M6 17l4-7 4 9 4-8 4 7 4-8 4 5"/><path class="g2" d="M6 14c8 2 14-1 24-2"/>',
     ewma: '<path class="r" d="M5 12h4V9h5V7h16M5 16h4v3h5v2h16"/><path class="g2" d="M6 14c7 3 13 3 24-5"/>',
-    cusum: e + '<path class="g2" d="M6 15l5 1 5-2 4-4 5-3 5-4"/>',
+    cusum: LIMITS_ICON + '<path class="g2" d="M6 15l5 1 5-2 4-4 5-3 5-4"/>',
     shortrun:
-      e + '<path class="k" d="M13 4v20M22 4v20"/><path class="g2" d="M6 14l4-3M15 16l4-4M25 11l4 4"/>',
+      LIMITS_ICON +
+      '<path class="k" d="M13 4v20M22 4v20"/><path class="g2" d="M6 14l4-3M15 16l4-4M25 11l4 4"/>',
     acceptchart:
       '<path class="r" d="M5 5h26M5 23h26"/><path class="k" d="M5 9h26M5 19h26"/><path class="g2" d="M6 17l24-5"/>',
-    runchart: c + '<path class="r" d="M5 14h26"/><path class="g2" d="M7 17l4-7 4 6 4-4 4 7 6-9"/>',
-    report: pg + '<path class="f" d="M11 6h14v4H11z"/><path class="g2" d="M11 21l4-5 4 3 6-6"/>',
+    runchart: AXES_ICON + '<path class="r" d="M5 14h26"/><path class="g2" d="M7 17l4-7 4 6 4-4 4 7 6-9"/>',
+    report: PAGE_ICON + '<path class="f" d="M11 6h14v4H11z"/><path class="g2" d="M11 21l4-5 4 3 6-6"/>',
     month:
       '<path class="k" d="M6 6h24v19H6zM6 11h24M12 3v5M24 3v5"/><path class="g2" d="M10 21l5-4 4 2 7-5"/>',
-    many: pg + '<path class="g2" d="M12 8h12M12 13h9M12 18h12M12 23h6"/>',
-    machine: pg + '<path class="f" d="M12 14h12v8H12z"/><path class="g2" d="M12 8l2 2 4-4"/>',
+    many: PAGE_ICON + '<path class="g2" d="M12 8h12M12 13h9M12 18h12M12 23h6"/>',
+    machine: PAGE_ICON + '<path class="f" d="M12 14h12v8H12z"/><path class="g2" d="M12 8l2 2 4-4"/>',
     skew:
-      nx + '<path class="f" d="M6 24c3 0 3-17 7-17s6 17 17 17z"/><path class="g2" d="M22 8h8M27 5l3 3-3 3"/>',
-    batch: c + '<path class="g2" d="M7 20h6v-6h6v4h6V8h6"/>',
+      BASELINE_ICON +
+      '<path class="f" d="M6 24c3 0 3-17 7-17s6 17 17 17z"/><path class="g2" d="M22 8h8M27 5l3 3-3 3"/>',
+    batch: AXES_ICON + '<path class="g2" d="M7 20h6v-6h6v4h6V8h6"/>',
     sigma: bell + '<path class="r" d="M10 4v20M26 4v20"/>',
     stack:
       '<path class="f" d="M5 8h8v7H5zM13 8h10v7H13zM23 8h8v7h-8z"/><path class="g2" d="M5 21h26M5 18v6M31 18v6"/>',
     tol: bell + '<path class="g2" d="M9 27h18M9 25v3M27 25v3"/>',
-    gauge: pg + '<circle class="g2" cx="18" cy="13" r="5"/><path class="k" d="M18 13l3-3M12 22h12"/>',
+    gauge: PAGE_ICON + '<circle class="g2" cx="18" cy="13" r="5"/><path class="k" d="M18 13l3-3M12 22h12"/>',
     stable:
       '<circle class="k" cx="11" cy="14" r="7"/><path class="k" d="M11 14V10"/><path class="g2" d="M20 14h4l2-4 3 8 2-4h2"/>',
     linear:
-      c +
+      AXES_ICON +
       '<path class="r" d="M6 14h25"/><path class="g2" d="M7 9l23 9"/><g class="d"><circle cx="11" cy="10" r="1.8"/><circle cx="18" cy="13" r="1.8"/><circle cx="26" cy="17" r="1.8"/></g>',
     grid6:
       '<path class="k" d="M4 4h12v6H4zM20 4h12v6H20zM4 13h12v6H4zM20 13h12v6H20zM4 22h12v4H4zM20 22h12v4H20z"/><path class="f" d="M6 8h2v2H6zM10 6h2v4h-2z"/><path class="g2" d="M22 17l4-2 4 1"/>',
@@ -86,9 +94,9 @@
     table:
       '<path class="k" d="M5 5h26v18H5zM5 11h26M5 17h26M14 5v18"/><path class="g2" d="M18 8h9M18 14h6M18 20h9"/>',
     guard:
-      nx +
+      BASELINE_ICON +
       '<path class="r" d="M7 4v20M29 4v20"/><path class="g2" d="M11 6v18M25 6v18"/><path class="k" d="M14 14h8"/>',
-    calib: c + '<path class="g2" d="M6 23L30 5"/><path class="r" d="M5 13h15v12"/>',
+    calib: AXES_ICON + '<path class="g2" d="M6 23L30 5"/><path class="r" d="M5 13h15v12"/>',
     labs: '<path class="r" d="M4 14h28"/><path class="k" d="M9 7v10M18 10v11M27 5v9"/><g class="d"><circle cx="9" cy="12" r="2.4"/><circle cx="18" cy="16" r="2.4"/><circle cx="27" cy="9" r="2.4"/></g>',
     zscore:
       '<path class="r" d="M4 8h28M4 20h28"/><path class="k" d="M4 14h28"/><path class="f" d="M8 11h4v3H8zM16 14h4v5h-4zM24 6h4v8h-4z"/>',
@@ -102,11 +110,13 @@
     rank: '<path class="f" d="M5 18h6v6H5zM12 14h6v10h-6zM19 10h6v14h-6zM26 5h6v19h-6z"/>',
     sign: '<path class="r" d="M4 14h28"/><path class="g2" d="M8 14V6M14 14V9M20 14v7M26 14V5"/>',
     corr: '<path class="f" d="M5 4h8v7H5zM14 11h8v7h-8zM23 18h8v7h-8z"/><path class="k" d="M14 4h8v7h-8zM5 11h8v7H5zM23 11h8v7h-8zM14 18h8v7h-8zM23 4h8v7h-8zM5 18h8v7H5z"/>',
-    sum: pg + '<path class="g2" d="M12 8h5M12 13h5M12 18h5"/><path class="k" d="M20 8h4M20 13h4M20 18h4"/>',
+    sum:
+      PAGE_ICON +
+      '<path class="g2" d="M12 8h5M12 13h5M12 18h5"/><path class="k" d="M20 8h4M20 13h4M20 18h4"/>',
     outlier:
-      c +
+      AXES_ICON +
       '<g class="d"><circle cx="9" cy="19" r="1.8"/><circle cx="14" cy="17" r="1.8"/><circle cx="19" cy="19" r="1.8"/><circle cx="24" cy="17" r="1.8"/></g><circle class="g" cx="26" cy="7" r="2.4"/>',
-    power: c + '<path class="g2" d="M6 23c8-1 9-16 25-17"/><path class="r" d="M5 9h26"/>',
+    power: AXES_ICON + '<path class="g2" d="M6 23c8-1 9-16 25-17"/><path class="r" d="M5 9h26"/>',
     plan: '<path class="k" d="M5 4h26v21H5zM5 10h26M12 4v21"/><path class="g2" d="M15 15h4M23 15h4M15 20h4M23 20h4"/>',
     ccd: '<path class="k" d="M10 7h16v14H10z"/><g class="d"><circle cx="10" cy="7" r="2"/><circle cx="26" cy="7" r="2"/><circle cx="10" cy="21" r="2"/><circle cx="26" cy="21" r="2"/><circle cx="18" cy="14" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="32" cy="14" r="2"/></g>',
     tri: '<path class="k" d="M18 3l13 22H5z"/><g class="d"><circle cx="18" cy="4" r="2"/><circle cx="6" cy="24" r="2"/><circle cx="30" cy="24" r="2"/><circle cx="18" cy="17" r="2"/></g>',
@@ -115,41 +125,42 @@
     split:
       '<path class="k" d="M4 4h13v21H4zM19 4h13v21H19z"/><path class="f" d="M7 7h7v6H7zM22 7h7v6h-7z"/><path class="g2" d="M7 18h7M22 18h7"/>',
     main: '<path class="r" d="M4 14h28"/><path class="g2" d="M6 20l8-12M21 17l9-6"/><path class="k" d="M18 4v21"/>',
-    cross: c + '<path class="g2" d="M8 20L29 7"/><path class="k" d="M8 8l21 12"/>',
+    cross: AXES_ICON + '<path class="g2" d="M8 20L29 7"/><path class="k" d="M8 8l21 12"/>',
     target:
       '<circle class="k" cx="18" cy="14" r="11"/><circle class="r" cx="18" cy="14" r="6"/><circle class="g" cx="18" cy="14" r="2.2"/>',
-    surv: c + '<path class="g2" d="M6 5h6v5h6v5h6v5h7"/>',
-    heat: c + '<path class="g2" d="M7 22L20 5M13 22L26 5"/><path class="r" d="M5 14h26"/>',
+    surv: AXES_ICON + '<path class="g2" d="M6 5h6v5h6v5h6v5h7"/>',
+    heat: AXES_ICON + '<path class="g2" d="M7 22L20 5M13 22L26 5"/><path class="r" d="M5 14h26"/>',
     factor:
       '<path class="k" d="M4 22a14 14 0 0 1 28 0"/><path class="g2" d="M18 22l7-9"/><path class="r" d="M18 8v3M8 13l2 2M28 13l-2 2"/>',
     check: '<path class="k" d="M7 4h22v21H7z"/><path class="g2" d="M12 14l4 5 8-10"/>',
-    seq: c + '<path class="r" d="M6 19L31 9M6 12L25 4"/><path class="g2" d="M6 24h5v-4h6v-4h6v-3"/>',
+    seq: AXES_ICON + '<path class="r" d="M6 19L31 9M6 12L25 4"/><path class="g2" d="M6 24h5v-4h6v-4h6v-3"/>',
     fit:
-      c +
+      AXES_ICON +
       '<path class="f" d="M7 25v-6h5v-8h5V7h5v9h5v9z"/><path class="g2" d="M6 23c7 0 6-18 12-18s6 18 13 18"/>',
     best: '<path class="k" d="M6 6h12M6 13h16M6 20h9"/><path class="g2" d="M22 19l3 4 7-9"/>',
     qq:
-      c +
+      AXES_ICON +
       '<path class="r" d="M6 23L30 5"/><g class="d"><circle cx="9" cy="23" r="1.7"/><circle cx="14" cy="17" r="1.7"/><circle cx="19" cy="13" r="1.7"/><circle cx="24" cy="10" r="1.7"/><circle cx="29" cy="4" r="1.7"/></g>',
     tail:
-      nx +
+      BASELINE_ICON +
       '<path class="k" d="M10 20c5-1 4-14 8-14s3 13 8 14"/><path class="f" d="M4 24c3 0 5-1 6-4v4zM32 24c-3 0-5-1-6-4v4z"/>',
-    curve: nx + '<path class="g2" d="M5 24c7 0 7-18 13-18s6 18 13 18"/>',
-    kde: nx + '<path class="f" d="M5 24c4 0 3-13 8-13 4 0 3 5 6 5s2-10 5-10 3 18 8 18z"/>',
-    ecdf: c + '<path class="g2" d="M6 24h4v-4h4v-6h4V9h5V6h8"/>',
+    curve: BASELINE_ICON + '<path class="g2" d="M5 24c7 0 7-18 13-18s6 18 13 18"/>',
+    kde: BASELINE_ICON + '<path class="f" d="M5 24c4 0 3-13 8-13 4 0 3 5 6 5s2-10 5-10 3 18 8 18z"/>',
+    ecdf: AXES_ICON + '<path class="g2" d="M6 24h4v-4h4v-6h4V9h5V6h8"/>',
     gmm:
-      nx +
+      BASELINE_ICON +
       '<path class="r" d="M4 24c5 0 4-15 9-15s4 15 9 15M14 24c5 0 4-10 9-10s4 10 9 10"/><path class="g2" d="M4 23C9 22 8 8 13 8s4 6 6 6 1-1 4-1 4 10 9 10"/>',
     prob:
-      nx +
+      BASELINE_ICON +
       '<path class="k" d="M5 24c7 0 7-18 13-18s6 18 13 18"/><path class="f" d="M5 24c6 0 7-10 10-15v15z"/>',
     bivar:
       '<path class="k" d="M4 4h28v21H4z"/><path class="g2" d="M9 21c-3-4 11-17 17-14S13 25 9 21zM15 17c-1-2 4-7 7-6s-4 9-7 6z"/>',
     fish: '<path class="k" d="M4 14h23"/><path class="g2" d="M9 5l5 9M18 5l5 9M9 23l5-9M18 23l5-9"/><path class="f" d="M27 9l6 5-6 5z"/>',
-    oc: c + '<path class="g2" d="M6 5c10 0 10 18 25 19"/>',
+    oc: AXES_ICON + '<path class="g2" d="M6 5c10 0 10 18 25 19"/>',
     oee: '<path class="k" d="M5 23h26"/><path class="f" d="M7 5h5v18H7zM15 9h5v14h-5zM23 15h5v8h-5z"/><path class="r" d="M12 5h16"/>',
-    shift: pg + '<circle class="g2" cx="18" cy="12" r="5"/><path class="k" d="M18 9v3l2 2M12 22h12"/>',
-    form: pg + '<path class="k" d="M12 8h12M12 12h12"/><path class="g2" d="M12 21c3-5 4 3 6 0s3-2 6-1"/>',
+    shift: PAGE_ICON + '<circle class="g2" cx="18" cy="12" r="5"/><path class="k" d="M18 9v3l2 2M12 22h12"/>',
+    form:
+      PAGE_ICON + '<path class="k" d="M12 8h12M12 12h12"/><path class="g2" d="M12 21c3-5 4 3 6 0s3-2 6-1"/>',
     train: '<path class="k" d="M3 10l15-6 15 6-15 6z"/><path class="g2" d="M10 14v7c5 3 11 3 16 0v-7"/>',
     cap: '<path class="f" d="M5 12h7v12H5zM15 12h7v12h-7z"/><path class="r" d="M25 12h7v12h-7z"/><path class="g2" d="M5 7h27"/>',
     score: '<path class="k" d="M6 6h8M6 13h8M6 20h8"/><path class="g2" d="M18 6h13M18 13h8M18 20h10"/>',
@@ -162,15 +173,15 @@
     list: '<path class="k" d="M14 6h17M14 14h17M14 22h17"/><path class="g2" d="M5 6l2 2 4-4M5 14l2 2 4-4"/><path class="k" d="M6 20h4v4H6z"/>',
     pm: '<path class="k" d="M29 9A12 11 0 1 0 30 17"/><path class="g2" d="M29 3v6h-6M18 9v6l4 2"/>',
     bubble:
-      c +
+      AXES_ICON +
       '<circle class="f" cx="12" cy="18" r="3.5"/><circle class="f" cx="19" cy="11" r="5"/><circle class="f" cx="28" cy="17" r="2.6"/>',
     barh: '<path class="k" d="M5 3v23"/><path class="f" d="M5 5h22v5H5zM5 12h15v5H5zM5 19h9v5H5z"/>',
     barstack:
-      c +
+      AXES_ICON +
       '<path class="f" d="M8 14h5v11H8zM16 10h5v15h-5zM24 17h5v8h-5z"/><path class="g2" d="M8 9h5v5H8zM16 5h5v5h-5zM24 11h5v6h-5z"/>',
     pie: '<circle class="k" cx="18" cy="14" r="11"/><path class="f" d="M18 14V3a11 11 0 0 1 9.5 16.5z"/>',
     violin:
-      nx +
+      BASELINE_ICON +
       '<path class="f" d="M11 3c0 6 5 6 5 11s-5 4-5 8c0-4-5-3-5-8s5-5 5-11zM25 5c0 5 4 5 4 9s-4 4-4 7c0-3-4-3-4-7s4-4 4-9z"/>',
     heatmap:
       '<path class="f" d="M5 4h8v7H5zM22 11h9v7h-9zM13 18h9v7h-9z"/><path class="k" d="M5 4h26v21H5zM5 11h26M5 18h26M13 4v21M22 4v21"/>',
@@ -181,7 +192,7 @@
     polar:
       '<circle class="k" cx="18" cy="14" r="11"/><path class="r" d="M7 14h22M18 3v22"/><path class="g2" d="M18 14c3-9 9-4 5 0s-3 6-5 0-8-2-5-5 3 2 5 5z"/>',
     func: '<path class="r" d="M4 14h28M18 3v23"/><path class="g2" d="M5 20c5-22 10-16 13-6s8 14 13-8"/>',
-    fft: c + '<path class="g2" d="M8 25V17M12 25V6M16 25v-5M20 25V13M24 25v-4M28 25v-2"/>',
+    fft: AXES_ICON + '<path class="g2" d="M8 25V17M12 25V6M16 25v-5M20 25V13M24 25v-4M28 25v-2"/>',
     image:
       '<path class="k" d="M4 4h28v21H4z"/><path class="f" d="M4 25l9-10 6 6 5-4 8 8z"/><circle class="g2" cx="24" cy="10" r="2.5"/>',
     surfc:
@@ -790,76 +801,76 @@
       "Trình bày một đại lượng theo hai biến, hoặc dữ liệu trong không gian.",
     ],
   ];
-  const tl = (en, vi) => {
-    const l = SPCUI.now();
-    if (l === "both") {
-      if (en === vi) {
-        return en;
+  const bilingual = (english, vietnamese) => {
+    const nowResult = SPCUI.now();
+    if (nowResult === "both") {
+      if (english === vietnamese) {
+        return english;
       } else {
-        return en + " · " + vi;
+        return english + " · " + vietnamese;
       }
-    } else if (l === "en") {
-      return en;
+    } else if (nowResult === "en") {
+      return english;
     } else {
-      return vi;
+      return vietnamese;
     }
   };
-  const one = (en, vi) => (SPCUI.now() === "en" ? en : vi);
-  const el = (t, p, ...k) => {
-    const n = Object.assign(document.createElement(t), p);
-    n.append(...k);
-    return n;
+  const one = (value, amount) => (SPCUI.now() === "en" ? value : amount);
+  const createElement = (tag, properties, ...children) => {
+    const element = Object.assign(document.createElement(tag), properties);
+    element.append(...children);
+    return element;
   };
-  const plain = (t) =>
-    String(t)
+  const plain = (text) =>
+    String(text)
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d");
   const place = {};
-  TABS.slice(1).forEach((t) =>
-    t[3].forEach((g) =>
-      [...g[2].map((x) => x[0]), ...g[3]].forEach((i) => {
-        if (i[0] !== "@") {
-          place[i] = [t, g];
+  TABS.slice(1).forEach((row) =>
+    row[3].forEach((row2) =>
+      [...row2[2].map((row) => row[0]), ...row2[3]].forEach((item) => {
+        if (item[0] !== "@") {
+          place[item] = [row, row2];
         }
       }),
     ),
   );
-  const inHome = new Set(TABS[0][3].flatMap((g) => g[2].map((x) => x[0])));
-  const nameOf = (i) => byId("type").querySelector(`option[value="${i}"]`)?.textContent || i;
-  function go(i) {
-    SPCApp.open(i);
+  const inHome = new Set(TABS[0][3].flatMap((row) => row[2].map((row) => row[0])));
+  const nameOf = (type) => byId("type").querySelector(`option[value="${type}"]`)?.textContent || type;
+  function openChart(type) {
+    SPCApp.open(type);
     if (!SPCApp.hasData()) {
       document.querySelector("#sampleBar button.see")?.click();
     }
     setTimeout(SPCUI.toSetup, 30);
     mark();
   }
-  const wrap = el("div", {
+  const wrap = createElement("div", {
     className: "picker",
   });
-  const bar = el("div", {
+  const bar = createElement("div", {
     className: "rtop",
   });
-  const list = el("div", {
+  const list = createElement("div", {
     id: "ribbonTabs",
   });
-  const nav = el("nav", {
+  const nav = createElement("nav", {
     id: "ribbon",
   });
-  const pop = el("div", {
+  const pop = createElement("div", {
     id: "ribbonPop",
   });
   list.setAttribute("role", "tablist");
   nav.setAttribute("role", "tabpanel");
   pop.popover = "auto";
-  const find = el("input", {
+  const find = createElement("input", {
     id: "chartFind",
     type: "search",
     autocomplete: "off",
   });
-  const hits = el("div", {
+  const hits = createElement("div", {
     id: "chartHits",
   });
   hits.popover = "manual";
@@ -873,124 +884,126 @@
   document.body.append(pop, hits);
   let cur = "home";
   let last = "";
-  function put(p, a, right) {
-    p.showPopover();
-    const r = a.getBoundingClientRect();
-    const w = p.offsetWidth;
-    p.style.left = Math.max(8, Math.min(innerWidth - w - 8, right ? r.right - w : r.left)) + "px";
-    p.style.top = r.bottom + 4 + "px";
-    p.style.maxHeight = innerHeight - r.bottom - 16 + "px";
+  function put(popup, anchor, right) {
+    popup.showPopover();
+    const bounds = anchor.getBoundingClientRect();
+    const offsetWidth = popup.offsetWidth;
+    popup.style.left =
+      Math.max(8, Math.min(innerWidth - offsetWidth - 8, right ? bounds.right - offsetWidth : bounds.left)) +
+      "px";
+    popup.style.top = bounds.bottom + 4 + "px";
+    popup.style.maxHeight = innerHeight - bounds.bottom - 16 + "px";
   }
   function tabs() {
-    list.setAttribute("aria-label", tl("Chart groups", "Nhóm đồ thị"));
+    list.setAttribute("aria-label", bilingual("Chart groups", "Nhóm đồ thị"));
     list.replaceChildren(
-      ...TABS.map((t) => {
-        const b = el("button", {
+      ...TABS.map((tab) => {
+        const button = createElement("button", {
           type: "button",
-          textContent: one(t[1], t[2]),
-          title: tl(t[1], t[2]),
-          onclick: () => pick(t[0]),
+          textContent: one(tab[1], tab[2]),
+          title: bilingual(tab[1], tab[2]),
+          onclick: () => pick(tab[0]),
         });
-        b.setAttribute("role", "tab");
-        b.dataset.tab = t[0];
-        b.setAttribute("aria-controls", "ribbon");
-        return b;
+        button.setAttribute("role", "tab");
+        button.dataset.tab = tab[0];
+        button.setAttribute("aria-controls", "ribbon");
+        return button;
       }),
     );
   }
-  list.addEventListener("keydown", (e) => {
-    const d = {
+  list.addEventListener("keydown", (event) => {
+    const setting = {
       ArrowRight: 1,
       ArrowLeft: -1,
-    }[e.key];
-    if (!d) {
+    }[event.key];
+    if (!setting) {
       return;
     }
-    e.preventDefault();
-    const k = [...list.children];
-    const n = k[(k.indexOf(document.activeElement) + d + k.length) % k.length];
-    pick(n.dataset.tab);
-    n.focus();
+    event.preventDefault();
+    const items = [...list.children];
+    const lastItem = items[(items.indexOf(document.activeElement) + setting + items.length) % items.length];
+    pick(lastItem.dataset.tab);
+    lastItem.focus();
   });
-  function pick(id) {
-    cur = id;
-    const t = TABS.find((x) => x[0] === id);
-    nav.setAttribute("aria-label", tl(t[1], t[2]));
+  function pick(rows) {
+    cur = rows;
+    const match = TABS.find((tab) => tab[0] === rows);
+    nav.setAttribute("aria-label", bilingual(match[1], match[2]));
     nav.replaceChildren(
-      ...t[3].map(([en, vi, shown, more]) => {
-        const row = el("div", {
+      ...match[3].map(([part, part2, shown, more]) => {
+        const row = createElement("div", {
           className: "rr",
         });
-        const g = el(
+        const container = createElement(
           "div",
           {
             className: "rg",
           },
           row,
-          el("span", {
+          createElement("span", {
             className: "rc",
-            textContent: tl(en, vi),
+            textContent: bilingual(part, part2),
           }),
         );
         row.append(
-          ...shown.map(([i, a, b, k]) => {
-            const n = el("button", {
+          ...shown.map(([values, part, part2, index]) => {
+            const button = createElement("button", {
               type: "button",
             });
-            n.innerHTML = `<svg viewBox="0 0 36 28" aria-hidden="true">${s[k]}</svg>`;
-            n.append(
-              el("span", {
-                textContent: one(a, b),
+            button.innerHTML = `<svg viewBox="0 0 36 28" aria-hidden="true">${CHART_ICONS[index]}</svg>`;
+            button.append(
+              createElement("span", {
+                textContent: one(part, part2),
               }),
             );
-            if (i[0] === "@") {
-              n.dataset.tool = i.slice(1);
-              n.onclick = () => SPCUI.tool(i.slice(1));
+            if (values[0] === "@") {
+              button.dataset.tool = values.slice(1);
+              button.onclick = () => SPCUI.tool(values.slice(1));
             } else {
-              n.dataset.go = i;
-              n.title = nameOf(i);
-              n.onclick = () => go(i);
+              button.dataset.go = values;
+              button.title = nameOf(values);
+              button.onclick = () => openChart(values);
             }
-            return n;
+            return button;
           }),
         );
         if (more.length) {
-          const n = el("button", {
+          const button = createElement("button", {
             type: "button",
             className: "more",
           });
-          n.innerHTML =
+          button.innerHTML =
             '<svg viewBox="0 0 36 28" aria-hidden="true"><path class="k" d="m11 11 7 7 7-7"/></svg>';
-          n.append(
-            el("span", {
+          button.append(
+            createElement("span", {
               textContent: one("More", "Thêm"),
             }),
           );
-          n.dataset.more = more.join(" ");
-          n.setAttribute("aria-haspopup", "true");
-          n.setAttribute("aria-label", tl("More: ", "Thêm: ") + tl(en, vi));
-          n.onclick = () => {
+          button.dataset.more = more.join(" ");
+          button.setAttribute("aria-haspopup", "true");
+          button.setAttribute("aria-label", bilingual("More: ", "Thêm: ") + bilingual(part, part2));
+          button.onclick = () => {
             pop.replaceChildren(
-              ...more.map((i) => {
-                const b = el("button", {
+              ...more.map((value) => {
+                const button = createElement("button", {
                   type: "button",
-                  textContent: nameOf(i),
+                  textContent: nameOf(value),
                   onclick: () => {
                     pop.hidePopover();
-                    go(i);
+                    openChart(value);
                   },
                 });
-                b.dataset.go = i;
-                b.setAttribute("aria-pressed", String(byId("type").value === i));
-                return b;
+                button.dataset.go = value;
+                button.setAttribute("aria-pressed", String(byId("type").value === value));
+                return button;
               }),
             );
-            put(pop, n);
+            put(pop, button);
             pop.querySelector("button").focus();
           };
-          row.append(n);
+          row.append(button);
         }
-        return g;
+        return container;
       }),
     );
     nav.scrollLeft = 0;
@@ -1000,47 +1013,51 @@
       inline: "nearest",
     });
   }
-  pop.addEventListener("keydown", (e) => {
-    const d = {
+  pop.addEventListener("keydown", (event) => {
+    const setting = {
       ArrowDown: 1,
       ArrowUp: -1,
-    }[e.key];
-    if (!d) {
+    }[event.key];
+    if (!setting) {
       return;
     }
-    e.preventDefault();
-    const k = [...pop.children];
-    k[(k.indexOf(document.activeElement) + d + k.length) % k.length].focus();
+    event.preventDefault();
+    const items = [...pop.children];
+    items[(items.indexOf(document.activeElement) + setting + items.length) % items.length].focus();
   });
   let shown = byId("type").value;
   function mark() {
     last = byId("type").value;
-    list.querySelectorAll("button").forEach((b) => {
-      const on = b.dataset.tab === cur;
-      b.setAttribute("aria-selected", String(on));
-      b.tabIndex = on ? 0 : -1;
+    list.querySelectorAll("button").forEach((button) => {
+      const condition = button.dataset.tab === cur;
+      button.setAttribute("aria-selected", String(condition));
+      button.tabIndex = condition ? 0 : -1;
     });
     nav
       .querySelectorAll("[data-go]")
-      .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === last)));
+      .forEach((element) => element.setAttribute("aria-pressed", String(element.dataset.go === last)));
     nav
       .querySelectorAll("[data-more]")
-      .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.more.split(" ").includes(last))));
+      .forEach((element) =>
+        element.setAttribute("aria-pressed", String(element.dataset.more.split(" ").includes(last))),
+      );
   }
   /* a chart opened elsewhere: show the tab that holds it */
   function follow() {
-    const i = byId("type").value;
-    if (i === shown) {
-      if (i !== last) {
+    const typeValue = byId("type").value;
+    if (typeValue === shown) {
+      if (typeValue !== last) {
         mark();
       }
       return;
     }
-    shown = i;
-    const t = TABS.find((x) => x[0] === cur);
-    const here = t[3].some((g) => g[2].some((x) => x[0] === i) || g[3].includes(i));
-    if (!here && place[i]) {
-      pick(place[i][0][0]);
+    shown = typeValue;
+    const match = TABS.find((tab) => tab[0] === cur);
+    const here = match[3].some(
+      (row) => row[2].some((row) => row[0] === typeValue) || row[3].includes(typeValue),
+    );
+    if (!here && place[typeValue]) {
+      pick(place[typeValue][0][0]);
     } else {
       mark();
     }
@@ -1048,41 +1065,50 @@
   setInterval(follow, 300);
   /* search */
   let sel = 0;
-  const keys = (i) => {
-    const E = window.Extra.types[i];
-    const p = place[i];
+  const keys = (type) => {
+    const type2 = window.Extra.types[type];
+    const placeEntry = place[type];
     return plain(
       [
-        i,
-        nameOf(i),
-        E ? E.fn + " " + E.name.join(" ") : "",
-        p ? p[0][1] + " " + p[0][2] + " " + p[1][0] + " " + p[1][1] : "",
+        type,
+        nameOf(type),
+        type2 ? type2.fn + " " + type2.name.join(" ") : "",
+        placeEntry
+          ? placeEntry[0][1] + " " + placeEntry[0][2] + " " + placeEntry[1][0] + " " + placeEntry[1][1]
+          : "",
       ].join(" "),
     );
   };
   function search() {
-    const w = plain(find.value).split(/\s+/).filter(Boolean);
-    if (!w.length) {
+    const validParts = plain(find.value).split(/\s+/).filter(Boolean);
+    if (!validParts.length) {
       return close();
     }
-    const score = (i) => {
-      const n = plain(nameOf(i));
+    const score = (type) => {
+      const plainResult = plain(nameOf(type));
       return (
-        (i === w[0] ? 0 : n.startsWith(w[0]) ? 1 : w.every((x) => n.includes(x)) ? 2 : 3) * 100 +
-        n.length / 10
+        (type === validParts[0]
+          ? 0
+          : plainResult.startsWith(validParts[0])
+            ? 1
+            : validParts.every((validPart) => plainResult.includes(validPart))
+              ? 2
+              : 3) *
+          100 +
+        plainResult.length / 10
       );
     };
-    const r = Object.keys(place)
-      .filter((i) => {
-        const k = keys(i);
-        return w.every((x) => k.includes(x));
+    const sortedKeys = Object.keys(place)
+      .filter((key) => {
+        const keysResult = keys(key);
+        return validParts.every((validPart) => keysResult.includes(validPart));
       })
-      .sort((a, b) => score(a) - score(b));
+      .sort((first, second) => score(first) - score(second));
     sel = 0;
     hits.replaceChildren(
-      ...(r.length
-        ? r.slice(0, 40).map((i) => {
-            const b = el(
+      ...(sortedKeys.length
+        ? sortedKeys.slice(0, 40).map((item) => {
+            const button = createElement(
               "button",
               {
                 type: "button",
@@ -1090,25 +1116,25 @@
                 onclick: () => {
                   find.value = "";
                   close();
-                  go(i);
+                  openChart(item);
                 },
               },
-              el("span", {
-                textContent: nameOf(i),
+              createElement("span", {
+                textContent: nameOf(item),
               }),
-              el("small", {
-                textContent: tl(place[i][0][1], place[i][0][2]),
+              createElement("small", {
+                textContent: bilingual(place[item][0][1], place[item][0][2]),
               }),
             );
-            b.dataset.id = i;
-            b.setAttribute("role", "option");
-            b.id = "hit-" + i;
-            return b;
+            button.dataset.id = item;
+            button.setAttribute("role", "option");
+            button.id = "hit-" + item;
+            return button;
           })
         : [
-            el("p", {
+            createElement("p", {
               className: "info",
-              textContent: tl("No matching chart.", "Không tìm thấy đồ thị phù hợp."),
+              textContent: bilingual("No matching chart.", "Không tìm thấy đồ thị phù hợp."),
             }),
           ]),
     );
@@ -1116,16 +1142,16 @@
       put(hits, find, true);
     }
     find.setAttribute("aria-expanded", "true");
-    hi();
+    highlightHit();
   }
-  const hi = () => {
-    [...hits.querySelectorAll("button")].forEach((b, i) => {
-      b.setAttribute("aria-selected", String(i === sel));
-      if (i === sel) {
-        b.scrollIntoView({
+  const highlightHit = () => {
+    [...hits.querySelectorAll("button")].forEach((item, index) => {
+      item.setAttribute("aria-selected", String(index === sel));
+      if (index === sel) {
+        item.scrollIntoView({
           block: "nearest",
         });
-        find.setAttribute("aria-activedescendant", b.id);
+        find.setAttribute("aria-activedescendant", item.id);
       }
     });
   };
@@ -1139,19 +1165,19 @@
   find.oninput = search;
   find.onfocus = () => find.value && search();
   find.onblur = () => setTimeout(() => hits.contains(document.activeElement) || close(), 120);
-  hits.addEventListener("pointerdown", (e) => e.preventDefault());
-  find.onkeydown = (e) => {
-    const k = hits.querySelectorAll("button");
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (k.length) {
-        sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + k.length) % k.length;
-        hi();
+  hits.addEventListener("pointerdown", (event) => event.preventDefault());
+  find.onkeydown = (event) => {
+    const buttons = hits.querySelectorAll("button");
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (buttons.length) {
+        sel = (sel + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+        highlightHit();
       }
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      k[sel]?.click();
-    } else if (e.key === "Escape") {
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      buttons[sel]?.click();
+    } else if (event.key === "Escape") {
       find.value = "";
       close();
     }
@@ -1165,17 +1191,17 @@
   window.SPCMenu = {
     TABS,
     place,
-    go,
+    go: openChart,
     nameOf,
     pick,
   };
   SPCUI.onPaint.push(() => {
-    const t = tl(
+    const bilingualResult = bilingual(
       `Search ${Object.keys(place).length} charts and tests`,
       `Tìm trong ${Object.keys(place).length} đồ thị, kiểm định`,
     );
-    find.placeholder = t;
-    find.setAttribute("aria-label", t);
+    find.placeholder = bilingualResult;
+    find.setAttribute("aria-label", bilingualResult);
     tabs();
     pick(cur);
   });

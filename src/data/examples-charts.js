@@ -1,6 +1,6 @@
 /* Example data by chart type (fixed tables). */
 (function () {
-  const t = {
+  const BASIC_DATA = {
     imr: "Mẫu\tĐường kính (mm)\tNhiệt độ (°C)\tMã lỗi\n1\t12.001\t217.3\tBa via\n2\t11.998\t212.3\tBa via\n3\t12.004\t223.5\tLệch tâm\n4\t11.997\t209.2\tBa via\n5\t12.002\t219.1\tNứt\n6\t11.999\t212.3\tBa via\n7\t12.005\t225.2\tXước\n8\t11.996\t208.0\tLệch tâm\n9\t12.000\t213.9\tBa via\n10\t12.003\t221.0\tXước\n11\t11.998\t211.5\tBa via\n12\t12.002\t217.6\tBa via\n13\t12.004\t220.9\tLệch tâm\n14\t12.029\t265.9\tBa via\n15\t12.001\t217.1\tNứt\n16\t11.997\t210.5\tBa via\n17\t12.003\t220.3\tXước\n18\t12.006\t224.8\tLệch tâm\n19\t12.002\t218.2\tBa via\n20\t12.005\t223.8\tXước\n21\t12.001\t216.9\tBa via\n22\t12.008\t228.2\tBa via\n23\t12.004\t220.9\tLệch tâm\n24\t12.007\t227.9\tBa via\n25\t12.009\t230.9\tNứt\n26\t12.006\t225.6\tBa via\n27\t12.011\t235.0\tXước\n28\t12.005\t222.7\tLệch tâm\n29\t12.008\t228.5\tBa via\n30\t12.004\t222.9\tXước",
     cap100:
       "Nhóm\tLô\tĐộ dày kem hàn (μm)\tKhoang\n1\tL1\t120.64\tK1\n1\tL1\t118.07\tK2\n1\tL1\t115.98\tK3\n1\tL1\t119.10\tK4\n1\tL1\t116.84\tK5\n2\tL1\t124.60\tK1\n2\tL1\t125.01\tK2\n2\tL1\t113.32\tK3\n2\tL1\t121.52\tK4\n2\tL1\t114.14\tK5\n3\tL1\t119.30\tK1\n3\tL1\t122.26\tK2\n3\tL1\t117.30\tK3\n3\tL1\t121.89\tK4\n3\tL1\t124.99\tK5\n4\tL1\t123.42\tK1\n4\tL1\t121.01\tK2\n4\tL1\t113.07\tK3\n4\tL1\t118.84\tK4\n4\tL1\t117.31\tK5\n5\tL1\t119.99\tK1\n5\tL1\t119.70\tK2\n5\tL1\t112.90\tK3\n5\tL1\t119.80\tK4\n5\tL1\t115.04\tK5\n6\tL2\t121.48\tK1\n6\tL2\t116.15\tK2\n6\tL2\t113.94\tK3\n6\tL2\t120.97\tK4\n6\tL2\t121.06\tK5\n7\tL2\t119.04\tK1\n7\tL2\t123.04\tK2\n7\tL2\t116.84\tK3\n7\tL2\t117.74\tK4\n7\tL2\t114.77\tK5\n8\tL2\t116.66\tK1\n8\tL2\t111.89\tK2\n8\tL2\t117.75\tK3\n8\tL2\t123.14\tK4\n8\tL2\t113.54\tK5\n9\tL2\t123.85\tK1\n9\tL2\t123.34\tK2\n9\tL2\t122.36\tK3\n9\tL2\t112.23\tK4\n9\tL2\t124.30\tK5\n10\tL2\t118.00\tK1\n10\tL2\t120.57\tK2\n10\tL2\t123.48\tK3\n10\tL2\t122.05\tK4\n10\tL2\t125.83\tK5\n11\tL3\t123.64\tK1\n11\tL3\t122.85\tK2\n11\tL3\t119.96\tK3\n11\tL3\t122.61\tK4\n11\tL3\t123.20\tK5\n12\tL3\t122.82\tK1\n12\tL3\t120.18\tK2\n12\tL3\t116.32\tK3\n12\tL3\t117.61\tK4\n12\tL3\t118.55\tK5\n13\tL3\t115.84\tK1\n13\tL3\t126.76\tK2\n13\tL3\t121.59\tK3\n13\tL3\t115.57\tK4\n13\tL3\t124.15\tK5\n14\tL3\t112.69\tK1\n14\tL3\t120.76\tK2\n14\tL3\t127.74\tK3\n14\tL3\t116.09\tK4\n14\tL3\t119.48\tK5\n15\tL3\t125.62\tK1\n15\tL3\t117.81\tK2\n15\tL3\t121.78\tK3\n15\tL3\t114.42\tK4\n15\tL3\t129.39\tK5\n16\tL4\t121.33\tK1\n16\tL4\t124.61\tK2\n16\tL4\t122.72\tK3\n16\tL4\t129.98\tK4\n16\tL4\t112.41\tK5\n17\tL4\t122.87\tK1\n17\tL4\t121.88\tK2\n17\tL4\t125.67\tK3\n17\tL4\t126.27\tK4\n17\tL4\t118.68\tK5\n18\tL4\t124.75\tK1\n18\tL4\t126.07\tK2\n18\tL4\t123.18\tK3\n18\tL4\t126.60\tK4\n18\tL4\t127.98\tK5\n19\tL4\t121.50\tK1\n19\tL4\t124.20\tK2\n19\tL4\t126.88\tK3\n19\tL4\t122.16\tK4\n19\tL4\t126.26\tK5\n20\tL4\t129.94\tK1\n20\tL4\t134.80\tK2\n20\tL4\t129.22\tK3\n20\tL4\t134.07\tK4\n20\tL4\t127.03\tK5",
@@ -81,7 +81,7 @@
     m_23: "Ngày\tCa\tVùng phòng sạch\tLượt đo\tSố hạt bụi ≥0.5μm (hạt/m³)\n2026-11-01\tNgày\tCR-A\t1\t1778\n2026-11-01\tNgày\tCR-A\t2\t1528\n2026-11-01\tĐêm\tCR-A\t3\t1930\n2026-11-01\tĐêm\tCR-A\t4\t1887\n2026-11-02\tNgày\tCR-A\t5\t1954\n2026-11-02\tNgày\tCR-A\t6\t1317\n2026-11-02\tĐêm\tCR-A\t7\t1955\n2026-11-02\tĐêm\tCR-A\t8\t1698\n2026-11-03\tNgày\tCR-A\t9\t1959\n2026-11-03\tNgày\tCR-A\t10\t1788\n2026-11-03\tĐêm\tCR-A\t11\t1760\n2026-11-03\tĐêm\tCR-A\t12\t1724\n2026-11-04\tNgày\tCR-A\t13\t1927\n2026-11-04\tNgày\tCR-A\t14\t1818\n2026-11-04\tĐêm\tCR-A\t15\t1803\n2026-11-04\tĐêm\tCR-A\t16\t1954\n2026-11-05\tNgày\tCR-A\t17\t1685\n2026-11-05\tNgày\tCR-A\t18\t1410\n2026-11-05\tĐêm\tCR-A\t19\t1893\n2026-11-05\tĐêm\tCR-A\t20\t2059\n2026-11-06\tNgày\tCR-A\t21\t1894\n2026-11-06\tNgày\tCR-A\t22\t1722\n2026-11-06\tĐêm\tCR-A\t23\t1676\n2026-11-06\tĐêm\tCR-A\t24\t1631\n2026-11-07\tNgày\tCR-A\t25\t1733\n2026-11-07\tNgày\tCR-A\t26\t1969\n2026-11-07\tĐêm\tCR-A\t27\t1627\n2026-11-07\tĐêm\tCR-A\t28\t1640\n2026-11-08\tNgày\tCR-A\t29\t1474\n2026-11-08\tNgày\tCR-A\t30\t1842\n2026-11-08\tĐêm\tCR-A\t31\t2055\n2026-11-08\tĐêm\tCR-A\t32\t1662\n2026-11-09\tNgày\tCR-A\t33\t2144\n2026-11-09\tNgày\tCR-A\t34\t1823\n2026-11-09\tĐêm\tCR-A\t35\t1566\n2026-11-09\tĐêm\tCR-A\t36\t2009",
     m_24: "Ngày\tMáy bơm\tMã lọ\tThể tích định lượng (mL)\n2026-11-19\tFILL-01\tV001\t5.0239\n2026-11-19\tFILL-01\tV002\t4.9924\n2026-11-19\tFILL-01\tV003\t5.0273\n2026-11-19\tFILL-01\tV004\t5.0810\n2026-11-19\tFILL-01\tV005\t5.0870\n2026-11-19\tFILL-01\tV006\t5.0075\n2026-11-19\tFILL-01\tV007\t5.0000\n2026-11-19\tFILL-01\tV008\t4.9747\n2026-11-19\tFILL-01\tV009\t4.9722\n2026-11-19\tFILL-01\tV010\t5.0009\n2026-11-19\tFILL-01\tV011\t5.0116\n2026-11-19\tFILL-01\tV012\t4.9942\n2026-11-19\tFILL-01\tV013\t4.9948\n2026-11-19\tFILL-01\tV014\t4.9918\n2026-11-19\tFILL-01\tV015\t4.9925\n2026-11-19\tFILL-01\tV016\t5.0036\n2026-11-19\tFILL-01\tV017\t4.9823\n2026-11-19\tFILL-01\tV018\t4.9904\n2026-11-19\tFILL-01\tV019\t5.0740\n2026-11-19\tFILL-01\tV020\t5.0206\n2026-11-19\tFILL-01\tV021\t5.0198\n2026-11-19\tFILL-01\tV022\t4.9992\n2026-11-19\tFILL-01\tV023\t5.0340\n2026-11-19\tFILL-01\tV024\t5.0024\n2026-11-19\tFILL-01\tV025\t4.9280\n2026-11-19\tFILL-01\tV026\t4.9180\n2026-11-19\tFILL-01\tV027\t5.0050\n2026-11-19\tFILL-01\tV028\t4.9240\n2026-11-19\tFILL-01\tV029\t4.9508\n2026-11-19\tFILL-01\tV030\t4.9893",
   };
-  const n = {
+  const TYPE_EXAMPLES = {
     bar: [
       "attr",
       {},
@@ -2437,14 +2437,14 @@
       ["Minimum lies at x = 2, y = -1.", "Đỉnh cực tiểu nằm tại x = 2, y = -1."],
     ],
   };
-  const i = {};
-  for (const [a, [h, e, caption, doc]] of Object.entries(n)) {
-    i[a] = {
-      csv: h === null ? "" : t[h] || "",
-      v: e || {},
+  const cache = {};
+  for (const [key, [index, part, caption, doc]] of Object.entries(TYPE_EXAMPLES)) {
+    cache[key] = {
+      csv: index === null ? "" : BASIC_DATA[index] || "",
+      v: part || {},
       caption,
       doc,
     };
   }
-  window.SPCChartExamples = i;
+  window.SPCChartExamples = cache;
 })();

@@ -2,10 +2,10 @@
 (function () {
   "use strict";
 
-  const byId = (i) => document.getElementById(i);
+  const byId = (id) => document.getElementById(id);
   const SPCUI = window.SPCUI;
   const SPCMenu = window.SPCMenu;
-  const say = (vi, en) => SPCUI.say([vi, en]);
+  const say = (left, top) => SPCUI.say([left, top]);
   const VERSION = "@@VERSION@@";
   const LIBS = [
     [
@@ -26,7 +26,7 @@
     ],
   ];
   /* id, [vi, en] title, vi html, en html */
-  const P = [
+  const TOPICS = [
     [
       "start",
       ["Bắt đầu nhanh", "Quick start"],
@@ -213,94 +213,95 @@
     "faq",
     "about",
   ];
-  const el = (t, p, ...k) => {
-    const n = Object.assign(document.createElement(t), p);
-    n.append(...k);
-    return n;
+  const createElement = (tag, properties, ...children) => {
+    const element = Object.assign(document.createElement(tag), properties);
+    element.append(...children);
+    return element;
   };
-  const title = (i) => SPCUI.say(TITLES[i] || P.find((p) => p[0] === i)[1]);
-  const plain = (t) =>
-    String(t)
+  const title = (topic) => SPCUI.say(TITLES[topic] || TOPICS.find((topic2) => topic2[0] === topic)[1]);
+  const plain = (text) =>
+    String(text)
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d");
   let cur = "start";
-  const text = (innerHTML, en) => {
-    const l = SPCUI.now();
-    const b = el("div", {});
-    if (l !== "en") {
-      b.append(
-        el("div", {
+  const text = (innerHTML, labelEn) => {
+    const nowResult = SPCUI.now();
+    const container = createElement("div", {});
+    if (nowResult !== "en") {
+      container.append(
+        createElement("div", {
           innerHTML,
           lang: "vi",
         }),
       );
     }
-    if (l !== "vi") {
-      b.append(
-        el("div", {
-          innerHTML: en,
+    if (nowResult !== "vi") {
+      container.append(
+        createElement("div", {
+          innerHTML: labelEn,
           lang: "en",
-          className: l === "both" ? "second" : "",
+          className: nowResult === "both" ? "second" : "",
         }),
       );
     }
-    return b;
+    return container;
   };
   /* help for the open chart comes from the chart itself: inputs on the Setup tab, method and sources */
   function chartHelp() {
-    const i = document.getElementById("type").value;
-    const p = SPCMenu.place[i];
-    const b = el("div", {});
-    b.append(
-      el("h4", {
-        textContent: SPCMenu.nameOf(i),
+    const typeValue = document.getElementById("type").value;
+    const placeEntry = SPCMenu.place[typeValue];
+    const container = createElement("div", {});
+    container.append(
+      createElement("h4", {
+        textContent: SPCMenu.nameOf(typeValue),
       }),
     );
-    if (!p) {
-      return b;
+    if (!placeEntry) {
+      return container;
     }
-    const [t, g] = p;
-    b.append(
-      el("p", {
-        textContent: say(t[5], t[4]),
+    const [values, values2] = placeEntry;
+    container.append(
+      createElement("p", {
+        textContent: say(values[5], values[4]),
       }),
-      el("p", {
+      createElement("p", {
         className: "info",
-        textContent: say("Vị trí: ", "Menu: ") + say(t[2], t[1]) + " → " + say(g[1], g[0]),
+        textContent:
+          say("Vị trí: ", "Menu: ") + say(values[2], values[1]) + " → " + say(values2[1], values2[0]),
       }),
     );
-    const hidden = (n) => {
-      for (; n && n.id !== "pSet"; n = n.parentElement) {
-        if (n.hidden) {
+    const hidden = (node) => {
+      for (; node && node.id !== "pSet"; node = node.parentElement) {
+        if (node.hidden) {
           return true;
         }
       }
       return false;
     };
     const rows = [];
-    document.querySelectorAll("#pSet label").forEach((l) => {
-      if (hidden(l) || !l.querySelector("input,select,textarea")) {
+    document.querySelectorAll("#pSet label").forEach((label) => {
+      if (hidden(label) || !label.querySelector("input,select,textarea")) {
         return;
       }
-      const c = l.cloneNode(true);
-      c.querySelectorAll("select,input,textarea,option,.seltext").forEach((x) => x.remove());
-      const x = c.textContent.trim().replace(/\s+/g, " ");
-      if (x) {
-        rows.push(x);
+      const copy = label.cloneNode(true);
+      copy.querySelectorAll("select,input,textarea,option,.seltext").forEach((seltext) => seltext.remove());
+      const text = copy.textContent.trim().replace(/\s+/g, " ");
+      if (text) {
+        rows.push(text);
       }
     });
     if (rows.length) {
-      b.append(
-        el("h4", {
+      container.append(
+        createElement("h4", {
           textContent: say("Các ô cần thiết lập", "Inputs"),
         }),
-        el(
+        createElement(
           "ul",
           {},
           ...[...new Set(rows)].map((textContent) =>
-            el("li", {
+            createElement("li", {
               textContent,
             }),
           ),
@@ -308,7 +309,7 @@
       );
     }
     const see = document.querySelector("#sampleBar button.see");
-    const ex = el("button", {
+    const button = createElement("button", {
       type: "button",
       textContent: say("Xem ví dụ", "View an example"),
       onclick: () => {
@@ -319,21 +320,21 @@
       },
     });
     if (see) {
-      b.append(ex);
+      container.append(button);
     }
-    const n = byId("sources");
-    if (!n.hidden && n.children.length) {
-      const c = n.cloneNode(true);
-      c.querySelector("summary")?.remove();
-      b.append(
-        el("h4", {
+    const sourcesElement = byId("sources");
+    if (!sourcesElement.hidden && sourcesElement.children.length) {
+      const copy = sourcesElement.cloneNode(true);
+      copy.querySelector("summary")?.remove();
+      container.append(
+        createElement("h4", {
           textContent: say("Công thức và nguồn", "Formula & sources"),
         }),
-        el("div", {}, ...c.childNodes),
+        createElement("div", {}, ...copy.childNodes),
       );
     } else {
-      b.append(
-        el("p", {
+      container.append(
+        createElement("p", {
           className: "info",
           textContent: say(
             "Mở đồ thị với dữ liệu để xem công thức và nguồn tham khảo.",
@@ -342,94 +343,97 @@
         }),
       );
     }
-    return b;
+    return container;
   }
   function catalog() {
-    const b = el("div", {});
-    SPCMenu.TABS.slice(1).forEach((t) => {
-      const n = t[3].reduce((a, g) => a + g[2].filter((x) => x[0][0] !== "@").length + g[3].length, 0);
-      b.append(
-        el("h4", {
-          textContent: `${say(t[2], t[1])} (${n})`,
+    const container = createElement("div", {});
+    SPCMenu.TABS.slice(1).forEach((row) => {
+      const total = row[3].reduce(
+        (total, row) => total + row[2].filter((row) => row[0][0] !== "@").length + row[3].length,
+        0,
+      );
+      container.append(
+        createElement("h4", {
+          textContent: `${say(row[2], row[1])} (${total})`,
         }),
-        el("p", {
-          textContent: say(t[5], t[4]),
+        createElement("p", {
+          textContent: say(row[5], row[4]),
         }),
       );
-      t[3].forEach((g) =>
-        b.append(
-          el(
+      row[3].forEach((row) =>
+        container.append(
+          createElement(
             "p",
             {
               className: "cat",
             },
-            el("b", {
-              textContent: say(g[1], g[0]) + ": ",
+            createElement("b", {
+              textContent: say(row[1], row[0]) + ": ",
             }),
-            ...[...g[2].map((x) => x[0]), ...g[3]]
-              .filter((i) => i[0] !== "@")
-              .flatMap((i, k) => {
-                const a = el("a", {
-                  textContent: SPCMenu.nameOf(i),
+            ...[...row[2].map((row) => row[0]), ...row[3]]
+              .filter((item) => item[0] !== "@")
+              .flatMap((validItem, index) => {
+                const link = createElement("a", {
+                  textContent: SPCMenu.nameOf(validItem),
                 });
-                a.dataset.go = i;
-                if (k) {
-                  return [" · ", a];
+                link.dataset.go = validItem;
+                if (index) {
+                  return [" · ", link];
                 } else {
-                  return [a];
+                  return [link];
                 }
               }),
           ),
         ),
       );
     });
-    return b;
+    return container;
   }
   function about() {
-    const b = el("div", {});
-    b.append(
-      el("h4", {
+    const container = createElement("div", {});
+    container.append(
+      createElement("h4", {
         textContent: "SPC Tracker",
       }),
-      el("p", {
+      createElement("p", {
         textContent: say(
           "Phần mềm phân tích thống kê và kiểm soát chất lượng, chạy trong trình duyệt.",
           "Statistical analysis and quality control software that runs in the browser.",
         ),
       }),
-      el(
+      createElement(
         "dl",
         {},
-        el("dt", {
+        createElement("dt", {
           textContent: say("Phiên bản", "Version"),
         }),
-        el("dd", {
+        createElement("dd", {
           textContent: VERSION,
         }),
-        el("dt", {
+        createElement("dt", {
           textContent: say("Bản quyền", "Copyright"),
         }),
-        el("dd", {
+        createElement("dd", {
           textContent: say(
             "© 2026 Nhóm tác giả SPC Tracker. Bảo lưu mọi quyền.",
             "© 2026 SPC Tracker authors. All rights reserved.",
           ),
         }),
       ),
-      el("h4", {
+      createElement("h4", {
         textContent: say("Thư viện sử dụng", "Open-source components"),
       }),
-      el("p", {
+      createElement("p", {
         textContent: say(
           "SPC Tracker sử dụng các thư viện mã nguồn mở dưới đây. Cảm ơn tác giả và những người đóng góp.",
           "SPC Tracker uses the open-source components below. We thank their authors and contributors.",
         ),
       }),
     );
-    const t = el(
+    const table = createElement(
       "table",
       {},
-      el(
+      createElement(
         "tr",
         {},
         ...[
@@ -437,78 +441,78 @@
           ["Phiên bản", "Version"],
           ["Giấy phép", "Licence"],
           ["Mục đích", "Purpose"],
-        ].map((x) =>
-          el("th", {
-            textContent: SPCUI.say(x),
+        ].map((item) =>
+          createElement("th", {
+            textContent: SPCUI.say(item),
           }),
         ),
       ),
     );
-    LIBS.forEach((x) =>
-      t.append(
-        el(
+    LIBS.forEach((lib) =>
+      table.append(
+        createElement(
           "tr",
           {},
-          el(
+          createElement(
             "td",
             {},
-            el("a", {
-              href: x[4],
+            createElement("a", {
+              href: lib[4],
               target: "_blank",
               rel: "noopener noreferrer",
-              textContent: x[0],
+              textContent: lib[0],
             }),
-            el("small", {
-              textContent: x[3],
+            createElement("small", {
+              textContent: lib[3],
             }),
           ),
-          el("td", {
-            textContent: x[1],
+          createElement("td", {
+            textContent: lib[1],
           }),
-          el("td", {
-            textContent: x[2],
+          createElement("td", {
+            textContent: lib[2],
           }),
-          el("td", {
-            textContent: SPCUI.say(x[5]),
+          createElement("td", {
+            textContent: SPCUI.say(lib[5]),
           }),
         ),
       ),
     );
-    b.append(
-      t,
-      el("button", {
+    container.append(
+      table,
+      createElement("button", {
         type: "button",
         id: "licOpen",
         textContent: say("Xem toàn văn giấy phép", "View full licence texts"),
         onclick: () => byId("licDlg").showModal(),
       }),
-      el("h4", {
+      createElement("h4", {
         textContent: say("Miễn trừ trách nhiệm", "Disclaimer"),
       }),
-      el("p", {
+      createElement("p", {
         textContent: say(
           "Kết quả hỗ trợ phân tích, không thay thế đánh giá của kỹ sư. SPC Tracker là dự án độc lập, không liên kết với hãng phần mềm nào.",
           "Results support analysis and do not replace engineering judgement. SPC Tracker is an independent project and is not affiliated with any software vendor.",
         ),
       }),
     );
-    return b;
+    return container;
   }
-  const body = (i) =>
-    i === "chart"
+  const body = (topic) =>
+    topic === "chart"
       ? chartHelp()
-      : i === "catalog"
+      : topic === "catalog"
         ? catalog()
-        : i === "about"
+        : topic === "about"
           ? about()
-          : ((p) => text(p[2], p[3]))(P.find((p) => p[0] === i));
-  function show(i, keep) {
-    cur = i;
+          : ((match) => text(match[2], match[3]))(TOPICS.find((topic2) => topic2[0] === topic));
+  function show(topic, keep) {
+    cur = topic;
     byId("helpText").replaceChildren(
-      el("h3", {
-        textContent: title(i),
+      createElement("h3", {
+        textContent: title(topic),
       }),
-      body(i),
+      body(topic),
     );
     if (!keep) {
       byId("helpText").scrollTop = 0;
@@ -516,31 +520,31 @@
     nav();
   }
   function nav() {
-    const w = plain(byId("helpFind").value).split(/\s+/).filter(Boolean);
-    const hit = ORDER.filter((i) => {
-      if (!w.length) {
+    const validParts = plain(byId("helpFind").value).split(/\s+/).filter(Boolean);
+    const hit = ORDER.filter((item) => {
+      if (!validParts.length) {
         return true;
       }
-      const t = plain(title(i) + " " + body(i).textContent);
-      return w.every((x) => t.includes(x));
+      const plainResult = plain(title(item) + " " + body(item).textContent);
+      return validParts.every((validPart) => plainResult.includes(validPart));
     });
     byId("helpNav").replaceChildren(
-      ...hit.map((i) => {
-        const b = el("button", {
+      ...hit.map((value) => {
+        const button = createElement("button", {
           type: "button",
-          textContent: title(i),
-          onclick: () => show(i),
+          textContent: title(value),
+          onclick: () => show(value),
         });
-        b.dataset.topic = i;
-        if (i === cur) {
-          b.setAttribute("aria-current", "true");
+        button.dataset.topic = value;
+        if (value === cur) {
+          button.setAttribute("aria-current", "true");
         }
-        return b;
+        return button;
       }),
       ...(hit.length
         ? []
         : [
-            el("p", {
+            createElement("p", {
               className: "info",
               textContent: say("Không tìm thấy nội dung.", "Nothing found."),
             }),
@@ -549,55 +553,55 @@
     return hit;
   }
   byId("helpFind").oninput = () => {
-    const h = nav();
-    if (h.length && !h.includes(cur)) {
-      show(h[0]);
+    const navResult = nav();
+    if (navResult.length && !navResult.includes(cur)) {
+      show(navResult[0]);
     }
   };
-  byId("helpText").addEventListener("click", (e) => {
-    const a = e.target.closest("[data-go],[data-tool]");
-    if (!a) {
+  byId("helpText").addEventListener("click", (event) => {
+    const element = event.target.closest("[data-go],[data-tool]");
+    if (!element) {
       return;
     }
-    e.preventDefault();
+    event.preventDefault();
     byId("helpDlg").close();
-    if (a.dataset.go) {
-      SPCMenu.go(a.dataset.go);
+    if (element.dataset.go) {
+      SPCMenu.go(element.dataset.go);
     } else {
-      SPCUI.tool(a.dataset.tool);
+      SPCUI.tool(element.dataset.tool);
     }
   });
-  byId("helpText").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.matches("a[data-go]")) {
-      e.target.click();
+  byId("helpText").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches("a[data-go]")) {
+      event.target.click();
     }
   });
   new MutationObserver(() =>
     byId("helpText")
       .querySelectorAll("a[data-go]:not([tabindex])")
-      .forEach((a) => {
-        a.tabIndex = 0;
-        a.setAttribute("role", "link");
+      .forEach((element) => {
+        element.tabIndex = 0;
+        element.setAttribute("role", "link");
       }),
   ).observe(byId("helpText"), {
     childList: true,
     subtree: true,
   });
-  SPCUI.help = (i) => {
+  SPCUI.help = (topic) => {
     byId("helpFind").value = "";
     if (!byId("helpDlg").open) {
       byId("helpDlg").showModal();
     }
-    show(i);
+    show(topic);
     byId("helpText").focus();
   };
   byId("helpOpen").onclick = () => SPCUI.help(cur === "chart" ? "start" : cur);
   byId("sideHelp").onclick = () => SPCUI.help(SPCUI.currentTab());
   byId("chartHelp").onclick = () => SPCUI.help("chart");
   SPCUI.onPaint.push(() => {
-    const t = say("Tìm trong hướng dẫn", "Search help");
-    byId("helpFind").placeholder = t;
-    byId("helpFind").setAttribute("aria-label", t);
+    const sayResult = say("Tìm trong hướng dẫn", "Search help");
+    byId("helpFind").placeholder = sayResult;
+    byId("helpFind").setAttribute("aria-label", sayResult);
     byId("helpNav").setAttribute("aria-label", say("Mục lục", "Contents"));
     if (byId("helpDlg").open) {
       show(cur, true);

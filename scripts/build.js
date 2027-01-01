@@ -10,8 +10,8 @@ const args = process.argv.slice(2);
 const dataFlag = args.indexOf("--data");
 const DATA = dataFlag < 0 ? path.join(SRC, "data") : path.resolve(args.splice(dataFlag, 2)[1]);
 const { version } = require("../package.json");
-const read = (...p) => fs.readFileSync(path.join(...p), "utf8").replace(/\r\n?/g, "\n");
-const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const read = (...values) => fs.readFileSync(path.join(...values), "utf8").replace(/\r\n?/g, "\n");
+const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /* styles/app.css is written in px and scales with the root font size: px becomes rem here.
    Hairlines up to 3px and media query conditions stay in px. chart.css is not converted. */
@@ -21,8 +21,8 @@ function pxToRem(css) {
     .map((part) =>
       part.startsWith("@")
         ? part
-        : part.replace(/(?<![\w.])(\d*\.?\d+)px/g, (all, n) =>
-            +n <= 3 ? all : `${+(+n / 16).toFixed(4)}rem`,
+        : part.replace(/(?<![\w.])(\d*\.?\d+)px/g, (all, group) =>
+            +group <= 3 ? all : `${+(+group / 16).toFixed(4)}rem`,
           ),
     )
     .join("");

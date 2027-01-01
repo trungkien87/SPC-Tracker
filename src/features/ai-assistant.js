@@ -2,11 +2,16 @@
 (() => {
   "use strict";
 
-  const byId = (e) => document.getElementById(e);
-  const t = () => document.documentElement.lang === "en";
-  const n = (n, o) => (t() ? (byId("lang").textContent === "VI" && n !== o ? o + " · " + n : o) : n);
+  const byId = (id) => document.getElementById(id);
+  const isEnglish = () => document.documentElement.lang === "en";
+  const localized = (vietnamese, english) =>
+    isEnglish()
+      ? byId("lang").textContent === "VI" && vietnamese !== english
+        ? english + " · " + vietnamese
+        : english
+      : vietnamese;
   const note = ["Tính tiền theo lượng dùng vào tài khoản của bạn.", "Usage is billed to your own account."];
-  const i = {
+  const PROVIDERS = {
     gemini: {
       name: ["Google Gemini (có gói miễn phí)", "Google Gemini (free tier available)"],
       host: "generativelanguage.googleapis.com",
@@ -60,73 +65,92 @@
       ],
     },
   };
-  const a = Object.keys(i);
-  const r = (e) => a.find((t) => i[t].like && i[t].like.test(e)) || null;
-  const s = {};
+  const providerIds = Object.keys(PROVIDERS);
+  const providerForKey = (value) =>
+    providerIds.find((providerId) => PROVIDERS[providerId].like && PROVIDERS[providerId].like.test(value)) ||
+    null;
+  const sessionKeys = {};
   function show() {
-    const o = byId("aiWho");
-    const r = o.value || "gemini";
-    o.replaceChildren(...a.map((e) => new Option(i[e].name[t() ? 1 : 0], e)));
-    o.value = r;
-    const h = i[byId("aiWho").value] || i.gemini;
+    const aiWhoElement = byId("aiWho");
+    const aiWhoValue = aiWhoElement.value || "gemini";
+    aiWhoElement.replaceChildren(
+      ...providerIds.map(
+        (providerId) => new Option(PROVIDERS[providerId].name[isEnglish() ? 1 : 0], providerId),
+      ),
+    );
+    aiWhoElement.value = aiWhoValue;
+    const provider = PROVIDERS[byId("aiWho").value] || PROVIDERS.gemini;
     byId("aiNote").textContent =
-      n(...h.note) + " " + n("Đừng gửi thông tin mật.", "Do not send confidential information.");
-    byId("aiGet").href = h.get;
-    byId("aiGet").textContent = h.get.replace("https://", "");
-    byId("aiHost").textContent = h.host;
-    byId("model").value = s[r] || h.model;
+      localized(...provider.note) +
+      " " +
+      localized("Đừng gửi thông tin mật.", "Do not send confidential information.");
+    byId("aiGet").href = provider.get;
+    byId("aiGet").textContent = provider.get.replace("https://", "");
+    byId("aiHost").textContent = provider.host;
+    byId("model").value = sessionKeys[aiWhoValue] || provider.model;
   }
   function check() {
-    const t = byId("key").value.trim();
-    const o = byId("aiWho").value;
-    const a = r(t);
+    const text = byId("key").value.trim();
+    const aiWhoValue = byId("aiWho").value;
+    const providerForKeyResult = providerForKey(text);
     if (byId("adult").checked) {
-      if (t) {
-        if (/^[\x21-\x7e]{10,400}$/.test(t)) {
-          if (a && a !== o) {
-            return n(
-              `Key này của ${i[a].name[0]}, không phải hãng đang chọn.`,
-              `This key belongs to ${i[a].name[1]}, not to the selected company.`,
+      if (text) {
+        if (/^[\x21-\x7e]{10,400}$/.test(text)) {
+          if (providerForKeyResult && providerForKeyResult !== aiWhoValue) {
+            return localized(
+              `Key này của ${PROVIDERS[providerForKeyResult].name[0]}, không phải hãng đang chọn.`,
+              `This key belongs to ${PROVIDERS[providerForKeyResult].name[1]}, not to the selected company.`,
             );
-          } else if (a || !i[o].like || (o === "openai" && /^sk-/.test(t)) || o === "gemini") {
-            if (o === "gemini" && /^(sk-|gsk_|xai-)/.test(t)) {
-              return n(
+          } else if (
+            providerForKeyResult ||
+            !PROVIDERS[aiWhoValue].like ||
+            (aiWhoValue === "openai" && /^sk-/.test(text)) ||
+            aiWhoValue === "gemini"
+          ) {
+            if (aiWhoValue === "gemini" && /^(sk-|gsk_|xai-)/.test(text)) {
+              return localized(
                 "Đây không phải key Gemini. Hãy chọn đúng hãng.",
                 "This is not a Gemini key. Choose the right company.",
               );
             } else if (/^[\w.:-]+(\/[\w.:-]+)?$/.test(byId("model").value.trim())) {
               return null;
             } else {
-              return n("Tên model không hợp lệ.", "Invalid model name.");
+              return localized("Tên model không hợp lệ.", "Invalid model name.");
             }
           } else {
-            return n(
+            return localized(
               "Key không đúng dạng của hãng đang chọn.",
               "This key does not look like one from the selected company.",
             );
           }
         } else {
-          return n(
+          return localized(
             "Key có khoảng trắng hoặc ký tự lạ: chép lại cho đúng.",
             "The key contains spaces or odd characters: copy it again.",
           );
         }
       } else {
-        return n('Chưa có API key (nhập trong mục "Hỏi AI").', 'No API key yet (enter it under "Ask AI").');
+        return localized(
+          'Chưa có API key (nhập trong mục "Hỏi AI").',
+          'No API key yet (enter it under "Ask AI").',
+        );
       }
     } else {
-      return n('Hãy đánh dấu ô đủ 18 tuổi trong mục "Hỏi AI".', 'Tick the 18+ box in the "Ask AI" section.');
+      return localized(
+        'Hãy đánh dấu ô đủ 18 tuổi trong mục "Hỏi AI".',
+        'Tick the 18+ box in the "Ask AI" section.',
+      );
     }
   }
   byId("key").addEventListener("input", () => {
-    const t = r(byId("key").value.trim());
-    if (t) {
-      (function (t) {
-        if (byId("aiWho").value !== t) {
-          byId("aiWho").value = t;
+    const providerForKeyResult = providerForKey(byId("key").value.trim());
+    if (providerForKeyResult) {
+      (function (providerForKeyResult) {
+        if (byId("aiWho").value !== providerForKeyResult) {
+          byId("aiWho").value = providerForKeyResult;
           show();
         }
-      })(t);
+      })(providerForKeyResult);
     }
     byId("aiWarn").textContent = "";
   });
@@ -136,32 +160,32 @@
     show();
   });
   byId("model").addEventListener("input", () => {
-    s[byId("aiWho").value] = byId("model").value.trim();
+    sessionKeys[byId("aiWho").value] = byId("model").value.trim();
   });
   show();
   window.AskAI = {
-    ask: async function (text, o) {
-      const a = check();
-      if (a) {
-        throw new Error(a);
+    ask: async function (text, value) {
+      const checkResult = check();
+      if (checkResult) {
+        throw new Error(checkResult);
       }
-      const r = byId("aiWho").value;
-      const s = i[r];
-      const h = byId("key").value.trim();
+      const aiWhoValue = byId("aiWho").value;
+      const provider = PROVIDERS[aiWhoValue];
+      const xApiKey = byId("key").value.trim();
       const model = byId("model").value.trim();
-      const content = JSON.stringify(o);
+      const content = JSON.stringify(value);
       const headers = {
         "Content-Type": "application/json",
       };
-      let u;
-      let d;
-      if (r === "gemini") {
+      let text2;
+      let settings;
+      if (aiWhoValue === "gemini") {
         if (model.includes("/")) {
-          throw new Error(n("Tên model không hợp lệ.", "Invalid model name."));
+          throw new Error(localized("Tên model không hợp lệ.", "Invalid model name."));
         }
-        u = `https://${s.host}/v1beta/models/${model}:generateContent`;
-        headers["x-goog-api-key"] = h;
-        d = {
+        text2 = `https://${provider.host}/v1beta/models/${model}:generateContent`;
+        headers["x-goog-api-key"] = xApiKey;
+        settings = {
           systemInstruction: {
             parts: [
               {
@@ -183,14 +207,14 @@
             responseMimeType: "application/json",
           },
         };
-      } else if (r === "claude") {
-        u = `https://${s.host}/v1/messages`;
+      } else if (aiWhoValue === "claude") {
+        text2 = `https://${provider.host}/v1/messages`;
         Object.assign(headers, {
-          "x-api-key": h,
+          "x-api-key": xApiKey,
           "anthropic-version": "2023-06-01",
           "anthropic-dangerous-direct-browser-access": "true",
         });
-        d = {
+        settings = {
           model,
           max_tokens: 16000,
           system: text,
@@ -202,9 +226,9 @@
           ],
         };
       } else {
-        u = `https://${s.host}${s.path}`;
-        headers.Authorization = "Bearer " + h;
-        d = {
+        text2 = `https://${provider.host}${provider.path}`;
+        headers.Authorization = "Bearer " + xApiKey;
+        settings = {
           model,
           messages: [
             {
@@ -221,72 +245,80 @@
           },
         };
       }
-      const p = new AbortController();
-      const y = setTimeout(() => p.abort(), 90000);
-      let k;
-      let v;
+      const abortController = new AbortController();
+      const timer = setTimeout(() => abortController.abort(), 90000);
+      let fetchResult;
+      let catchResult;
       try {
-        k = await fetch(u, {
+        fetchResult = await fetch(text2, {
           method: "POST",
           headers,
-          body: JSON.stringify(d),
-          signal: p.signal,
+          body: JSON.stringify(settings),
+          signal: abortController.signal,
           referrerPolicy: "no-referrer",
           credentials: "omit",
         });
-        v = await k.json().catch(() => ({}));
-      } catch (e) {
+        catchResult = await fetchResult.json().catch(() => ({}));
+      } catch (error) {
         throw new Error(
-          p.signal.aborted
-            ? n("Chờ quá 90 giây, thử lại sau.", "No reply within 90 seconds, try later.")
-            : r === "openai" && navigator.onLine !== false
-              ? n(
+          abortController.signal.aborted
+            ? localized("Chờ quá 90 giây, thử lại sau.", "No reply within 90 seconds, try later.")
+            : aiWhoValue === "openai" && navigator.onLine !== false
+              ? localized(
                   "OpenAI không trả lời cho trình duyệt: thường là do key sai. Nếu key đúng mà vẫn vậy, hãy dùng key OpenRouter.",
                   "OpenAI did not answer the browser: usually the key is wrong. If the key is right, use an OpenRouter key instead.",
                 )
-              : n("Không kết nối được tới ", "Cannot connect to ") +
-                s.host +
-                n(" (mất mạng, hoặc mạng công ty chặn).", " (offline, or blocked by the company network)."),
+              : localized("Không kết nối được tới ", "Cannot connect to ") +
+                provider.host +
+                localized(
+                  " (mất mạng, hoặc mạng công ty chặn).",
+                  " (offline, or blocked by the company network).",
+                ),
         );
       } finally {
-        clearTimeout(y);
+        clearTimeout(timer);
       }
-      if (!k.ok) {
+      if (!fetchResult.ok) {
         throw new Error(
-          ((f = k.status),
-          (w = (v.error && (v.error.message || v.error)) || v.message || ""),
-          `${f === 401 || f === 403 ? n("Key sai, hết hạn hoặc không có quyền.", "The key is wrong, expired or has no permission.") : f === 402 || /credit|balance|billing/i.test(w) ? n("Tài khoản đã hết số dư.", "The account has no credit left.") : f === 404 ? n('Không có model này. Xem lại tên trong "Đổi model".', 'No such model. Check the name under "Change model".') : f === 429 ? n("Gửi quá nhanh hoặc hết hạn mức, thử lại sau.", "Too many requests or quota used up, try later.") : f >= 500 ? n("Máy chủ AI đang bận, thử lại sau.", "The AI server is busy, try later.") : ""} (${f}${w ? ": " + String(w).slice(0, 160) : ""})`),
+          ((status = fetchResult.status),
+          (condition =
+            (catchResult.error && (catchResult.error.message || catchResult.error)) ||
+            catchResult.message ||
+            ""),
+          `${status === 401 || status === 403 ? localized("Key sai, hết hạn hoặc không có quyền.", "The key is wrong, expired or has no permission.") : status === 402 || /credit|balance|billing/i.test(condition) ? localized("Tài khoản đã hết số dư.", "The account has no credit left.") : status === 404 ? localized('Không có model này. Xem lại tên trong "Đổi model".', 'No such model. Check the name under "Change model".') : status === 429 ? localized("Gửi quá nhanh hoặc hết hạn mức, thử lại sau.", "Too many requests or quota used up, try later.") : status >= 500 ? localized("Máy chủ AI đang bận, thử lại sau.", "The AI server is busy, try later.") : ""} (${status}${condition ? ": " + String(condition).slice(0, 160) : ""})`),
         );
       }
-      var f;
-      var w;
-      if (v.stop_reason === "refusal") {
-        throw new Error(n("AI từ chối trả lời câu này.", "The AI declined to answer this."));
+      var status;
+      var condition;
+      if (catchResult.stop_reason === "refusal") {
+        throw new Error(localized("AI từ chối trả lời câu này.", "The AI declined to answer this."));
       }
-      return (function (e) {
+      return (function (text) {
         try {
-          return JSON.parse(e);
-        } catch (t) {
-          const n = e.indexOf("{");
-          const o = e.lastIndexOf("}");
-          if (n < 0 || o <= n) {
+          return JSON.parse(text);
+        } catch (error) {
+          const position = text.indexOf("{");
+          const lastIndexOfResult = text.lastIndexOf("}");
+          if (position < 0 || lastIndexOfResult <= position) {
             return null;
           }
           try {
-            return JSON.parse(e.slice(n, o + 1));
-          } catch (e) {
+            return JSON.parse(text.slice(position, lastIndexOfResult + 1));
+          } catch (error) {
             return null;
           }
         }
       })(
-        r === "gemini"
-          ? ((((v.candidates || [])[0] || {}).content || {}).parts || []).map((e) => e.text || "").join("")
-          : r === "claude"
-            ? (v.content || [])
-                .filter((e) => e.type === "text")
-                .map((e) => e.text)
+        aiWhoValue === "gemini"
+          ? ((((catchResult.candidates || [])[0] || {}).content || {}).parts || [])
+              .map((part) => part.text || "")
+              .join("")
+          : aiWhoValue === "claude"
+            ? (catchResult.content || [])
+                .filter((item) => item.type === "text")
+                .map((item) => item.text)
                 .join("")
-            : String((((v.choices || [])[0] || {}).message || {}).content || ""),
+            : String((((catchResult.choices || [])[0] || {}).message || {}).content || ""),
       );
     },
     check,

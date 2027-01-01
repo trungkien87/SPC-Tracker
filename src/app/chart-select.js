@@ -2,13 +2,13 @@
 (function () {
   "use strict";
 
-  const byId = (e) => document.getElementById(e);
-  const t = "spc-tracker-more-charts";
-  const n = byId("type");
-  const o = byId("findType");
-  const a = byId("fnList");
-  const s = byId("findInfo");
-  const r = {
+  const byId = (id) => document.getElementById(id);
+  const storageKey = "spc-tracker-more-charts";
+  const typeSelect = byId("type");
+  const searchInput = byId("findType");
+  const functionList = byId("fnList");
+  const searchInfo = byId("findInfo");
+  const basicTypes = {
     line: "line",
     scatter: "scatter / trend",
     bar: "bar",
@@ -22,35 +22,35 @@
     fft: "fft / spectrum",
     func: "function",
   };
-  const c = new Map();
-  const i = (e, t) =>
-    String(t || "")
+  const aliases = new Map();
+  const registerAlias = (id, names) =>
+    String(names || "")
       .split(/[\/+,]/)
-      .forEach((t) => {
-        const n = t.trim().match(/^[A-Za-z]\w*/);
-        if (n && !c.has(n[0].toLowerCase())) {
-          c.set(n[0].toLowerCase(), {
-            id: e,
-            name: n[0],
+      .forEach((part) => {
+        const match = part.trim().match(/^[A-Za-z]\w*/);
+        if (match && !aliases.has(match[0].toLowerCase())) {
+          aliases.set(match[0].toLowerCase(), {
+            id,
+            name: match[0],
           });
         }
       });
-  Object.entries(r).forEach(([e, t]) => i(e, t));
-  Object.entries(window.Extra.types).forEach(([e, t]) => i(e, t.fn));
-  Object.entries(window.Extra.types).forEach(([e, t]) =>
-    t.name.forEach((t) => {
-      const n = t.replace(/\s*\(.*$/, "").trim();
-      const o = n.toLowerCase();
-      if (o && !c.has(o)) {
-        c.set(o, {
-          id: e,
-          name: n,
+  Object.entries(basicTypes).forEach(([key, entry]) => registerAlias(key, entry));
+  Object.entries(window.Extra.types).forEach(([key, entry]) => registerAlias(key, entry.fn));
+  Object.entries(window.Extra.types).forEach(([key, entry]) =>
+    entry.name.forEach((text3) => {
+      const text2 = text3.replace(/\s*\(.*$/, "").trim();
+      const text = text2.toLowerCase();
+      if (text && !aliases.has(text)) {
+        aliases.set(text, {
+          id: key,
+          name: text2,
         });
       }
     }),
   );
-  a.replaceChildren(...[...c.values()].map((e) => new Option("", e.name)));
-  const l = [
+  functionList.replaceChildren(...[...aliases.values()].map((item) => new Option("", item.name)));
+  const commonStatistics = [
     "bar",
     "line",
     "hist",
@@ -65,168 +65,195 @@
     "capsummary",
     "chisq",
   ];
-  let h = l;
-  const u = new Set(["st_spc", "st_cap", "st_msa", "st_metro", "st_test", "st_doe", "st_life"]);
-  const p = ["imr", "pareto"];
-  const d = [...n.querySelectorAll(":scope > option")];
-  const m = (e) => String(e || "").toLowerCase();
-  const f = [];
-  const b = new Map(d.map((e) => [e.value, e.textContent || ""]));
-  Object.entries(r).forEach(([e, t]) =>
-    f.push({
-      id: e,
-      blob: m(t + " " + (b.get(e) || "")),
+  let commonTypes = commonStatistics;
+  const statisticsGroups = new Set([
+    "st_spc",
+    "st_cap",
+    "st_msa",
+    "st_metro",
+    "st_test",
+    "st_doe",
+    "st_life",
+  ]);
+  const basicStatistics = ["imr", "pareto"];
+  const typeOptions = [...typeSelect.querySelectorAll(":scope > option")];
+  const lowerCase = (text) => String(text || "").toLowerCase();
+  const searchIndex = [];
+  const optionLabels = new Map(
+    typeOptions.map((typeOption) => [typeOption.value, typeOption.textContent || ""]),
+  );
+  Object.entries(basicTypes).forEach(([key, entry]) =>
+    searchIndex.push({
+      id: key,
+      blob: lowerCase(entry + " " + (optionLabels.get(key) || "")),
     }),
   );
-  Object.entries(window.Extra.types).forEach(([e, t]) =>
-    f.push({
-      id: e,
-      blob: m((t.fn || "") + " " + t.name.join(" ")),
+  Object.entries(window.Extra.types).forEach(([key, entry]) =>
+    searchIndex.push({
+      id: key,
+      blob: lowerCase((entry.fn || "") + " " + entry.name.join(" ")),
     }),
   );
-  const w = (e) => (p.includes(e) || u.has(window.Extra.types[e]?.group) ? "stats" : "math");
-  const g = {
+  const menuOf = (type) =>
+    basicStatistics.includes(type) || statisticsGroups.has(window.Extra.types[type]?.group)
+      ? "stats"
+      : "math";
+  const menuToggles = {
     stats: byId("moreStats"),
     math: byId("moreMath"),
   };
-  const v = (e) => {
-    const t = document.createElement("optgroup");
-    t.dataset.menu = e;
-    t.label = window.SPCApp.flat(window.SPCApp.tr(e));
-    return t;
+  const createMenuGroup = (menu) => {
+    const group = document.createElement("optgroup");
+    group.dataset.menu = menu;
+    group.label = window.SPCApp.flat(window.SPCApp.tr(menu));
+    return group;
   };
-  let E = null;
-  function y() {
-    E?.disconnect();
-    const e = n.value;
-    n.querySelectorAll("optgroup[data-menu]").forEach((e) => {
-      e.querySelectorAll("option").forEach((e) => {
-        if (d.includes(e)) {
-          n.append(e);
-        } else if (e.home?.isConnected) {
-          e.home.append(e);
+  let typeObserver = null;
+  function rebuildMenus() {
+    typeObserver?.disconnect();
+    const typeSelectValue = typeSelect.value;
+    typeSelect.querySelectorAll("optgroup[data-menu]").forEach((optgroup) => {
+      optgroup.querySelectorAll("option").forEach((option) => {
+        if (typeOptions.includes(option)) {
+          typeSelect.append(option);
+        } else if (option.home?.isConnected) {
+          option.home.append(option);
         }
       });
-      e.remove();
+      optgroup.remove();
     });
-    const t = new Map([...n.querySelectorAll("option")].map((e) => [e.value, e]));
-    const o = v("common");
-    const a = v("otherStats");
-    const s = v("otherMath");
-    h.forEach((e) => {
-      const n = t.get(e);
-      if (n) {
-        if (!d.includes(n)) {
-          n.home = n.parentElement;
+    const map = new Map([...typeSelect.querySelectorAll("option")].map((item) => [item.value, item]));
+    const menuGroup = createMenuGroup("common");
+    const menuGroup2 = createMenuGroup("otherStats");
+    const menuGroup3 = createMenuGroup("otherMath");
+    commonTypes.forEach((commonType) => {
+      const entry = map.get(commonType);
+      if (entry) {
+        if (!typeOptions.includes(entry)) {
+          entry.home = entry.parentElement;
         }
-        o.append(n);
+        menuGroup.append(entry);
       }
     });
-    d.filter((e) => !h.includes(e.value)).forEach((e) => (w(e.value) === "stats" ? a : s).append(e));
-    n.prepend(o);
-    n.append(a, s);
-    n.querySelectorAll("optgroup").forEach((e) => {
-      if (e === o) {
+    typeOptions
+      .filter((typeOption) => !commonTypes.includes(typeOption.value))
+      .forEach((validTypeOption) =>
+        (menuOf(validTypeOption.value) === "stats" ? menuGroup2 : menuGroup3).append(validTypeOption),
+      );
+    typeSelect.prepend(menuGroup);
+    typeSelect.append(menuGroup2, menuGroup3);
+    typeSelect.querySelectorAll("optgroup").forEach((optgroup) => {
+      if (optgroup === menuGroup) {
         return;
       }
-      const t = e.querySelector("option");
-      e.hidden = !t || !g[e === a ? "stats" : e === s ? "math" : w(t.value)].checked;
+      const optionElement = optgroup.querySelector("option");
+      optgroup.hidden =
+        !optionElement ||
+        !menuToggles[
+          optgroup === menuGroup2 ? "stats" : optgroup === menuGroup3 ? "math" : menuOf(optionElement.value)
+        ].checked;
     });
-    n.value = e || "line";
-    E?.observe(n, {
+    typeSelect.value = typeSelectValue || "line";
+    typeObserver?.observe(typeSelect, {
       childList: true,
     });
   }
-  function S() {
+  function saveMenuChoice() {
     try {
-      localStorage.setItem(t, (g.stats.checked ? "s" : "") + (g.math.checked ? "m" : ""));
-    } catch (e) {}
+      localStorage.setItem(
+        storageKey,
+        (menuToggles.stats.checked ? "s" : "") + (menuToggles.math.checked ? "m" : ""),
+      );
+    } catch (error) {}
   }
-  function C(e) {
-    const t = o.value
+  function findChart(flag) {
+    const text = searchInput.value
       .trim()
       .toLowerCase()
       .replace(/\s*\(.*$/, "");
-    s.textContent = "";
-    let a = c.get(t);
-    if (!a && e && t) {
-      const e = t.split(/[^\p{L}\p{N}]+/u).filter((e) => e.length >= 2);
-      let n = 0;
-      let o = [];
-      if (e.length) {
-        for (const t of f) {
-          let a = 0;
-          for (const n of e) {
-            if (t.blob.includes(n)) {
-              a++;
+    searchInfo.textContent = "";
+    let entry = aliases.get(text);
+    if (!entry && flag && text) {
+      const validParts = text.split(/[^\p{L}\p{N}]+/u).filter((part) => part.length >= 2);
+      let value = 0;
+      let list = [];
+      if (validParts.length) {
+        for (const item of searchIndex) {
+          let counter = 0;
+          for (const validPart of validParts) {
+            if (item.blob.includes(validPart)) {
+              counter++;
             }
           }
-          if (a > n) {
-            n = a;
-            o = [t];
-          } else if (a === n && a > 0) {
-            o.push(t);
+          if (counter > value) {
+            value = counter;
+            list = [item];
+          } else if (counter === value && counter > 0) {
+            list.push(item);
           }
         }
       }
-      if (n > 0) {
-        o.sort((e, n) => n.blob.includes(t) - e.blob.includes(t) || e.blob.length - n.blob.length);
-        a = o[0];
+      if (value > 0) {
+        list.sort(
+          (first, second) =>
+            second.blob.includes(text) - first.blob.includes(text) || first.blob.length - second.blob.length,
+        );
+        entry = list[0];
       }
     }
-    if (!a) {
-      if (e && t) {
-        s.textContent = window.SPCApp.flat(window.SPCApp.tr("noFn"));
+    if (!entry) {
+      if (flag && text) {
+        searchInfo.textContent = window.SPCApp.flat(window.SPCApp.tr("noFn"));
       }
       return;
     }
-    const r = g[w(a.id)];
-    if (!h.includes(a.id) && !r.checked) {
-      r.checked = true;
-      S();
-      y();
+    const menuToggle = menuToggles[menuOf(entry.id)];
+    if (!commonTypes.includes(entry.id) && !menuToggle.checked) {
+      menuToggle.checked = true;
+      saveMenuChoice();
+      rebuildMenus();
     }
-    if (n.value !== a.id) {
-      n.value = a.id;
-      n.dispatchEvent(
+    if (typeSelect.value !== entry.id) {
+      typeSelect.value = entry.id;
+      typeSelect.dispatchEvent(
         new Event("input", {
           bubbles: true,
         }),
       );
-      n.dispatchEvent(
+      typeSelect.dispatchEvent(
         new Event("change", {
           bubbles: true,
         }),
       );
     }
   }
-  window.SPCApp.setCore = (e) => {
-    h = e && e.length ? e : l;
-    y();
+  window.SPCApp.setCore = (types) => {
+    commonTypes = types && types.length ? types : commonStatistics;
+    rebuildMenus();
   };
   try {
-    const e = localStorage.getItem(t) || "";
-    g.stats.checked = e.includes("s");
-    g.math.checked = e.includes("m");
-  } catch (e) {}
-  g.stats.onchange = g.math.onchange = () => {
-    S();
-    y();
+    const stored = localStorage.getItem(storageKey) || "";
+    menuToggles.stats.checked = stored.includes("s");
+    menuToggles.math.checked = stored.includes("m");
+  } catch (error) {}
+  menuToggles.stats.onchange = menuToggles.math.onchange = () => {
+    saveMenuChoice();
+    rebuildMenus();
   };
-  o.oninput = () => C(false);
-  o.onkeydown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      C(true);
+  searchInput.oninput = () => findChart(false);
+  searchInput.onkeydown = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      findChart(true);
     }
   };
-  o.onchange = () => C(true);
-  E = new MutationObserver(y);
-  y();
-  E.observe(n, {
+  searchInput.onchange = () => findChart(true);
+  typeObserver = new MutationObserver(rebuildMenus);
+  rebuildMenus();
+  typeObserver.observe(typeSelect, {
     childList: true,
   });
-  new MutationObserver(y).observe(document.documentElement, {
+  new MutationObserver(rebuildMenus).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["lang"],
   });

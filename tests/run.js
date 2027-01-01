@@ -7,12 +7,12 @@ const FILE = "file://" + path.resolve(process.argv[2]),
   FIXED = path.join(__dirname, ".tmp/fixed-data.html"),
   BASE = path.join(__dirname, "baseline.json"),
   MAKE = process.argv.includes("--baseline");
-const R = [];
-const ok = (id, name, pass, note = "") => {
-  R.push({ id, name, pass: !!pass, note: String(note).slice(0, 400) });
+const list = [];
+const check = (id, name, pass, note = "") => {
+  list.push({ id, name, pass: !!pass, note: String(note).slice(0, 400) });
 };
-const norm = (s) =>
-  s
+const norm = (text) =>
+  text
     .replace(/số liệu/g, "dữ liệu")
     .replace(/Số liệu/g, "Dữ liệu")
     .replace("Xem Cp/Cpk ở mục Phân bố.", "Xem Cp/Cpk ở tab Năng lực."); // declare intended wording changes here
@@ -20,105 +20,106 @@ const CSV = {
   name: "do.csv",
   mimeType: "text/csv",
   buffer: Buffer.from(
-    "STT,Do\n" + [...Array(40)].map((_, i) => `${i + 1},${(10 + Math.sin(i) * 0.1).toFixed(4)}`).join("\n"),
+    "STT,Do\n" +
+      [...Array(40)].map((_, index) => `${index + 1},${(10 + Math.sin(index) * 0.1).toFixed(4)}`).join("\n"),
   ),
 };
 const FIELDS = ["stats", "notes", "title", "data", "py", "src"];
-const hash = (s) => require("crypto").createHash("sha1").update(s).digest("hex").slice(0, 16);
+const hash = (value) => require("crypto").createHash("sha1").update(value).digest("hex").slice(0, 16);
 require("child_process").execFileSync(process.execPath, [
   path.join(__dirname, "../scripts/build.js"),
   FIXED,
   "--data",
   path.join(__dirname, "fixtures/data"),
 ]);
-const errs = [],
+const pageErrors = [],
   net = [];
 (async () => {
-  const b = await chromium.launch();
-  const mk = async (w = 1440, h = 900, o = {}) => {
-    const c = await b.newContext({
-      viewport: { width: w, height: h },
-      hasTouch: !!o.touch,
+  const browser = await chromium.launch();
+  const openPage = async (width = 1440, height = 900, settings = {}) => {
+    const browserContext = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: !!settings.touch,
       acceptDownloads: true,
     });
-    const p = await c.newPage();
-    p.setDefaultTimeout(12000);
-    p.on("pageerror", (e) => errs.push(e.message));
-    p.on("console", (m) => m.type() == "error" && errs.push(m.text()));
-    p.on("request", (q) => /^http/.test(q.url()) && net.push(q.url()));
-    await p.clock.setFixedTime(new Date(o.time || "2026-12-31T10:00:00"));
-    await p.goto(o.file || FILE);
-    await p.waitForTimeout(400);
-    return p;
+    const page = await browserContext.newPage();
+    page.setDefaultTimeout(12000);
+    page.on("pageerror", (item) => pageErrors.push(item.message));
+    page.on("console", (item) => item.type() == "error" && pageErrors.push(item.text()));
+    page.on("request", (item) => /^http/.test(item.url()) && net.push(item.url()));
+    await page.clock.setFixedTime(new Date(settings.time || "2026-12-31T10:00:00"));
+    await page.goto(settings.file || FILE);
+    await page.waitForTimeout(400);
+    return page;
   };
-  const suite = async (id, f) => {
+  const suite = async (value, callback) => {
     try {
-      await f();
-    } catch (e) {
-      ok(id, "Scenario stopped before the end", false, e.message.split("\n")[0]);
+      await callback();
+    } catch (error) {
+      check(value, "Scenario stopped before the end", false, error.message.split("\n")[0]);
     }
   };
-  const see = (p, id) =>
-    p.evaluate((id) => {
-      SPCApp.open(id);
+  const see = (page, value) =>
+    page.evaluate((value) => {
+      SPCApp.open(value);
       document.querySelector("#sampleBar button.see")?.click();
-    }, id);
+    }, value);
   // ---- A: calculations, split into 3 parallel runs
   const base = !MAKE && fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE)) : {},
     out = {},
     helpBad = [];
-  const calc = async (k) => {
-    const p = await mk(1440, 900, { file: "file://" + FIXED });
+  const calc = async (value) => {
+    const page = await openPage(1440, 900, { file: "file://" + FIXED });
     const ids = (
-      await p.evaluate(() => [...document.querySelectorAll("#type option")].map((o) => o.value))
-    ).filter((_, i) => i % 3 == k);
+      await page.evaluate(() => [...document.querySelectorAll("#type option")].map((item) => item.value))
+    ).filter((_, index) => index % 3 == value);
     for (const id of ids) {
-      await see(p, id);
-      await p.waitForTimeout(60);
-      out[id] = await p.evaluate(() => {
-        const c = document.getElementById("chart");
+      await see(page, id);
+      await page.waitForTimeout(60);
+      out[id] = await page.evaluate(() => {
+        const chartElement = document.getElementById("chart");
         return {
           stats: document.getElementById("stats").textContent,
-          n: c.data ? c.data.length : 0,
-          notes: [...(c.layout?.annotations || [])]
-            .map((a) => a.text)
+          n: chartElement.data ? chartElement.data.length : 0,
+          notes: [...(chartElement.layout?.annotations || [])]
+            .map((item) => item.text)
             .join("|")
             .replace(/<[^>]*>/g, ""),
-          title: c.layout?.title?.text || "",
+          title: chartElement.layout?.title?.text || "",
           ov: document.documentElement.scrollWidth - innerWidth,
-          data: JSON.stringify([c.data || [], c.layout?.shapes || []]),
+          data: JSON.stringify([chartElement.data || [], chartElement.layout?.shapes || []]),
           src: document.getElementById("sources").textContent,
         };
       });
-      await p.evaluate(() => {
+      await page.evaluate(() => {
         code.textContent = "";
         document.getElementById("py").click();
       });
-      out[id].py = await p.evaluate(() => code.textContent);
+      out[id].py = await page.evaluate(() => code.textContent);
       if (id.startsWith("comet")) out[id].data = "animated"; // moves while it is being read
-      for (const f of ["data", "py", "src"]) out[id][f] = hash(norm(out[id][f]));
+      for (const item of ["data", "py", "src"]) out[id][item] = hash(norm(out[id][item]));
       if (!MAKE) {
-        const t = await p.evaluate(() => {
+        const result = await page.evaluate(() => {
           SPCUI.help("chart");
-          const n = helpText.textContent.length,
-            l = helpText.querySelectorAll("ul li").length;
+          const textCount = helpText.textContent.length,
+            lisCount = helpText.querySelectorAll("ul li").length;
           helpDlg.close();
-          return [n, l];
+          return [textCount, lisCount];
         });
-        if (t[0] < 120) helpBad.push(id);
+        if (result[0] < 120) helpBad.push(id);
       }
     }
-    await p.context().close();
+    await page.context().close();
   };
   if (MAKE) {
     await Promise.all([0, 1, 2].map(calc));
-    for (const k in out) {
-      delete out[k].ov;
-      for (const f of ["stats", "notes", "title"]) out[k][f] = norm(out[k][f]);
+    for (const key in out) {
+      delete out[key].ov;
+      for (const item of ["stats", "notes", "title"]) out[key][item] = norm(out[key][item]);
     }
     fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + "\n");
     console.log("baseline", Object.keys(out).length);
-    await b.close();
+    await browser.close();
     return;
   }
   const part1 = async () => {
@@ -129,39 +130,42 @@ const errs = [],
   const group2 = async () => {
     await suite("A", () => calc(2));
     await suite("A3", async () => {
-      const p = await mk();
-      await p.setInputFiles("#file", CSV);
-      await p.waitForTimeout(500);
-      await p.click("#ribbon [data-go=imr]");
-      await p.waitForTimeout(400);
-      const x = CSV.buffer
+      const page = await openPage();
+      await page.setInputFiles("#file", CSV);
+      await page.waitForTimeout(500);
+      await page.click("#ribbon [data-go=imr]");
+      await page.waitForTimeout(400);
+      const parts = CSV.buffer
           .toString()
           .split("\n")
           .slice(1)
-          .map((l) => +l.split(",")[1]),
-        m = x.reduce((a, c) => a + c) / x.length,
-        mr = x.slice(1).map((v, i) => Math.abs(v - x[i])),
-        r = mr.reduce((a, c) => a + c) / mr.length;
-      const L = await p.evaluate(() => chart.layout.shapes.map((s) => s.y0));
-      const near = (v) => L.some((y) => Math.abs(y - v) < 1e-3 * Math.abs(v || 1));
-      ok(
+          .map((text) => +text.split(",")[1]),
+        ratio = parts.reduce((total, part) => total + part) / parts.length,
+        magnitudes = parts.slice(1).map((value, index) => Math.abs(value - parts[index])),
+        ratio2 = magnitudes.reduce((total, magnitude) => total + magnitude) / magnitudes.length;
+      const result = await page.evaluate(() => chart.layout.shapes.map((shape) => shape.y0));
+      const near = (value) => result.some((amount) => Math.abs(amount - value) < 1e-3 * Math.abs(value || 1));
+      check(
         "A3",
         "I-MR matches an independent calculation (x̄ ± 3·MR̄/1.128; UCL MR = 3.267·MR̄)",
-        near(m) && near(m + (3 * r) / 1.128) && near(m - (3 * r) / 1.128) && near(3.267 * r),
-        `UCL ${(m + (3 * r) / 1.128).toFixed(5)}`,
+        near(ratio) &&
+          near(ratio + (3 * ratio2) / 1.128) &&
+          near(ratio - (3 * ratio2) / 1.128) &&
+          near(3.267 * ratio2),
+        `UCL ${(ratio + (3 * ratio2) / 1.128).toFixed(5)}`,
       );
-      await p.evaluate(() => SPCApp.open("hist"));
-      await p.fill("#lsl", "9.7");
-      await p.fill("#usl", "10.4");
-      await p.waitForTimeout(400);
-      const s = r / 1.128,
-        cpk = Math.min(m - 9.7, 10.4 - m) / (3 * s),
-        t = await p.textContent("#stats");
-      const g = [...t.matchAll(/\d+[.,]\d+/g)].map((z) => +z[0].replace(",", "."));
-      ok(
+      await page.evaluate(() => SPCApp.open("hist"));
+      await page.fill("#lsl", "9.7");
+      await page.fill("#usl", "10.4");
+      await page.waitForTimeout(400);
+      const ratio3 = ratio2 / 1.128,
+        cpk = Math.min(ratio - 9.7, 10.4 - ratio) / (3 * ratio3),
+        text = await page.textContent("#stats");
+      const mapped = [...text.matchAll(/\d+[.,]\d+/g)].map((item) => +item[0].replace(",", "."));
+      check(
         "A4",
         "Cpk matches an independent calculation",
-        g.some((v) => Math.abs(v - cpk) < 2e-3),
+        mapped.some((value) => Math.abs(value - cpk) < 2e-3),
         cpk.toFixed(4),
       );
     });
@@ -169,589 +173,616 @@ const errs = [],
   // ---- B, D, F
   const work = () =>
     suite("B", async () => {
-      const p = await mk();
-      await p.setInputFiles("#file", CSV);
-      await p.waitForTimeout(600);
-      ok(
+      const page = await openPage();
+      await page.setInputFiles("#file", CSV);
+      await page.waitForTimeout(600);
+      check(
         "B1",
         "Open CSV: chart drawn, input folded, Setup tab shown",
-        (await p.isVisible("#pSet")) &&
-          /40/.test(await p.textContent("#dataInfo")) &&
-          (await p.evaluate(() => dataInput.hidden)),
+        (await page.isVisible("#pSet")) &&
+          /40/.test(await page.textContent("#dataInfo")) &&
+          (await page.evaluate(() => dataInput.hidden)),
       );
-      await p.click("#tabData");
-      await p.click("#prep > summary");
-      await p.fill("#calcName", "x2");
-      await p.fill("#calcExpr", "c2*2");
-      await p.click("#calcAdd");
-      await p.waitForTimeout(300);
-      ok("B5", "Add a column by formula", (await p.evaluate(() => SPCApp.table()[1][2])) === 20);
-      await p.selectOption("#fCol", { index: 0 });
-      await p.selectOption("#fOp", { index: 0 });
-      await p.fill("#fVal", "20");
-      await p.dispatchEvent("#fVal", "change");
-      await p.waitForTimeout(400);
-      ok(
+      await page.click("#tabData");
+      await page.click("#prep > summary");
+      await page.fill("#calcName", "x2");
+      await page.fill("#calcExpr", "c2*2");
+      await page.click("#calcAdd");
+      await page.waitForTimeout(300);
+      check("B5", "Add a column by formula", (await page.evaluate(() => SPCApp.table()[1][2])) === 20);
+      await page.selectOption("#fCol", { index: 0 });
+      await page.selectOption("#fOp", { index: 0 });
+      await page.fill("#fVal", "20");
+      await page.dispatchEvent("#fVal", "change");
+      await page.waitForTimeout(400);
+      check(
         "B6",
         "Filter data",
-        /20\/40/.test(await p.textContent("#prepInfo")),
-        await p.textContent("#prepInfo"),
+        /20\/40/.test(await page.textContent("#prepInfo")),
+        await page.textContent("#prepInfo"),
       );
-      await p.fill("#fVal", "");
-      await p.dispatchEvent("#fVal", "change");
-      await p.waitForTimeout(300);
-      await p.click("#ribbon [data-go=imr]");
-      await p.waitForTimeout(500);
-      await p.click("#tabSet");
-      await p.fill("#base", "20");
-      await p.waitForTimeout(300);
-      ok(
+      await page.fill("#fVal", "");
+      await page.dispatchEvent("#fVal", "change");
+      await page.waitForTimeout(300);
+      await page.click("#ribbon [data-go=imr]");
+      await page.waitForTimeout(500);
+      await page.click("#tabSet");
+      await page.fill("#base", "20");
+      await page.waitForTimeout(300);
+      check(
         "D1",
         "Settings apply at once (limits from the first 20 points)",
-        /20 điểm đầu/.test(await p.textContent("#stats")),
+        /20 điểm đầu/.test(await page.textContent("#stats")),
       );
-      ok(
+      check(
         "D2",
         "Order of settings: columns → limits → rules",
-        await p.evaluate(() => {
-          const y = (i) => document.getElementById(i).getBoundingClientRect().top;
-          return y("yWrap") < y("specWrap") && y("specWrap") < y("rulesWrap");
+        await page.evaluate(() => {
+          const topOf = (value) => document.getElementById(value).getBoundingClientRect().top;
+          return topOf("yWrap") < topOf("specWrap") && topOf("specWrap") < topOf("rulesWrap");
         }),
       );
-      await p.click("#tabLook");
-      for (const d of await p.$$("#pLook .sec:not([open]) > summary"))
-        if (await d.isVisible()) await d.click();
-      await p.fill("#title", "ABC");
-      await p.waitForTimeout(300);
-      await p.selectOption("#edGrid", "off");
-      await p.waitForTimeout(300);
-      ok(
+      await page.click("#tabLook");
+      for (const element of await page.$$("#pLook .sec:not([open]) > summary"))
+        if (await element.isVisible()) await element.click();
+      await page.fill("#title", "ABC");
+      await page.waitForTimeout(300);
+      await page.selectOption("#edGrid", "off");
+      await page.waitForTimeout(300);
+      check(
         "D3",
         "Change title and grid",
-        await p.evaluate(
+        await page.evaluate(
           () =>
             document.querySelector(".gtitle").textContent === "ABC" && chart.layout.xaxis.showgrid === false,
         ),
       );
-      const sc = await p.evaluate(() => chart.layout.shapes.map((s) => s.line.color).join());
-      ok("D4", "UCL/LCL/CL use a neutral colour", !/cf272d|red/i.test(sc), sc);
-      const dl = async (menu, s) => {
-        await p.click(`[aria-controls=${menu}]`);
-        const [d] = await Promise.all([p.waitForEvent("download"), p.click(s)]);
-        return { n: d.suggestedFilename(), b: fs.readFileSync(await d.path()) };
+      const result = await page.evaluate(() => chart.layout.shapes.map((shape) => shape.line.color).join());
+      check("D4", "UCL/LCL/CL use a neutral colour", !/cf272d|red/i.test(result), result);
+      const download = async (menu, value) => {
+        await page.click(`[aria-controls=${menu}]`);
+        const [item] = await Promise.all([page.waitForEvent("download"), page.click(value)]);
+        return { n: item.suggestedFilename(), b: fs.readFileSync(await item.path()) };
       };
-      await p.click("[aria-controls=repMenu]");
-      await p.click("#repAdd");
-      await p.waitForFunction(() => repCount.textContent === "1");
-      await p.evaluate(() => SPCApp.open("hist"));
-      await p.waitForTimeout(400);
-      await p.click("[aria-controls=repMenu]");
-      await p.click("#repAdd");
-      await p.waitForFunction(() => repCount.textContent === "2");
-      await p.click("[aria-controls=repMenu]");
-      await p.click("#repList");
-      const T = () =>
-        p.evaluate(() =>
-          [...document.querySelectorAll("#repItems li div")].map((x) => x.firstChild.textContent),
+      await page.click("[aria-controls=repMenu]");
+      await page.click("#repAdd");
+      await page.waitForFunction(() => repCount.textContent === "1");
+      await page.evaluate(() => SPCApp.open("hist"));
+      await page.waitForTimeout(400);
+      await page.click("[aria-controls=repMenu]");
+      await page.click("#repAdd");
+      await page.waitForFunction(() => repCount.textContent === "2");
+      await page.click("[aria-controls=repMenu]");
+      await page.click("#repList");
+      const reportTitles = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("#repItems li div")].map((item) => item.firstChild.textContent),
         );
-      const t0 = await T();
-      await p.click("#repItems li:nth-child(1) button:nth-of-type(2)");
-      const t1 = await T();
-      ok("F1", "Report: add, reorder", t0.length === 2 && t0[0] === t1[1], t0.join(" | "));
-      await p.click("#repItems li:nth-child(1) button:nth-of-type(3)");
-      ok(
+      const reportTitlesResult = await reportTitles();
+      await page.click("#repItems li:nth-child(1) button:nth-of-type(2)");
+      const reportTitlesResult2 = await reportTitles();
+      check(
+        "F1",
+        "Report: add, reorder",
+        reportTitlesResult.length === 2 && reportTitlesResult[0] === reportTitlesResult2[1],
+        reportTitlesResult.join(" | "),
+      );
+      await page.click("#repItems li:nth-child(1) button:nth-of-type(3)");
+      check(
         "F2",
         "Report: remove one item",
-        (await T()).length === 1 && (await p.textContent("#repCount")) === "1",
+        (await reportTitles()).length === 1 && (await page.textContent("#repCount")) === "1",
       );
-      await p.keyboard.press("Escape");
-      const rp = await dl("repMenu", "#repSave");
-      ok(
+      await page.keyboard.press("Escape");
+      const saved = await download("repMenu", "#repSave");
+      check(
         "F3",
         "Download HTML report with images and tables",
-        /<img[^>]+data:image\/png/.test(rp.b.toString()) && /<table/.test(rp.b.toString()),
-        rp.b.length + " byte",
+        /<img[^>]+data:image\/png/.test(saved.b.toString()) && /<table/.test(saved.b.toString()),
+        saved.b.length + " byte",
       );
-      const png = await dl("outMenu", "#png");
-      ok(
+      const png = await download("outMenu", "#png");
+      check(
         "F4",
         "Export PNG at the right size",
         png.b.readUInt32BE(0) === 0x89504e47,
         png.b.readUInt32BE(16) + "×" + png.b.readUInt32BE(20) + " px",
       );
-      const svg = await dl("outMenu", "#svg");
-      ok("F5", "Export SVG", /<svg/.test(svg.b.toString()));
-      for (const [i, s, k] of [
+      const svg = await download("outMenu", "#svg");
+      check("F5", "Export SVG", /<svg/.test(svg.b.toString()));
+      for (const [part, part2, part3] of [
         ["F6", "#xlsOut", "xl/workbook.xml"],
         ["F7", "#docOut", "word/document.xml"],
         ["F8", "#pptOut", "ppt/presentation.xml"],
       ]) {
-        const f = await dl("outMenu", s);
-        ok(
-          i,
-          "Export " + f.n + " with a valid file structure",
-          f.b.slice(0, 2).toString() === "PK" && f.b.includes(k) && f.b.includes(".png"),
-          f.b.length + " byte",
+        const saved2 = await download("outMenu", part2);
+        check(
+          part,
+          "Export " + saved2.n + " with a valid file structure",
+          saved2.b.slice(0, 2).toString() === "PK" && saved2.b.includes(part3) && saved2.b.includes(".png"),
+          saved2.b.length + " byte",
         );
       }
-      await p.click("[aria-controls=outMenu]");
-      await p.click("#py");
-      await p.waitForTimeout(200);
-      ok("F9", "Python code is shown", /matplotlib/.test(await p.textContent("#code")));
-      await p.click("[aria-controls=repMenu]");
-      await p.click("#repClear");
-      ok("F10", "Clear the whole report", (await p.textContent("#repCount")) === "");
+      await page.click("[aria-controls=outMenu]");
+      await page.click("#py");
+      await page.waitForTimeout(200);
+      check("F9", "Python code is shown", /matplotlib/.test(await page.textContent("#code")));
+      await page.click("[aria-controls=repMenu]");
+      await page.click("#repClear");
+      check("F10", "Clear the whole report", (await page.textContent("#repCount")) === "");
       // E: languages
-      for (const [l, w] of [
+      for (const [value, part] of [
         ["en", "I-MR control chart"],
         ["both", "I-MR"],
         ["vi", "Biểu đồ kiểm soát I-MR"],
       ]) {
-        await p.click("[aria-controls=langMenu]");
-        await p.click(`[data-lang=${l}]`);
-        await p.click("#ribbonTabs [data-tab=home]");
-        await p.click("#ribbon [data-go=imr]");
-        await p.waitForTimeout(300);
-        const t = await p.textContent("#stageTitle");
-        const vi = await p.evaluate(() =>
+        await page.click("[aria-controls=langMenu]");
+        await page.click(`[data-lang=${value}]`);
+        await page.click("#ribbonTabs [data-tab=home]");
+        await page.click("#ribbon [data-go=imr]");
+        await page.waitForTimeout(300);
+        const text = await page.textContent("#stageTitle");
+        const result = await page.evaluate(() =>
           [...document.querySelectorAll("header.app,.rtop,#ribbon,.side,.bar")]
-            .map((x) => x.innerText)
+            .map((item) => item.innerText)
             .join(" "),
         );
-        ok(
-          "E1-" + l,
-          "Language " + l + " applies to menu, panels and title",
-          t.includes(w) &&
-            (l !== "en" ||
+        check(
+          "E1-" + value,
+          "Language " + value + " applies to menu, panels and title",
+          text.includes(part) &&
+            (value !== "en" ||
               !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(
-                vi.replace(/Tiếng Việt|Song ngữ/g, ""),
+                result.replace(/Tiếng Việt|Song ngữ/g, ""),
               )),
-          l === "en" ? (vi.match(/\S*[đạảấầậắặẹẻếềểệịọốồộớờợụủứừữự]\S*/gi) || []).slice(0, 8).join(" ") : t,
+          value === "en"
+            ? (result.match(/\S*[đạảấầậắặẹẻếềểệịọốồộớờợụủứừữự]\S*/gi) || []).slice(0, 8).join(" ")
+            : text,
         );
       }
-      for (const l of ["en", "both"]) {
-        await p.click("[aria-controls=langMenu]");
-        await p.click(`[data-lang=${l}]`);
-        await p.setViewportSize({ width: 1366, height: 768 });
-        await p.waitForTimeout(200);
-        const o = await p.evaluate(() =>
-          SPCMenu.TABS.map((t) => {
-            SPCMenu.pick(t[0]);
-            return [t[0], ribbon.scrollWidth - ribbon.clientWidth];
+      for (const item of ["en", "both"]) {
+        await page.click("[aria-controls=langMenu]");
+        await page.click(`[data-lang=${item}]`);
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await page.waitForTimeout(200);
+        const result = await page.evaluate(() =>
+          SPCMenu.TABS.map((row) => {
+            SPCMenu.pick(row[0]);
+            return [row[0], ribbon.scrollWidth - ribbon.clientWidth];
           })
-            .filter((x) => x[1] > 1)
+            .filter((row) => row[1] > 1)
             .concat(
               ribbonTabs.scrollWidth - ribbonTabs.clientWidth > 1
                 ? [["tab row", ribbonTabs.scrollWidth - ribbonTabs.clientWidth]]
                 : [],
             ),
         );
-        ok("E3-" + l, "Menu is not cut off at 1366 px, language " + l, !o.length, o.join(" "));
+        check(
+          "E3-" + item,
+          "Menu is not cut off at 1366 px, language " + item,
+          !result.length,
+          result.join(" "),
+        );
       }
-      await p.setViewportSize({ width: 1440, height: 900 });
-      await p.click("[aria-controls=langMenu]");
-      await p.click("[data-lang=en]");
-      await p.reload();
-      await p.waitForTimeout(400);
-      ok("E2", "Language is remembered after reopening", (await p.textContent("#langNow")) === "EN");
-      await p.context().close();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.click("[aria-controls=langMenu]");
+      await page.click("[data-lang=en]");
+      await page.reload();
+      await page.waitForTimeout(400);
+      check("E2", "Language is remembered after reopening", (await page.textContent("#langNow")) === "EN");
+      await page.context().close();
     });
   const data = () =>
     suite("B", async () => {
-      let p = await mk();
-      const x = await p.evaluate(() => {
-        const w = XLSX.utils.book_new();
-        for (const n of ["A", "B"])
+      let page = await openPage();
+      const result2 = await page.evaluate(() => {
+        const bookNewResult = XLSX.utils.book_new();
+        for (const item of ["A", "B"])
           XLSX.utils.book_append_sheet(
-            w,
+            bookNewResult,
             XLSX.utils.aoa_to_sheet([
-              ["i", n],
+              ["i", item],
               [1, 2.5],
               [2, 3.5],
               [3, 2.75],
               [4, 3],
             ]),
-            n,
+            item,
           );
-        return XLSX.write(w, { type: "base64", bookType: "xlsx" });
+        return XLSX.write(bookNewResult, { type: "base64", bookType: "xlsx" });
       });
-      await p.setInputFiles("#file", {
+      await page.setInputFiles("#file", {
         name: "m.xlsx",
         mimeType: "application/octet-stream",
-        buffer: Buffer.from(x, "base64"),
+        buffer: Buffer.from(result2, "base64"),
       });
-      await p.waitForTimeout(700);
-      const v = await p.isVisible("#sheet");
-      await p.selectOption("#sheet", { index: 1 });
-      await p.waitForTimeout(400);
-      ok(
+      await page.waitForTimeout(700);
+      const isVisibleResult = await page.isVisible("#sheet");
+      await page.selectOption("#sheet", { index: 1 });
+      await page.waitForTimeout(400);
+      check(
         "B2",
         "Excel with several sheets: a sheet can be chosen",
-        v && /B/.test(await p.evaluate(() => chart.layout.title.text)),
+        isVisibleResult && /B/.test(await page.evaluate(() => chart.layout.title.text)),
       );
-      await p.context().close();
-      p = await mk();
-      await p.evaluate(() => {
-        const t = paste,
-          s = "x\ty\n1\t2\n2\t3\n3\t5";
-        t.focus();
-        const d = new DataTransfer();
-        d.setData("text/plain", s);
-        t.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true }));
-        t.value = s;
-        t.dispatchEvent(new Event("input", { bubbles: true }));
+      await page.context().close();
+      page = await openPage();
+      await page.evaluate(() => {
+        const paste2 = paste,
+          text = "x\ty\n1\t2\n2\t3\n3\t5";
+        paste2.focus();
+        const dataTransfer = new DataTransfer();
+        dataTransfer.setData("text/plain", text);
+        paste2.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dataTransfer, bubbles: true }));
+        paste2.value = text;
+        paste2.dispatchEvent(new Event("input", { bubbles: true }));
       });
-      await p.waitForTimeout(700);
-      ok("B3", "Paste a table from Excel", await p.evaluate(() => chart.data?.[0]?.y?.length === 3));
-      await p.click("#tabData");
-      await p.setInputFiles("#file2", []).catch(() => {});
-      await p
+      await page.waitForTimeout(700);
+      check("B3", "Paste a table from Excel", await page.evaluate(() => chart.data?.[0]?.y?.length === 3));
+      await page.click("#tabData");
+      await page.setInputFiles("#file2", []).catch(() => {});
+      await page
         .setInputFiles("#file", {
           name: "a.csv",
           mimeType: "text/csv",
           buffer: Buffer.from("STT;Do\n1;10.123\n2;10.456\n3;11.789\n4;12.001"),
         })
         .catch(async () => {
-          await p.click("#dataEdit");
-          await p.setInputFiles("#file", {
+          await page.click("#dataEdit");
+          await page.setInputFiles("#file", {
             name: "a.csv",
             mimeType: "text/csv",
             buffer: Buffer.from("STT;Do\n1;10.123\n2;10.456\n3;11.789\n4;12.001"),
           });
         });
-      await p.waitForTimeout(700);
-      const q = await p.evaluate(() => [!pData.hidden, dataOpt.open]);
-      await p.selectOption("#decimal", "dot");
-      await p.waitForTimeout(400);
-      ok(
+      await page.waitForTimeout(700);
+      const result = await page.evaluate(() => [!pData.hidden, dataOpt.open]);
+      await page.selectOption("#decimal", "dot");
+      await page.waitForTimeout(400);
+      check(
         "B4",
         "Ambiguous decimal mark: ask, then draw once chosen",
-        q[0] && q[1] && (await p.evaluate(() => Math.abs(+chart.data[0].y[0] - 10.123) < 1e-9)),
-        q,
+        result[0] && result[1] && (await page.evaluate(() => Math.abs(+chart.data[0].y[0] - 10.123) < 1e-9)),
+        result,
       );
-      await p.context().close();
+      await page.context().close();
     });
   // ---- C, G
   const menu = () =>
     suite("C", async () => {
-      const p = await mk();
-      const m = await p.evaluate(() => {
-        const a = SPCMenu.TABS.slice(1)
-            .flatMap((t) => t[3].flatMap((g) => [...g[2].map((x) => x[0]), ...g[3]]))
-            .filter((i) => i[0] !== "@"),
-          o = new Set([...document.querySelectorAll("#type option")].map((x) => x.value));
+      const page = await openPage();
+      const result = await page.evaluate(() => {
+        const validFlattened = SPCMenu.TABS.slice(1)
+            .flatMap((row) => row[3].flatMap((row) => [...row[2].map((row) => row[0]), ...row[3]]))
+            .filter((row) => row[0] !== "@"),
+          set = new Set([...document.querySelectorAll("#type option")].map((item) => item.value));
         return {
-          n: a.length,
-          u: new Set(a).size,
-          o: o.size,
-          miss: [...o].filter((i) => !a.includes(i)),
-          bad: a.filter((i) => !o.has(i)),
+          n: validFlattened.length,
+          u: new Set(validFlattened).size,
+          o: set.size,
+          miss: [...set].filter((item) => !validFlattened.includes(item)),
+          bad: validFlattened.filter((item) => !set.has(item)),
         };
       });
-      ok(
+      check(
         "C1",
         "Each chart is in exactly one tab, none missing or repeated",
-        m.n === m.o && m.u === m.o && !m.miss.length && !m.bad.length,
-        JSON.stringify(m),
+        result.n === result.o && result.u === result.o && !result.miss.length && !result.bad.length,
+        JSON.stringify(result),
       );
-      let n = 0;
-      for (const t of await p.evaluate(() => SPCMenu.TABS.map((t) => t[0]))) {
-        await p.click(`#ribbonTabs [data-tab=${t}]`);
-        const c = await p.evaluate(() =>
+      let counter = 0;
+      for (const value of await page.evaluate(() => SPCMenu.TABS.map((row) => row[0]))) {
+        await page.click(`#ribbonTabs [data-tab=${value}]`);
+        const result = await page.evaluate(() =>
           [...ribbon.querySelectorAll("button")].every(
-            (b) => b.textContent.trim() && b.querySelector("svg").children.length,
+            (item) => item.textContent.trim() && item.querySelector("svg").children.length,
           ),
         );
-        if (c) n++;
+        if (result) counter++;
       }
-      ok("C2", "Every tab has labels and icons", n === 11, n + "/11");
-      await p.click("#ribbonTabs [data-tab=c2]");
-      await p.locator("#ribbon [data-more]").first().click();
-      const k = await p.locator("#ribbonPop button").count();
-      await p.locator("#ribbonPop button").first().click();
-      await p.waitForTimeout(400);
-      ok(
+      check("C2", "Every tab has labels and icons", counter === 11, counter + "/11");
+      await page.click("#ribbonTabs [data-tab=c2]");
+      await page.locator("#ribbon [data-more]").first().click();
+      const countResult2 = await page.locator("#ribbonPop button").count();
+      await page.locator("#ribbonPop button").first().click();
+      await page.waitForTimeout(400);
+      check(
         "C3",
         "The More menu opens and a chart can be chosen",
-        k > 1 && !(await p.isVisible("#ribbonPop")) && (await p.evaluate(() => !!chart.data?.length)),
+        countResult2 > 1 &&
+          !(await page.isVisible("#ribbonPop")) &&
+          (await page.evaluate(() => !!chart.data?.length)),
       );
-      await p.fill("#chartFind", "kiem soat");
-      const f = await p.locator("#chartHits button").count();
-      await p.fill("#chartFind", "three-way");
-      await p.press("#chartFind", "Enter");
-      await p.waitForTimeout(500);
-      ok(
+      await page.fill("#chartFind", "kiem soat");
+      const countResult = await page.locator("#chartHits button").count();
+      await page.fill("#chartFind", "three-way");
+      await page.press("#chartFind", "Enter");
+      await page.waitForTimeout(500);
+      check(
         "C4",
         "Search without accents, Enter opens, menu moves to the right tab",
-        f > 0 &&
-          /three-way/.test(await p.textContent("#stageTitle")) &&
-          (await p.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
-        `${f} results, tab ` +
-          (await p.evaluate(() =>
-            [...ribbonTabs.querySelectorAll("[aria-selected=true]")].map((b) => b.dataset.tab),
+        countResult > 0 &&
+          /three-way/.test(await page.textContent("#stageTitle")) &&
+          (await page.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
+        `${countResult} results, tab ` +
+          (await page.evaluate(() =>
+            [...ribbonTabs.querySelectorAll("[aria-selected=true]")].map((item) => item.dataset.tab),
           )),
       );
-      await p.fill("#chartFind", "zzzz");
-      ok(
+      await page.fill("#chartFind", "zzzz");
+      check(
         "C5",
         "Search without a match shows a message",
-        /Không tìm thấy/.test(await p.textContent("#chartHits")),
+        /Không tìm thấy/.test(await page.textContent("#chartHits")),
       );
-      await p.press("#chartFind", "Escape");
-      await p.click("#ribbonTabs [data-tab=home]");
-      await p.focus("#ribbonTabs [data-tab=home]");
-      await p.keyboard.press("ArrowRight");
-      ok(
+      await page.press("#chartFind", "Escape");
+      await page.click("#ribbonTabs [data-tab=home]");
+      await page.focus("#ribbonTabs [data-tab=home]");
+      await page.keyboard.press("ArrowRight");
+      check(
         "C6",
         "Change tab with the arrow keys",
-        (await p.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
+        (await page.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
       );
       // Help
       let bad = [];
-      for (const l of ["vi", "en", "both"]) {
-        await p.click("[aria-controls=langMenu]");
-        await p.click(`[data-lang=${l}]`);
-        await p.click("#helpOpen");
-        for (const t of await p.$$eval("#helpNav button", (b) => b.map((x) => x.dataset.topic))) {
-          await p.click(`#helpNav [data-topic=${t}]`);
-          if ((await p.textContent("#helpText")).length < 120) bad.push(l + ":" + t);
+      for (const item of ["vi", "en", "both"]) {
+        await page.click("[aria-controls=langMenu]");
+        await page.click(`[data-lang=${item}]`);
+        await page.click("#helpOpen");
+        for (const value of await page.$$eval("#helpNav button", (values) =>
+          values.map((value) => value.dataset.topic),
+        )) {
+          await page.click(`#helpNav [data-topic=${value}]`);
+          if ((await page.textContent("#helpText")).length < 120) bad.push(item + ":" + value);
         }
-        await p.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
       }
-      ok("G1", "Help: 14 topics have content in 3 languages", !bad.length, bad);
-      await p.click("[aria-controls=langMenu]");
-      await p.click("[data-lang=vi]");
-      const at = async (s, h) => {
-        await p.click(s);
-        const t = await p.textContent("#helpText h3");
-        await p.keyboard.press("Escape");
-        return t === h;
+      check("G1", "Help: 14 topics have content in 3 languages", !bad.length, bad);
+      await page.click("[aria-controls=langMenu]");
+      await page.click("[data-lang=vi]");
+      const opensTopic = async (value, amount) => {
+        await page.click(value);
+        const text = await page.textContent("#helpText h3");
+        await page.keyboard.press("Escape");
+        return text === amount;
       };
-      const g = [];
-      for (const [a, s, h] of [
+      const list2 = [];
+      for (const [part, part2, part3] of [
         ["#tabData", "#sideHelp", "Nạp dữ liệu"],
         ["#tabSet", "#sideHelp", "Thiết lập phân tích"],
         ["#tabLook", "#sideHelp", "Trình bày đồ thị"],
         ["#tabSet", "#chartHelp", "Đồ thị đang mở"],
       ]) {
-        await p.click(a);
-        g.push(await at(s, h));
+        await page.click(part);
+        list2.push(await opensTopic(part2, part3));
       }
-      ok("G2", "The ? buttons open the right topic", g.every(Boolean), g);
-      await p.click("#helpOpen");
-      await p.fill("#helpFind", "thap phan");
-      ok(
+      check("G2", "The ? buttons open the right topic", list2.every(Boolean), list2);
+      await page.click("#helpOpen");
+      await page.fill("#helpFind", "thap phan");
+      check(
         "G4",
         "Search in Help",
-        (await p.textContent("#helpText h3")) === "Nạp dữ liệu",
-        await p.textContent("#helpText h3"),
+        (await page.textContent("#helpText h3")) === "Nạp dữ liệu",
+        await page.textContent("#helpText h3"),
       );
-      await p.fill("#helpFind", "");
-      await p.click("#helpNav [data-topic=about]");
-      const a = await p.textContent("#helpText");
-      await p.click("#licOpen");
-      const lic = await p.textContent("#licDlg pre");
-      ok(
+      await page.fill("#helpFind", "");
+      await page.click("#helpNav [data-topic=about]");
+      const text = await page.textContent("#helpText");
+      await page.click("#licOpen");
+      const lic = await page.textContent("#licDlg pre");
+      check(
         "G5",
         "About: libraries, version, full licence texts",
-        a.includes(require("../package.json").version) &&
-          /Plotly/.test(a) &&
-          /SheetJS/.test(a) &&
+        text.includes(require("../package.json").version) &&
+          /Plotly/.test(text) &&
+          /SheetJS/.test(text) &&
           /MIT License/.test(lic) &&
           /Apache License/.test(lic),
       );
-      await p.keyboard.press("Escape");
-      await p.keyboard.press("Escape");
-      const tl = [];
-      await p.click("#ribbonTabs [data-tab=home]");
-      await p.click("[data-tool=ai]");
-      tl.push(await p.isVisible("#key"));
-      await p.click("#toolHelp");
-      tl.push((await p.textContent("#helpText h3")) === "Trợ lý AI và riêng tư");
-      await p.keyboard.press("Escape");
-      await p.click("[data-tool=tasks]");
-      await p.selectOption("#tasks select", { index: 1 });
-      tl.push(await p.isVisible("#tasks .task"));
-      await p.locator("#tasks .task button").first().click();
-      await p.waitForTimeout(300);
-      tl.push(!(await p.isVisible("#toolDlg")));
-      await p.click("#ribbonTabs [data-tab=qual]");
-      await p.click("[data-tool=project]");
-      tl.push(await p.isVisible("#project .stages"));
-      await p.keyboard.press("Escape");
-      await p.click("#tabData");
-      await p.click("#caseOpen");
-      await p.selectOption("#industry", { index: 1 });
-      await p.waitForTimeout(100);
-      await p.locator("#examples .task button").first().click();
-      await p.waitForTimeout(500);
-      tl.push(!(await p.isVisible("#toolDlg")) && (await p.evaluate(() => !!chart.data?.length)));
-      ok("G6", "AI, Tasks, Project and Examples by industry open and work", tl.every(Boolean), tl);
-      await p.context().close();
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      const list = [];
+      await page.click("#ribbonTabs [data-tab=home]");
+      await page.click("[data-tool=ai]");
+      list.push(await page.isVisible("#key"));
+      await page.click("#toolHelp");
+      list.push((await page.textContent("#helpText h3")) === "Trợ lý AI và riêng tư");
+      await page.keyboard.press("Escape");
+      await page.click("[data-tool=tasks]");
+      await page.selectOption("#tasks select", { index: 1 });
+      list.push(await page.isVisible("#tasks .task"));
+      await page.locator("#tasks .task button").first().click();
+      await page.waitForTimeout(300);
+      list.push(!(await page.isVisible("#toolDlg")));
+      await page.click("#ribbonTabs [data-tab=qual]");
+      await page.click("[data-tool=project]");
+      list.push(await page.isVisible("#project .stages"));
+      await page.keyboard.press("Escape");
+      await page.click("#tabData");
+      await page.click("#caseOpen");
+      await page.selectOption("#industry", { index: 1 });
+      await page.waitForTimeout(100);
+      await page.locator("#examples .task button").first().click();
+      await page.waitForTimeout(500);
+      list.push(!(await page.isVisible("#toolDlg")) && (await page.evaluate(() => !!chart.data?.length)));
+      check("G6", "AI, Tasks, Project and Examples by industry open and work", list.every(Boolean), list);
+      await page.context().close();
     });
   // ---- H: screens
   const screens = async (list) => {
-    for (const [n, w, h, touch] of list)
-      await suite("H-" + n, async () => {
-        const p = await mk(w, h, { touch });
-        await see(p, "imr");
-        await p.waitForTimeout(600);
-        const m = await p.evaluate(() => {
-          const c = chart.getBoundingClientRect(),
-            s = document.querySelector(".stage").getBoundingClientRect(),
+    for (const [text, value, value2, touch] of list)
+      await suite("H-" + text, async () => {
+        const page = await openPage(value, value2, { touch });
+        await see(page, "imr");
+        await page.waitForTimeout(600);
+        const result = await page.evaluate(() => {
+          const bounds = chart.getBoundingClientRect(),
+            bounds2 = document.querySelector(".stage").getBoundingClientRect(),
             small = [
               ...document.querySelectorAll("button,select,input:not([type=checkbox]):not([type=color])"),
             ]
-              .filter((e) => {
-                const r = e.getBoundingClientRect();
+              .filter((item) => {
+                const bounds = item.getBoundingClientRect();
                 return (
-                  r.width &&
-                  r.height &&
-                  getComputedStyle(e).visibility === "visible" &&
-                  !e.closest("#chart") &&
-                  r.height < 43.5 &&
-                  !e.classList.contains("linkBtn")
+                  bounds.width &&
+                  bounds.height &&
+                  getComputedStyle(item).visibility === "visible" &&
+                  !item.closest("#chart") &&
+                  bounds.height < 43.5 &&
+                  !item.classList.contains("linkBtn")
                 );
               })
-              .map((e) => e.id || e.textContent.slice(0, 12));
+              .map((validItem) => validItem.id || validItem.textContent.slice(0, 12));
           return {
             ov: document.documentElement.scrollWidth - innerWidth,
-            cw: c.width,
-            ch: c.height,
-            fit: c.right <= s.right + 1,
+            cw: bounds.width,
+            ch: bounds.height,
+            fit: bounds.right <= bounds2.right + 1,
             small,
           };
         });
         // the chart may redraw once more on a slow machine: measure again and repeat the move, at most 3 times
-        let hv = -1;
-        for (let i = 0; i < 3 && hv < 0; i++) {
-          const q = await p.evaluate((h) => {
+        let number = -1;
+        for (let step = 0; step < 3 && number < 0; step++) {
+          const result = await page.evaluate((value) => {
             window.__h = -1;
-            chart.on("plotly_hover", (e) => {
-              window.__h = e.points[0].pointNumber;
+            chart.on("plotly_hover", (item) => {
+              window.__h = item.points[0].pointNumber;
             });
-            const at = () => {
-              const e = chart.querySelectorAll(".points path")[13].getBoundingClientRect();
-              return [e.x + e.width / 2, e.y + e.height / 2];
+            const pointCentre = () => {
+              const bounds = chart.querySelectorAll(".points path")[13].getBoundingClientRect();
+              return [bounds.x + bounds.width / 2, bounds.y + bounds.height / 2];
             };
-            if (at()[1] > h) chart.scrollIntoView();
-            return at();
-          }, h);
-          await p.mouse.move(q[0] - 30, q[1] + 30);
-          await p.waitForTimeout(120);
-          await p.mouse.move(q[0], q[1]);
-          await p.waitForFunction(() => window.__h >= 0, null, { timeout: 2000 }).catch(() => {});
-          hv = await p.evaluate(() => window.__h);
+            if (pointCentre()[1] > value) chart.scrollIntoView();
+            return pointCentre();
+          }, value2);
+          await page.mouse.move(result[0] - 30, result[1] + 30);
+          await page.waitForTimeout(120);
+          await page.mouse.move(result[0], result[1]);
+          await page.waitForFunction(() => window.__h >= 0, null, { timeout: 2000 }).catch(() => {});
+          number = await page.evaluate(() => window.__h);
         }
-        ok(
-          "H1-" + n,
-          `${w}×${h}: no sideways overflow, chart fits, hover hits the point`,
-          m.ov <= 0 && m.fit && m.ch >= 370 && hv === 13,
-          `chart ${Math.round(m.cw)}×${Math.round(m.ch)} px, hover ${hv}, overflow ${m.ov}`,
+        check(
+          "H1-" + text,
+          `${value}×${value2}: no sideways overflow, chart fits, hover hits the point`,
+          result.ov <= 0 && result.fit && result.ch >= 370 && number === 13,
+          `chart ${Math.round(result.cw)}×${Math.round(result.ch)} px, hover ${number}, overflow ${result.ov}`,
         );
-        if (touch) ok("H2-" + n, `${w}×${h}: touch targets of at least 44 px`, !m.small.length, m.small);
-        if (w <= 1000) {
-          await p.evaluate(() => scrollTo(0, 0));
-          const st = (x) =>
-            p.waitForSelector("#pSet", { state: x, timeout: 3000 }).then(
+        if (touch)
+          check(
+            "H2-" + text,
+            `${value}×${value2}: touch targets of at least 44 px`,
+            !result.small.length,
+            result.small,
+          );
+        if (value <= 1000) {
+          await page.evaluate(() => scrollTo(0, 0));
+          const panelReaches = (state) =>
+            page.waitForSelector("#pSet", { state, timeout: 3000 }).then(
               () => true,
               () => false,
             );
-          await p.click("#sideOpen");
-          const v = await st("visible");
-          await p.waitForTimeout(250);
-          await p.click("#sideClose");
-          const z = await st("hidden");
-          ok("H3-" + n, "The settings drawer opens and closes", v && z, `open ${v}, close ${z}`);
+          await page.click("#sideOpen");
+          const panelReachesResult = await panelReaches("visible");
+          await page.waitForTimeout(250);
+          await page.click("#sideClose");
+          const panelReachesResult2 = await panelReaches("hidden");
+          check(
+            "H3-" + text,
+            "The settings drawer opens and closes",
+            panelReachesResult && panelReachesResult2,
+            `open ${panelReachesResult}, close ${panelReachesResult2}`,
+          );
         }
-        if (n === "tv" || n === "4k") {
-          await p.click("#present");
-          await p.waitForTimeout(700);
-          const v = await p.evaluate(() => {
-            const r = chart.getBoundingClientRect();
+        if (text === "tv" || text === "4k") {
+          await page.click("#present");
+          await page.waitForTimeout(700);
+          const result = await page.evaluate(() => {
+            const bounds = chart.getBoundingClientRect();
             return {
               side: getComputedStyle(document.querySelector(".side")).display,
-              h: r.height / innerHeight,
+              h: bounds.height / innerHeight,
               f: parseFloat(getComputedStyle(stats).fontSize),
             };
           });
-          await p.screenshot({ path: path.join(__dirname, "present-" + n + ".png") });
-          await p.click("#presentExit");
-          await p.waitForTimeout(400);
-          ok(
-            "H4-" + n,
+          await page.screenshot({ path: path.join(__dirname, "present-" + text + ".png") });
+          await page.click("#presentExit");
+          await page.waitForTimeout(400);
+          check(
+            "H4-" + text,
             "Presentation: chart and result only, large text, can be closed",
-            v.side === "none" && v.h > 0.7 && v.f >= 20 && (await p.isVisible("#ribbon")),
-            `text ${v.f} px, chart height ${Math.round(v.h * 100)}%`,
+            result.side === "none" && result.h > 0.7 && result.f >= 20 && (await page.isVisible("#ribbon")),
+            `text ${result.f} px, chart height ${Math.round(result.h * 100)}%`,
           );
         }
-        await p.context().close();
+        await page.context().close();
       });
   };
   // ---- I
   const misc = () =>
     suite("I", async () => {
-      const s = fs.readFileSync(path.resolve(process.argv[2]), "utf8");
-      ok(
+      const fileSync = fs.readFileSync(path.resolve(process.argv[2]), "utf8");
+      check(
         "I1",
         "A single file, no external files",
-        !/<script[^>]+src=|<link[^>]+stylesheet/.test(s),
-        (s.length / 1e6).toFixed(1) + " MB",
+        !/<script[^>]+src=|<link[^>]+stylesheet/.test(fileSync),
+        (fileSync.length / 1e6).toFixed(1) + " MB",
       );
-      let p = await mk();
-      const own = await p.evaluate(() => {
-        const d = document.documentElement.cloneNode(true);
-        d.querySelector("#licDlg").remove();
-        [...d.querySelectorAll("script")]
-          .filter((x) => x.textContent.length > 4e5)
-          .forEach((x) => x.remove());
-        return d.outerHTML;
+      let page = await openPage();
+      const own = await page.evaluate(() => {
+        const copy = document.documentElement.cloneNode(true);
+        copy.querySelector("#licDlg").remove();
+        [...copy.querySelectorAll("script")]
+          .filter((item) => item.textContent.length > 4e5)
+          .forEach((validItem) => validItem.remove());
+        return copy.outerHTML;
       });
-      const ct =
+      const match =
         own.match(
           /[\w.+-]+@[\w-]+\.(?:com|vn|net|org)\b|script\.google[\w./]*|zalo\.me|(?:github\.com|github\.io)\b[\w./-]*|[\w-]+\.github\.io/gi,
         ) || [];
-      ok(
+      check(
         "I2",
         "No contact details or GitHub links (except authors named in library licences)",
-        !ct.length && own.length > 5e5,
-        ct.length ? ct : `scanned ${(own.length / 1e6).toFixed(1)} MB of app code`,
+        !match.length && own.length > 5e5,
+        match.length ? match : `scanned ${(own.length / 1e6).toFixed(1)} MB of app code`,
       );
-      await p.context().close();
-      p = await mk(1440, 900, { time: "2040-01-01T10:00:00" });
-      await see(p, "imr");
-      const drawn = await p.evaluate(() => !!chart.data?.length);
-      const shown = await p.evaluate(() => document.body.innerText);
-      await p.click("#helpOpen");
-      ok(
+      await page.context().close();
+      page = await openPage(1440, 900, { time: "2040-01-01T10:00:00" });
+      await see(page, "imr");
+      const drawn = await page.evaluate(() => !!chart.data?.length);
+      const shown = await page.evaluate(() => document.body.innerText);
+      await page.click("#helpOpen");
+      check(
         "I3",
         "No time limit: every function works in 2040, no trial notice",
         drawn &&
-          (await p.isVisible("main")) &&
-          (await p.isVisible("#helpDlg")) &&
+          (await page.isVisible("main")) &&
+          (await page.isVisible("#helpDlg")) &&
           !/dùng thử|bản thử|hết hạn|gia hạn|\btrial\b|expired/i.test(shown),
       );
-      await p.evaluate(() => {
+      await page.evaluate(() => {
         localStorage.clear();
         localStorage.setItem("veNhanhDuAn", '{"at":"sat"}');
         localStorage.setItem("veNhanhMau", "old");
         localStorage.setItem("spc-tracker-template", "new");
       });
-      await p.reload();
-      await p.waitForTimeout(400);
-      const kept = await p.evaluate(() => [
+      await page.reload();
+      await page.waitForTimeout(400);
+      const kept = await page.evaluate(() => [
         localStorage.getItem("spc-tracker-project"),
         localStorage.getItem("spc-tracker-template"),
         localStorage.getItem("veNhanhDuAn"),
         localStorage.getItem("veNhanhMau"),
       ]);
-      ok(
+      check(
         "I4",
         "Settings saved by 0.0.1 are kept under the new names",
         kept[0]?.includes("sat") && kept[1] === "new" && kept[2] === null && kept[3] === null,
         kept,
       );
-      await p.context().close();
+      await page.context().close();
     });
   await Promise.all([
     part1(),
@@ -779,52 +810,59 @@ const errs = [],
     })(),
   ]);
   const ids = Object.keys(out),
-    diff = ids.filter((i) => {
-      const a = base[i],
-        c = out[i];
-      return !a || FIELDS.some((f) => norm(a[f]) !== norm(c[f])) || a.n !== c.n;
+    diff = ids.filter((id) => {
+      const baseEntry = base[id],
+        outEntry = out[id];
+      return (
+        !baseEntry ||
+        FIELDS.some((field) => norm(baseEntry[field]) !== norm(outEntry[field])) ||
+        baseEntry.n !== outEntry.n
+      );
     });
-  ok(
+  check(
     "A1",
     "Every chart type opens with sample data",
     ids.length === Object.keys(base).length &&
-      ids.every((i) => out[i].n > 0 || (base[i].n === 0 && out[i].stats)),
+      ids.every((id) => out[id].n > 0 || (base[id].n === 0 && out[id].stats)),
     ids.length + " types",
   );
-  ok("A2", "Results match the baseline", !diff.length, diff.join(" "));
-  ok("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
-  ok(
+  check("A2", "Results match the baseline", !diff.length, diff.join(" "));
+  check("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
+  check(
     "H5",
     "No type makes the page overflow sideways (1440 px)",
-    ids.every((i) => out[i].ov <= 0),
+    ids.every((id) => out[id].ov <= 0),
   );
-  ok("I5", "No JavaScript errors", !errs.length, [...new Set(errs)].slice(0, 4).join(" | "));
-  ok("I6", "No network calls in normal use", !net.length, net.slice(0, 3));
+  check("I5", "No JavaScript errors", !pageErrors.length, [...new Set(pageErrors)].slice(0, 4).join(" | "));
+  check("I6", "No network calls in normal use", !net.length, net.slice(0, 3));
   if (process.env.DIFF)
-    for (const i of diff.slice(0, +process.env.DIFF))
-      for (const f of FIELDS)
-        if (norm(base[i][f]) !== norm(out[i][f])) {
-          const a = norm(base[i][f]),
-            c = norm(out[i][f]);
-          let k = 0;
-          while (a[k] === c[k]) k++;
+    for (const index of diff.slice(0, +process.env.DIFF))
+      for (const field of FIELDS)
+        if (norm(base[index][field]) !== norm(out[index][field])) {
+          const expected = norm(base[index][field]),
+            actual = norm(out[index][field]);
+          let counter = 0;
+          while (expected[counter] === actual[counter]) counter++;
           console.log(
             "DIFF",
-            i,
-            f,
+            index,
+            field,
             "\n  -",
-            a.slice(Math.max(0, k - 20), k + 90),
+            expected.slice(Math.max(0, counter - 20), counter + 90),
             "\n  +",
-            c.slice(Math.max(0, k - 20), k + 90),
+            actual.slice(Math.max(0, counter - 20), counter + 90),
           );
         }
-  R.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
-  for (const r of R)
+  list.sort((first, second) => first.id.localeCompare(second.id, "en", { numeric: true }));
+  for (const context of list)
     console.log(
-      (r.pass ? "PASS " : "FAIL ") + r.id.padEnd(22) + r.name + (r.note ? "  [" + r.note + "]" : ""),
+      (context.pass ? "PASS " : "FAIL ") +
+        context.id.padEnd(22) +
+        context.name +
+        (context.note ? "  [" + context.note + "]" : ""),
     );
-  const f = R.filter((r) => !r.pass).length;
-  console.log(`\nTotal: ${R.length} checks, passed ${R.length - f}, failed ${f}`);
-  await b.close();
-  process.exitCode = f ? 1 : 0;
+  const failedCount = list.filter((item) => !item.pass).length;
+  console.log(`\nTotal: ${list.length} checks, passed ${list.length - failedCount}, failed ${failedCount}`);
+  await browser.close();
+  process.exitCode = failedCount ? 1 : 0;
 })();

@@ -10,9 +10,10 @@ Khi báo lỗi, hãy ghi: phiên bản (Trợ giúp → Giới thiệu), trình 
 
 1. Tạo nhánh từ nhánh mặc định, mỗi nhánh một mục đích.
 2. Sửa trong `src/`. Không sửa trực tiếp `dist/`.
-3. Chạy `npm run format`, `npm run lint`, `npm test`.
-4. Làm các mục thủ công phù hợp trong [checklist](docs/TEST-CHECKLIST.md).
-5. Mở pull request và điền mẫu có sẵn. `dist/` chỉ được commit khi phát hành.
+3. Đặt tên hàm, biến và viết comment bằng tiếng Anh, nói rõ việc nó làm. `npm run lint` báo lỗi khi comment có dấu tiếng Việt hoặc tên hàm chỉ 1–2 ký tự.
+4. Chạy `npm run format`, `npm run lint`, `npm test`.
+5. Làm các mục thủ công phù hợp trong [checklist](docs/TEST-CHECKLIST.md).
+6. Mở pull request và điền mẫu có sẵn. `dist/` chỉ được commit khi phát hành.
 
 ## Quy tắc mã
 

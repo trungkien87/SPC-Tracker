@@ -15,7 +15,7 @@
     "#0050BF",
     "#003B99",
     "#002873",
-  ].map((e, i) => [i / 8, e]);
+  ].map((item, index) => [index / 8, item]);
   window.HEATSCALE = sequential;
   const xaxis = {
     showline: true,
@@ -48,11 +48,11 @@
       },
     },
   };
-  const o = (e) => ({
+  const cameraAt = (distance) => ({
     eye: {
-      x: e * 1.6,
-      y: e * -1.6,
-      z: e * 0.92,
+      x: distance * 1.6,
+      y: distance * -1.6,
+      z: distance * 0.92,
     },
     center: {
       x: 0,
@@ -60,8 +60,8 @@
       z: -0.2,
     },
   });
-  const camera = o(1);
-  const c = {
+  const camera = cameraAt(1);
+  const CHART_THEME = {
     layout: {
       font: {
         family: "Arial, Helvetica, sans-serif",
@@ -106,20 +106,22 @@
       },
     },
   };
-  function l(e) {
-    const i = Array.isArray(e[0]) ? e[0] : e;
-    const t = [...new Set(i)].filter(Number.isFinite).sort((e, i) => e - i);
-    if (t.length < 2) {
+  function contourSettings(values) {
+    const firstValue = Array.isArray(values[0]) ? values[0] : values;
+    const sortedItems = [...new Set(firstValue)]
+      .filter(Number.isFinite)
+      .sort((first, second) => first - second);
+    if (sortedItems.length < 2) {
       return null;
     }
-    const s = t[t.length - 1] - t[0];
-    const r = Math.max(1, Math.ceil((t.length - 1) / 30));
-    const size = (s / (t.length - 1)) * r;
+    const difference = sortedItems[sortedItems.length - 1] - sortedItems[0];
+    const maximum = Math.max(1, Math.ceil((sortedItems.length - 1) / 30));
+    const size = (difference / (sortedItems.length - 1)) * maximum;
     if (size > 0) {
       return {
         show: true,
-        start: t[0],
-        end: t[t.length - 1],
+        start: sortedItems[0],
+        end: sortedItems[sortedItems.length - 1],
         size,
         color: "#1C1C1C",
         width: 1,
@@ -129,40 +131,49 @@
       return null;
     }
   }
-  function d(e) {
-    if (e.meta === "sheet") {
-      return e;
+  function styleTrace(trace) {
+    if (trace.meta === "sheet") {
+      return trace;
     }
-    const i = Object.assign({}, e);
-    const r = e.type || "scatter";
-    if (r === "scatter" || r === "scatterpolar") {
-      if (e.line) {
-        i.line = Object.assign({}, e.line, {
-          width: Math.min(e.line.width === undefined ? 1.3 : e.line.width, 4),
+    const result = Object.assign({}, trace);
+    const type = trace.type || "scatter";
+    if (type === "scatter" || type === "scatterpolar") {
+      if (trace.line) {
+        result.line = Object.assign({}, trace.line, {
+          width: Math.min(trace.line.width === undefined ? 1.3 : trace.line.width, 4),
         });
       } else {
-        i.line = {
+        result.line = {
           width: 1.3,
         };
       }
-      const t = Object.assign({}, e.marker);
-      if (!Array.isArray(t.size) && (t.size === undefined || t.size <= 9) && t.size !== 0) {
-        t.size = 6;
+      const result2 = Object.assign({}, trace.marker);
+      if (
+        !Array.isArray(result2.size) &&
+        (result2.size === undefined || result2.size <= 9) &&
+        result2.size !== 0
+      ) {
+        result2.size = 6;
       }
-      if (e.mode === "markers" && !t.symbol && !Array.isArray(t.size) && t.opacity === undefined) {
-        t.size = 7;
-        t.opacity = 0.75;
+      if (
+        trace.mode === "markers" &&
+        !result2.symbol &&
+        !Array.isArray(result2.size) &&
+        result2.opacity === undefined
+      ) {
+        result2.size = 7;
+        result2.opacity = 0.75;
       }
-      i.marker = t;
-    } else if (r === "bar" || r === "histogram" || r === "barpolar") {
-      const t = Object.assign({}, e.marker);
-      t.line = {
+      result.marker = result2;
+    } else if (type === "bar" || type === "histogram" || type === "barpolar") {
+      const result2 = Object.assign({}, trace.marker);
+      result2.line = {
         color: "#1C1C1C",
         width: 0.8,
       };
-      i.marker = t;
-    } else if (r === "pie") {
-      i.marker = Object.assign(
+      result.marker = result2;
+    } else if (type === "pie") {
+      result.marker = Object.assign(
         {
           colors: colorway,
           line: {
@@ -170,38 +181,40 @@
             width: 0.8,
           },
         },
-        e.marker,
+        trace.marker,
       );
-    } else if (r === "surface" && Array.isArray(e.x) && Array.isArray(e.y)) {
-      const t = l(e.x);
-      const r = Array.isArray(e.y[0]) ? l(e.y.map((e) => e[0])) : l(e.y);
-      if (t && r && !e.hidesurface) {
-        i.contours = Object.assign(
+    } else if (type === "surface" && Array.isArray(trace.x) && Array.isArray(trace.y)) {
+      const contourSettingsResult = contourSettings(trace.x);
+      const contourSettingsResult2 = Array.isArray(trace.y[0])
+        ? contourSettings(trace.y.map((row) => row[0]))
+        : contourSettings(trace.y);
+      if (contourSettingsResult && contourSettingsResult2 && !trace.hidesurface) {
+        result.contours = Object.assign(
           {
-            x: t,
-            y: r,
+            x: contourSettingsResult,
+            y: contourSettingsResult2,
           },
-          e.contours,
+          trace.contours,
         );
       }
-      if (!e.colorscale || e.colorscale === "Viridis") {
-        i.colorscale = sequential;
+      if (!trace.colorscale || trace.colorscale === "Viridis") {
+        result.colorscale = sequential;
       }
-      i.lighting = Object.assign(
+      result.lighting = Object.assign(
         {
           ambient: 0.85,
           diffuse: 0.4,
           specular: 0.05,
         },
-        e.lighting,
+        trace.lighting,
       );
     }
-    return i;
+    return result;
   }
-  const u = window.Plotly.react.bind(window.Plotly);
-  window.Plotly.react = (e, i, t, s) => {
-    const r = typeof e == "string" ? document.getElementById(e) : e;
-    const n = r && r.clientWidth > 0 && r.clientWidth < 520;
+  const plotlyReact = window.Plotly.react.bind(window.Plotly);
+  window.Plotly.react = (value, values, amount, value2) => {
+    const element = typeof value == "string" ? document.getElementById(value) : value;
+    const condition = element && element.clientWidth > 0 && element.clientWidth < 520;
     const zaxis = Object.assign({}, yaxis, {
       nticks: 5,
       tickfont: {
@@ -213,32 +226,32 @@
         },
       },
     });
-    const y = n && {
-      layout: Object.assign({}, c.layout, {
+    const condition2 = condition && {
+      layout: Object.assign({}, CHART_THEME.layout, {
         scene: {
           xaxis: zaxis,
           yaxis: zaxis,
           zaxis,
-          camera: o(1.35),
+          camera: cameraAt(1.35),
           aspectmode: "cube",
         },
       }),
     };
-    const g = Object.assign({}, t, {
-      template: y || c,
+    const result = Object.assign({}, amount, {
+      template: condition2 || CHART_THEME,
     });
     if (
-      i.some((e) =>
-        ["surface", "scatter3d", "mesh3d", "cone", "streamtube", "isosurface", "volume"].includes(e.type),
+      values.some((value) =>
+        ["surface", "scatter3d", "mesh3d", "cone", "streamtube", "isosurface", "volume"].includes(value.type),
       )
     ) {
-      g.margin = Object.assign({}, g.margin, {
+      result.margin = Object.assign({}, result.margin, {
         l: 10,
         r: 10,
         b: 10,
         t: 45,
       });
     }
-    return u(e, i.map(d), g, s);
+    return plotlyReact(value, values.map(styleTrace), result, value2);
   };
 })();

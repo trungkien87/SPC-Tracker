@@ -5,111 +5,126 @@
   const Extra = window.Extra;
   const Dist = window.Dist;
   const Spc = window.Spc;
-  const { col, num, sel, text, py: r } = Extra;
-  const c = Extra.stats;
-  const { sum, fTail, tCdf, pText, conf, CONF, add } = c.util;
-  const g = (t, n) => Dist.quantile("t", 1 - t / 2, [n]);
-  const $ = (t) => {
-    const e = String(t ?? "")
+  const { col, num, sel, text, py: callback } = Extra;
+  const statsTools = Extra.stats;
+  const { sum, fTail, tCdf, pText, conf, CONF, add } = statsTools.util;
+  const tQuantile = (alpha, degrees) => Dist.quantile("t", 1 - alpha / 2, [degrees]);
+  const parseNumber = (cell) => {
+    const text = String(cell ?? "")
       .trim()
       .replace(",", ".");
-    if (e === "") {
+    if (text === "") {
       return null;
     } else {
-      return Number(e);
+      return Number(text);
     }
   };
-  const b = (t, e) => {
-    if (new Set(e.map(Number)).size !== e.length) {
-      t.fail("Each role must be a different column.", "Mỗi vai trò phải là một cột khác nhau.");
+  const requireDistinct = (context, columns) => {
+    if (new Set(columns.map(Number)).size !== columns.length) {
+      context.fail("Each role must be a different column.", "Mỗi vai trò phải là một cột khác nhau.");
     }
   };
-  const y = (t, e) => Number(t.v[e]) >= 0;
-  function summary(t, e, n) {
-    const a = t.length;
-    const i = sum(t);
-    const s = sum(t.map((t, n) => t * e[n])) / i;
-    const ssb = sum(t.map((t, n) => t * (e[n] - s) ** 2));
-    const ssw = sum(t.map((t, e) => (t - 1) * n[e] ** 2));
-    const df1 = a - 1;
-    const df2 = i - a;
-    const d = ssb / df1 / (ssw / df2);
-    const f = {
-      N: i,
+  const isChosen = (context, index) => Number(context.v[index]) >= 0;
+  function summary(values, sizes, variances) {
+    const valueCount = values.length;
+    const total = sum(values);
+    const ratio2 = sum(values.map((value, index) => value * sizes[index])) / total;
+    const ssb = sum(values.map((value, index) => value * (sizes[index] - ratio2) ** 2));
+    const ssw = sum(values.map((value, index) => (value - 1) * variances[index] ** 2));
+    const df1 = valueCount - 1;
+    const df2 = total - valueCount;
+    const ratio = ssb / df1 / (ssw / df2);
+    const settings = {
+      N: total,
       ssb,
       ssw,
       df1,
       df2,
-      f: d,
-      p: ssw > 0 ? fTail(d, df1, df2) : null,
+      f: ratio,
+      p: ssw > 0 ? fTail(ratio, df1, df2) : null,
       sp: Math.sqrt(ssw / df2),
       welch: null,
       pairs: [],
     };
-    if (n.every((t) => t > 0)) {
-      const i = t.map((t, e) => t / n[e] ** 2);
-      const s = sum(i);
-      const o = sum(i.map((t, n) => t * e[n])) / s;
-      const r = sum(i.map((e, n) => (1 - e / s) ** 2 / (t[n] - 1)));
-      const p = sum(i.map((t, n) => t * (e[n] - o) ** 2)) / df1 / (1 + (((a - 2) * 2) / (a * a - 1)) * r);
-      const d = (a * a - 1) / (r * 3);
-      f.welch = {
-        f: p,
+    if (variances.every((variance) => variance > 0)) {
+      const ratios = values.map((value, index) => value / variances[index] ** 2);
+      const total = sum(ratios);
+      const ratio2 = sum(ratios.map((ratio, index) => ratio * sizes[index])) / total;
+      const total2 = sum(ratios.map((ratio, index) => (1 - ratio / total) ** 2 / (values[index] - 1)));
+      const ratio =
+        sum(ratios.map((ratio, index) => ratio * (sizes[index] - ratio2) ** 2)) /
+        df1 /
+        (1 + (((valueCount - 2) * 2) / (valueCount * valueCount - 1)) * total2);
+      const df2 = (valueCount * valueCount - 1) / (total2 * 3);
+      settings.welch = {
+        f: ratio,
         df1,
-        df2: d,
-        p: fTail(p, df1, d),
+        df2,
+        p: fTail(ratio, df1, df2),
       };
-      for (let i = 0; i < a; i++) {
-        for (let s = i + 1; s < a; s++) {
-          const o = n[i] ** 2 / t[i];
-          const r = n[s] ** 2 / t[s];
-          const h = Math.sqrt(o + r);
-          const l = (o + r) ** 2 / ((o * o) / (t[i] - 1) + (r * r) / (t[s] - 1));
-          const m = e[i] - e[s];
-          f.pairs.push({
-            i,
-            j: s,
-            d: m,
-            se: h,
-            df: l,
+      for (let index = 0; index < valueCount; index++) {
+        for (let index2 = index + 1; index2 < valueCount; index2++) {
+          const ratio = variances[index] ** 2 / values[index];
+          const powerRatio = variances[index2] ** 2 / values[index2];
+          const root = Math.sqrt(ratio + powerRatio);
+          const df =
+            (ratio + powerRatio) ** 2 /
+            ((ratio * ratio) / (values[index] - 1) + (powerRatio * powerRatio) / (values[index2] - 1));
+          const difference = sizes[index] - sizes[index2];
+          settings.pairs.push({
+            i: index,
+            j: index2,
+            d: difference,
+            se: root,
+            df,
             p:
-              a === 2
-                ? tCdf(-Math.abs(m / h), l) * 2
-                : Math.min(1, Math.max(0, 1 - c.ptukey((Math.abs(m) / h) * Math.SQRT2, a, l))),
+              valueCount === 2
+                ? tCdf(-Math.abs(difference / root), df) * 2
+                : Math.min(
+                    1,
+                    Math.max(
+                      0,
+                      1 - statsTools.ptukey((Math.abs(difference) / root) * Math.SQRT2, valueCount, df),
+                    ),
+                  ),
           });
         }
       }
     }
-    return f;
+    return settings;
   }
-  function weibayes(t, n, a, i, s) {
-    const o = Math.max(...t);
-    const r = sum(t.map((t, e) => n[e] * (t / o) ** a));
-    const chi = Dist.quantile("chi2", s, [i * 2 + 2]);
-    const eta = o * (r / (chi / 2)) ** (1 / a);
+  function weibayes(times, counts, shape, failures, confidence) {
+    const maximum = Math.max(...times);
+    const total = sum(times.map((time, index) => counts[index] * (time / maximum) ** shape));
+    const chi = Dist.quantile("chi2", confidence, [failures * 2 + 2]);
+    const eta = maximum * (total / (chi / 2)) ** (1 / shape);
     return {
       eta,
       chi,
-      at: (t) => Math.exp(-((t / eta) ** a)),
-      life: (t) => eta * (-Math.log(1 - t)) ** (1 / a),
+      at: (value) => Math.exp(-((value / eta) ** shape)),
+      life: (share) => eta * (-Math.log(1 - share)) ** (1 / shape),
     };
   }
-  function budget(t) {
-    const part = t.map((t) => Math.abs(t.c) * t.u);
-    const n = Math.sqrt(sum(part.map((t) => t * t)));
-    const a = sum(t.map((t, n) => (Number.isFinite(t.df) ? part[n] ** 4 / t.df : 0)));
+  function budget(components) {
+    const part = components.map((component) => Math.abs(component.c) * component.u);
+    const root = Math.sqrt(sum(part.map((value) => value * value)));
+    const total = sum(
+      components.map((component, index) =>
+        Number.isFinite(component.df) ? part[index] ** 4 / component.df : 0,
+      ),
+    );
     return {
       part,
-      uc: n,
-      veff: a > 0 ? n ** 4 / a : Infinity,
+      uc: root,
+      veff: total > 0 ? root ** 4 / total : Infinity,
     };
   }
-  Object.assign(c, {
+  Object.assign(statsTools, {
     summary,
     weibayes,
     budget,
   });
-  const w = [
+  const DISTRIBUTION_DIVISORS = [
     [/^(|normal|chuẩn|std|a)$/i, 1],
     [/^(rect.*|uniform|chữ nhật|hcn|đều)$/i, Math.sqrt(3)],
     [/^(tri.*|tam giác)$/i, Math.sqrt(6)],
@@ -163,119 +178,150 @@
         ["t9545", "t, 95.45%", "t, 95,45%"],
       ]),
     ],
-    draw(e) {
-      const a = ["d", "c", "df"].filter((t) => y(e, t));
-      b(e, [e.v.name, e.v.u, ...a.map((t) => e.v[t])]);
-      const i = e.num(e.v.u);
-      const s = e.text(e.v.name);
-      const o = y(e, "d") ? e.text(e.v.d) : null;
-      const c = y(e, "c") ? e.num(e.v.c) : null;
-      const h = y(e, "df") ? e.num(e.v.df) : null;
-      const l = $(e.v.y);
-      const u = e.v.mode !== "abs";
-      const m = e.fmt;
-      const p = [];
-      if (l !== null && !Number.isFinite(l)) {
-        e.fail("Check the measurement result.", "Kiểm tra lại kết quả đo.");
+    draw(context) {
+      const validItems = ["d", "c", "df"].filter((item) => isChosen(context, item));
+      requireDistinct(context, [
+        context.v.name,
+        context.v.u,
+        ...validItems.map((validItem) => context.v[validItem]),
+      ]);
+      const valueValues = context.num(context.v.u);
+      const componentNameLabels = context.text(context.v.name);
+      const divisorLabels = isChosen(context, "d") ? context.text(context.v.d) : null;
+      const numbers = isChosen(context, "c") ? context.num(context.v.c) : null;
+      const degreesFreedomValues = isChosen(context, "df") ? context.num(context.v.df) : null;
+      const result = parseNumber(context.v.y);
+      const condition = context.v.mode !== "abs";
+      const fmt = context.fmt;
+      const list = [];
+      if (result !== null && !Number.isFinite(result)) {
+        context.fail("Check the measurement result.", "Kiểm tra lại kết quả đo.");
       }
-      if (u && !l) {
-        e.fail(
+      if (condition && !result) {
+        context.fail(
           "Relative values need the measurement result (not zero).",
           "Giá trị tương đối cần có kết quả đo (khác 0).",
         );
       }
-      i.forEach((t, n) => {
-        if (t === null && !String(s[n]).trim()) {
+      valueValues.forEach((quantity, index) => {
+        if (quantity === null && !String(componentNameLabels[index]).trim()) {
           return;
         }
-        const a = n + 1;
-        const i = o
-          ? ((t) => {
-              const e = String(t ?? "").trim();
-              const n = w.find((t) => t[0].test(e));
-              if (n) {
-                return n[1];
+        const total = index + 1;
+        const value = divisorLabels
+          ? ((divisorLabel) => {
+              const text = String(divisorLabel ?? "").trim();
+              const match = DISTRIBUTION_DIVISORS.find((row) => row[0].test(text));
+              if (match) {
+                return match[1];
               }
-              const a = $(e.replace(/^k\s*=\s*/i, ""));
-              if (a > 0) {
-                return a;
+              const number = parseNumber(text.replace(/^k\s*=\s*/i, ""));
+              if (number > 0) {
+                return number;
               } else {
                 return null;
               }
-            })(o[n])
+            })(divisorLabels[index])
           : 1;
-        if (t === null || t < 0) {
-          e.fail(
-            `Row ${a}: the value must be a number, 0 or more.`,
-            `Dòng ${a}: giá trị phải là số không âm.`,
+        if (quantity === null || quantity < 0) {
+          context.fail(
+            `Row ${total}: the value must be a number, 0 or more.`,
+            `Dòng ${total}: giá trị phải là số không âm.`,
           );
         }
-        if (i === null) {
-          e.fail(
-            `Row ${a}: divisor "${o[n]}" is not understood. Use a number, normal, rect, tri or u.`,
-            `Dòng ${a}: không hiểu số chia "${o[n]}". Hãy dùng số, chuẩn, chữ nhật, tam giác hoặc u.`,
+        if (value === null) {
+          context.fail(
+            `Row ${total}: divisor "${divisorLabels[index]}" is not understood. Use a number, normal, rect, tri or u.`,
+            `Dòng ${total}: không hiểu số chia "${divisorLabels[index]}". Hãy dùng số, chuẩn, chữ nhật, tam giác hoặc u.`,
           );
         }
-        if (!!h && h[n] !== null && !(h[n] > 0)) {
-          e.fail(`Row ${a}: degrees of freedom must be positive.`, `Dòng ${a}: bậc tự do phải là số dương.`);
+        if (
+          !!degreesFreedomValues &&
+          degreesFreedomValues[index] !== null &&
+          !(degreesFreedomValues[index] > 0)
+        ) {
+          context.fail(
+            `Row ${total}: degrees of freedom must be positive.`,
+            `Dòng ${total}: bậc tự do phải là số dương.`,
+          );
         }
-        p.push({
-          name: String(s[n]).trim() || `#${a}`,
-          u: (t / i) * (e.v.mode === "pct" ? 0.01 : 1),
-          c: c && c[n] !== null ? c[n] : 1,
-          df: h && h[n] !== null ? h[n] : Infinity,
+        list.push({
+          name: String(componentNameLabels[index]).trim() || `#${total}`,
+          u: (quantity / value) * (context.v.mode === "pct" ? 0.01 : 1),
+          c: numbers && numbers[index] !== null ? numbers[index] : 1,
+          df:
+            degreesFreedomValues && degreesFreedomValues[index] !== null
+              ? degreesFreedomValues[index]
+              : Infinity,
         });
       });
-      if (!p.length || p.length > 60) {
-        e.fail("Needs 1 to 60 components.", "Cần từ 1 đến 60 thành phần.");
+      if (!list.length || list.length > 60) {
+        context.fail("Needs 1 to 60 components.", "Cần từ 1 đến 60 thành phần.");
       }
-      const d = budget(p);
-      if (!(d.uc > 0)) {
-        e.fail("All components are zero.", "Mọi thành phần đều bằng 0.");
+      const budgetResult = budget(list);
+      if (!(budgetResult.uc > 0)) {
+        context.fail("All components are zero.", "Mọi thành phần đều bằng 0.");
       }
-      const f = e.v.k === "t95" ? 0.05 : 0.0455;
-      const v = e.v.k === "two" ? 2 : d.veff > 1000000 ? -Spc.normInv(f / 2) : g(f, Math.max(1, d.veff));
-      const S = u ? Math.abs(l) : 1;
-      const x = d.uc * S;
-      const M = v * x;
-      const C = d.part.map((t) => (t * 100 * t) / (d.uc * d.uc));
-      if (l !== null) {
-        e.stat("Result", "Kết quả", `${Extra.pair(l, M)}  (k = ${m(v)})`);
+      const value = context.v.k === "t95" ? 0.05 : 0.0455;
+      const quantile =
+        context.v.k === "two"
+          ? 2
+          : budgetResult.veff > 1000000
+            ? -Spc.normInv(value / 2)
+            : tQuantile(value, Math.max(1, budgetResult.veff));
+      const magnitude = condition ? Math.abs(result) : 1;
+      const product = budgetResult.uc * magnitude;
+      const quantileResult = quantile * product;
+      const ratios = budgetResult.part.map(
+        (value) => (value * 100 * value) / (budgetResult.uc * budgetResult.uc),
+      );
+      if (result !== null) {
+        context.stat("Result", "Kết quả", `${Extra.pair(result, quantileResult)}  (k = ${fmt(quantile)})`);
       }
-      e.stat("Expanded uncertainty U", "Độ không đảm bảo mở rộng U", m(M));
-      e.stat("Combined standard uncertainty u_c", "Độ không đảm bảo chuẩn tổng hợp u_c", m(x));
-      if (u) {
-        e.stat("Relative u_c / U", "u_c / U tương đối", `${m(d.uc * 100)}% / ${m(v * 100 * d.uc)}%`);
+      context.stat("Expanded uncertainty U", "Độ không đảm bảo mở rộng U", fmt(quantileResult));
+      context.stat("Combined standard uncertainty u_c", "Độ không đảm bảo chuẩn tổng hợp u_c", fmt(product));
+      if (condition) {
+        context.stat(
+          "Relative u_c / U",
+          "u_c / U tương đối",
+          `${fmt(budgetResult.uc * 100)}% / ${fmt(quantile * 100 * budgetResult.uc)}%`,
+        );
       }
-      e.stat("Effective degrees of freedom", "Bậc tự do hiệu dụng", d.veff > 1000000 ? "∞" : m(d.veff));
-      p.forEach((t, n) =>
-        e.stat(
-          `${t.name}: u / |c|·u / share`,
-          `${t.name}: u / |c|·u / tỉ phần`,
-          `${m(t.u)} / ${m(d.part[n])} / ${C[n].toFixed(2)}%`,
+      context.stat(
+        "Effective degrees of freedom",
+        "Bậc tự do hiệu dụng",
+        budgetResult.veff > 1000000 ? "∞" : fmt(budgetResult.veff),
+      );
+      list.forEach((item, index) =>
+        context.stat(
+          `${item.name}: u / |c|·u / share`,
+          `${item.name}: u / |c|·u / tỉ phần`,
+          `${fmt(item.u)} / ${fmt(budgetResult.part[index])} / ${ratios[index].toFixed(2)}%`,
         ),
       );
-      if (e.v.k === "two" && d.veff < 30) {
-        e.note(
+      if (context.v.k === "two" && budgetResult.veff < 30) {
+        context.note(
           "Fewer than 30 effective degrees of freedom: k = 2 gives less than 95% coverage. Choose the t option.",
           "Bậc tự do hiệu dụng dưới 30: k = 2 không đủ độ phủ 95%. Hãy chọn hệ số t.",
         );
       }
-      e.note(
+      context.note(
         "Components are assumed independent. For the mean of n repeats enter s/√n; for a single reading enter s.",
         "Giả định các thành phần độc lập. Với trung bình n lần lặp, nhập s/√n; với một lần đo đơn, nhập s.",
       );
-      const N = C.map((t, e) => e).sort((t, e) => C[t] - C[e]);
-      const T = N.map((t) => p[t].name);
-      const D = N.map((t) => C[t]);
-      const title = `U = ${m(M)} (k = ${m(v)})`;
+      const sortedIndexes = ratios
+        .map((ratio, index) => index)
+        .sort((first, second) => ratios[first] - ratios[second]);
+      const names = sortedIndexes.map((sortedIndex) => list[sortedIndex].name);
+      const ratios2 = sortedIndexes.map((sortedIndex) => ratios[sortedIndex]);
+      const title = `U = ${fmt(quantileResult)} (k = ${fmt(quantile)})`;
       return {
         traces: [
           {
             type: "bar",
             orientation: "h",
-            x: D,
-            y: T.map(e.safe),
+            x: ratios2,
+            y: names.map(context.safe),
             marker: {
               color: "#9AC8EC",
               line: {
@@ -293,11 +339,11 @@
         },
         legend: false,
         title,
-        xTitle: e.tr("Share of u_c² (%)", "Tỉ phần trong u_c² (%)"),
+        xTitle: context.tr("Share of u_c² (%)", "Tỉ phần trong u_c² (%)"),
         py: [
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.barh(${r(T)}, ${r(D)})`,
-          `ax.set_title(${r(title)})`,
+          `ax.barh(${callback(names)}, ${callback(ratios2)})`,
+          `ax.set_title(${callback(title)})`,
         ],
       };
     },
@@ -325,85 +371,113 @@
       num("cl", "Confidence %", "Mức tin cậy %", 90),
       text("at", "Required life (same unit)", "Tuổi thọ yêu cầu (cùng đơn vị)", ""),
     ],
-    draw(t) {
-      const e = t.num(t.v.t);
-      const n = y(t, "n");
-      const a = n ? t.num(t.v.n) : null;
-      if (n) {
-        b(t, [t.v.t, t.v.n]);
+    draw(context) {
+      const testTimeValues = context.num(context.v.t);
+      const isChosenResult = isChosen(context, "n");
+      const sampleCounts = isChosenResult ? context.num(context.v.n) : null;
+      if (isChosenResult) {
+        requireDistinct(context, [context.v.t, context.v.n]);
       }
-      const i = e.map((t, e) => t !== null && (!n || a[e] !== null));
-      const s = e.filter((t, e) => i[e]);
-      const o = n ? a.filter((t, e) => i[e]) : s.map(() => 1);
-      const c = t.n("beta");
-      const l = t.n("r");
-      const u = t.n("cl") / 100;
-      const m = $(t.v.at);
-      const p = t.fmt;
-      const d = sum(o);
-      if (!s.length || s.some((t) => !(t > 0)) || o.some((t) => !Number.isInteger(t) || !(t > 0))) {
-        t.fail(
+      const conditions = testTimeValues.map(
+        (testTimeValue, index) => testTimeValue !== null && (!isChosenResult || sampleCounts[index] !== null),
+      );
+      const kept = testTimeValues.filter((testTimeValue, index) => conditions[index]);
+      const kept2 = isChosenResult
+        ? sampleCounts.filter((item, index) => conditions[index])
+        : kept.map(() => 1);
+      const weibull = context.n("beta");
+      const numberFailures = context.n("r");
+      const ratio = context.n("cl") / 100;
+      const number = parseNumber(context.v.at);
+      const fmt = context.fmt;
+      const samples = sum(kept2);
+      if (
+        !kept.length ||
+        kept.some((value) => !(value > 0)) ||
+        kept2.some((value) => !Number.isInteger(value) || !(value > 0))
+      ) {
+        context.fail(
           "Needs positive test times and whole sample counts.",
           "Cần thời gian thử dương và số mẫu là số nguyên dương.",
         );
       }
-      if (!(c > 0) || !(c <= 50) || !(u > 0) || !(u < 1) || !Number.isInteger(l) || !(l >= 0) || !(l <= d)) {
-        t.fail(
+      if (
+        !(weibull > 0) ||
+        !(weibull <= 50) ||
+        !(ratio > 0) ||
+        !(ratio < 1) ||
+        !Number.isInteger(numberFailures) ||
+        !(numberFailures >= 0) ||
+        !(numberFailures <= samples)
+      ) {
+        context.fail(
           "Check β (0–50), confidence (0–100) and failures (whole number, not above the sample count).",
           "Kiểm tra β (0–50), mức tin cậy (0–100) và số mẫu hỏng (số nguyên, không quá số mẫu).",
         );
       }
-      if (m !== null && !(m > 0)) {
-        t.fail("The required life must be positive.", "Tuổi thọ yêu cầu phải là số dương.");
+      if (number !== null && !(number > 0)) {
+        context.fail("The required life must be positive.", "Tuổi thọ yêu cầu phải là số dương.");
       }
-      const f = weibayes(s, o, c, l, u);
-      const g = (t) => `${(t * 100).toFixed(3)}%`;
-      t.stat("Samples / failures", "Số mẫu / số hỏng", `${d} / ${l}`);
-      t.stat("Characteristic life η, lower bound", "Tuổi thọ đặc trưng η, cận dưới", p(f.eta));
-      t.stat("B10 life, lower bound", "Tuổi thọ B10, cận dưới", p(f.life(0.1)));
-      if (m !== null) {
-        t.stat(`Reliability at ${p(m)}, lower bound`, `Độ tin cậy tại ${p(m)}, cận dưới`, g(f.at(m)));
-        t.stat(
+      const weibayesResult = weibayes(kept, kept2, weibull, numberFailures, ratio);
+      const formatPercent = (value) => `${(value * 100).toFixed(3)}%`;
+      context.stat("Samples / failures", "Số mẫu / số hỏng", `${samples} / ${numberFailures}`);
+      context.stat(
+        "Characteristic life η, lower bound",
+        "Tuổi thọ đặc trưng η, cận dưới",
+        fmt(weibayesResult.eta),
+      );
+      context.stat("B10 life, lower bound", "Tuổi thọ B10, cận dưới", fmt(weibayesResult.life(0.1)));
+      if (number !== null) {
+        context.stat(
+          `Reliability at ${fmt(number)}, lower bound`,
+          `Độ tin cậy tại ${fmt(number)}, cận dưới`,
+          formatPercent(weibayesResult.at(number)),
+        );
+        context.stat(
           "Same, if β is 20% lower / higher",
           "Như trên, nếu β thấp hơn / cao hơn 20%",
-          [0.8, 1.2].map((t) => g(weibayes(s, o, c * t, l, u).at(m))).join(" / "),
+          [0.8, 1.2]
+            .map((item) =>
+              formatPercent(weibayes(kept, kept2, weibull * item, numberFailures, ratio).at(number)),
+            )
+            .join(" / "),
         );
       } else {
-        t.note(
+        context.note(
           "Enter the required life to get the reliability at that time.",
           "Nhập tuổi thọ yêu cầu để có độ tin cậy tại thời điểm đó.",
         );
       }
-      t.note(
+      context.note(
         "β must come from earlier failures of the same mechanism. If β is guessed, the result is only as good as the guess.",
         "β phải lấy từ các mẫu hỏng trước đây có cùng cơ chế. Nếu β chỉ là phỏng đoán thì kết quả cũng chỉ là phỏng đoán.",
       );
-      const v = Math.max(...s, m || 0) * 1.5;
-      const k = Array.from(
+      const product = Math.max(...kept, number || 0) * 1.5;
+      const x = Array.from(
         {
           length: 80,
         },
-        (t, e) => (v * e) / 79,
+        (item, index) => (product * index) / 79,
       );
-      const w = k.map((t) => f.at(t) * 100);
-      const title = `Weibayes: β = ${p(c)}, ${u * 100}%`;
+      const products = x.map((item) => weibayesResult.at(item) * 100);
+      const title = `Weibayes: β = ${fmt(weibull)}, ${ratio * 100}%`;
       return {
         traces: [
           {
             type: "scatter",
             mode: "lines",
-            x: k,
-            y: w,
-            name: t.tr("Reliability, lower bound", "Độ tin cậy, cận dưới"),
+            x,
+            y: products,
+            name: context.tr("Reliability, lower bound", "Độ tin cậy, cận dưới"),
           },
-          ...(m
+          ...(number
             ? [
                 {
                   type: "scatter",
                   mode: "markers",
-                  x: [m],
-                  y: [f.at(m) * 100],
-                  name: t.tr("Required life", "Tuổi thọ yêu cầu"),
+                  x: [number],
+                  y: [weibayesResult.at(number) * 100],
+                  name: context.tr("Required life", "Tuổi thọ yêu cầu"),
                   marker: {
                     size: 10,
                     color: "#CF272D",
@@ -418,13 +492,15 @@
           },
         },
         title,
-        xTitle: t.head[t.v.t],
-        yTitle: t.tr("Reliability (%)", "Độ tin cậy (%)"),
+        xTitle: context.head[context.v.t],
+        yTitle: context.tr("Reliability (%)", "Độ tin cậy (%)"),
         py: [
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.plot(${r(k)}, ${r(w)})`,
-          ...(m ? [`ax.plot(${r([m])}, ${r([f.at(m) * 100])}, "ro")`] : []),
-          `ax.set_title(${r(title)})`,
+          `ax.plot(${callback(x)}, ${callback(products)})`,
+          ...(number
+            ? [`ax.plot(${callback([number])}, ${callback([weibayesResult.at(number) * 100])}, "ro")`]
+            : []),
+          `ax.set_title(${callback(title)})`,
         ],
       };
     },
@@ -454,161 +530,181 @@
       text("mu", "Target mean (for one row)", "Trung bình mục tiêu (khi chỉ có một dòng)", ""),
       CONF,
     ],
-    (t) => {
-      b(
-        t,
-        ["g", "n", "m", "s"].map((e) => t.v[e]),
+    (context) => {
+      requireDistinct(
+        context,
+        ["g", "n", "m", "s"].map((item) => context.v[item]),
       );
-      const e = conf(t);
-      const n = t.text(t.v.g);
-      const a = ["n", "m", "s"].map((e) => t.num(t.v[e]));
-      const i = a[0].map((t, e) => a.every((t) => t[e] !== null));
-      const [s, o, c] = a.map((t) => t.filter((t, e) => i[e]));
-      const h = n.filter((t, e) => i[e]).map((t, e) => String(t).trim() || `#${e + 1}`);
-      const l = t.fmt;
-      const d = s.length;
-      if (!d || d > 30 || s.some((t) => !Number.isInteger(t) || !(t >= 2)) || c.some((t) => t < 0)) {
-        t.fail(
+      const confResult = conf(context);
+      const groupNameLabels = context.text(context.v.g);
+      const numbers = ["n", "m", "s"].map((item) => context.num(context.v[item]));
+      const allMatches = numbers[0].map((item, index) => numbers.every((number) => number[index] !== null));
+      const [values, y, values2] = numbers.map((number) => number.filter((item, index) => allMatches[index]));
+      const mapped = groupNameLabels
+        .filter((groupNameLabel, index) => allMatches[index])
+        .map((item, index) => String(item).trim() || `#${index + 1}`);
+      const fmt = context.fmt;
+      const valueCount = values.length;
+      if (
+        !valueCount ||
+        valueCount > 30 ||
+        values.some((value) => !Number.isInteger(value) || !(value >= 2)) ||
+        values2.some((value) => value < 0)
+      ) {
+        context.fail(
           "Needs 1 to 30 rows: n a whole number of 2 or more, SD not negative.",
           "Cần 1 đến 30 dòng: n là số nguyên từ 2, SD không âm.",
         );
       }
-      const f = i.filter((t, e) => !t && (a.some((t) => t[e] !== null) || String(n[e]).trim())).length;
-      if (f) {
-        t.note(`${f} incomplete rows skipped.`, `Bỏ qua ${f} dòng thiếu số.`);
+      const validAllMatchCount = allMatches.filter(
+        (allMatch, index) =>
+          !allMatch &&
+          (numbers.some((number) => number[index] !== null) || String(groupNameLabels[index]).trim()),
+      ).length;
+      if (validAllMatchCount) {
+        context.note(
+          `${validAllMatchCount} incomplete rows skipped.`,
+          `Bỏ qua ${validAllMatchCount} dòng thiếu số.`,
+        );
       }
-      const y = (n) =>
-        t.stat(
+      const showConclusion = (context2) =>
+        context.stat(
           "Conclusion",
           "Kết luận",
-          n < 1 - e
-            ? t.tr("Significant difference", "Khác biệt có ý nghĩa")
-            : t.tr("Not enough evidence of a difference", "Chưa đủ bằng chứng là khác"),
+          context2 < 1 - confResult
+            ? context.tr("Significant difference", "Khác biệt có ý nghĩa")
+            : context.tr("Not enough evidence of a difference", "Chưa đủ bằng chứng là khác"),
         );
-      if (d === 1) {
-        const n = $(t.v.mu);
-        if (n === null || !Number.isFinite(n)) {
-          t.fail(
+      if (valueCount === 1) {
+        const number = parseNumber(context.v.mu);
+        if (number === null || !Number.isFinite(number)) {
+          context.fail(
             "One row: enter the target mean to compare with.",
             "Chỉ có một dòng: hãy nhập trung bình mục tiêu để so.",
           );
         }
-        if (!(c[0] > 0)) {
-          t.fail("The standard deviation must be above 0.", "Độ lệch chuẩn phải lớn hơn 0.");
+        if (!(values2[0] > 0)) {
+          context.fail("The standard deviation must be above 0.", "Độ lệch chuẩn phải lớn hơn 0.");
         }
-        const a = c[0] / Math.sqrt(s[0]);
-        const i = (o[0] - n) / a;
-        const r = tCdf(-Math.abs(i), s[0] - 1) * 2;
-        const h = g(1 - e, s[0] - 1) * a;
-        t.stat("t / DF / p", "t / bậc tự do / p", `${l(i)} / ${s[0] - 1} / ${pText(r)}`);
-        t.stat(
-          `Mean (${e * 100}% CI)`,
-          `Trung bình (KTC ${e * 100}%)`,
-          `${l(o[0])} (${l(o[0] - h)} … ${l(o[0] + h)})`,
+        const ratio = values2[0] / Math.sqrt(values[0]);
+        const ratio2 = (y[0] - number) / ratio;
+        const product = tCdf(-Math.abs(ratio2), values[0] - 1) * 2;
+        const tValueProduct = tQuantile(1 - confResult, values[0] - 1) * ratio;
+        context.stat(
+          "t / DF / p",
+          "t / bậc tự do / p",
+          `${fmt(ratio2)} / ${values[0] - 1} / ${pText(product)}`,
         );
-        y(r);
+        context.stat(
+          `Mean (${confResult * 100}% CI)`,
+          `Trung bình (KTC ${confResult * 100}%)`,
+          `${fmt(y[0])} (${fmt(y[0] - tValueProduct)} … ${fmt(y[0] + tValueProduct)})`,
+        );
+        showConclusion(product);
       } else {
-        const n = summary(s, o, c);
-        if (!(n.ssw > 0)) {
-          t.fail("All standard deviations are zero.", "Mọi độ lệch chuẩn đều bằng 0.");
+        const summaryResult = summary(values, y, values2);
+        if (!(summaryResult.ssw > 0)) {
+          context.fail("All standard deviations are zero.", "Mọi độ lệch chuẩn đều bằng 0.");
         }
-        if (d === 2) {
-          const a = o[0] - o[1];
-          const i = n.sp * Math.sqrt(1 / s[0] + 1 / s[1]);
-          const r = g(1 - e, n.df2) * i;
-          if (n.welch) {
-            const i = n.pairs[0];
-            const s = g(1 - e, i.df) * i.se;
-            t.stat(
+        if (valueCount === 2) {
+          const welchT = y[0] - y[1];
+          const pooledT = summaryResult.sp * Math.sqrt(1 / values[0] + 1 / values[1]);
+          const product = tQuantile(1 - confResult, summaryResult.df2) * pooledT;
+          if (summaryResult.welch) {
+            const firstPair = summaryResult.pairs[0];
+            const product = tQuantile(1 - confResult, firstPair.df) * firstPair.se;
+            context.stat(
               "Welch t / DF / p (variances may differ)",
               "t Welch / bậc tự do / p (phương sai có thể khác)",
-              `${l(a / i.se)} / ${l(i.df)} / ${pText(i.p)}`,
+              `${fmt(welchT / firstPair.se)} / ${fmt(firstPair.df)} / ${pText(firstPair.p)}`,
             );
-            t.stat(
-              `Difference (${e * 100}% CI, Welch)`,
-              `Hiệu (KTC ${e * 100}%, Welch)`,
-              `${l(a)} (${l(a - s)} … ${l(a + s)})`,
+            context.stat(
+              `Difference (${confResult * 100}% CI, Welch)`,
+              `Hiệu (KTC ${confResult * 100}%, Welch)`,
+              `${fmt(welchT)} (${fmt(welchT - product)} … ${fmt(welchT + product)})`,
             );
           }
-          t.stat(
+          context.stat(
             "Pooled t / DF / p (equal variances)",
             "t gộp / bậc tự do / p (phương sai bằng nhau)",
-            `${l(a / i)} / ${n.df2} / ${pText(n.p)}`,
+            `${fmt(welchT / pooledT)} / ${summaryResult.df2} / ${pText(summaryResult.p)}`,
           );
-          if (!n.welch) {
-            t.stat(
-              `Difference (${e * 100}% CI)`,
-              `Hiệu (KTC ${e * 100}%)`,
-              `${l(a)} (${l(a - r)} … ${l(a + r)})`,
+          if (!summaryResult.welch) {
+            context.stat(
+              `Difference (${confResult * 100}% CI)`,
+              `Hiệu (KTC ${confResult * 100}%)`,
+              `${fmt(welchT)} (${fmt(welchT - product)} … ${fmt(welchT + product)})`,
             );
           }
-          y(n.welch ? n.pairs[0].p : n.p);
+          showConclusion(summaryResult.welch ? summaryResult.pairs[0].p : summaryResult.p);
         } else {
-          t.stat(
+          context.stat(
             "Factor: DF / SS / MS",
             "Yếu tố: bậc tự do / SS / MS",
-            `${n.df1} / ${l(n.ssb)} / ${l(n.ssb / n.df1)}`,
+            `${summaryResult.df1} / ${fmt(summaryResult.ssb)} / ${fmt(summaryResult.ssb / summaryResult.df1)}`,
           );
-          t.stat(
+          context.stat(
             "Error: DF / SS / MS",
             "Sai số: bậc tự do / SS / MS",
-            `${n.df2} / ${l(n.ssw)} / ${l(n.ssw / n.df2)}`,
+            `${summaryResult.df2} / ${fmt(summaryResult.ssw)} / ${fmt(summaryResult.ssw / summaryResult.df2)}`,
           );
-          t.stat(
+          context.stat(
             "ANOVA F / p (equal variances)",
             "ANOVA F / p (phương sai bằng nhau)",
-            `${l(n.f)} / ${pText(n.p)}`,
+            `${fmt(summaryResult.f)} / ${pText(summaryResult.p)}`,
           );
-          if (n.welch) {
-            t.stat(
+          if (summaryResult.welch) {
+            context.stat(
               "Welch F / DF / p (variances may differ)",
               "Welch F / bậc tự do / p (phương sai có thể khác)",
-              `${l(n.welch.f)} / ${l(n.welch.df2)} / ${pText(n.welch.p)}`,
+              `${fmt(summaryResult.welch.f)} / ${fmt(summaryResult.welch.df2)} / ${pText(summaryResult.welch.p)}`,
             );
           }
-          y(n.welch ? n.welch.p : n.p);
-          if (d <= 8) {
-            n.pairs.forEach((e) =>
-              t.stat(
-                `Games-Howell: ${h[e.i]} − ${h[e.j]}`,
-                `Games-Howell: ${h[e.i]} − ${h[e.j]}`,
-                `${l(e.d)}, p ${e.p < 0.001 ? "< 0.001" : "= " + e.p.toFixed(3)}`,
+          showConclusion(summaryResult.welch ? summaryResult.welch.p : summaryResult.p);
+          if (valueCount <= 8) {
+            summaryResult.pairs.forEach((pair) =>
+              context.stat(
+                `Games-Howell: ${mapped[pair.i]} − ${mapped[pair.j]}`,
+                `Games-Howell: ${mapped[pair.i]} − ${mapped[pair.j]}`,
+                `${fmt(pair.d)}, p ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
               ),
             );
           } else {
-            t.note(
+            context.note(
               "Pairwise comparisons are shown for up to 8 groups.",
               "So từng cặp chỉ hiện khi tối đa 8 nhóm.",
             );
           }
         }
-        if (n.welch) {
-          if (Math.max(...c) > Math.min(...c) * 2) {
-            t.note(
+        if (summaryResult.welch) {
+          if (Math.max(...values2) > Math.min(...values2) * 2) {
+            context.note(
               "Standard deviations differ by more than 2 times: rely on the Welch result.",
               "Độ lệch chuẩn chênh nhau hơn 2 lần: hãy dùng kết quả Welch.",
             );
           }
         } else {
-          t.note(
+          context.note(
             "A group has SD = 0, so the Welch test is not available; only the equal-variance result is shown.",
             "Có nhóm SD = 0 nên không tính được Welch; chỉ có kết quả giả định phương sai bằng nhau.",
           );
         }
       }
-      t.note(
+      context.note(
         "Make sure the column is SD, not standard error. If the source gives SE, use SD = SE × √n. Outliers and shape cannot be checked from summary data.",
         "Hãy chắc cột này là SD, không phải sai số chuẩn SE. Nếu tài liệu cho SE thì SD = SE × √n. Dữ liệu tóm tắt không cho phép kiểm ngoại lai và dạng phân bố.",
       );
-      const array = s.map((t, n) => (g(1 - e, t - 1) * c[n]) / Math.sqrt(t));
-      const title = t.tr("Means from summary data", "Trung bình từ dữ liệu tóm tắt");
+      const array = values.map(
+        (value, index) => (tQuantile(1 - confResult, value - 1) * values2[index]) / Math.sqrt(value),
+      );
+      const title = context.tr("Means from summary data", "Trung bình từ dữ liệu tóm tắt");
       return {
         traces: [
           {
             type: "scatter",
             mode: "markers",
-            x: h.map(t.safe),
-            y: o,
+            x: mapped.map(context.safe),
+            y,
             marker: {
               size: 9,
               symbol: "diamond",
@@ -630,11 +726,11 @@
         },
         legend: false,
         title,
-        yTitle: t.head[t.v.m],
+        yTitle: context.head[context.v.m],
         py: [
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.errorbar(${r(h)}, ${r(o)}, yerr=${r(array)}, fmt="D", capsize=5)`,
-          `ax.set_title(${r(t.head[t.v.m])})`,
+          `ax.errorbar(${callback(mapped)}, ${callback(y)}, yerr=${callback(array)}, fmt="D", capsize=5)`,
+          `ax.set_title(${callback(context.head[context.v.m])})`,
         ],
       };
     },
@@ -657,60 +753,69 @@
         any: true,
       }),
     ],
-    (t) => {
-      b(t, [t.v.y, t.v.a, t.v.b]);
-      const e = t.num(t.v.y);
-      const n = t.text(t.v.a);
-      const a = t.text(t.v.b);
-      const i = e.map((t, e) => t !== null && n[e] !== "" && a[e] !== "");
-      const [s, o, h] = [e, n, a].map((t) => t.filter((t, e) => i[e]));
-      const u = s.length ? c.gageNested(s, o, h) : null;
-      const p = t.fmt;
-      if (!u || !(u.msE > 0)) {
-        t.fail(
+    (context) => {
+      requireDistinct(context, [context.v.y, context.v.a, context.v.b]);
+      const responseValues = context.num(context.v.y);
+      const upperFactorLabels = context.text(context.v.a);
+      const factorBInsideLabels = context.text(context.v.b);
+      const conditions = responseValues.map(
+        (responseValue, index) =>
+          responseValue !== null && upperFactorLabels[index] !== "" && factorBInsideLabels[index] !== "",
+      );
+      const [values, part, part2] = [responseValues, upperFactorLabels, factorBInsideLabels].map((item) =>
+        item.filter((item, index) => conditions[index]),
+      );
+      const gageNestedResult = values.length ? statsTools.gageNested(values, part, part2) : null;
+      const fmt = context.fmt;
+      if (!gageNestedResult || !(gageNestedResult.msE > 0)) {
+        context.fail(
           "Needs a balanced design with some variation: 2 or more levels of A, the same number of B levels (2+) in each A and the same number of readings (2+) in each B.",
           "Cần thiết kế cân bằng và có biến động: A từ 2 mức, mỗi mức A có cùng số mức B (từ 2), mỗi B có cùng số lần đo (từ 2).",
         );
       }
-      const d = t.head[t.v.a];
-      const f = t.head[t.v.b];
-      const g = u.msO / u.msP;
-      const $ = u.msP / u.msE;
-      t.stat(
-        `${d}: DF / SS / MS / F / p`,
-        `${d}: bậc tự do / SS / MS / F / p`,
-        `${u.dfO} / ${p(u.ssO)} / ${p(u.msO)} / ${p(g)} / ${u.msP > 0 ? pText(fTail(g, u.dfO, u.dfP)) : "—"}`,
+      const headEntry = context.head[context.v.a];
+      const headEntry2 = context.head[context.v.b];
+      const ratio = gageNestedResult.msO / gageNestedResult.msP;
+      const msPRatio = gageNestedResult.msP / gageNestedResult.msE;
+      context.stat(
+        `${headEntry}: DF / SS / MS / F / p`,
+        `${headEntry}: bậc tự do / SS / MS / F / p`,
+        `${gageNestedResult.dfO} / ${fmt(gageNestedResult.ssO)} / ${fmt(gageNestedResult.msO)} / ${fmt(ratio)} / ${gageNestedResult.msP > 0 ? pText(fTail(ratio, gageNestedResult.dfO, gageNestedResult.dfP)) : "—"}`,
       );
-      t.stat(
-        `${f} (${d}): DF / SS / MS / F / p`,
-        `${f} (${d}): bậc tự do / SS / MS / F / p`,
-        `${u.dfP} / ${p(u.ssP)} / ${p(u.msP)} / ${p($)} / ${pText(fTail($, u.dfP, u.dfE))}`,
+      context.stat(
+        `${headEntry2} (${headEntry}): DF / SS / MS / F / p`,
+        `${headEntry2} (${headEntry}): bậc tự do / SS / MS / F / p`,
+        `${gageNestedResult.dfP} / ${fmt(gageNestedResult.ssP)} / ${fmt(gageNestedResult.msP)} / ${fmt(msPRatio)} / ${pText(fTail(msPRatio, gageNestedResult.dfP, gageNestedResult.dfE))}`,
       );
-      t.stat("Error: DF / SS / MS", "Sai số: bậc tự do / SS / MS", `${u.dfE} / ${p(u.ssE)} / ${p(u.msE)}`);
-      const y = [
-        [d, u.reprod],
-        [`${f} (${d})`, u.partVar],
-        ["Error", u.repeat, "Sai số"],
+      context.stat(
+        "Error: DF / SS / MS",
+        "Sai số: bậc tự do / SS / MS",
+        `${gageNestedResult.dfE} / ${fmt(gageNestedResult.ssE)} / ${fmt(gageNestedResult.msE)}`,
+      );
+      const items = [
+        [headEntry, gageNestedResult.reprod],
+        [`${headEntry2} (${headEntry})`, gageNestedResult.partVar],
+        ["Error", gageNestedResult.repeat, "Sai số"],
       ];
-      y.forEach(([e, n, a]) =>
-        t.stat(
-          `${e}: variance component / share`,
-          `${a || e}: thành phần phương sai / tỉ phần`,
-          `${p(n)} / ${((n * 100) / u.total).toFixed(2)}%`,
+      items.forEach(([value, amount, part]) =>
+        context.stat(
+          `${value}: variance component / share`,
+          `${part || value}: thành phần phương sai / tỉ phần`,
+          `${fmt(amount)} / ${((amount * 100) / gageNestedResult.total).toFixed(2)}%`,
         ),
       );
-      t.note(
-        `${d} is tested against ${f}, not against the error. Variance components assume both factors are random; negative estimates are set to 0.`,
-        `${d} được kiểm định so với ${f}, không so với sai số. Thành phần phương sai giả định cả hai yếu tố là ngẫu nhiên; ước lượng âm được đặt bằng 0.`,
+      context.note(
+        `${headEntry} is tested against ${headEntry2}, not against the error. Variance components assume both factors are random; negative estimates are set to 0.`,
+        `${headEntry} được kiểm định so với ${headEntry2}, không so với sai số. Thành phần phương sai giả định cả hai yếu tố là ngẫu nhiên; ước lượng âm được đặt bằng 0.`,
       );
-      const title = `Nested ANOVA: ${t.head[t.v.y]}`;
-      const S = y.map((t) => (t[1] * 100) / u.total);
+      const title = `Nested ANOVA: ${context.head[context.v.y]}`;
+      const ratios = items.map((item) => (item[1] * 100) / gageNestedResult.total);
       return {
         traces: [
           {
             type: "bar",
-            x: y.map((e) => t.safe(e[0])),
-            y: S,
+            x: items.map((item) => context.safe(item[0])),
+            y: ratios,
             marker: {
               color: "#9AC8EC",
               line: {
@@ -727,11 +832,11 @@
         },
         legend: false,
         title,
-        yTitle: t.tr("Share of total variance (%)", "Tỉ phần trong tổng phương sai (%)"),
+        yTitle: context.tr("Share of total variance (%)", "Tỉ phần trong tổng phương sai (%)"),
         py: [
           "fig, ax = plt.subplots(figsize=(9, 5))",
-          `ax.bar(${r(y.map((t) => t[0]))}, ${r(S)})`,
-          `ax.set_title(${r(title)})`,
+          `ax.bar(${callback(items.map((item) => item[0]))}, ${callback(ratios)})`,
+          `ax.set_title(${callback(title)})`,
         ],
       };
     },

@@ -1,916 +1,1111 @@
 /* Probability distributions, quantiles, fitting. Exposes Dist. No DOM access. */
-(function (t) {
+(function (self) {
   "use strict";
 
-  const { PI: e, exp, log, sqrt, abs, min, max, pow, floor } = Math;
-  const s = (t) => t.reduce((t, e) => t + e, 0);
-  const d = (t) => s(t) / t.length;
-  const u = (t) => {
-    const e = d(t);
-    return s(t.map((t) => (t - e) ** 2)) / (t.length - 1);
+  const { PI: pi, exp, log, sqrt, abs, min, max, pow, floor } = Math;
+  const sumOf = (values) => values.reduce((total, value) => total + value, 0);
+  const meanOf = (values) => sumOf(values) / values.length;
+  const varianceOf = (values) => {
+    const average = meanOf(values);
+    return sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1);
   };
-  const m = (t) => sqrt(u(t));
-  function lgam(t) {
-    if (t < 0.5) {
-      return log(e / Math.sin(e * t)) - lgam(1 - t);
+  const deviationOf = (values) => sqrt(varianceOf(values));
+  function lgam(x) {
+    if (x < 0.5) {
+      return log(pi / Math.sin(pi * x)) - lgam(1 - x);
     }
-    t -= 1;
-    let n = 0.9999999999998099;
+    x -= 1;
+    let total = 0.9999999999998099;
     [
       676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905,
       -0.13857109526572012, 0.000009984369578019572, 1.5056327351493116e-7,
-    ].forEach((e, r) => (n += e / (t + r + 1)));
-    const o = t + 7.5;
-    return log(e * 2) * 0.5 + (t + 0.5) * log(o) - o + log(n);
+    ].forEach((item, index) => (total += item / (x + index + 1)));
+    const xTotal = x + 7.5;
+    return log(pi * 2) * 0.5 + (x + 0.5) * log(xTotal) - xTotal + log(total);
   }
-  function gammaP(t, e) {
-    if (e <= 0) {
+  function gammaP(shape, x) {
+    if (x <= 0) {
       return 0;
     }
-    if (t > 10000) {
-      return Phi((Math.cbrt(e / t) - 1 + 1 / (t * 9)) * 3 * sqrt(t));
+    if (shape > 10000) {
+      return Phi((Math.cbrt(x / shape) - 1 + 1 / (shape * 9)) * 3 * sqrt(shape));
     }
-    const a = exp(-e + t * log(e) - lgam(t));
-    if (e < t + 1) {
-      let n = 1 / t;
-      let r = n;
-      for (let o = 1; o < 2000 && ((n *= e / (t + o)), (r += n), !(abs(n) < abs(r) * 1e-16)); o++);
-      return r * a;
+    const exponential = exp(-x + shape * log(x) - lgam(shape));
+    if (x < shape + 1) {
+      let ratio = 1 / shape;
+      let ratio2 = ratio;
+      for (
+        let step = 1;
+        step < 2000 &&
+        ((ratio *= x / (shape + step)), (ratio2 += ratio), !(abs(ratio) < abs(ratio2) * 1e-16));
+        step++
+      );
+      return ratio2 * exponential;
     }
-    let f = e + 1 - t;
-    let l = 1e300;
-    let c = 1 / f;
-    let s = c;
-    for (let e = 1; e < 2000; e++) {
-      const n = -e * (e - t);
-      f += 2;
-      c = n * c + f;
-      if (abs(c) < 1e-300) {
-        c = 1e-300;
+    let difference = x + 1 - shape;
+    let value = 1e300;
+    let ratio = 1 / difference;
+    let ratio2 = ratio;
+    for (let step = 1; step < 2000; step++) {
+      const product = -step * (step - shape);
+      difference += 2;
+      ratio = product * ratio + difference;
+      if (abs(ratio) < 1e-300) {
+        ratio = 1e-300;
       }
-      l = f + n / l;
-      if (abs(l) < 1e-300) {
-        l = 1e-300;
+      value = difference + product / value;
+      if (abs(value) < 1e-300) {
+        value = 1e-300;
       }
-      c = 1 / c;
-      const r = c * l;
-      s *= r;
-      if (abs(r - 1) < 1e-16) {
+      ratio = 1 / ratio;
+      const product2 = ratio * value;
+      ratio2 *= product2;
+      if (abs(product2 - 1) < 1e-16) {
         break;
       }
     }
-    return 1 - a * s;
+    return 1 - exponential * ratio2;
   }
-  function betaI(t, e, o) {
-    if (o <= 0) {
+  function betaI(alpha, beta, x) {
+    if (x <= 0) {
       return 0;
     }
-    if (o >= 1) {
+    if (x >= 1) {
       return 1;
     }
-    if (o > (t + 1) / (t + e + 2)) {
-      return 1 - betaI(e, t, 1 - o);
+    if (x > (alpha + 1) / (alpha + beta + 2)) {
+      return 1 - betaI(beta, alpha, 1 - x);
     }
-    let a = 1;
-    let f = 1 - ((t + e) * o) / (t + 1);
-    if (abs(f) < 1e-300) {
-      f = 1e-300;
+    let value = 1;
+    let difference = 1 - ((alpha + beta) * x) / (alpha + 1);
+    if (abs(difference) < 1e-300) {
+      difference = 1e-300;
     }
-    f = 1 / f;
-    let l = f;
-    for (let n = 1; n < 1000; n++) {
-      let r;
-      for (const c of [
-        (n * (e - n) * o) / ((t + n * 2 - 1) * (t + n * 2)),
-        (-(t + n) * (t + e + n) * o) / ((t + n * 2) * (t + n * 2 + 1)),
+    difference = 1 / difference;
+    let difference2 = difference;
+    for (let step = 1; step < 1000; step++) {
+      let product;
+      for (const item of [
+        (step * (beta - step) * x) / ((alpha + step * 2 - 1) * (alpha + step * 2)),
+        (-(alpha + step) * (alpha + beta + step) * x) / ((alpha + step * 2) * (alpha + step * 2 + 1)),
       ]) {
-        f = 1 + c * f;
-        if (abs(f) < 1e-300) {
-          f = 1e-300;
+        difference = 1 + item * difference;
+        if (abs(difference) < 1e-300) {
+          difference = 1e-300;
         }
-        a = 1 + c / a;
-        if (abs(a) < 1e-300) {
-          a = 1e-300;
+        value = 1 + item / value;
+        if (abs(value) < 1e-300) {
+          value = 1e-300;
         }
-        f = 1 / f;
-        r = f * a;
-        l *= r;
+        difference = 1 / difference;
+        product = difference * value;
+        difference2 *= product;
       }
-      if (abs(r - 1) < 1e-16) {
+      if (abs(product - 1) < 1e-16) {
         break;
       }
     }
-    return (l * exp(lgam(t + e) - lgam(t) - lgam(e) + t * log(o) + e * log(1 - o))) / t;
-  }
-  const Phi = (t) =>
-    t === 0 ? 0.5 : t > 0 ? 0.5 + gammaP(0.5, (t * t) / 2) * 0.5 : 0.5 - gammaP(0.5, (t * t) / 2) * 0.5;
-  const k = (t) => exp((-t * t) / 2) / sqrt(e * 2);
-  const x = (t, e) => lgam(t + 1) - lgam(e + 1) - lgam(t - e + 1);
-  function v(t, e) {
-    const n = e.length;
-    let r = [e, ...e.map((t, n) => e.map((t, e) => (n === e ? t + (abs(t) > 0.1 ? t * 0.2 : 0.3) : t)))].map(
-      (e) => ({
-        x: e,
-        f: t(e),
-      }),
+    return (
+      (difference2 *
+        exp(lgam(alpha + beta) - lgam(alpha) - lgam(beta) + alpha * log(x) + beta * log(1 - x))) /
+      alpha
     );
+  }
+  const Phi = (z) =>
+    z === 0 ? 0.5 : z > 0 ? 0.5 + gammaP(0.5, (z * z) / 2) * 0.5 : 0.5 - gammaP(0.5, (z * z) / 2) * 0.5;
+  const normalDensity = (z) => exp((-z * z) / 2) / sqrt(pi * 2);
+  const logCombination = (total, chosen) => lgam(total + 1) - lgam(chosen + 1) - lgam(total - chosen + 1);
+  function minimize(objective, start) {
+    const startCount = start.length;
+    let records = [
+      start,
+      ...start.map((item, index) =>
+        start.map((value, position) =>
+          index === position ? value + (abs(value) > 0.1 ? value * 0.2 : 0.3) : value,
+        ),
+      ),
+    ].map((item) => ({
+      x: item,
+      f: objective(item),
+    }));
     for (
-      let o = 0;
-      o < 3000 &&
-      (r.sort((t, e) => t.f - e.f),
-      !(abs(r[n].f - r[0].f) < (1 + abs(r[0].f)) * 1e-12) ||
-        !(max(...r[n].x.map((t, e) => abs(t - r[0].x[e]))) < 1e-7));
-      o++
+      let step = 0;
+      step < 3000 &&
+      (records.sort((first, second) => first.f - second.f),
+      !(abs(records[startCount].f - records[0].f) < (1 + abs(records[0].f)) * 1e-12) ||
+        !(max(...records[startCount].x.map((value, index) => abs(value - records[0].x[index]))) < 1e-7));
+      step++
     ) {
-      const o = e.map((t, e) => s(r.slice(0, n).map((t) => t.x[e])) / n);
-      const i = (e) => {
-        const i = o.map((t, o) => t + e * (t - r[n].x[o]));
+      const ratios = start.map(
+        (item, index) => sumOf(records.slice(0, startCount).map((item) => item.x[index])) / startCount,
+      );
+      const movePoint = (value) => {
+        const totals = ratios.map((ratio, index) => ratio + value * (ratio - records[startCount].x[index]));
         return {
-          x: i,
-          f: t(i),
+          x: totals,
+          f: objective(totals),
         };
       };
-      const f = i(1);
-      if (f.f < r[0].f) {
-        const t = i(2);
-        r[n] = t.f < f.f ? t : f;
-      } else if (f.f < r[n - 1].f) {
-        r[n] = f;
+      const movePointResult = movePoint(1);
+      if (movePointResult.f < records[0].f) {
+        const movePointResult2 = movePoint(2);
+        records[startCount] = movePointResult2.f < movePointResult.f ? movePointResult2 : movePointResult;
+      } else if (movePointResult.f < records[startCount - 1].f) {
+        records[startCount] = movePointResult;
       } else {
-        const e = f.f < r[n].f ? i(0.5) : i(-0.5);
-        if (e.f < min(f.f, r[n].f)) {
-          r[n] = e;
+        const movePointResult2 = movePointResult.f < records[startCount].f ? movePoint(0.5) : movePoint(-0.5);
+        if (movePointResult2.f < min(movePointResult.f, records[startCount].f)) {
+          records[startCount] = movePointResult2;
         } else {
-          r = r.map((e, n) => {
-            if (!n) {
-              return e;
+          records = records.map((record, index) => {
+            if (!index) {
+              return record;
             }
-            const o = e.x.map((t, e) => r[0].x[e] + (t - r[0].x[e]) * 0.5);
+            const totals = record.x.map(
+              (value, index) => records[0].x[index] + (value - records[0].x[index]) * 0.5,
+            );
             return {
-              x: o,
-              f: t(o),
+              x: totals,
+              f: objective(totals),
             };
           });
         }
       }
     }
-    r.sort((t, e) => t.f - e.f);
-    return r[0];
+    records.sort((first, second) => first.f - second.f);
+    return records[0];
   }
-  const N = {};
-  function y(t, e, n, params, o, i) {
-    N[t] = Object.assign(
+  const DISTRIBUTIONS = {};
+  function defineDistribution(id, name, keywords, params, kinds, options) {
+    DISTRIBUTIONS[id] = Object.assign(
       {
-        id: t,
-        name: e,
-        fn: n,
+        id,
+        name,
+        fn: keywords,
         params,
-        kinds: o.split(" "),
+        kinds: kinds.split(" "),
         group: "data",
       },
-      i,
+      options,
     );
   }
-  const w = (t) => t.every((t) => t > 0);
-  const G = (t) => t.every((t) => t >= 0);
-  const B = (t) => t.every((t) => t >= 0 && Number.isInteger(t));
-  const L = (t) => t.map(log);
-  y("normal", "Normal (Gaussian) / Chuẩn", "Normal", ["mu", "sigma"], "r +", {
+  const allPositive = (values) => values.every((value) => value > 0);
+  const allNonNegative = (values) => values.every((value) => value >= 0);
+  const allCounts = (values) => values.every((value) => value >= 0 && Number.isInteger(value));
+  const logValues = (values) => values.map(log);
+  defineDistribution("normal", "Normal (Gaussian) / Chuẩn", "Normal", ["mu", "sigma"], "r +", {
     d: [0, 1],
-    pdf: (t, e, n) => k((t - e) / n) / n,
-    cdf: (t, e, n) => Phi((t - e) / n),
-    fit: (t) => [d(t), m(t)],
+    pdf: (x, mu, sigma) => normalDensity((x - mu) / sigma) / sigma,
+    cdf: (x, mu, sigma) => Phi((x - mu) / sigma),
+    fit: (values) => [meanOf(values), deviationOf(values)],
   });
-  y("lognormal", "Lognormal / Lô-ga chuẩn", "Lognormal", ["mu", "sigma"], "r +", {
+  defineDistribution("lognormal", "Lognormal / Lô-ga chuẩn", "Lognormal", ["mu", "sigma"], "r +", {
     d: [0, 1],
     lo: 0,
-    ok: w,
-    pdf: (t, e, n) => (t > 0 ? k((log(t) - e) / n) / (n * t) : 0),
-    cdf: (t, e, n) => (t > 0 ? Phi((log(t) - e) / n) : 0),
-    fit: (t) => [d(L(t)), m(L(t))],
+    ok: allPositive,
+    pdf: (x, mu, sigma) => (x > 0 ? normalDensity((log(x) - mu) / sigma) / (sigma * x) : 0),
+    cdf: (x, mu, sigma) => (x > 0 ? Phi((log(x) - mu) / sigma) : 0),
+    fit: (values) => [meanOf(logValues(values)), deviationOf(logValues(values))],
   });
-  y("exponential", "Exponential / Mũ", "Exponential", ["mu"], "+", {
+  defineDistribution("exponential", "Exponential / Mũ", "Exponential", ["mu"], "+", {
     d: [1],
     lo: 0,
-    ok: G,
-    pdf: (t, e) => (t >= 0 ? exp(-t / e) / e : 0),
-    cdf: (t, e) => (t > 0 ? 1 - exp(-t / e) : 0),
-    fit: (t) => [d(t)],
+    ok: allNonNegative,
+    pdf: (x, mu) => (x >= 0 ? exp(-x / mu) / mu : 0),
+    cdf: (x, mu) => (x > 0 ? 1 - exp(-x / mu) : 0),
+    fit: (values) => [meanOf(values)],
   });
-  y("weibull", "Weibull", "Weibull", ["a", "b"], "+ +", {
+  defineDistribution("weibull", "Weibull", "Weibull", ["a", "b"], "+ +", {
     d: [1, 2],
     lo: 0,
-    ok: w,
-    pdf: (t, e, r) => (t > 0 ? (r / e) * pow(t / e, r - 1) * exp(-pow(t / e, r)) : 0),
-    cdf: (t, e, r) => (t > 0 ? 1 - exp(-pow(t / e, r)) : 0),
-    start: (t) => {
-      const e = m(L(t)) || 1;
-      return [exp(d(L(t)) + 0.572 / (1.2825 / e)), 1.2825 / e];
+    ok: allPositive,
+    pdf: (x, scale, shape) =>
+      x > 0 ? (shape / scale) * pow(x / scale, shape - 1) * exp(-pow(x / scale, shape)) : 0,
+    cdf: (x, scale, shape) => (x > 0 ? 1 - exp(-pow(x / scale, shape)) : 0),
+    start: (values) => {
+      const deviation = deviationOf(logValues(values)) || 1;
+      return [exp(meanOf(logValues(values)) + 0.572 / (1.2825 / deviation)), 1.2825 / deviation];
     },
   });
-  y("gamma", "Gamma", "Gamma", ["a", "b"], "+ +", {
+  defineDistribution("gamma", "Gamma", "Gamma", ["a", "b"], "+ +", {
     d: [2, 1],
     lo: 0,
-    ok: w,
-    pdf: (t, e, o) => (t > 0 ? exp((e - 1) * log(t / o) - t / o - lgam(e)) / o : 0),
-    cdf: (t, e, n) => gammaP(e, t / n),
-    start: (t) => [d(t) ** 2 / u(t), u(t) / d(t)],
+    ok: allPositive,
+    pdf: (x, shape, scale) =>
+      x > 0 ? exp((shape - 1) * log(x / scale) - x / scale - lgam(shape)) / scale : 0,
+    cdf: (x, shape, scale) => gammaP(shape, x / scale),
+    start: (values) => [meanOf(values) ** 2 / varianceOf(values), varianceOf(values) / meanOf(values)],
   });
-  y("beta", "Beta", "Beta", ["a", "b"], "+ +", {
+  defineDistribution("beta", "Beta", "Beta", ["a", "b"], "+ +", {
     d: [2, 3],
     lo: 0,
     hi: 1,
-    ok: (t) => t.every((t) => t > 0 && t < 1),
-    pdf: (t, e, o) =>
-      t > 0 && t < 1 ? exp((e - 1) * log(t) + (o - 1) * log(1 - t) + lgam(e + o) - lgam(e) - lgam(o)) : 0,
-    cdf: (t, e, n) => betaI(e, n, t),
-    start: (t) => {
-      const e = d(t);
-      const n = (e * (1 - e)) / u(t) - 1;
-      return [e * n, (1 - e) * n];
+    ok: (values) => values.every((value) => value > 0 && value < 1),
+    pdf: (x, alpha, beta) =>
+      x > 0 && x < 1
+        ? exp((alpha - 1) * log(x) + (beta - 1) * log(1 - x) + lgam(alpha + beta) - lgam(alpha) - lgam(beta))
+        : 0,
+    cdf: (x, alpha, beta) => betaI(alpha, beta, x),
+    start: (values) => {
+      const average = meanOf(values);
+      const difference = (average * (1 - average)) / varianceOf(values) - 1;
+      return [average * difference, (1 - average) * difference];
     },
   });
-  y("uniform", "Uniform (continuous) / Đều liên tục", "Uniform", ["lower", "upper"], "r r", {
+  defineDistribution("uniform", "Uniform (continuous) / Đều liên tục", "Uniform", ["lower", "upper"], "r r", {
     d: [0, 1],
-    valid: (t, e) => e > t,
-    pdf: (t, e, n) => (t >= e && t <= n ? 1 / (n - e) : 0),
-    cdf: (t, e, n) => min(1, max(0, (t - e) / (n - e))),
-    fit: (t) => [min(...t), max(...t)],
+    valid: (lower, upper) => upper > lower,
+    pdf: (x, lower, upper) => (x >= lower && x <= upper ? 1 / (upper - lower) : 0),
+    cdf: (x, lower, upper) => min(1, max(0, (x - lower) / (upper - lower))),
+    fit: (values) => [min(...values), max(...values)],
   });
-  y("loguniform", "Loguniform", "Loguniform", ["a", "b"], "+ +", {
+  defineDistribution("loguniform", "Loguniform", "Loguniform", ["a", "b"], "+ +", {
     d: [1, 10],
     lo: 0,
-    ok: w,
-    valid: (t, e) => e > t,
-    pdf: (t, e, n) => (t >= e && t <= n ? 1 / (t * log(n / e)) : 0),
-    cdf: (t, e, n) => (t <= e ? 0 : t >= n ? 1 : log(t / e) / log(n / e)),
-    fit: (t) => [min(...t), max(...t)],
+    ok: allPositive,
+    valid: (lower, upper) => upper > lower,
+    pdf: (x, lower, upper) => (x >= lower && x <= upper ? 1 / (x * log(upper / lower)) : 0),
+    cdf: (x, lower, upper) => (x <= lower ? 0 : x >= upper ? 1 : log(x / lower) / log(upper / lower)),
+    fit: (values) => [min(...values), max(...values)],
   });
-  y("rayleigh", "Rayleigh", "Rayleigh", ["b"], "+", {
+  defineDistribution("rayleigh", "Rayleigh", "Rayleigh", ["b"], "+", {
     d: [1],
     lo: 0,
-    ok: G,
-    pdf: (t, e) => (t >= 0 ? (t / (e * e)) * exp((-t * t) / (e * 2 * e)) : 0),
-    cdf: (t, e) => (t > 0 ? 1 - exp((-t * t) / (e * 2 * e)) : 0),
-    fit: (t) => [sqrt(s(t.map((t) => t * t)) / (t.length * 2))],
+    ok: allNonNegative,
+    pdf: (x, scale) => (x >= 0 ? (x / (scale * scale)) * exp((-x * x) / (scale * 2 * scale)) : 0),
+    cdf: (x, scale) => (x > 0 ? 1 - exp((-x * x) / (scale * 2 * scale)) : 0),
+    fit: (values) => [sqrt(sumOf(values.map((value) => value * value)) / (values.length * 2))],
   });
-  y("logistic", "Logistic", "Logistic", ["mu", "sigma"], "r +", {
+  defineDistribution("logistic", "Logistic", "Logistic", ["mu", "sigma"], "r +", {
     d: [0, 1],
-    pdf: (t, e, r) => {
-      const o = exp(-abs(t - e) / r);
-      return o / (r * (1 + o) ** 2);
+    pdf: (x, mu, sigma) => {
+      const exponential = exp(-abs(x - mu) / sigma);
+      return exponential / (sigma * (1 + exponential) ** 2);
     },
-    cdf: (t, e, r) => 1 / (1 + exp(-(t - e) / r)),
-    start: (t) => [d(t), (m(t) * sqrt(3)) / e],
+    cdf: (x, mu, sigma) => 1 / (1 + exp(-(x - mu) / sigma)),
+    start: (values) => [meanOf(values), (deviationOf(values) * sqrt(3)) / pi],
   });
-  y("loglogistic", "Loglogistic", "Loglogistic", ["mu", "sigma"], "r +", {
+  defineDistribution("loglogistic", "Loglogistic", "Loglogistic", ["mu", "sigma"], "r +", {
     d: [0, 0.5],
     lo: 0,
-    ok: w,
-    pdf: (t, e, n) => (t > 0 ? N.logistic.pdf(log(t), e, n) / t : 0),
-    cdf: (t, e, n) => (t > 0 ? N.logistic.cdf(log(t), e, n) : 0),
-    start: (t) => [d(L(t)), (m(L(t)) * sqrt(3)) / e],
+    ok: allPositive,
+    pdf: (x, mu, sigma) => (x > 0 ? DISTRIBUTIONS.logistic.pdf(log(x), mu, sigma) / x : 0),
+    cdf: (x, mu, sigma) => (x > 0 ? DISTRIBUTIONS.logistic.cdf(log(x), mu, sigma) : 0),
+    start: (values) => [meanOf(logValues(values)), (deviationOf(logValues(values)) * sqrt(3)) / pi],
   });
-  y("ev", "Extreme value (min) / Cực trị", "Extreme Value", ["mu", "sigma"], "r +", {
+  defineDistribution("ev", "Extreme value (min) / Cực trị", "Extreme Value", ["mu", "sigma"], "r +", {
     d: [0, 1],
-    pdf: (t, e, r) => {
-      const o = (t - e) / r;
-      return exp(o - exp(o)) / r;
+    pdf: (x, mu, sigma) => {
+      const ratio = (x - mu) / sigma;
+      return exp(ratio - exp(ratio)) / sigma;
     },
-    cdf: (t, e, r) => 1 - exp(-exp((t - e) / r)),
-    start: (t) => {
-      const n = (m(t) * sqrt(6)) / e;
-      return [d(t) + n * 0.5772, n];
-    },
-  });
-  y("gev", "Generalized extreme value", "Generalized Extreme Value", ["k", "sigma", "mu"], "r + r", {
-    d: [0.1, 1, 0],
-    pdf: (t, e, r, o) => {
-      const a = (t - o) / r;
-      if (abs(e) < 1e-9) {
-        return exp(-a - exp(-a)) / r;
-      }
-      const f = 1 + e * a;
-      if (f > 0) {
-        return (exp(-pow(f, -1 / e)) * pow(f, -1 - 1 / e)) / r;
-      } else {
-        return 0;
-      }
-    },
-    cdf: (t, e, r, o) => {
-      const a = (t - o) / r;
-      if (abs(e) < 1e-9) {
-        return exp(-exp(-a));
-      }
-      const f = 1 + e * a;
-      if (f > 0) {
-        return exp(-pow(f, -1 / e));
-      } else if (e > 0) {
-        return 0;
-      } else {
-        return 1;
-      }
-    },
-    start: (t) => {
-      const n = (m(t) * sqrt(6)) / e;
-      return [0.05, n, d(t) - n * 0.5772];
+    cdf: (x, mu, sigma) => 1 - exp(-exp((x - mu) / sigma)),
+    start: (values) => {
+      const ratio = (deviationOf(values) * sqrt(6)) / pi;
+      return [meanOf(values) + ratio * 0.5772, ratio];
     },
   });
-  y("gp", "Generalized Pareto", "Generalized Pareto", ["k", "sigma", "theta"], "r + r", {
+  defineDistribution(
+    "gev",
+    "Generalized extreme value",
+    "Generalized Extreme Value",
+    ["k", "sigma", "mu"],
+    "r + r",
+    {
+      d: [0.1, 1, 0],
+      pdf: (x, shape, sigma, mu) => {
+        const ratio = (x - mu) / sigma;
+        if (abs(shape) < 1e-9) {
+          return exp(-ratio - exp(-ratio)) / sigma;
+        }
+        const total = 1 + shape * ratio;
+        if (total > 0) {
+          return (exp(-pow(total, -1 / shape)) * pow(total, -1 - 1 / shape)) / sigma;
+        } else {
+          return 0;
+        }
+      },
+      cdf: (x, shape, sigma, mu) => {
+        const ratio = (x - mu) / sigma;
+        if (abs(shape) < 1e-9) {
+          return exp(-exp(-ratio));
+        }
+        const total = 1 + shape * ratio;
+        if (total > 0) {
+          return exp(-pow(total, -1 / shape));
+        } else if (shape > 0) {
+          return 0;
+        } else {
+          return 1;
+        }
+      },
+      start: (values) => {
+        const ratio = (deviationOf(values) * sqrt(6)) / pi;
+        return [0.05, ratio, meanOf(values) - ratio * 0.5772];
+      },
+    },
+  );
+  defineDistribution("gp", "Generalized Pareto", "Generalized Pareto", ["k", "sigma", "theta"], "r + r", {
     free: 2,
     d: [0.2, 1, 0],
-    pdf: (t, e, r, o) => {
-      const a = (t - o) / r;
-      if (a < 0) {
+    pdf: (x, shape, sigma, theta) => {
+      const ratio = (x - theta) / sigma;
+      if (ratio < 0) {
         return 0;
       }
-      if (abs(e) < 1e-9) {
-        return exp(-a) / r;
+      if (abs(shape) < 1e-9) {
+        return exp(-ratio) / sigma;
       }
-      const f = 1 + e * a;
-      if (f > 0) {
-        return pow(f, -1 - 1 / e) / r;
+      const total = 1 + shape * ratio;
+      if (total > 0) {
+        return pow(total, -1 - 1 / shape) / sigma;
       } else {
         return 0;
       }
     },
-    cdf: (t, e, r, o) => {
-      const a = (t - o) / r;
-      if (a <= 0) {
+    cdf: (x, shape, sigma, theta) => {
+      const ratio = (x - theta) / sigma;
+      if (ratio <= 0) {
         return 0;
       }
-      if (abs(e) < 1e-9) {
-        return 1 - exp(-a);
+      if (abs(shape) < 1e-9) {
+        return 1 - exp(-ratio);
       }
-      const f = 1 + e * a;
-      if (f > 0) {
-        return 1 - pow(f, -1 / e);
+      const total = 1 + shape * ratio;
+      if (total > 0) {
+        return 1 - pow(total, -1 / shape);
       } else {
         return 1;
       }
     },
-    fit: (t) => {
-      if (!t.every((t) => t > 0)) {
+    fit: (values) => {
+      if (!values.every((value) => value > 0)) {
         return null;
       }
-      const e = v((e) => -s(t.map((t) => log(N.gp.pdf(t, e[0], exp(e[1]), 0) || 1e-300))), [0.1, log(d(t))]);
-      return [e.x[0], exp(e.x[1]), 0];
+      const minimizeResult = minimize(
+        (values2) =>
+          -sumOf(
+            values.map((value) => log(DISTRIBUTIONS.gp.pdf(value, values2[0], exp(values2[1]), 0) || 1e-300)),
+          ),
+        [0.1, log(meanOf(values))],
+      );
+      return [minimizeResult.x[0], exp(minimizeResult.x[1]), 0];
     },
-    ok: w,
+    ok: allPositive,
   });
-  y("halfnormal", "Half-normal / Nửa chuẩn", "Half Normal", ["mu", "sigma"], "r +", {
+  defineDistribution("halfnormal", "Half-normal / Nửa chuẩn", "Half Normal", ["mu", "sigma"], "r +", {
     free: 1,
     d: [0, 1],
-    ok: G,
-    pdf: (t, e, n) => (t >= e ? (k((t - e) / n) * 2) / n : 0),
-    cdf: (t, e, n) => (t > e ? Phi((t - e) / n) * 2 - 1 : 0),
-    fit: (t) => [0, sqrt(s(t.map((t) => t * t)) / t.length)],
+    ok: allNonNegative,
+    pdf: (x, mu, sigma) => (x >= mu ? (normalDensity((x - mu) / sigma) * 2) / sigma : 0),
+    cdf: (x, mu, sigma) => (x > mu ? Phi((x - mu) / sigma) * 2 - 1 : 0),
+    fit: (values) => [0, sqrt(sumOf(values.map((value) => value * value)) / values.length)],
   });
-  y("invgauss", "Inverse Gaussian", "Inverse Gaussian", ["mu", "lambda"], "+ +", {
+  defineDistribution("invgauss", "Inverse Gaussian", "Inverse Gaussian", ["mu", "lambda"], "+ +", {
     d: [1, 2],
     lo: 0,
-    ok: w,
-    pdf: (t, r, i) => (t > 0 ? sqrt(i / (e * 2 * t ** 3)) * exp((-i * (t - r) ** 2) / (r * 2 * r * t)) : 0),
-    cdf: (t, e, r) =>
-      t > 0 ? Phi(sqrt(r / t) * (t / e - 1)) + exp((r * 2) / e) * Phi(-sqrt(r / t) * (t / e + 1)) : 0,
-    fit: (t) => {
-      const e = d(t);
-      return [e, t.length / s(t.map((t) => 1 / t - 1 / e))];
+    ok: allPositive,
+    pdf: (x, mu, lambda) =>
+      x > 0 ? sqrt(lambda / (pi * 2 * x ** 3)) * exp((-lambda * (x - mu) ** 2) / (mu * 2 * mu * x)) : 0,
+    cdf: (x, mu, lambda) =>
+      x > 0
+        ? Phi(sqrt(lambda / x) * (x / mu - 1)) +
+          exp((lambda * 2) / mu) * Phi(-sqrt(lambda / x) * (x / mu + 1))
+        : 0,
+    fit: (values) => {
+      const average = meanOf(values);
+      return [average, values.length / sumOf(values.map((value) => 1 / value - 1 / average))];
     },
   });
-  y("bs", "Birnbaum-Saunders", "Birnbaum-Saunders", ["beta", "gamma"], "+ +", {
+  defineDistribution("bs", "Birnbaum-Saunders", "Birnbaum-Saunders", ["beta", "gamma"], "+ +", {
     d: [1, 0.5],
     lo: 0,
-    ok: w,
-    pdf: (t, e, n) =>
-      t > 0 ? (k((sqrt(t / e) - sqrt(e / t)) / n) * (sqrt(t / e) + sqrt(e / t))) / (n * 2 * t) : 0,
-    cdf: (t, e, n) => (t > 0 ? Phi((sqrt(t / e) - sqrt(e / t)) / n) : 0),
-    start: (t) => [
-      sqrt(d(t) / d(t.map((t) => 1 / t))),
-      sqrt((sqrt(d(t) * d(t.map((t) => 1 / t))) - 1) * 2) || 0.5,
+    ok: allPositive,
+    pdf: (x, beta, gamma) =>
+      x > 0
+        ? (normalDensity((sqrt(x / beta) - sqrt(beta / x)) / gamma) * (sqrt(x / beta) + sqrt(beta / x))) /
+          (gamma * 2 * x)
+        : 0,
+    cdf: (x, beta, gamma) => (x > 0 ? Phi((sqrt(x / beta) - sqrt(beta / x)) / gamma) : 0),
+    start: (values) => [
+      sqrt(meanOf(values) / meanOf(values.map((value) => 1 / value))),
+      sqrt((sqrt(meanOf(values) * meanOf(values.map((value) => 1 / value))) - 1) * 2) || 0.5,
     ],
   });
-  y("burr", "Burr Type XII", "Burr", ["alpha", "c", "k"], "+ + +", {
+  defineDistribution("burr", "Burr Type XII", "Burr", ["alpha", "c", "k"], "+ + +", {
     d: [1, 2, 1],
     lo: 0,
-    ok: w,
-    pdf: (t, e, n, r) => (t > 0 ? ((r * n) / e) * pow(t / e, n - 1) * pow(1 + pow(t / e, n), -r - 1) : 0),
-    cdf: (t, e, n, r) => (t > 0 ? 1 - pow(1 + pow(t / e, n), -r) : 0),
-    start: (t) => [t.slice().sort((t, e) => t - e)[floor(t.length / 2)], 2, 1],
+    ok: allPositive,
+    pdf: (x, scale, shape1, shape2) =>
+      x > 0
+        ? ((shape2 * shape1) / scale) *
+          pow(x / scale, shape1 - 1) *
+          pow(1 + pow(x / scale, shape1), -shape2 - 1)
+        : 0,
+    cdf: (x, scale, shape1, shape2) => (x > 0 ? 1 - pow(1 + pow(x / scale, shape1), -shape2) : 0),
+    start: (values) => [
+      values.slice().sort((first, second) => first - second)[floor(values.length / 2)],
+      2,
+      1,
+    ],
   });
-  y("nakagami", "Nakagami", "Nakagami", ["mu", "omega"], "+ +", {
+  defineDistribution("nakagami", "Nakagami", "Nakagami", ["mu", "omega"], "+ +", {
     d: [1, 1],
     lo: 0,
-    ok: w,
-    pdf: (t, e, o) =>
-      t > 0 ? exp(e * log(e / o) - lgam(e) + (e * 2 - 1) * log(t) - (e * t * t) / o) * 2 : 0,
-    cdf: (t, e, n) => (t > 0 ? gammaP(e, (e * t * t) / n) : 0),
-    start: (t) => {
-      const e = t.map((t) => t * t);
-      return [d(e) ** 2 / u(e), d(e)];
+    ok: allPositive,
+    pdf: (x, mu, omega) =>
+      x > 0 ? exp(mu * log(mu / omega) - lgam(mu) + (mu * 2 - 1) * log(x) - (mu * x * x) / omega) * 2 : 0,
+    cdf: (x, mu, omega) => (x > 0 ? gammaP(mu, (mu * x * x) / omega) : 0),
+    start: (values) => {
+      const products = values.map((value) => value * value);
+      return [meanOf(products) ** 2 / varianceOf(products), meanOf(products)];
     },
   });
-  y("rician", "Rician", "Rician", ["s", "sigma"], "+ +", {
+  defineDistribution("rician", "Rician", "Rician", ["s", "sigma"], "+ +", {
     d: [1, 1],
     lo: 0,
-    ok: w,
-    pdf: (t, o, i) =>
-      t > 0
-        ? (t / (i * i)) *
+    ok: allPositive,
+    pdf: (x, noncentrality, scale) =>
+      x > 0
+        ? (x / (scale * scale)) *
           exp(
-            -(t * t + o * o) / (i * 2 * i) +
-              (function (t) {
-                if (t > 30) {
+            -(x * x + noncentrality * noncentrality) / (scale * 2 * scale) +
+              (function (ratio) {
+                if (ratio > 30) {
                   return (
-                    t -
-                    log(e * 2 * t) * 0.5 +
-                    log(1 + 1 / (t * 8) + 9 / (t * 128 * t) + 225 / (t ** 3 * 3072))
+                    ratio -
+                    log(pi * 2 * ratio) * 0.5 +
+                    log(1 + 1 / (ratio * 8) + 9 / (ratio * 128 * ratio) + 225 / (ratio ** 3 * 3072))
                   );
                 }
-                let n = 1;
-                let o = 1;
-                for (let e = 1; e < 200 && ((n *= (t / (e * 2)) ** 2), (o += n), !(n < o * 1e-17)); e++);
-                return log(o);
-              })((t * o) / (i * i)),
+                let total = 1;
+                let total2 = 1;
+                for (
+                  let step = 1;
+                  step < 200 &&
+                  ((total *= (ratio / (step * 2)) ** 2), (total2 += total), !(total < total2 * 1e-17));
+                  step++
+                );
+                return log(total2);
+              })((x * noncentrality) / (scale * scale)),
           )
         : 0,
-    cdf: (t, e, n) =>
-      e / n > 30 ? Phi((t - sqrt(e * e + n * n)) / n) : t > 0 ? N.ncx2.cdf((t / n) ** 2, 2, (e / n) ** 2) : 0,
-    start: (t) => [d(t), m(t)],
+    cdf: (x, noncentrality, scale) =>
+      noncentrality / scale > 30
+        ? Phi((x - sqrt(noncentrality * noncentrality + scale * scale)) / scale)
+        : x > 0
+          ? DISTRIBUTIONS.ncx2.cdf((x / scale) ** 2, 2, (noncentrality / scale) ** 2)
+          : 0,
+    start: (values) => [meanOf(values), deviationOf(values)],
   });
-  y("triangular", "Triangular / Tam giác", "Triangular", ["a", "b", "c"], "r r r", {
+  defineDistribution("triangular", "Triangular / Tam giác", "Triangular", ["a", "b", "c"], "r r r", {
     d: [0, 1, 3],
-    valid: (t, e, n) => t <= e && e <= n && t < n,
-    pdf: (t, e, n, r) =>
-      t < e || t > r
+    valid: (lower, upper, mode) => lower <= upper && upper <= mode && lower < mode,
+    pdf: (x, lower, upper, mode) =>
+      x < lower || x > mode
         ? 0
-        : t < n
-          ? ((t - e) * 2) / ((r - e) * (n - e))
-          : t > n
-            ? ((r - t) * 2) / ((r - e) * (r - n))
-            : 2 / (r - e),
-    cdf: (t, e, n, r) =>
-      t <= e
+        : x < upper
+          ? ((x - lower) * 2) / ((mode - lower) * (upper - lower))
+          : x > upper
+            ? ((mode - x) * 2) / ((mode - lower) * (mode - upper))
+            : 2 / (mode - lower),
+    cdf: (x, lower, upper, mode) =>
+      x <= lower
         ? 0
-        : t >= r
+        : x >= mode
           ? 1
-          : t <= n
-            ? (t - e) ** 2 / ((r - e) * (n - e))
-            : 1 - (r - t) ** 2 / ((r - e) * (r - n)),
-    fit: (t) => {
-      const e = min(...t);
-      const n = max(...t);
-      const r = (n - e) * 0.001;
-      return [e - r, min(n, max(e, d(t) * 3 - e - n)), n + r];
+          : x <= upper
+            ? (x - lower) ** 2 / ((mode - lower) * (upper - lower))
+            : 1 - (mode - x) ** 2 / ((mode - lower) * (mode - upper)),
+    fit: (values) => {
+      const minimum = min(...values);
+      const maximum = max(...values);
+      const product = (maximum - minimum) * 0.001;
+      return [
+        minimum - product,
+        min(maximum, max(minimum, meanOf(values) * 3 - minimum - maximum)),
+        maximum + product,
+      ];
     },
   });
-  y("exp2", "Shifted exponential (2 tham số)", "Exponential (shifted)", ["mu", "theta"], "+ r", {
-    d: [1, 0],
-    pdf: (t, e, n) => N.exponential.pdf(t - n, e),
-    cdf: (t, e, n) => N.exponential.cdf(t - n, e),
-    fit: (t) => [d(t) - min(...t), min(...t)],
-  });
-  const I = (t) => (e) => {
-    const o = min(...e);
-    const i = max(...e) - o || 1;
-    const l = e.map((t) => t - (o - i * 0.1));
-    const c = N[t].start(l);
-    const d = v(
-      (i) => {
-        const a = o - exp(i[2]);
-        return -s(e.map((e) => log(N[t].pdf(e - a, exp(i[0]), exp(i[1])) || 1e-300)));
+  defineDistribution(
+    "exp2",
+    "Shifted exponential (2 tham số)",
+    "Exponential (shifted)",
+    ["mu", "theta"],
+    "+ r",
+    {
+      d: [1, 0],
+      pdf: (x, mu, theta) => DISTRIBUTIONS.exponential.pdf(x - theta, mu),
+      cdf: (x, mu, theta) => DISTRIBUTIONS.exponential.cdf(x - theta, mu),
+      fit: (values) => [meanOf(values) - min(...values), min(...values)],
+    },
+  );
+  const startWithThreshold = (index) => (values) => {
+    const minimum = min(...values);
+    const difference = max(...values) - minimum || 1;
+    const differences = values.map((value) => value - (minimum - difference * 0.1));
+    const startResult = DISTRIBUTIONS[index].start(differences);
+    const minimizeResult = minimize(
+      (values2) => {
+        const difference = minimum - exp(values2[2]);
+        return -sumOf(
+          values.map((value) =>
+            log(DISTRIBUTIONS[index].pdf(value - difference, exp(values2[0]), exp(values2[1])) || 1e-300),
+          ),
+        );
       },
-      [log(c[0]), log(c[1]), log(i * 0.1)],
+      [log(startResult[0]), log(startResult[1]), log(difference * 0.1)],
     );
-    return [exp(d.x[0]), exp(d.x[1]), o - exp(d.x[2])];
+    return [exp(minimizeResult.x[0]), exp(minimizeResult.x[1]), minimum - exp(minimizeResult.x[2])];
   };
-  y("gamma3", "Shifted gamma (3 tham số)", "Gamma (3-parameter)", ["a", "b", "theta"], "+ + r", {
-    d: [2, 1, 0],
-    pdf: (t, e, n, r) => N.gamma.pdf(t - r, e, n),
-    cdf: (t, e, n, r) => N.gamma.cdf(t - r, e, n),
-    fit: I("gamma"),
-  });
-  y("weibull3", "Shifted Weibull (3 tham số)", "Weibull (3-parameter)", ["a", "b", "theta"], "+ + r", {
-    d: [1, 2, 0],
-    pdf: (t, e, n, r) => N.weibull.pdf(t - r, e, n),
-    cdf: (t, e, n, r) => N.weibull.cdf(t - r, e, n),
-    fit: I("weibull"),
-  });
-  y("tls", "t location-scale", "t Location-Scale", ["mu", "sigma", "nu"], "r + +", {
+  defineDistribution(
+    "gamma3",
+    "Shifted gamma (3 tham số)",
+    "Gamma (3-parameter)",
+    ["a", "b", "theta"],
+    "+ + r",
+    {
+      d: [2, 1, 0],
+      pdf: (x, shape, scale, threshold) => DISTRIBUTIONS.gamma.pdf(x - threshold, shape, scale),
+      cdf: (x, shape, scale, threshold) => DISTRIBUTIONS.gamma.cdf(x - threshold, shape, scale),
+      fit: startWithThreshold("gamma"),
+    },
+  );
+  defineDistribution(
+    "weibull3",
+    "Shifted Weibull (3 tham số)",
+    "Weibull (3-parameter)",
+    ["a", "b", "theta"],
+    "+ + r",
+    {
+      d: [1, 2, 0],
+      pdf: (x, scale, shape, threshold) => DISTRIBUTIONS.weibull.pdf(x - threshold, scale, shape),
+      cdf: (x, scale, shape, threshold) => DISTRIBUTIONS.weibull.cdf(x - threshold, scale, shape),
+      fit: startWithThreshold("weibull"),
+    },
+  );
+  defineDistribution("tls", "t location-scale", "t Location-Scale", ["mu", "sigma", "nu"], "r + +", {
     d: [0, 1, 5],
-    pdf: (t, e, n, r) => N.t.pdf((t - e) / n, r) / n,
-    cdf: (t, e, n, r) => N.t.cdf((t - e) / n, r),
-    start: (t) => [d(t), m(t) * 0.8, 5],
+    pdf: (x, mu, sigma, nu) => DISTRIBUTIONS.t.pdf((x - mu) / sigma, nu) / sigma,
+    cdf: (x, mu, sigma, nu) => DISTRIBUTIONS.t.cdf((x - mu) / sigma, nu),
+    start: (values) => [meanOf(values), deviationOf(values) * 0.8, 5],
   });
-  const S = (t) =>
+  const asStatistic = (settings) =>
     Object.assign(
       {
         group: "stat",
       },
-      t,
+      settings,
     );
-  y(
+  defineDistribution(
     "chi2",
     "Chi-square / Khi bình phương",
     "Chi-square",
     ["nu"],
     "+",
-    S({
+    asStatistic({
       d: [4],
       lo: 0,
-      pdf: (t, e) => N.gamma.pdf(t, e / 2, 2),
-      cdf: (t, e) => gammaP(e / 2, t / 2),
+      pdf: (value, amount) => DISTRIBUTIONS.gamma.pdf(value, amount / 2, 2),
+      cdf: (value, amount) => gammaP(amount / 2, value / 2),
     }),
   );
-  y(
+  defineDistribution(
     "t",
     "Student's t",
     "Student's t",
     ["nu"],
     "+",
-    S({
+    asStatistic({
       d: [5],
-      pdf: (t, o) =>
-        exp(lgam((o + 1) / 2) - lgam(o / 2) - log(o * e) * 0.5 - ((o + 1) / 2) * log(1 + (t * t) / o)),
-      cdf: (t, e) => {
-        const n = betaI(e / 2, 0.5, e / (e + t * t)) * 0.5;
-        if (t > 0) {
-          return 1 - n;
+      pdf: (amount, value) =>
+        exp(
+          lgam((value + 1) / 2) -
+            lgam(value / 2) -
+            log(value * pi) * 0.5 -
+            ((value + 1) / 2) * log(1 + (amount * amount) / value),
+        ),
+      cdf: (value, amount) => {
+        const product = betaI(amount / 2, 0.5, amount / (amount + value * value)) * 0.5;
+        if (value > 0) {
+          return 1 - product;
         } else {
-          return n;
+          return product;
         }
       },
     }),
   );
-  y(
+  defineDistribution(
     "f",
     "F",
     "F",
     ["d1", "d2"],
     "+ +",
-    S({
+    asStatistic({
       d: [5, 10],
       lo: 0,
-      pdf: (t, e, o) =>
-        t > 0
+      pdf: (value2, value, amount) =>
+        value2 > 0
           ? exp(
-              (e * log(e * t) + o * log(o) - (e + o) * log(e * t + o)) * 0.5 -
-                log(t) -
-                (lgam(e / 2) + lgam(o / 2) - lgam((e + o) / 2)),
+              (value * log(value * value2) +
+                amount * log(amount) -
+                (value + amount) * log(value * value2 + amount)) *
+                0.5 -
+                log(value2) -
+                (lgam(value / 2) + lgam(amount / 2) - lgam((value + amount) / 2)),
             )
           : 0,
-      cdf: (t, e, n) => (t > 0 ? betaI(e / 2, n / 2, (e * t) / (e * t + n)) : 0),
+      cdf: (value, amount, value2) =>
+        value > 0 ? betaI(amount / 2, value2 / 2, (amount * value) / (amount * value + value2)) : 0,
     }),
   );
-  const E = (t, e) => {
-    const i = Math.ceil(t + sqrt(t) * 12 + 30);
-    let a = 0;
-    for (let l = max(0, floor(t - sqrt(t) * 12 - 30)); l <= i; l++) {
-      a += exp(-t + (l ? l * log(t) : 0) - lgam(l + 1)) * e(l);
+  const poissonMixture = (rate, term) => {
+    const upper = Math.ceil(rate + sqrt(rate) * 12 + 30);
+    let total = 0;
+    for (let step = max(0, floor(rate - sqrt(rate) * 12 - 30)); step <= upper; step++) {
+      total += exp(-rate + (step ? step * log(rate) : 0) - lgam(step + 1)) * term(step);
     }
-    return a;
+    return total;
   };
-  y(
+  defineDistribution(
     "ncx2",
     "Noncentral chi-square",
     "Noncentral Chi-square",
     ["nu", "delta"],
     "+ +",
-    S({
+    asStatistic({
       d: [4, 2],
       lo: 0,
-      pdf: (t, e, n) => (t > 0 ? E(n / 2, (n) => N.chi2.pdf(t, e + n * 2)) : 0),
-      cdf: (t, e, n) => (t > 0 ? E(n / 2, (n) => N.chi2.cdf(t, e + n * 2)) : 0),
+      pdf: (value, amount, value2) =>
+        value > 0
+          ? poissonMixture(value2 / 2, (value2) => DISTRIBUTIONS.chi2.pdf(value, amount + value2 * 2))
+          : 0,
+      cdf: (value, amount, value2) =>
+        value > 0
+          ? poissonMixture(value2 / 2, (value2) => DISTRIBUTIONS.chi2.cdf(value, amount + value2 * 2))
+          : 0,
     }),
   );
-  y(
+  defineDistribution(
     "ncf",
     "Noncentral F",
     "Noncentral F",
     ["d1", "d2", "delta"],
     "+ + +",
-    S({
+    asStatistic({
       d: [5, 10, 2],
       lo: 0,
-      pdf: (t, e, n, r) =>
-        t > 0 ? E(r / 2, (r) => (N.f.pdf((t * e) / (e + r * 2), e + r * 2, n) * e) / (e + r * 2)) : 0,
-      cdf: (t, e, n, r) => (t > 0 ? E(r / 2, (r) => betaI(e / 2 + r, n / 2, (e * t) / (e * t + n))) : 0),
+      pdf: (amount, value, value2, value3) =>
+        amount > 0
+          ? poissonMixture(
+              value3 / 2,
+              (value3) =>
+                (DISTRIBUTIONS.f.pdf((amount * value) / (value + value3 * 2), value + value3 * 2, value2) *
+                  value) /
+                (value + value3 * 2),
+            )
+          : 0,
+      cdf: (value, amount, value2, value3) =>
+        value > 0
+          ? poissonMixture(value3 / 2, (value3) =>
+              betaI(amount / 2 + value3, value2 / 2, (amount * value) / (amount * value + value2)),
+            )
+          : 0,
     }),
   );
-  const F = (t, e) => {
-    const i = max(0, 1 - 9 / sqrt(t * 2));
-    const a = (1 + 9 / sqrt(t * 2) + (t < 5 ? 3 : 0) - i) / 800;
-    let l = 0;
-    for (let o = 0; o <= 800; o++) {
-      const f = i + o * a;
-      l +=
-        (o === 0 || o === 800 ? 1 : o % 2 ? 4 : 2) *
-        (f > 0 ? exp(log(2) + (t / 2) * log(t / 2) - lgam(t / 2) + (t - 1) * log(f) - (t * f * f) / 2) : 0) *
-        e(f);
+  const chiMixture = (degrees, term) => {
+    const maximum = max(0, 1 - 9 / sqrt(degrees * 2));
+    const ratio = (1 + 9 / sqrt(degrees * 2) + (degrees < 5 ? 3 : 0) - maximum) / 800;
+    let total = 0;
+    for (let step = 0; step <= 800; step++) {
+      const maximumTotal = maximum + step * ratio;
+      total +=
+        (step === 0 || step === 800 ? 1 : step % 2 ? 4 : 2) *
+        (maximumTotal > 0
+          ? exp(
+              log(2) +
+                (degrees / 2) * log(degrees / 2) -
+                lgam(degrees / 2) +
+                (degrees - 1) * log(maximumTotal) -
+                (degrees * maximumTotal * maximumTotal) / 2,
+            )
+          : 0) *
+        term(maximumTotal);
     }
-    return (l * a) / 3;
+    return (total * ratio) / 3;
   };
-  y(
+  defineDistribution(
     "nct",
     "Noncentral t",
     "Noncentral t",
     ["nu", "delta"],
     "+ r",
-    S({
+    asStatistic({
       d: [8, 1],
-      pdf: (t, e, n) => F(e, (e) => e * k(t * e - n)),
-      cdf: (t, e, n) => F(e, (e) => Phi(t * e - n)),
+      pdf: (value, amount, value2) =>
+        chiMixture(amount, (amount) => amount * normalDensity(value * amount - value2)),
+      cdf: (value, amount, value2) => chiMixture(amount, (amount) => Phi(value * amount - value2)),
     }),
   );
-  const P = (t) => t >= 0 && Number.isInteger(t);
-  const q = (t, e, n, r, o, i) => {
-    var f;
-    y(
-      t,
-      e,
-      n,
-      r,
-      o,
-      ((t) =>
+  const isCount = (value) => value >= 0 && Number.isInteger(value);
+  const defineDiscrete = (id, name, keywords, params, kinds, options) => {
+    var pdf;
+    defineDistribution(
+      id,
+      name,
+      keywords,
+      params,
+      kinds,
+      ((options) =>
         Object.assign(
           {
             group: "discrete",
             discrete: true,
             lo: 0,
           },
-          t,
-        ))(i),
+          options,
+        ))(options),
     );
-    N[t].cdf =
-      i.cdf ||
-      ((f = N[t].pdf),
-      (t, ...e) => {
-        let n = 0;
-        for (let r = 0; r <= floor(t); r++) {
-          n += f(r, ...e);
+    DISTRIBUTIONS[id].cdf =
+      options.cdf ||
+      ((pdf = DISTRIBUTIONS[id].pdf),
+      (value, ...values) => {
+        let total = 0;
+        for (let step = 0; step <= floor(value); step++) {
+          total += pdf(step, ...values);
         }
-        return min(1, n);
+        return min(1, total);
       });
   };
-  q("binomial", "Binomial / Nhị thức", "Binomial", ["n", "p"], "+ 01", {
+  defineDiscrete("binomial", "Binomial / Nhị thức", "Binomial", ["n", "p"], "+ 01", {
     free: 1,
     d: [10, 0.3],
-    ok: B,
-    pdf: (t, e, o) => (P(t) && t <= e ? exp(x(e, t) + t * log(o) + (e - t) * log(1 - o)) : 0),
-    fit: (t, e) => {
-      const n = max(...t, 1);
-      const r = Number.isInteger(e) && e >= n ? e : n;
-      return [r, d(t) / r];
+    ok: allCounts,
+    pdf: (x, size, probability) =>
+      isCount(x) && x <= size
+        ? exp(logCombination(size, x) + x * log(probability) + (size - x) * log(1 - probability))
+        : 0,
+    fit: (values, fixed) => {
+      const maximum = max(...values, 1);
+      const fixed2 = Number.isInteger(fixed) && fixed >= maximum ? fixed : maximum;
+      return [fixed2, meanOf(values) / fixed2];
     },
   });
-  q("bernoulli", "Bernoulli", "Bernoulli", ["p"], "01", {
+  defineDiscrete("bernoulli", "Bernoulli", "Bernoulli", ["p"], "01", {
     d: [0.3],
-    ok: (t) => t.every((t) => t === 0 || t === 1),
-    pdf: (t, e) => (t === 0 ? 1 - e : t === 1 ? e : 0),
-    fit: (t) => [d(t)],
+    ok: (values) => values.every((value) => value === 0 || value === 1),
+    pdf: (x, probability) => (x === 0 ? 1 - probability : x === 1 ? probability : 0),
+    fit: (values) => [meanOf(values)],
   });
-  q("geometric", "Geometric / Hình học", "Geometric", ["p"], "01", {
+  defineDiscrete("geometric", "Geometric / Hình học", "Geometric", ["p"], "01", {
     d: [0.3],
-    ok: B,
-    pdf: (t, e) => (P(t) ? e * pow(1 - e, t) : 0),
-    fit: (t) => [1 / (1 + d(t))],
+    ok: allCounts,
+    pdf: (x, probability) => (isCount(x) ? probability * pow(1 - probability, x) : 0),
+    fit: (values) => [1 / (1 + meanOf(values))],
   });
-  q("poisson", "Poisson", "Poisson", ["lambda"], "+", {
+  defineDiscrete("poisson", "Poisson", "Poisson", ["lambda"], "+", {
     d: [4],
-    ok: B,
-    pdf: (t, e) => (P(t) ? exp(t * log(e) - e - lgam(t + 1)) : 0),
-    fit: (t) => [d(t)],
+    ok: allCounts,
+    pdf: (x, lambda) => (isCount(x) ? exp(x * log(lambda) - lambda - lgam(x + 1)) : 0),
+    fit: (values) => [meanOf(values)],
   });
-  q("nbin", "Negative binomial / Nhị thức âm", "Negative Binomial", ["R", "p"], "+ 01", {
+  defineDiscrete("nbin", "Negative binomial / Nhị thức âm", "Negative Binomial", ["R", "p"], "+ 01", {
     d: [3, 0.5],
-    ok: B,
-    pdf: (t, e, o) => (P(t) ? exp(lgam(e + t) - lgam(e) - lgam(t + 1) + e * log(o) + t * log(1 - o)) : 0),
-    fit: (t) => {
-      const e = d(t);
-      if (u(t) <= e) {
+    ok: allCounts,
+    pdf: (x, r, probability) =>
+      isCount(x)
+        ? exp(lgam(r + x) - lgam(r) - lgam(x + 1) + r * log(probability) + x * log(1 - probability))
+        : 0,
+    fit: (values) => {
+      const average = meanOf(values);
+      if (varianceOf(values) <= average) {
         return null;
       }
-      const o = v(
-        (o) => {
-          const i = exp(o[0]);
-          return -s(t.map((t) => log(N.nbin.pdf(t, i, i / (i + e)) || 1e-300)));
+      const minimizeResult = minimize(
+        (values2) => {
+          const exponential = exp(values2[0]);
+          return -sumOf(
+            values.map((value) =>
+              log(
+                DISTRIBUTIONS.nbin.pdf(value, exponential, exponential / (exponential + average)) || 1e-300,
+              ),
+            ),
+          );
         },
-        [log((e * e) / (u(t) - e))],
+        [log((average * average) / (varianceOf(values) - average))],
       );
-      const i = exp(o.x[0]);
-      return [i, i / (i + e)];
+      const exponential = exp(minimizeResult.x[0]);
+      return [exponential, exponential / (exponential + average)];
     },
   });
-  q("hyge", "Hypergeometric / Siêu bội", "Hypergeometric", ["M", "K", "n"], "+ + +", {
+  defineDiscrete("hyge", "Hypergeometric / Siêu bội", "Hypergeometric", ["M", "K", "n"], "+ + +", {
     d: [50, 10, 12],
-    valid: (t, e, n) => e <= t && n <= t,
-    pdf: (t, e, r, o) =>
-      P(t) && t <= r && t <= o && o - t <= e - r ? exp(x(r, t) + x(e - r, o - t) - x(e, o)) : 0,
+    valid: (population, successes, size) => successes <= population && size <= population,
+    pdf: (x, population, successes, size) =>
+      isCount(x) && x <= successes && x <= size && size - x <= population - successes
+        ? exp(
+            logCombination(successes, x) +
+              logCombination(population - successes, size - x) -
+              logCombination(population, size),
+          )
+        : 0,
   });
-  q("unid", "Uniform (discrete) / Đều rời rạc", "Discrete Uniform", ["N"], "+", {
+  defineDiscrete("unid", "Uniform (discrete) / Đều rời rạc", "Discrete Uniform", ["N"], "+", {
     d: [6],
-    ok: (t) => t.every((t) => t >= 1 && Number.isInteger(t)),
-    pdf: (t, e) => (P(t) && t >= 1 && t <= e ? 1 / e : 0),
-    fit: (t) => [max(...t)],
+    ok: (values) => values.every((value) => value >= 1 && Number.isInteger(value)),
+    pdf: (x, highest) => (isCount(x) && x >= 1 && x <= highest ? 1 / highest : 0),
+    fit: (values) => [max(...values)],
   });
-  const valid = (t, e) =>
-    e.length === t.params.length &&
-    e.every(
-      (e, n) => Number.isFinite(e) && (t.kinds[n] === "r" || (e > 0 && (t.kinds[n] !== "01" || e < 1))),
+  const valid = (item, values) =>
+    values.length === item.params.length &&
+    values.every(
+      (value, index) =>
+        Number.isFinite(value) &&
+        (item.kinds[index] === "r" || (value > 0 && (item.kinds[index] !== "01" || value < 1))),
     ) &&
-    (!t.valid || t.valid(...e));
-  function bvn(t, r, i, a, f, c, s, d) {
-    const u = (t - i) / f;
-    const m = (r - a) / c;
-    const p = (u * u - s * 2 * u * m + m * m) / (1 - s * s);
-    const g = e * 2 * f * c * sqrt(1 - s * s);
-    if (d) {
-      return pow(1 + p / d, -(d + 2) / 2) / g;
+    (!item.valid || item.valid(...values));
+  function bvn(x, y, meanX, meanY, deviationX, deviationY, correlation, isCumulative) {
+    const ratio = (x - meanX) / deviationX;
+    const ratio2 = (y - meanY) / deviationY;
+    const ratio3 =
+      (ratio * ratio - correlation * 2 * ratio * ratio2 + ratio2 * ratio2) / (1 - correlation * correlation);
+    const product = pi * 2 * deviationX * deviationY * sqrt(1 - correlation * correlation);
+    if (isCumulative) {
+      return pow(1 + ratio3 / isCumulative, -(isCumulative + 2) / 2) / product;
     } else {
-      return exp(-p / 2) / g;
+      return exp(-ratio3 / 2) / product;
     }
   }
-  const C = {
-    D: N,
-    cumulative: function (t, e, n) {
-      const r = [];
-      let o = 0;
-      for (let i = 0; i <= n; i++) {
-        o += N[t].pdf(i, ...e);
-        r.push(min(1, o));
+  const distributionTools = {
+    D: DISTRIBUTIONS,
+    cumulative: function (id, parameters, highest) {
+      const list = [];
+      let total = 0;
+      for (let step = 0; step <= highest; step++) {
+        total += DISTRIBUTIONS[id].pdf(step, ...parameters);
+        list.push(min(1, total));
       }
-      return r;
+      return list;
     },
-    fit: function (t, e, o) {
-      const i = N[t];
-      if (!i || e.length < 3 || (i.ok && !i.ok(e)) || new Set(e).size < 2) {
+    fit: function (values, fixed, value) {
+      const distribution = DISTRIBUTIONS[values];
+      if (
+        !distribution ||
+        fixed.length < 3 ||
+        (distribution.ok && !distribution.ok(fixed)) ||
+        new Set(fixed).size < 2
+      ) {
         return null;
       }
-      let a = null;
-      if (i.fit) {
-        a = i.fit(e, o);
-      } else if (i.start) {
-        const t = i.start(e);
-        const o = (t) => t.map((t, e) => (i.kinds[e] === "+" ? exp(t) : t));
-        const l = v(
-          (t) => {
-            const n = o(t);
-            let a = 0;
-            for (const t of e) {
-              a -= log(i.pdf(t, ...n) || 1e-300);
+      let params = null;
+      if (distribution.fit) {
+        params = distribution.fit(fixed, value);
+      } else if (distribution.start) {
+        const startResult = distribution.start(fixed);
+        const toNaturalScale = (values) =>
+          values.map((value, index) => (distribution.kinds[index] === "+" ? exp(value) : value));
+        const minimizeResult = minimize(
+          (amount) => {
+            const naturalScale = toNaturalScale(amount);
+            let value = 0;
+            for (const item of fixed) {
+              value -= log(distribution.pdf(item, ...naturalScale) || 1e-300);
             }
-            if (Number.isFinite(a)) {
-              return a;
+            if (Number.isFinite(value)) {
+              return value;
             } else {
               return 1e300;
             }
           },
-          t.map((t, e) => (i.kinds[e] === "+" ? log(max(t, 0.000001)) : t)),
+          startResult.map((item, index) =>
+            distribution.kinds[index] === "+" ? log(max(item, 0.000001)) : item,
+          ),
         );
-        a = o(l.x);
+        params = toNaturalScale(minimizeResult.x);
       }
-      if (!a || !valid(i, a)) {
+      if (!params || !valid(distribution, params)) {
         return null;
       }
       if (
-        ((t === "gev" || t === "gp") && a[0] <= -1) ||
-        (t === "gamma3" && a[0] < 1) ||
-        (t === "weibull3" && a[1] < 1)
+        ((values === "gev" || values === "gp") && params[0] <= -1) ||
+        (values === "gamma3" && params[0] < 1) ||
+        (values === "weibull3" && params[1] < 1)
       ) {
         return null;
       }
-      const logLik = s(e.map((t) => log(i.pdf(t, ...a) || 1e-300)));
-      const c = i.free || a.length;
+      const logLik = sumOf(fixed.map((item) => log(distribution.pdf(item, ...params) || 1e-300)));
+      const free = distribution.free || params.length;
       return {
-        params: a,
+        params,
         logLik,
-        aic: c * 2 - logLik * 2,
-        bic: c * log(e.length) - logLik * 2,
+        aic: free * 2 - logLik * 2,
+        bic: free * log(fixed.length) - logLik * 2,
       };
     },
-    quantile: function (t, e, n) {
-      const r = N[t];
-      let o = r.lo ?? -1;
-      let i = r.hi ?? 1;
-      for (let t = 0; t < 80 && r.lo === undefined && r.cdf(o, ...n) > e; t++) {
-        o *= 2;
+    quantile: function (id, probability, parameters) {
+      const distribution = DISTRIBUTIONS[id];
+      let lo = distribution.lo ?? -1;
+      let hi = distribution.hi ?? 1;
+      for (
+        let step = 0;
+        step < 80 && distribution.lo === undefined && distribution.cdf(lo, ...parameters) > probability;
+        step++
+      ) {
+        lo *= 2;
       }
-      for (let t = 0; t < 80 && r.hi === undefined && r.cdf(i, ...n) < e; t++) {
-        i = i > 0 ? i * 2 : 1;
+      for (
+        let step = 0;
+        step < 80 && distribution.hi === undefined && distribution.cdf(hi, ...parameters) < probability;
+        step++
+      ) {
+        hi = hi > 0 ? hi * 2 : 1;
       }
-      for (let t = 0; t < 100; t++) {
-        const t = (o + i) / 2;
-        if (r.cdf(t, ...n) < e) {
-          o = t;
+      for (let step = 0; step < 100; step++) {
+        const ratio = (lo + hi) / 2;
+        if (distribution.cdf(ratio, ...parameters) < probability) {
+          lo = ratio;
         } else {
-          i = t;
+          hi = ratio;
         }
       }
-      return (o + i) / 2;
+      return (lo + hi) / 2;
     },
     valid,
-    ecdf: function (t) {
-      const e = t.slice().sort((t, e) => t - e);
+    ecdf: function (values) {
+      const sorted = values.slice().sort((first, second) => first - second);
       return {
-        x: e,
-        F: e.map((t, n) => (n + 1) / e.length),
+        x: sorted,
+        F: sorted.map((item, index) => (index + 1) / sorted.length),
       };
     },
-    kde: function (t, e = 200) {
-      const n = t.slice().sort((t, e) => t - e);
-      const r = n.length;
-      const o = (t) => (t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2);
-      const a = o(n);
-      const f =
-        (o(n.map((t) => abs(t - a)).sort((t, e) => t - e)) / 0.6745 || m(n) || 1) * pow(4 / (r * 3), 0.2);
-      const c = n[0] - f * 3;
-      const d = n[r - 1] + f * 3;
-      const u = Array.from(
+    kde: function (values, points = 200) {
+      const sorted = values.slice().sort((first, second) => first - second);
+      const sortedCount = sorted.length;
+      const medianOf = (values) =>
+        values.length % 2
+          ? values[(values.length - 1) / 2]
+          : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
+      const median = medianOf(sorted);
+      const statistic =
+        (medianOf(sorted.map((value) => abs(value - median)).sort((first, second) => first - second)) /
+          0.6745 ||
+          deviationOf(sorted) ||
+          1) * pow(4 / (sortedCount * 3), 0.2);
+      const difference = sorted[0] - statistic * 3;
+      const total = sorted[sortedCount - 1] + statistic * 3;
+      const x = Array.from(
         {
-          length: e,
+          length: points,
         },
-        (t, n) => c + ((d - c) * n) / (e - 1),
+        (item, index) => difference + ((total - difference) * index) / (points - 1),
       );
       return {
-        x: u,
-        y: u.map((t) => s(n.map((e) => k((t - e) / f))) / (r * f)),
-        h: f,
+        x,
+        y: x.map(
+          (value) =>
+            sumOf(sorted.map((amount) => normalDensity((value - amount) / statistic))) /
+            (sortedCount * statistic),
+        ),
+        h: statistic,
       };
     },
-    gmm: function (t, e) {
-      const n = t.slice().sort((t, e) => t - e);
-      const r = t.length;
-      if (r < e * 3) {
+    gmm: function (values, componentCount) {
+      const sorted = values.slice().sort((first, second) => first - second);
+      const valueCount = values.length;
+      if (valueCount < componentCount * 3) {
         return null;
       }
-      let i = Array.from(
+      let list = Array.from(
         {
-          length: e,
+          length: componentCount,
         },
-        (o, i) => ({
-          w: 1 / e,
-          mu: n[floor(((i + 0.5) * r) / e)],
-          sigma: m(t) / e,
+        (item, index) => ({
+          w: 1 / componentCount,
+          mu: sorted[floor(((index + 0.5) * valueCount) / componentCount)],
+          sigma: deviationOf(values) / componentCount,
         }),
       );
-      const a = m(t) * 0.01;
-      for (let e = 0; e < 500; e++) {
-        const e = t.map((t) => {
-          const e = i.map((e) => (e.w * k((t - e.mu) / e.sigma)) / e.sigma);
-          const n = s(e) || 1e-300;
-          return e.map((t) => t / n);
+      const product = deviationOf(values) * 0.01;
+      for (let step = 0; step < 500; step++) {
+        const mapped = values.map((value) => {
+          const ratios = list.map(
+            (item) => (item.w * normalDensity((value - item.mu) / item.sigma)) / item.sigma,
+          );
+          const total = sumOf(ratios) || 1e-300;
+          return ratios.map((ratio) => ratio / total);
         });
-        i = i.map((n, i) => {
-          const l = s(e.map((t) => t[i])) || 1e-12;
-          const c = s(t.map((t, n) => e[n][i] * t)) / l;
+        list = list.map((item, index) => {
+          const total = sumOf(mapped.map((row) => row[index])) || 1e-12;
+          const ratio = sumOf(values.map((value, position) => mapped[position][index] * value)) / total;
           return {
-            w: l / r,
-            mu: c,
-            sigma: max(a, sqrt(s(t.map((t, n) => e[n][i] * (t - c) ** 2)) / l)),
+            w: total / valueCount,
+            mu: ratio,
+            sigma: max(
+              product,
+              sqrt(
+                sumOf(values.map((value, position) => mapped[position][index] * (value - ratio) ** 2)) /
+                  total,
+              ),
+            ),
           };
         });
       }
-      return i.sort((t, e) => t.mu - e.mu);
+      return list.sort((first, second) => first.mu - second.mu);
     },
     bvn,
-    copula: function (t, e, o, i, a = 4) {
-      if (t === "gaussian" || t === "t") {
-        const n = (e) => {
-          const n = (e) => (t === "t" ? N.t.cdf(e, a) : Phi(e));
-          let r = -50;
-          let o = 50;
-          for (let t = 0; t < 70; t++) {
-            const t = (r + o) / 2;
-            if (n(t) < e) {
-              r = t;
+    copula: function (family, u, v, correlation, degrees = 4) {
+      if (family === "gaussian" || family === "t") {
+        const standardQuantile = (amount) => {
+          const standardCdf = (value) => (family === "t" ? DISTRIBUTIONS.t.cdf(value, degrees) : Phi(value));
+          let number = -50;
+          let value = 50;
+          for (let step = 0; step < 70; step++) {
+            const ratio = (number + value) / 2;
+            if (standardCdf(ratio) < amount) {
+              number = ratio;
             } else {
-              o = t;
+              value = ratio;
             }
           }
-          return (r + o) / 2;
+          return (number + value) / 2;
         };
-        const r = n(e);
-        const f = n(o);
-        if (t === "t") {
-          return bvn(r, f, 0, 0, 1, 1, i, a) / (N.t.pdf(r, a) * N.t.pdf(f, a));
+        const standardQuantileResult = standardQuantile(u);
+        const standardQuantileResult2 = standardQuantile(v);
+        if (family === "t") {
+          return (
+            bvn(standardQuantileResult, standardQuantileResult2, 0, 0, 1, 1, correlation, degrees) /
+            (DISTRIBUTIONS.t.pdf(standardQuantileResult, degrees) *
+              DISTRIBUTIONS.t.pdf(standardQuantileResult2, degrees))
+          );
         } else {
-          return bvn(r, f, 0, 0, 1, 1, i) / (k(r) * k(f));
+          return (
+            bvn(standardQuantileResult, standardQuantileResult2, 0, 0, 1, 1, correlation) /
+            (normalDensity(standardQuantileResult) * normalDensity(standardQuantileResult2))
+          );
         }
       }
-      if (t === "clayton") {
-        return (1 + i) * pow(e * o, -i - 1) * pow(pow(e, -i) + pow(o, -i) - 1, -2 - 1 / i);
+      if (family === "clayton") {
+        return (
+          (1 + correlation) *
+          pow(u * v, -correlation - 1) *
+          pow(pow(u, -correlation) + pow(v, -correlation) - 1, -2 - 1 / correlation)
+        );
       }
-      if (t === "frank") {
-        const t = (t) => exp(-i * t) - 1;
-        return (-i * t(1) * (1 + t(e + o))) / (t(e) * t(o) + t(1)) ** 2;
+      if (family === "frank") {
+        const exponentialTerm = (exponentialTerm) => exp(-correlation * exponentialTerm) - 1;
+        return (
+          (-correlation * exponentialTerm(1) * (1 + exponentialTerm(u + v))) /
+          (exponentialTerm(u) * exponentialTerm(v) + exponentialTerm(1)) ** 2
+        );
       }
-      const f = -log(e);
-      const c = -log(o);
-      const s = pow(f, i) + pow(c, i);
+      const logarithm = -log(u);
+      const logarithm2 = -log(v);
+      const total = pow(logarithm, correlation) + pow(logarithm2, correlation);
       return (
-        ((exp(-pow(s, 1 / i)) * pow(f * c, i - 1)) / (e * o)) *
-        pow(s, 2 / i - 2) *
-        (1 + (i - 1) * pow(s, -1 / i))
+        ((exp(-pow(total, 1 / correlation)) * pow(logarithm * logarithm2, correlation - 1)) / (u * v)) *
+        pow(total, 2 / correlation - 2) *
+        (1 + (correlation - 1) * pow(total, -1 / correlation))
       );
     },
     lgam,
@@ -919,8 +1114,8 @@
     Phi,
   };
   if (typeof module != "undefined" && module.exports) {
-    module.exports = C;
+    module.exports = distributionTools;
   } else {
-    t.Dist = C;
+    self.Dist = distributionTools;
   }
 })(typeof self != "undefined" ? self : this);

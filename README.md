@@ -24,12 +24,12 @@ npx playwright install chromium
 npm test
 ```
 
-| Lệnh             | Tác dụng                                           |
-| ---------------- | -------------------------------------------------- |
-| `npm run build`  | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/` |
-| `npm test`       | Build rồi chạy kiểm tra tự động (khoảng 1 phút)    |
-| `npm run lint`   | Kiểm tra định dạng, cú pháp, file chưa được nạp    |
-| `npm run format` | Định dạng lại mã                                   |
+| Lệnh             | Tác dụng                                                                  |
+| ---------------- | ------------------------------------------------------------------------- |
+| `npm run build`  | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/`                        |
+| `npm test`       | Build rồi chạy kiểm tra tự động (khoảng 1 phút)                           |
+| `npm run lint`   | Kiểm tra định dạng, cú pháp, file chưa được nạp, tên và comment tiếng Anh |
+| `npm run format` | Định dạng lại mã                                                          |
 
 Tài liệu:
 

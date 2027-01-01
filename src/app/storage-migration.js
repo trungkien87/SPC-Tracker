@@ -11,15 +11,15 @@
     veNhanhViec: "spc-tracker-task-role",
   };
   try {
-    for (const [from, to] of Object.entries(RENAMED)) {
+    for (const [from, entry] of Object.entries(RENAMED)) {
       const value = localStorage.getItem(from);
       if (value === null) {
         continue;
       }
-      if (localStorage.getItem(to) === null) {
-        localStorage.setItem(to, value);
+      if (localStorage.getItem(entry) === null) {
+        localStorage.setItem(entry, value);
       }
       localStorage.removeItem(from);
     }
-  } catch (e) {}
+  } catch (error) {}
 })();

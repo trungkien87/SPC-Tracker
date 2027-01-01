@@ -2,219 +2,231 @@
 (function () {
   "use strict";
 
-  const byId = (e) => document.getElementById(e);
-  const t = window.Plotly.react.bind(window.Plotly);
-  let n = {};
-  let o = {};
-  let a = "";
-  let r = [];
-  function s() {
-    n = {};
-    o = {};
+  const byId = (id) => document.getElementById(id);
+  const plotlyReact = window.Plotly.react.bind(window.Plotly);
+  let seriesEdits = {};
+  let layoutEdits = {};
+  let editedType = "";
+  let seriesIndexes = [];
+  function resetEdits() {
+    seriesEdits = {};
+    layoutEdits = {};
   }
-  function i(e, t) {
-    const n = [];
-    for (let o = 0; o < e.length - 1; o++) {
-      const a = e[Math.max(0, o - 1)];
-      const r = e[o];
-      const s = e[o + 1];
-      const i = e[Math.min(e.length - 1, o + 2)];
-      for (let e = 0; e < t; e++) {
-        const o = e / t;
-        n.push(
-          (r * 2 + (s - a) * o + (a * 2 - r * 5 + s * 4 - i) * o * o + (r * 3 - a - s * 3 + i) * o * o * o) *
+  function smoothCurve(values, steps) {
+    const list = [];
+    for (let index = 0; index < values.length - 1; index++) {
+      const value = values[Math.max(0, index - 1)];
+      const value2 = values[index];
+      const value3 = values[index + 1];
+      const value4 = values[Math.min(values.length - 1, index + 2)];
+      for (let step = 0; step < steps; step++) {
+        const ratio = step / steps;
+        list.push(
+          (value2 * 2 +
+            (value3 - value) * ratio +
+            (value * 2 - value2 * 5 + value3 * 4 - value4) * ratio * ratio +
+            (value2 * 3 - value - value3 * 3 + value4) * ratio * ratio * ratio) *
             0.5,
         );
       }
     }
-    n.push(e[e.length - 1]);
-    return n;
+    list.push(values[values.length - 1]);
+    return list;
   }
-  const l = (e, t, n) => {
-    const o = t.replace(/\[(\d+)\]/g, ".$1").split(".");
-    let a = e;
-    for (let e = 0; e < o.length - 1; e++) {
-      const t = o[e];
-      const text = a[t];
-      a[t] = Array.isArray(text)
+  const setPath = (target2, path, value) => {
+    const parts = path.replace(/\[(\d+)\]/g, ".$1").split(".");
+    let target = target2;
+    for (let index = 0; index < parts.length - 1; index++) {
+      const part = parts[index];
+      const text = target[part];
+      target[part] = Array.isArray(text)
         ? text.slice()
         : typeof text == "string"
           ? {
               text,
             }
           : Object.assign({}, text);
-      a = a[t];
+      target = target[part];
     }
-    a[o[o.length - 1]] = n;
+    target[parts[parts.length - 1]] = value;
   };
-  function c(e) {
-    for (const [t, n] of Object.entries(e || {})) {
-      if (/(^|\.)title(\.text)?$|^legend\.[xy]$|^annotations\[\d+\]\./.test(t)) {
-        o[t] = n;
+  function rememberLayoutEdits(value) {
+    for (const [key, entry] of Object.entries(value || {})) {
+      if (/(^|\.)title(\.text)?$|^legend\.[xy]$|^annotations\[\d+\]\./.test(key)) {
+        layoutEdits[key] = entry;
       }
     }
   }
-  function d(e) {
-    const [t, o] = e || [];
-    if (t && t.name) {
-      (o || []).forEach((e, o) => {
-        (n[e] = n[e] || {}).name = Array.isArray(t.name) ? t.name[o] : t.name;
+  function rememberTraceNames(value) {
+    const [item, part] = value || [];
+    if (item && item.name) {
+      (part || []).forEach((entry, index) => {
+        (seriesEdits[entry] = seriesEdits[entry] || {}).name = Array.isArray(item.name)
+          ? item.name[index]
+          : item.name;
       });
     }
   }
-  window.Plotly.react = (m, h, y, u) => {
-    const g = byId("type").value;
-    if (g !== a) {
-      a = g;
-      s();
+  window.Plotly.react = (value, values, amount, value2) => {
+    const typeValue = byId("type").value;
+    if (typeValue !== editedType) {
+      editedType = typeValue;
+      resetEdits();
     }
-    let f = false;
-    let p = h.map((t) => {
-      const n = byId("edSmooth").checked
-        ? (function (e) {
-            const t = e.z;
+    let flag = false;
+    let mapped = values.map((amount) => {
+      const value = byId("edSmooth").checked
+        ? (function (value) {
+            const z = value.z;
             if (
-              e.type !== "surface" ||
-              !Array.isArray(e.x) ||
-              !Array.isArray(e.y) ||
-              !Array.isArray(t) ||
-              !Array.isArray(t[0]) ||
-              Array.isArray(e.x[0]) ||
-              Array.isArray(e.y[0])
+              value.type !== "surface" ||
+              !Array.isArray(value.x) ||
+              !Array.isArray(value.y) ||
+              !Array.isArray(z) ||
+              !Array.isArray(z[0]) ||
+              Array.isArray(value.x[0]) ||
+              Array.isArray(value.y[0])
             ) {
               return null;
             }
-            const n = t[0].length;
-            const o = t.length;
+            const firstZCount = z[0].length;
+            const zCount = z.length;
             if (
-              n < 3 ||
-              o < 3 ||
-              Math.max(n, o) > 60 ||
-              t.some((e) => e.some((e) => !Number.isFinite(e))) ||
-              e.x.some((e) => !Number.isFinite(+e)) ||
-              e.y.some((e) => !Number.isFinite(+e))
+              firstZCount < 3 ||
+              zCount < 3 ||
+              Math.max(firstZCount, zCount) > 60 ||
+              z.some((row) => row.some((item) => !Number.isFinite(item))) ||
+              value.x.some((item) => !Number.isFinite(+item)) ||
+              value.y.some((item) => !Number.isFinite(+item))
             ) {
               return null;
             }
-            const a = Math.max(2, Math.min(8, Math.floor(160 / Math.max(n, o))));
-            const r = t.map((e) => i(e, a));
-            const s = r[0].map((e, t) =>
-              i(
-                r.map((e) => e[t]),
-                a,
+            const maximum = Math.max(2, Math.min(8, Math.floor(160 / Math.max(firstZCount, zCount))));
+            const smoothCurveResults = z.map((item) => smoothCurve(item, maximum));
+            const smoothCurveResults2 = smoothCurveResults[0].map((item, index) =>
+              smoothCurve(
+                smoothCurveResults.map((smoothCurveResult) => smoothCurveResult[index]),
+                maximum,
               ),
             );
-            const l = s[0].map((e, t) => s.map((e) => e[t]));
-            const c = (e) => {
-              const t = [];
-              for (let n = 0; n < e.length - 1; n++) {
-                for (let o = 0; o < a; o++) {
-                  t.push(+e[n] + ((e[n + 1] - e[n]) * o) / a);
+            const smoothCurveResultEntries = smoothCurveResults2[0].map((item, index) =>
+              smoothCurveResults2.map((smoothCurveResult) => smoothCurveResult[index]),
+            );
+            const refineAxis = (values) => {
+              const list = [];
+              for (let index = 0; index < values.length - 1; index++) {
+                for (let step = 0; step < maximum; step++) {
+                  list.push(+values[index] + ((values[index + 1] - values[index]) * step) / maximum);
                 }
               }
-              t.push(+e[e.length - 1]);
-              return t;
+              list.push(+values[values.length - 1]);
+              return list;
             };
-            const d = Object.assign({}, e, {
-              x: c(e.x),
-              y: c(e.y),
-              z: l,
+            const result = Object.assign({}, value, {
+              x: refineAxis(value.x),
+              y: refineAxis(value.y),
+              z: smoothCurveResultEntries,
             });
-            delete d.surfacecolor;
-            return d;
-          })(t)
+            delete result.surfacecolor;
+            return result;
+          })(amount)
         : null;
-      if (n) {
-        f = true;
+      if (value) {
+        flag = true;
       }
-      return n || t;
+      return value || amount;
     });
-    p = p.map((e, t) =>
-      n[t]
-        ? (function (e, t) {
-            const n = Object.assign({}, e);
-            if (t.name !== undefined) {
-              n.name = t.name;
-              n.showlegend = true;
+    mapped = mapped.map((item, index) =>
+      seriesEdits[index]
+        ? (function (item, seriesEdit) {
+            const result = Object.assign({}, item);
+            if (seriesEdit.name !== undefined) {
+              result.name = seriesEdit.name;
+              result.showlegend = true;
             }
-            if (t.color) {
-              if (n.type === "surface" || n.type === "mesh3d") {
-                n.colorscale = [
-                  [0, t.color],
-                  [1, t.color],
+            if (seriesEdit.color) {
+              if (result.type === "surface" || result.type === "mesh3d") {
+                result.colorscale = [
+                  [0, seriesEdit.color],
+                  [1, seriesEdit.color],
                 ];
-                n.color = t.color;
+                result.color = seriesEdit.color;
               } else {
-                const e = n.line && n.line.color;
-                const o = Object.assign({}, n.marker);
-                if (n.line || (n.type || "scatter").startsWith("scatter")) {
-                  n.line = Object.assign({}, n.line, {
-                    color: t.color,
+                const line = result.line && result.line.color;
+                const result2 = Object.assign({}, result.marker);
+                if (result.line || (result.type || "scatter").startsWith("scatter")) {
+                  result.line = Object.assign({}, result.line, {
+                    color: seriesEdit.color,
                   });
                 }
-                o.color = Array.isArray(o.color) ? o.color.map((n) => (n === e ? t.color : n)) : t.color;
-                n.marker = o;
-                n.fillcolor &&= t.color;
+                result2.color = Array.isArray(result2.color)
+                  ? result2.color.map((value) => (value === line ? seriesEdit.color : value))
+                  : seriesEdit.color;
+                result.marker = result2;
+                result.fillcolor &&= seriesEdit.color;
               }
             }
-            if (t.width) {
-              n.line = Object.assign({}, n.line, {
-                width: t.width,
+            if (seriesEdit.width) {
+              result.line = Object.assign({}, result.line, {
+                width: seriesEdit.width,
               });
             }
-            if (t.dash) {
-              n.line = Object.assign({}, n.line, {
-                dash: t.dash,
+            if (seriesEdit.dash) {
+              result.line = Object.assign({}, result.line, {
+                dash: seriesEdit.dash,
               });
             }
-            if (t.symbol) {
-              n.marker = Object.assign({}, n.marker, {
-                symbol: t.symbol,
+            if (seriesEdit.symbol) {
+              result.marker = Object.assign({}, result.marker, {
+                symbol: seriesEdit.symbol,
               });
             }
-            if (t.size !== undefined) {
-              n.marker = Object.assign({}, n.marker, {
-                size: t.size,
+            if (seriesEdit.size !== undefined) {
+              result.marker = Object.assign({}, result.marker, {
+                size: seriesEdit.size,
               });
             }
-            return n;
-          })(e, n[t])
-        : e,
+            return result;
+          })(item, seriesEdits[index])
+        : item,
     );
-    const b = Object.assign({}, y);
-    for (const [e, t] of Object.entries(o)) {
-      l(b, e, t);
+    const result = Object.assign({}, amount);
+    for (const [key, entry] of Object.entries(layoutEdits)) {
+      setPath(result, key, entry);
     }
     const size = Number(byId("edFont").value);
     if (size >= 8 && size <= 40) {
-      b.font = Object.assign({}, b.font, {
+      result.font = Object.assign({}, result.font, {
         size,
       });
     }
-    const v = byId("edGrid").value;
-    if (v) {
-      new Set(["xaxis", "yaxis", ...Object.keys(b).filter((e) => /^[xy]axis\d*$/.test(e))]).forEach(
-        (e) =>
-          (b[e] = Object.assign({}, b[e], {
-            showgrid: v === "on",
+    const edGridValue = byId("edGrid").value;
+    if (edGridValue) {
+      new Set(["xaxis", "yaxis", ...Object.keys(result).filter((key) => /^[xy]axis\d*$/.test(key))]).forEach(
+        (item) =>
+          (result[item] = Object.assign({}, result[item], {
+            showgrid: edGridValue === "on",
           })),
       );
-      if (b.scene || p.some((e) => ["surface", "scatter3d", "mesh3d", "cone"].includes(e.type))) {
-        b.scene = Object.assign({}, b.scene);
+      if (
+        result.scene ||
+        mapped.some((item) => ["surface", "scatter3d", "mesh3d", "cone"].includes(item.type))
+      ) {
+        result.scene = Object.assign({}, result.scene);
         ["xaxis", "yaxis", "zaxis"].forEach(
-          (e) =>
-            (b.scene[e] = Object.assign({}, b.scene[e], {
-              showgrid: v === "on",
+          (item) =>
+            (result.scene[item] = Object.assign({}, result.scene[item], {
+              showgrid: edGridValue === "on",
             })),
         );
       }
     }
     if (byId("edLegend").value) {
-      b.showlegend = byId("edLegend").value === "on";
+      result.showlegend = byId("edLegend").value === "on";
     }
-    if (f) {
-      b.annotations = [
-        ...(b.annotations || []),
+    if (flag) {
+      result.annotations = [
+        ...(result.annotations || []),
         {
           xref: "paper",
           yref: "paper",
@@ -231,28 +243,28 @@
         },
       ];
     }
-    r = p;
-    (function (t) {
-      const n = byId("edSeries");
-      const o = n.value;
-      n.replaceChildren(
-        ...t
+    seriesIndexes = mapped;
+    (function (mapped) {
+      const edSeriesElement = byId("edSeries");
+      const edSeriesValue = edSeriesElement.value;
+      edSeriesElement.replaceChildren(
+        ...mapped
           .slice(0, 40)
           .map(
-            (e, t) =>
+            (item, index) =>
               new Option(
-                `${t + 1}. ${String(e.name || e.type || "scatter").replace(/<[^>]*>/g, "")}`,
-                String(t),
+                `${index + 1}. ${String(item.name || item.type || "scatter").replace(/<[^>]*>/g, "")}`,
+                String(index),
               ),
           ),
       );
-      if (o && Number(o) < t.length) {
-        n.value = o;
+      if (edSeriesValue && Number(edSeriesValue) < mapped.length) {
+        edSeriesElement.value = edSeriesValue;
       }
-    })(p);
+    })(mapped);
     byId("editor").hidden = false;
     const plotGlPixelRatio = Math.min(4, Math.max(3, (window.devicePixelRatio || 1) * 2));
-    const O = Object.assign({}, u, {
+    const result2 = Object.assign({}, value2, {
       plotGlPixelRatio,
       edits: {
         titleText: true,
@@ -264,47 +276,57 @@
         colorbarTitleText: true,
       },
     });
-    const j = t(m, p, b, O);
-    const A = typeof m == "string" ? byId(m) : m;
-    if (A.on) {
-      A.removeListener("plotly_relayout", c);
-      A.removeListener("plotly_restyle", d);
-      A.on("plotly_relayout", c);
-      A.on("plotly_restyle", d);
+    const plotlyReactResult = plotlyReact(value, mapped, result, result2);
+    const element = typeof value == "string" ? byId(value) : value;
+    if (element.on) {
+      element.removeListener("plotly_relayout", rememberLayoutEdits);
+      element.removeListener("plotly_restyle", rememberTraceNames);
+      element.on("plotly_relayout", rememberLayoutEdits);
+      element.on("plotly_restyle", rememberTraceNames);
     }
-    return j;
+    return plotlyReactResult;
   };
-  const m = () => window.SPCApp.draw();
-  const h = (t, o) => {
-    const a = Number(byId("edSeries").value);
-    if (r[a]) {
-      (n[a] = n[a] || {})[t] = o;
-      m();
+  const redraw = () => window.SPCApp.draw();
+  const editSeries = (index, value) => {
+    const number = Number(byId("edSeries").value);
+    if (seriesIndexes[number]) {
+      (seriesEdits[number] = seriesEdits[number] || {})[index] = value;
+      redraw();
     }
   };
-  byId("edColor").oninput = () => h("color", byId("edColor").value);
+  byId("edColor").oninput = () => editSeries("color", byId("edColor").value);
   byId("edWidth").onchange = () =>
-    h("width", Math.min(12, Math.max(0.2, Number(byId("edWidth").value) || 1.3)));
-  byId("edDash").onchange = () => h("dash", byId("edDash").value);
-  byId("edSymbol").onchange = () => h("symbol", byId("edSymbol").value);
-  byId("edSize").onchange = () => h("size", Math.min(60, Math.max(0, Number(byId("edSize").value) || 0)));
-  byId("edName").onchange = () => h("name", byId("edName").value);
+    editSeries("width", Math.min(12, Math.max(0.2, Number(byId("edWidth").value) || 1.3)));
+  byId("edDash").onchange = () => editSeries("dash", byId("edDash").value);
+  byId("edSymbol").onchange = () => editSeries("symbol", byId("edSymbol").value);
+  byId("edSize").onchange = () =>
+    editSeries("size", Math.min(60, Math.max(0, Number(byId("edSize").value) || 0)));
+  byId("edName").onchange = () => editSeries("name", byId("edName").value);
   byId("edSeries").onchange = () => {
     byId("edName").value = "";
   };
-  for (const t of ["edFont", "edGrid", "edLegend", "edSmooth"]) {
-    byId(t).onchange = m;
+  for (const item of ["edFont", "edGrid", "edLegend", "edSmooth"]) {
+    byId(item).onchange = redraw;
   }
   byId("edReset").onclick = () => {
-    s();
-    for (const t of ["edWidth", "edSize", "edName", "edFont", "edGrid", "edLegend", "edDash", "edSymbol"]) {
-      byId(t).value = "";
+    resetEdits();
+    for (const item of [
+      "edWidth",
+      "edSize",
+      "edName",
+      "edFont",
+      "edGrid",
+      "edLegend",
+      "edDash",
+      "edSymbol",
+    ]) {
+      byId(item).value = "";
     }
     byId("edSmooth").checked = false;
-    m();
+    redraw();
   };
   ["paste", "file", "sheet"].forEach(
-    (t) => byId(t) && byId(t).addEventListener(t === "paste" ? "input" : "change", s),
+    (item) => byId(item) && byId(item).addEventListener(item === "paste" ? "input" : "change", resetEdits),
   );
-  byId("sample").addEventListener("click", s);
+  byId("sample").addEventListener("click", resetEdits);
 })();

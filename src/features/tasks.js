@@ -2,11 +2,11 @@
 (function () {
   "use strict";
 
-  const byId = (t) => document.getElementById(t);
-  const e = byId("tasks");
-  const n = (t, e) => window.SPCApp.pair(t, e);
-  const a = "spc-tracker-task-role";
-  const i = {
+  const byId = (id) => document.getElementById(id);
+  const tasksPanel = byId("tasks");
+  const pairText = (english, vietnamese) => window.SPCApp.pair(english, vietnamese);
+  const storageKey = "spc-tracker-task-role";
+  const ROLES = {
     customer: [
       "Customer quality",
       "Chất lượng khách hàng",
@@ -282,47 +282,51 @@
       ],
     ],
   };
-  let h = "";
+  let selectedRole = "";
   try {
-    h = localStorage.getItem(a) || "";
-  } catch (t) {}
-  if (!i[h]) {
-    h = "";
+    selectedRole = localStorage.getItem(storageKey) || "";
+  } catch (error) {}
+  if (!ROLES[selectedRole]) {
+    selectedRole = "";
   }
-  const o = (t, textContent, n) =>
+  const createElement = (tag, textContent, children) =>
     Object.assign(
-      document.createElement(t),
+      document.createElement(tag),
       textContent
         ? {
             textContent,
           }
         : {},
-      n || {},
+      children || {},
     );
-  function r() {
-    const c = e.open;
-    e.replaceChildren(o("summary", n("Guide by job: what to calculate", "Chọn theo công việc")));
-    const s = o("select", "", {
+  function renderTasks() {
+    const open = tasksPanel.open;
+    tasksPanel.replaceChildren(
+      createElement("summary", pairText("Guide by job: what to calculate", "Chọn theo công việc")),
+    );
+    const select = createElement("select", "", {
       id: "job",
     });
-    s.append(
-      new Option(window.SPCApp.flat(n("Choose your job…", "Chọn vai trò…")), ""),
-      ...Object.entries(i).map(([t, e]) => new Option(window.SPCApp.flat(n(e[0], e[1])), t)),
+    select.append(
+      new Option(window.SPCApp.flat(pairText("Choose your job…", "Chọn vai trò…")), ""),
+      ...Object.entries(ROLES).map(
+        ([key, entries]) => new Option(window.SPCApp.flat(pairText(entries[0], entries[1])), key),
+      ),
     );
-    s.value = h;
-    s.onchange = () => {
-      h = s.value;
+    select.value = selectedRole;
+    select.onchange = () => {
+      selectedRole = select.value;
       try {
-        localStorage.setItem(a, h);
-      } catch (t) {}
-      r();
+        localStorage.setItem(storageKey, selectedRole);
+      } catch (error) {}
+      renderTasks();
     };
-    e.append(s);
-    if (h) {
-      e.append(
-        o(
+    tasksPanel.append(select);
+    if (selectedRole) {
+      tasksPanel.append(
+        createElement(
           "p",
-          n(
+          pairText(
             "Levels below are common practice. Your customer or company requirement always comes first.",
             "Các mức dưới đây là thông lệ thường gặp. Yêu cầu của khách hàng hoặc công ty bạn luôn được ưu tiên.",
           ),
@@ -331,46 +335,49 @@
           },
         ),
       );
-      i[h][2].forEach(([a, i, h, r, c]) => {
-        const s = o("div", "", {
+      ROLES[selectedRole][2].forEach(([part, part2, part3, part4, values]) => {
+        const container = createElement("div", "", {
           className: "task",
         });
-        s.append(o("b", n(a, i)), o("p", n(h, r)));
-        c.forEach((e) => {
-          const a = o(
+        container.append(
+          createElement("b", pairText(part, part2)),
+          createElement("p", pairText(part3, part4)),
+        );
+        values.forEach((value) => {
+          const button = createElement(
             "button",
-            ((e) => {
-              const a = window.Extra.types[e];
-              const i = byId("type").querySelector(`option[value="${e}"]`);
-              if (a) {
-                return n(a.name[0], a.name[1]);
-              } else if (i) {
-                return i.textContent;
+            ((value) => {
+              const type = window.Extra.types[value];
+              const element = byId("type").querySelector(`option[value="${value}"]`);
+              if (type) {
+                return pairText(type.name[0], type.name[1]);
+              } else if (element) {
+                return element.textContent;
               } else {
-                return e;
+                return value;
               }
-            })(e),
+            })(value),
             {
               type: "button",
             },
           );
-          a.dataset.open = e;
-          a.onclick = () => {
-            window.SPCApp.open(e);
+          button.dataset.open = value;
+          button.onclick = () => {
+            window.SPCApp.open(value);
             byId("type").scrollIntoView({
               block: "nearest",
             });
           };
-          s.append(a);
+          container.append(button);
         });
-        e.append(s);
+        tasksPanel.append(container);
       });
     }
-    e.open = c;
+    tasksPanel.open = open;
   }
-  window.SPCTasks = i;
-  r();
-  new MutationObserver(r).observe(byId("lang"), {
+  window.SPCTasks = ROLES;
+  renderTasks();
+  new MutationObserver(renderTasks).observe(byId("lang"), {
     childList: true,
     characterData: true,
     subtree: true,

@@ -2,6 +2,11 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## Chưa phát hành
+
+- Tên hàm, biến và tham số rút gọn được thay bằng tên tiếng Anh có nghĩa trong toàn bộ mã nguồn; kết quả tính không đổi.
+- `npm run lint` chặn comment tiếng Việt và tên hàm quá ngắn.
+
 ## 0.0.2 – 2027-01-01
 
 - Bỏ hoàn toàn giới hạn dùng thử và key gia hạn.

@@ -3,57 +3,63 @@
   "use strict";
 
   const SPCExamples = window.SPCExamples;
-  const t = (n) => {
-    let t = n;
-    const i = () => (t = (t * 16807) % 2147483647) / 2147483647;
+  const createRandom = (seed2) => {
+    let seed = seed2;
+    const nextUniform = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     return {
-      u: i,
-      z: () => Math.sqrt(Math.log(i()) * -2) * Math.cos(Math.PI * 2 * i()),
+      u: nextUniform,
+      z: () => Math.sqrt(Math.log(nextUniform()) * -2) * Math.cos(Math.PI * 2 * nextUniform()),
     };
   };
-  const i = (n, t) => [n, ...t].map((n) => n.join("\t")).join("\n");
-  const h = (n, t) => (Math.round(n * 10 ** t) / 10 ** t).toFixed(t);
-  const c = (n, t) =>
+  const toTsv = (header, rows) => [header, ...rows].map((item) => item.join("\t")).join("\n");
+  const toDecimals = (value, digits) => (Math.round(value * 10 ** digits) / 10 ** digits).toFixed(digits);
+  const times = (count, build) =>
     Array.from(
       {
-        length: n,
+        length: count,
       },
-      (n, i) => t(i),
+      (item, index) => build(index),
     );
-  const e = {};
-  const a = (n, t) => () => (e[n] ||= t());
-  const o = a("grid", () => {
-    const n = [];
-    for (let t = 780; t <= 880; t += 10) {
-      for (let i = 10; i <= 60; i += 5) {
-        n.push([
-          t,
-          i,
-          h(62 - ((t - 838) / 22) ** 2 * 0.9 - ((i - 36) / 16) ** 2 * 1.4 - ((t - 838) * (i - 36)) / 900, 2),
+  const cache = {};
+  const cached = (key, build) => () => (cache[key] ||= build());
+  const hardnessData = cached("grid", () => {
+    const list = [];
+    for (let step = 780; step <= 880; step += 10) {
+      for (let step2 = 10; step2 <= 60; step2 += 5) {
+        list.push([
+          step,
+          step2,
+          toDecimals(
+            62 -
+              ((step - 838) / 22) ** 2 * 0.9 -
+              ((step2 - 36) / 16) ** 2 * 1.4 -
+              ((step - 838) * (step2 - 36)) / 900,
+            2,
+          ),
         ]);
       }
     }
-    return i(["Nhiệt độ tôi (°C)", "Thời gian giữ (phút)", "Độ cứng (HRC)"], n);
+    return toTsv(["Nhiệt độ tôi (°C)", "Thời gian giữ (phút)", "Độ cứng (HRC)"], list);
   });
-  const s = a("factorial", () => {
-    const n = t(11);
-    const c = [];
-    for (const t of [180, 200]) {
-      for (const i of [4, 6]) {
-        for (const e of [10, 20]) {
-          for (let a = 1; a <= 3; a++) {
-            c.push([
-              t,
-              i,
-              e,
-              a,
-              h(
+  const sealData = cached("factorial", () => {
+    const random = createRandom(11);
+    const list = [];
+    for (const item of [180, 200]) {
+      for (const item2 of [4, 6]) {
+        for (const item3 of [10, 20]) {
+          for (let step = 1; step <= 3; step++) {
+            list.push([
+              item,
+              item2,
+              item3,
+              step,
+              toDecimals(
                 42 +
-                  (t - 190) * 0.28 +
-                  (i - 5) * 2.1 +
-                  (e - 15) * 0.12 +
-                  (t - 190) * (i - 5) * 0.13 +
-                  n.z() * 0.7,
+                  (item - 190) * 0.28 +
+                  (item2 - 5) * 2.1 +
+                  (item3 - 15) * 0.12 +
+                  (item - 190) * (item2 - 5) * 0.13 +
+                  random.z() * 0.7,
                 1,
               ),
             ]);
@@ -61,35 +67,38 @@
         }
       }
     }
-    return i(["Nhiệt độ (°C)", "Áp lực (bar)", "Thời gian (giây)", "Lần lặp", "Lực bóc mối hàn (N)"], c);
+    return toTsv(
+      ["Nhiệt độ (°C)", "Áp lực (bar)", "Thời gian (giây)", "Lần lặp", "Lực bóc mối hàn (N)"],
+      list,
+    );
   });
-  const r = a("nested", () => {
-    const n = t(23);
-    const c = [];
-    ["Lan", "Minh", "Tuấn"].forEach((t, i) => {
-      for (let e = 1; e <= 5; e++) {
-        const a = 118 + i * 0.35 + n.z() * 3.2;
-        for (let i = 1; i <= 3; i++) {
-          c.push([t, `${t[0]}${e}`, i, h(a + n.z() * 0.55, 2)]);
+  const gaugeData = cached("nested", () => {
+    const random = createRandom(23);
+    const list = [];
+    ["Lan", "Minh", "Tuấn"].forEach((item, index) => {
+      for (let step = 1; step <= 5; step++) {
+        const total = 118 + index * 0.35 + random.z() * 3.2;
+        for (let step2 = 1; step2 <= 3; step2++) {
+          list.push([item, `${item[0]}${step}`, step2, toDecimals(total + random.z() * 0.55, 2)]);
         }
       }
     });
-    return i(["Người đo", "Chi tiết", "Lần đo", "Lực phá huỷ (N)"], c);
+    return toTsv(["Người đo", "Chi tiết", "Lần đo", "Lực phá huỷ (N)"], list);
   });
-  const m = (t, i, h) => {
-    const c = SPCExamples.cases.find((n) => n.id === t);
+  const fromCase = (id, inputs, caption) => {
+    const match = SPCExamples.cases.find((value) => value.id === id);
     return {
-      csv: c.csv,
-      v: i,
-      caption: h || c.name,
+      csv: match.csv,
+      v: inputs,
+      caption: caption || match.name,
     };
   };
   const caption = [
     "Hardness against quenching temperature and holding time",
     "Độ cứng theo nhiệt độ tôi và thời gian giữ",
   ];
-  const u = () => ({
-    csv: o(),
+  const hardnessGrid = () => ({
+    csv: hardnessData(),
     v: {
       x: "@Nhiệt độ tôi (°C)",
       y: "@Thời gian giữ (phút)",
@@ -97,16 +106,16 @@
     },
     caption,
   });
-  const l = (n) => () => ({
-    csv: s(),
-    v: n,
+  const sealFactorial = (inputs) => () => ({
+    csv: sealData(),
+    v: inputs,
     caption: [
       "Seal strength: temperature, pressure and time at two levels",
       "Lực bóc mối hàn: nhiệt độ, áp lực, thời gian, mỗi yếu tố hai mức",
     ],
   });
   const pareto = () => ({
-    csv: i(
+    csv: toTsv(
       ["Loại lỗi", "Số lỗi"],
       [
         ["Xước", 84],
@@ -124,52 +133,63 @@
     },
     caption: ["Defects found in one week", "Lỗi phát hiện trong một tuần"],
   });
-  const p = a("ep", () => {
-    const n = t(211);
-    const e = [];
-    c(60, (t) => {
-      const i = 215 + n.u() * 25;
-      const c = 70 + n.u() * 40;
-      const a = 12 + n.u() * 10;
-      const o = t % 3;
-      const s = 2.1 - (c - 70) * 0.0105 - (a - 12) * 0.045 + (a - 17) ** 2 * 0.0016 + o * 0.09 + n.z() * 0.04;
-      e.push([
-        `Máy ${o + 1}`,
-        h(i, 1),
-        h(c, 1),
-        h(a, 1),
-        h(24.2 + (c - 70) * 0.016 + (i - 215) * 0.006 - o * 0.05 + n.z() * 0.05, 3),
-        h(s, 3),
+  const mouldingData = cached("ep", () => {
+    const random = createRandom(211);
+    const list = [];
+    times(60, (value) => {
+      const total3 = 215 + random.u() * 25;
+      const total = 70 + random.u() * 40;
+      const total2 = 12 + random.u() * 10;
+      const remainder = value % 3;
+      const total4 =
+        2.1 -
+        (total - 70) * 0.0105 -
+        (total2 - 12) * 0.045 +
+        (total2 - 17) ** 2 * 0.0016 +
+        remainder * 0.09 +
+        random.z() * 0.04;
+      list.push([
+        `Máy ${remainder + 1}`,
+        toDecimals(total3, 1),
+        toDecimals(total, 1),
+        toDecimals(total2, 1),
+        toDecimals(
+          24.2 + (total - 70) * 0.016 + (total3 - 215) * 0.006 - remainder * 0.05 + random.z() * 0.05,
+          3,
+        ),
+        toDecimals(total4, 3),
       ]);
     });
-    return i(
+    return toTsv(
       ["Máy", "Nhiệt độ nhựa (°C)", "Áp suất (bar)", "Làm nguội (giây)", "Khối lượng (g)", "Co ngót (%)"],
-      e,
+      list,
     );
   });
-  const y = (n) => () => ({
-    csv: p(),
-    v: n,
+  const mouldingRuns = (inputs) => () => ({
+    csv: mouldingData(),
+    v: inputs,
     caption: [
       "Injection moulding: settings against weight and shrinkage",
       "Ép nhựa: thông số máy với khối lượng và độ co ngót",
     ],
   });
-  const d = a("groups", () => {
-    const n = t(223);
-    const e = [];
+  const roughnessData = cached("groups", () => {
+    const random = createRandom(223);
+    const list = [];
     [
       ["Máy A", 0.62, 0.05],
       ["Máy B", 0.71, 0.05],
       ["Máy C", 0.64, 0.11],
-    ].forEach(([t, i, a]) =>
-      ["Sáng", "Đêm"].forEach((o, s) => c(15, () => e.push([t, o, h(i + s * 0.03 + n.z() * a, 3)]))),
+    ].forEach(([part, value, amount]) =>
+      ["Sáng", "Đêm"].forEach((item, index) =>
+        times(15, () => list.push([part, item, toDecimals(value + index * 0.03 + random.z() * amount, 3)])),
+      ),
     );
-    return i(["Máy", "Ca", "Độ nhám Ra (μm)"], e);
+    return toTsv(["Máy", "Ca", "Độ nhám Ra (μm)"], list);
   });
-  const f = (n) => () => ({
-    csv: d(),
-    v: n,
+  const roughnessGroups = (inputs) => () => ({
+    csv: roughnessData(),
+    v: inputs,
     caption: ["Surface roughness of three machines", "Độ nhám bề mặt của ba máy"],
   });
   const donut = () => ({
@@ -181,7 +201,7 @@
     caption: pareto().caption,
   });
   const barstack = () => ({
-    csv: i(
+    csv: toTsv(
       ["Chuyền", "Hàng đạt", "Hàng lỗi"],
       [
         ["Chuyền 1", 940, 28],
@@ -197,14 +217,18 @@
     },
     caption: ["Good and bad parts of four lines", "Hàng đạt và hàng lỗi của bốn chuyền"],
   });
-  const C = (n) => () => {
-    const e = t(227);
+  const dailyOutput = (inputs) => () => {
+    const random = createRandom(227);
     return {
-      csv: i(
+      csv: toTsv(
         ["Ngày", "Hàng đạt", "Hàng lỗi"],
-        c(20, (n) => [n + 1, h(620 + n * 9 + e.z() * 22, 0), h(95 - n * 2.6 + e.z() * 9, 0)]),
+        times(20, (value) => [
+          value + 1,
+          toDecimals(620 + value * 9 + random.z() * 22, 0),
+          toDecimals(95 - value * 2.6 + random.z() * 9, 0),
+        ]),
       ),
-      v: n,
+      v: inputs,
       caption: [
         "Output of twenty days: good parts rise, defects fall",
         "Sản lượng hai mươi ngày: hàng đạt tăng, hàng lỗi giảm",
@@ -212,9 +236,13 @@
     };
   };
   const plot3 = () => ({
-    csv: i(
+    csv: toTsv(
       ["X (mm)", "Y (mm)", "Z (mm)"],
-      c(120, (n) => [h(Math.cos(n / 6) * 20, 3), h(Math.sin(n / 6) * 20, 3), h(-n * 0.1, 2)]),
+      times(120, (value) => [
+        toDecimals(Math.cos(value / 6) * 20, 3),
+        toDecimals(Math.sin(value / 6) * 20, 3),
+        toDecimals(-value * 0.1, 2),
+      ]),
     ),
     v: {
       x: "@X (mm)",
@@ -223,25 +251,25 @@
     },
     caption: ["Tool path when milling a round pocket", "Đường chạy dao khi phay hốc tròn"],
   });
-  const k = (n) => () => {
-    const e = t(229);
+  const ringRoundness = (inputs) => () => {
+    const random = createRandom(229);
     return {
-      csv: i(
+      csv: toTsv(
         ["Góc (độ)", "Bán kính đo (mm)", "Độ nhám Ra (μm)"],
-        c(37, (n) => {
-          const t = n * 10;
-          const i = (t * Math.PI) / 180;
+        times(37, (value) => {
+          const product = value * 10;
+          const ratio = (product * Math.PI) / 180;
           return [
-            t,
-            h(10 + Math.cos(i * 3) * 1.1 + Math.cos(i) * 0.5 + e.z() * 0.08, 2),
-            h(0.6 + Math.abs(Math.sin(i)) * 0.35, 2),
+            product,
+            toDecimals(10 + Math.cos(ratio * 3) * 1.1 + Math.cos(ratio) * 0.5 + random.z() * 0.08, 2),
+            toDecimals(0.6 + Math.abs(Math.sin(ratio)) * 0.35, 2),
           ];
         }),
       ),
       v: {
         a: "@Góc (độ)",
         unit: "deg",
-        ...n,
+        ...inputs,
       },
       caption: [
         "Roundness of a ring: three lobes from a three-jaw chuck",
@@ -250,23 +278,23 @@
     };
   };
   const quiver3 = () => {
-    const n = [];
-    for (let t = 0; t <= 5; t++) {
-      for (let i = 0; i <= 4; i++) {
-        for (let c = 0; c <= 4; c++) {
-          n.push([
-            t,
-            i,
-            c,
-            h(2 + Math.sin(c) * 0.2, 3),
-            h(Math.cos(t) * 0.6, 3),
-            h(Math.sin(t) * 0.5 * (1 - c / 6), 3),
+    const list = [];
+    for (let step = 0; step <= 5; step++) {
+      for (let step2 = 0; step2 <= 4; step2++) {
+        for (let step3 = 0; step3 <= 4; step3++) {
+          list.push([
+            step,
+            step2,
+            step3,
+            toDecimals(2 + Math.sin(step3) * 0.2, 3),
+            toDecimals(Math.cos(step) * 0.6, 3),
+            toDecimals(Math.sin(step) * 0.5 * (1 - step3 / 6), 3),
           ]);
         }
       }
     }
     return {
-      csv: i(["X (m)", "Y (m)", "Z (m)", "Gió X (m/s)", "Gió Y (m/s)", "Gió Z (m/s)"], n),
+      csv: toTsv(["X (m)", "Y (m)", "Z (m)", "Gió X (m/s)", "Gió Y (m/s)", "Gió Z (m/s)"], list),
       v: {
         x: "@X (m)",
         y: "@Y (m)",
@@ -278,77 +306,77 @@
       caption: ["Air flow inside a drying room", "Luồng gió trong buồng sấy"],
     };
   };
-  const N = {
-    regress: y({
+  const EXAMPLES = {
+    regress: mouldingRuns({
       y: "@Khối lượng (g)",
       a: "@Nhiệt độ nhựa (°C)",
       b: "@Áp suất (bar)",
       c: "@Làm nguội (giây)",
     }),
-    corr: y({
+    corr: mouldingRuns({
       a: "@Nhiệt độ nhựa (°C)",
       b: "@Áp suất (bar)",
       c: "@Làm nguội (giây)",
       d: "@Khối lượng (g)",
       e: "@Co ngót (%)",
     }),
-    plotmatrix: y({
+    plotmatrix: mouldingRuns({
       max: "5",
       g: "@Máy",
     }),
-    biplot: y({
+    biplot: mouldingRuns({
       max: "5",
     }),
-    parallel: y({
+    parallel: mouldingRuns({
       max: "5",
     }),
-    andrews: y({
+    andrews: mouldingRuns({
       max: "5",
     }),
-    scatterhist: y({
+    scatterhist: mouldingRuns({
       x: "@Áp suất (bar)",
       y: "@Khối lượng (g)",
     }),
-    bivar: y({
+    bivar: mouldingRuns({
       a: "@Áp suất (bar)",
       b: "@Khối lượng (g)",
       kind: "n",
     }),
-    hist2: y({
+    hist2: mouldingRuns({
       x: "@Áp suất (bar)",
       y: "@Khối lượng (g)",
     }),
-    binscatter: y({
+    binscatter: mouldingRuns({
       x: "@Áp suất (bar)",
       y: "@Khối lượng (g)",
     }),
-    gscatter: y({
+    gscatter: mouldingRuns({
       x: "@Áp suất (bar)",
       y: "@Co ngót (%)",
       g: "@Máy",
     }),
-    scatter3: y({
+    scatter3: mouldingRuns({
       x: "@Nhiệt độ nhựa (°C)",
       y: "@Áp suất (bar)",
       z: "@Khối lượng (g)",
     }),
-    swarm3: y({
+    swarm3: mouldingRuns({
       x: "@Nhiệt độ nhựa (°C)",
       y: "@Áp suất (bar)",
       z: "@Khối lượng (g)",
     }),
-    bubble3: y({
+    bubble3: mouldingRuns({
       x: "@Nhiệt độ nhựa (°C)",
       y: "@Áp suất (bar)",
       z: "@Khối lượng (g)",
       s: "@Co ngót (%)",
     }),
-    rsm: y({
+    rsm: mouldingRuns({
       y: "@Co ngót (%)",
       a: "@Áp suất (bar)",
       b: "@Làm nguội (giây)",
     }),
-    optimizer: y({
+    optimizer: mouldingRuns({
       a: "@Áp suất (bar)",
       b: "@Làm nguội (giây)",
       y1: "@Co ngót (%)",
@@ -357,19 +385,19 @@
       g2: "max",
     }),
     ancova: () => {
-      const n = t(151);
-      const e = [];
+      const random = createRandom(151);
+      const list = [];
       [
         ["Phương pháp cũ", 4],
         ["Phương pháp mới", 11],
-      ].forEach(([t, i]) =>
-        c(16, () => {
-          const c = 48 + n.z() * 9;
-          e.push([t, h(c, 1), h(18 + c * 0.72 + i + n.z() * 3, 1)]);
+      ].forEach(([part, value]) =>
+        times(16, () => {
+          const total = 48 + random.z() * 9;
+          list.push([part, toDecimals(total, 1), toDecimals(18 + total * 0.72 + value + random.z() * 3, 1)]);
         }),
       );
       return {
-        csv: i(["Cách đào tạo", "Điểm trước", "Điểm sau"], e),
+        csv: toTsv(["Cách đào tạo", "Điểm trước", "Điểm sau"], list),
         v: {
           y: "@Điểm sau",
           g: "@Cách đào tạo",
@@ -382,13 +410,17 @@
       };
     },
     trainsheet: () => {
-      const n = t(157);
+      const random = createRandom(157);
       return {
-        csv: i(
+        csv: toTsv(
           ["Học viên", "Điểm trước", "Điểm sau"],
-          c(18, (t) => {
-            const i = 45 + n.u() * 30;
-            return [`HV${t + 1}`, h(i, 0), h(Math.min(98, i + 14 + n.z() * 6), 0)];
+          times(18, (value) => {
+            const total = 45 + random.u() * 30;
+            return [
+              `HV${value + 1}`,
+              toDecimals(total, 0),
+              toDecimals(Math.min(98, total + 14 + random.z() * 6), 0),
+            ];
           }),
         ),
         v: {
@@ -401,25 +433,25 @@
       };
     },
     wilcoxon: () =>
-      m("17", {
+      fromCase("17", {
         a: "@Sai số đo trước (mΩ)",
         b: "@Sai số đo sau (mΩ)",
       }),
     lifesheet: () => {
-      const n = t(163);
-      const e = [];
+      const random = createRandom(163);
+      const list = [];
       [
         ["Thiết kế A", 1500],
         ["Thiết kế B", 2300],
-      ].forEach(([t, i]) =>
-        c(20, () => {
-          const c = i * (-Math.log(n.u())) ** (1 / 2.2);
-          const a = c > 3000;
-          e.push([t, h(a ? 3000 : c, 0), a ? 0 : 1]);
+      ].forEach(([part, value]) =>
+        times(20, () => {
+          const product = value * (-Math.log(random.u())) ** (1 / 2.2);
+          const condition = product > 3000;
+          list.push([part, toDecimals(condition ? 3000 : product, 0), condition ? 0 : 1]);
         }),
       );
       return {
-        csv: i(["Thiết kế", "Tuổi thọ (giờ)", "Hỏng = 1"], e),
+        csv: toTsv(["Thiết kế", "Tuổi thọ (giờ)", "Hỏng = 1"], list),
         v: {
           c: "@Tuổi thọ (giờ)",
           s: "@Hỏng = 1",
@@ -433,7 +465,7 @@
       };
     },
     weibayes: () => ({
-      csv: i(
+      csv: toTsv(
         ["Giờ thử", "Số mẫu"],
         [
           [500, 4],
@@ -452,7 +484,7 @@
       caption: ["Twenty units tested, no failure", "Thử hai mươi mẫu, chưa mẫu nào hỏng"],
     }),
     chisq: () => ({
-      csv: i(
+      csv: toTsv(
         ["Ca", "Loại lỗi", "Số lỗi"],
         [
           ["Sáng", "Xước", 22],
@@ -474,7 +506,7 @@
       caption: ["Does the kind of defect depend on the shift?", "Loại lỗi có phụ thuộc vào ca không?"],
     }),
     gof: () => ({
-      csv: i(
+      csv: toTsv(
         ["Khoang khuôn", "Số lỗi", "Tỉ lệ kỳ vọng"],
         [
           ["Khoang 1", 18, 1],
@@ -492,7 +524,7 @@
       ],
     }),
     fishbone: () => ({
-      csv: i(
+      csv: toTsv(
         ["Nhóm", "Nguyên nhân"],
         [
           ["Người", "Chưa được đào tạo"],
@@ -515,13 +547,13 @@
       caption: ["Causes of an oversize shaft", "Tìm nguyên nhân đường kính trục bị lớn"],
     }),
     gagetype3: () => {
-      const n = t(167);
+      const random = createRandom(167);
       return {
-        csv: i(
+        csv: toTsv(
           ["Chi tiết", "Lần 1 (mm)", "Lần 2 (mm)", "Lần 3 (mm)"],
-          c(25, (t) => {
-            const i = 12 + n.z() * 0.006;
-            return [t + 1, ...c(3, () => h(i + n.z() * 0.0005, 4))];
+          times(25, (value) => {
+            const total = 12 + random.z() * 0.006;
+            return [value + 1, ...times(3, () => toDecimals(total + random.z() * 0.0005, 4))];
           }),
         ),
         v: {
@@ -535,13 +567,15 @@
       };
     },
     linearity: () => {
-      const n = t(173);
-      const e = [];
-      [2, 4, 6, 8, 10].forEach((t) =>
-        c(10, (i) => e.push([t, i + 1, h(t + (t - 5) * 0.012 + n.z() * 0.012, 3)])),
+      const random = createRandom(173);
+      const list = [];
+      [2, 4, 6, 8, 10].forEach((item) =>
+        times(10, (value) =>
+          list.push([item, value + 1, toDecimals(item + (item - 5) * 0.012 + random.z() * 0.012, 3)]),
+        ),
       );
       return {
-        csv: i(["Giá trị chuẩn (mm)", "Lần đo", "Số đo (mm)"], e),
+        csv: toTsv(["Giá trị chuẩn (mm)", "Lần đo", "Số đo (mm)"], list),
         v: {
           r: "@Giá trị chuẩn (mm)",
           y: "@Số đo (mm)",
@@ -553,11 +587,11 @@
       };
     },
     uncert: () => {
-      const n = t(179);
+      const random = createRandom(179);
       return {
-        csv: i(
+        csv: toTsv(
           ["Lần đo", "Số đọc (mm)"],
-          c(10, (t) => [t + 1, h(25.0012 + n.z() * 0.0009, 4)]),
+          times(10, (value) => [value + 1, toDecimals(25.0012 + random.z() * 0.0009, 4)]),
         ),
         v: {
           c: "@Số đọc (mm)",
@@ -570,7 +604,7 @@
       };
     },
     zscore: () => ({
-      csv: i(
+      csv: toTsv(
         ["Phòng thử", "Độ cứng (HRC)"],
         [
           ["PT-01", 58.2],
@@ -594,11 +628,13 @@
       caption: ["Ten laboratories test the same sample", "Mười phòng thử cùng đo một mẫu"],
     }),
     calib: () => {
-      const n = t(181);
+      const random = createRandom(181);
       return {
-        csv: i(
+        csv: toTsv(
           ["Lực chuẩn (N)", "Tín hiệu (mV)"],
-          [0, 20, 40, 60, 80, 100].flatMap((t) => c(3, () => [t, h(0.12 + t * 0.0502 + n.z() * 0.012, 3)])),
+          [0, 20, 40, 60, 80, 100].flatMap((item) =>
+            times(3, () => [item, toDecimals(0.12 + item * 0.0502 + random.z() * 0.012, 3)]),
+          ),
         ),
         v: {
           x: "@Lực chuẩn (N)",
@@ -613,7 +649,7 @@
       };
     },
     gumbudget: () => ({
-      csv: i(
+      csv: toTsv(
         ["Thành phần", "Giá trị (μm)", "Số chia", "Hệ số nhạy", "Bậc tự do"],
         [
           ["Độ lặp lại", 0.4, "chuẩn", 1, 9],
@@ -634,13 +670,13 @@
       caption: ["Which source gives the largest uncertainty?", "Nguồn nào gây sai số lớn nhất?"],
     }),
     refcurve: () => {
-      const n = t(191);
+      const random = createRandom(191);
       return {
-        csv: i(
+        csv: toTsv(
           ["Lưu lượng cài (l/phút)", "Lưu lượng đo (l/phút)"],
-          c(16, (t) => {
-            const i = 2 + t;
-            return [i, h(i * 0.97 + n.z() * 0.2, 2)];
+          times(16, (value) => {
+            const total = 2 + value;
+            return [total, toDecimals(total * 0.97 + random.z() * 0.2, 2)];
           }),
         ),
         v: {
@@ -651,25 +687,25 @@
         caption: ["Measured flow against the ideal line y = x", "Lưu lượng đo so với đường lý tưởng y = x"],
       };
     },
-    maineffects: l({
+    maineffects: sealFactorial({
       y: "@Lực bóc mối hàn (N)",
       a: "@Nhiệt độ (°C)",
       b: "@Áp lực (bar)",
       c: "@Thời gian (giây)",
     }),
-    swarm: f({
+    swarm: roughnessGroups({
       y: "@Độ nhám Ra (μm)",
       g: "@Máy",
     }),
-    raincloud: f({
+    raincloud: roughnessGroups({
       y: "@Độ nhám Ra (μm)",
       g: "@Máy",
     }),
-    violin: f({
+    violin: roughnessGroups({
       y: "@Độ nhám Ra (μm)",
       g: "@Máy",
     }),
-    variability: f({
+    variability: roughnessGroups({
       y: "@Độ nhám Ra (μm)",
       g1: "@Máy",
       g2: "@Ca",
@@ -681,15 +717,15 @@
     bar3: barstack,
     bar3h: barstack,
     barh: barstack,
-    area: C({
+    area: dailyOutput({
       x: "@Ngày",
       y: "@Hàng đạt",
       y2: "@Hàng lỗi",
     }),
     stem: () => ({
-      csv: i(
+      csv: toTsv(
         ["Giờ", "Số lần dừng máy"],
-        [3, 1, 0, 2, 5, 1, 0, 4, 2, 0, 1, 6].map((n, t) => [t + 7, n]),
+        [3, 1, 0, 2, 5, 1, 0, 4, 2, 0, 1, 6].map((item, index) => [index + 7, item]),
       ),
       v: {
         x: "@Giờ",
@@ -698,9 +734,9 @@
       caption: ["Machine stops in each hour", "Số lần dừng máy theo giờ"],
     }),
     stairs: () => ({
-      csv: i(
+      csv: toTsv(
         ["Giờ", "Tồn kho giữa chuyền"],
-        [40, 55, 72, 60, 48, 30, 44, 65, 81, 58].map((n, t) => [t + 7, n]),
+        [40, 55, 72, 60, 48, 30, 44, 65, 81, 58].map((item, index) => [index + 7, item]),
       ),
       v: {
         x: "@Giờ",
@@ -708,17 +744,21 @@
       },
       caption: ["Stock between two stations through the shift", "Tồn giữa hai trạm trong ca"],
     }),
-    comet: C({
+    comet: dailyOutput({
       x: "@Ngày",
       y: "@Hàng đạt",
     }),
     stem3: () => ({
-      csv: i(
+      csv: toTsv(
         ["X (mm)", "Y (mm)", "Độ võng (μm)"],
-        c(25, (n) => {
-          const t = n % 5;
-          const i = Math.floor(n / 5);
-          return [t * 50, i * 50, h(18 - ((t - 2) ** 2 + (i - 2) ** 2) * 2.6 * 0.8, 1)];
+        times(25, (value) => {
+          const remainder = value % 5;
+          const lower = Math.floor(value / 5);
+          return [
+            remainder * 50,
+            lower * 50,
+            toDecimals(18 - ((remainder - 2) ** 2 + (lower - 2) ** 2) * 2.6 * 0.8, 1),
+          ];
         }),
       ),
       v: {
@@ -731,15 +771,19 @@
     plot3,
     comet3: plot3,
     heatmap: () => {
-      const n = t(193);
-      const e = [];
-      c(5, (t) =>
-        ["Sáng", "Chiều", "Đêm"].forEach((i, c) =>
-          e.push([`Máy ${t + 1}`, i, h(12 + n.u() * 14 + (t === 2 && c === 2 ? 38 : 0), 0)]),
+      const random = createRandom(193);
+      const list = [];
+      times(5, (value) =>
+        ["Sáng", "Chiều", "Đêm"].forEach((item, index) =>
+          list.push([
+            `Máy ${value + 1}`,
+            item,
+            toDecimals(12 + random.u() * 14 + (value === 2 && index === 2 ? 38 : 0), 0),
+          ]),
         ),
       );
       return {
-        csv: i(["Máy", "Ca", "Phút dừng"], e),
+        csv: toTsv(["Máy", "Ca", "Phút dừng"], list),
         v: {
           a: "@Máy",
           b: "@Ca",
@@ -749,9 +793,13 @@
       };
     },
     imagesc: () => ({
-      csv: i(
-        c(10, (n) => `Cột ${n + 1}`),
-        c(10, (n) => c(10, (t) => h(205 + Math.exp(-((t - 6) ** 2 + (n - 3) ** 2) / 9) * 14, 1))),
+      csv: toTsv(
+        times(10, (value) => `Cột ${value + 1}`),
+        times(10, (value) =>
+          times(10, (amount) =>
+            toDecimals(205 + Math.exp(-((amount - 6) ** 2 + (value - 3) ** 2) / 9) * 14, 1),
+          ),
+        ),
       ),
       v: {
         max: "10",
@@ -759,11 +807,11 @@
       caption: ["Surface temperature of a mould, 10 × 10 points", "Nhiệt độ mặt khuôn, 10 × 10 điểm"],
     }),
     spy: () => {
-      const n = t(197);
+      const random = createRandom(197);
       return {
-        csv: i(
-          c(10, (n) => `Trạm ${n + 1}`),
-          c(20, () => c(10, (t) => (n.u() < (t === 6 ? 0.6 : 0.12) ? 1 : 0))),
+        csv: toTsv(
+          times(10, (value) => `Trạm ${value + 1}`),
+          times(20, () => times(10, (value) => (random.u() < (value === 6 ? 0.6 : 0.12) ? 1 : 0))),
         ),
         v: {
           max: "10",
@@ -772,7 +820,7 @@
       };
     },
     glyph: () => ({
-      csv: i(
+      csv: toTsv(
         ["Độ cứng", "Độ nhám", "Kích thước", "Ngoại quan", "Giao hàng"],
         [
           [9, 7, 8, 9, 6],
@@ -788,18 +836,18 @@
       },
       caption: ["Six suppliers scored on five points", "Sáu nhà cung cấp chấm theo năm tiêu chí"],
     }),
-    polarplot: k({
+    polarplot: ringRoundness({
       r: "@Bán kính đo (mm)",
     }),
-    polarscatter: k({
+    polarscatter: ringRoundness({
       r: "@Bán kính đo (mm)",
     }),
-    polarbubble: k({
+    polarbubble: ringRoundness({
       r: "@Bán kính đo (mm)",
       s: "@Độ nhám Ra (μm)",
     }),
     compass: () => ({
-      csv: i(
+      csv: toTsv(
         ["Góc lệch (độ)", "Độ lệch tâm (μm)"],
         [
           [20, 6],
@@ -820,11 +868,13 @@
       caption: ["Direction and size of assembly offset", "Hướng và độ lớn lệch tâm khi lắp"],
     }),
     polarhist: () => {
-      const n = t(199);
+      const random = createRandom(199);
       return {
-        csv: i(
+        csv: toTsv(
           ["Góc xuất hiện vết nứt (độ)"],
-          c(80, (t) => [h((720 + (t % 3 ? 210 + n.z() * 28 : n.u() * 360)) % 360, 0)]).map((n) => n),
+          times(80, (value) => [
+            toDecimals((720 + (value % 3 ? 210 + random.z() * 28 : random.u() * 360)) % 360, 0),
+          ]).map((item) => item),
         ),
         v: {
           a: "@Góc xuất hiện vết nứt (độ)",
@@ -835,9 +885,12 @@
       };
     },
     feather: () => ({
-      csv: i(
+      csv: toTsv(
         ["Lệch X (μm)", "Lệch Y (μm)"],
-        c(16, (n) => [h(Math.cos(n / 2.6) * 4 + 1, 2), h(3 + Math.sin(n / 2.6) * 3, 2)]),
+        times(16, (value) => [
+          toDecimals(Math.cos(value / 2.6) * 4 + 1, 2),
+          toDecimals(3 + Math.sin(value / 2.6) * 3, 2),
+        ]),
       ),
       v: {
         u: "@Lệch X (μm)",
@@ -865,22 +918,22 @@
         "pcolor",
         "surfl",
         "waterfall",
-      ].map((n) => [n, u]),
+      ].map((item) => [item, hardnessGrid]),
     ),
     streamline: () => {
-      const n = [];
-      for (let t = 0; t <= 10; t++) {
-        for (let i = 0; i <= 6; i++) {
-          n.push([
-            t,
-            i,
-            h(2.4 - (i - 3) ** 2 * 0.18 + Math.sin(t / 2) * 0.25, 3),
-            h(Math.sin(t / 1.6) * 0.7 * Math.cos((i - 3) / 3), 3),
+      const list = [];
+      for (let step = 0; step <= 10; step++) {
+        for (let step2 = 0; step2 <= 6; step2++) {
+          list.push([
+            step,
+            step2,
+            toDecimals(2.4 - (step2 - 3) ** 2 * 0.18 + Math.sin(step / 2) * 0.25, 3),
+            toDecimals(Math.sin(step / 1.6) * 0.7 * Math.cos((step2 - 3) / 3), 3),
           ]);
         }
       }
       return {
-        csv: i(["X (cm)", "Y (cm)", "Tốc độ gió ngang (m/s)", "Tốc độ gió dọc (m/s)"], n),
+        csv: toTsv(["X (cm)", "Y (cm)", "Tốc độ gió ngang (m/s)", "Tốc độ gió dọc (m/s)"], list),
         v: {
           x: "@X (cm)",
           y: "@Y (cm)",
@@ -891,21 +944,26 @@
       };
     },
     slice: () => {
-      const n = [];
-      for (let t = 0; t <= 8; t++) {
-        for (let i = 0; i <= 6; i++) {
-          for (let c = 0; c <= 5; c++) {
-            n.push([
-              t * 10,
-              i * 10,
-              c * 10,
-              h(840 - ((t * 10 - 45) ** 2 + (i * 10 - 28) ** 2) * 0.018 - (c * 10 - 24) ** 2 * 0.03, 1),
+      const list = [];
+      for (let step = 0; step <= 8; step++) {
+        for (let step2 = 0; step2 <= 6; step2++) {
+          for (let step3 = 0; step3 <= 5; step3++) {
+            list.push([
+              step * 10,
+              step2 * 10,
+              step3 * 10,
+              toDecimals(
+                840 -
+                  ((step * 10 - 45) ** 2 + (step2 * 10 - 28) ** 2) * 0.018 -
+                  (step3 * 10 - 24) ** 2 * 0.03,
+                1,
+              ),
             ]);
           }
         }
       }
       return {
-        csv: i(["X (cm)", "Y (cm)", "Cao (cm)", "Nhiệt độ lò (°C)"], n),
+        csv: toTsv(["X (cm)", "Y (cm)", "Cao (cm)", "Nhiệt độ lò (°C)"], list),
         v: {
           x: "@X (cm)",
           y: "@Y (cm)",
@@ -915,42 +973,47 @@
         caption: ["Temperature uniformity inside a furnace", "Độ đồng đều nhiệt độ trong buồng lò"],
       };
     },
-    doe: l({
+    doe: sealFactorial({
       y: "@Lực bóc mối hàn (N)",
       a: "@Nhiệt độ (°C)",
       b: "@Áp lực (bar)",
       c: "@Thời gian (giây)",
     }),
-    glm: l({
+    glm: sealFactorial({
       y: "@Lực bóc mối hàn (N)",
       a: "@Nhiệt độ (°C)",
       b: "@Áp lực (bar)",
       c: "@Thời gian (giây)",
       i: "yes",
     }),
-    anova2: l({
+    anova2: sealFactorial({
       y: "@Lực bóc mối hàn (N)",
       a: "@Nhiệt độ (°C)",
       b: "@Áp lực (bar)",
     }),
-    interaction: l({
+    interaction: sealFactorial({
       y: "@Lực bóc mối hàn (N)",
       a: "@Nhiệt độ (°C)",
       b: "@Áp lực (bar)",
     }),
     multivari: () => {
-      const n = t(37);
-      const e = [];
-      ["Sáng", "Chiều", "Đêm"].forEach((t, i) =>
-        c(5, (c) => {
-          const a = 12.004 + i * 0.0016 + n.z() * 0.0007;
-          ["Đầu", "Giữa", "Cuối"].forEach((i, o) =>
-            e.push([t, c + 1, i, h(a + (o - 1) * 0.0021 + n.z() * 0.0005, 4)]),
+      const random = createRandom(37);
+      const list = [];
+      ["Sáng", "Chiều", "Đêm"].forEach((item, index) =>
+        times(5, (value) => {
+          const total = 12.004 + index * 0.0016 + random.z() * 0.0007;
+          ["Đầu", "Giữa", "Cuối"].forEach((entry, index) =>
+            list.push([
+              item,
+              value + 1,
+              entry,
+              toDecimals(total + (index - 1) * 0.0021 + random.z() * 0.0005, 4),
+            ]),
           );
         }),
       );
       return {
-        csv: i(["Ca", "Trục số", "Vị trí đo", "Đường kính trục (mm)"], e),
+        csv: toTsv(["Ca", "Trục số", "Vị trí đo", "Đường kính trục (mm)"], list),
         v: {
           y: "@Đường kính trục (mm)",
           a: "@Ca",
@@ -963,18 +1026,31 @@
       };
     },
     splitplot: () => {
-      const n = t(41);
-      const c = [];
-      ["Lô 1", "Lô 2", "Lô 3", "Lô 4"].forEach((t, i) =>
-        [170, 190, 210].forEach((e) => {
-          const a = n.z() * 0.8;
-          ["Keo A", "Keo B", "Keo C"].forEach((o, s) =>
-            c.push([t, e, o, h(31 + i * 0.5 + (e - 190) * 0.09 + [0, 2.4, 1.1][s] + a + n.z() * 0.5, 1)]),
+      const random = createRandom(41);
+      const list = [];
+      ["Lô 1", "Lô 2", "Lô 3", "Lô 4"].forEach((item, index) =>
+        [170, 190, 210].forEach((entry) => {
+          const product = random.z() * 0.8;
+          ["Keo A", "Keo B", "Keo C"].forEach((item2, position) =>
+            list.push([
+              item,
+              entry,
+              item2,
+              toDecimals(
+                31 +
+                  index * 0.5 +
+                  (entry - 190) * 0.09 +
+                  [0, 2.4, 1.1][position] +
+                  product +
+                  random.z() * 0.5,
+                1,
+              ),
+            ]),
           );
         }),
       );
       return {
-        csv: i(["Lô vật liệu", "Nhiệt độ lò (°C)", "Loại keo", "Lực dính (N)"], c),
+        csv: toTsv(["Lô vật liệu", "Nhiệt độ lò (°C)", "Loại keo", "Lực dính (N)"], list),
         v: {
           y: "@Lực dính (N)",
           k: "@Lô vật liệu",
@@ -988,17 +1064,24 @@
       };
     },
     nestedanova: () => {
-      const n = t(53);
-      const e = [];
-      c(5, (t) => {
-        const i = n.z() * 1.6;
-        c(4, (a) => {
-          const o = n.z() * 0.9;
-          c(3, (c) => e.push([`Mẻ ${t + 1}`, `M${t + 1}-${a + 1}`, c + 1, h(55 + i + o + n.z() * 0.35, 2)]));
+      const random = createRandom(53);
+      const list = [];
+      times(5, (value) => {
+        const product = random.z() * 1.6;
+        times(4, (amount) => {
+          const product2 = random.z() * 0.9;
+          times(3, (value2) =>
+            list.push([
+              `Mẻ ${value + 1}`,
+              `M${value + 1}-${amount + 1}`,
+              value2 + 1,
+              toDecimals(55 + product + product2 + random.z() * 0.35, 2),
+            ]),
+          );
         });
       });
       return {
-        csv: i(["Mẻ", "Mẫu trong mẻ", "Lần đo", "Hàm lượng (%)"], e),
+        csv: toTsv(["Mẻ", "Mẫu trong mẻ", "Lần đo", "Hàm lượng (%)"], list),
         v: {
           y: "@Hàm lượng (%)",
           a: "@Mẻ",
@@ -1011,7 +1094,7 @@
       };
     },
     gagenested: () => ({
-      csv: r(),
+      csv: gaugeData(),
       v: {
         y: "@Lực phá huỷ (N)",
         o: "@Người đo",
@@ -1024,16 +1107,20 @@
       ],
     }),
     rmanova: () => {
-      const n = t(61);
-      const e = [];
-      c(10, (t) => {
-        const i = n.z() * 2.2;
-        [0, 2, 4, 8].forEach((c, a) =>
-          e.push([`CN${t + 1}`, `${c} giờ`, h(38 + i + [0, 1.2, 2.9, 5.4][a] + n.z() * 0.8, 1)]),
+      const random = createRandom(61);
+      const list = [];
+      times(10, (value) => {
+        const product = random.z() * 2.2;
+        [0, 2, 4, 8].forEach((item, index) =>
+          list.push([
+            `CN${value + 1}`,
+            `${item} giờ`,
+            toDecimals(38 + product + [0, 1.2, 2.9, 5.4][index] + random.z() * 0.8, 1),
+          ]),
         );
       });
       return {
-        csv: i(["Công nhân", "Thời điểm trong ca", "Thời gian thao tác (giây)"], e),
+        csv: toTsv(["Công nhân", "Thời điểm trong ca", "Thời gian thao tác (giây)"], list),
         v: {
           shape: "long",
           s: "@Công nhân",
@@ -1047,13 +1134,13 @@
       };
     },
     logistic: () => {
-      const n = t(71);
+      const random = createRandom(71);
       return {
-        csv: i(
+        csv: toTsv(
           ["Nhiệt độ hàn (°C)", "Kết quả"],
-          c(80, (t) => {
-            const i = 235 + (t % 20) * 1.5;
-            return [h(i, 1), n.u() < 1 / (1 + Math.exp((i - 248) / 3.2)) ? "NG" : "OK"];
+          times(80, (value) => {
+            const total = 235 + (value % 20) * 1.5;
+            return [toDecimals(total, 1), random.u() < 1 / (1 + Math.exp((total - 248) / 3.2)) ? "NG" : "OK"];
           }),
         ),
         v: {
@@ -1068,7 +1155,7 @@
       };
     },
     sumtest: () => ({
-      csv: i(
+      csv: toTsv(
         ["Dây chuyền", "Cỡ mẫu n", "Trung bình (g)", "Độ lệch chuẩn (g)"],
         [
           ["Chuyền 1", 30, 250.42, 1.18],
@@ -1090,7 +1177,7 @@
     pareto,
     pie: pareto,
     bar: () => ({
-      csv: i(
+      csv: toTsv(
         ["Máy", "Sản lượng (chi tiết)"],
         [
           ["Máy 1", 1180],
@@ -1107,21 +1194,21 @@
       caption: ["Output of five machines in one shift", "Sản lượng năm máy trong một ca"],
     }),
     box: () =>
-      m("11", {
+      fromCase("11", {
         x: "@Lòng khuôn",
         y: "@Độ co ngót (%)",
       }),
     fft: () => {
-      const n = t(139);
+      const random = createRandom(139);
       return {
-        csv: i(
+        csv: toTsv(
           ["Thời gian (giây)", "Độ rung (mm/s)"],
-          c(512, (t) => [
-            h(t / 512, 4),
-            h(
-              Math.sin((Math.PI * 2 * 25 * t) / 512) * 1.8 +
-                Math.sin((Math.PI * 2 * 120 * t) / 512) * 0.7 +
-                n.z() * 0.25,
+          times(512, (value) => [
+            toDecimals(value / 512, 4),
+            toDecimals(
+              Math.sin((Math.PI * 2 * 25 * value) / 512) * 1.8 +
+                Math.sin((Math.PI * 2 * 120 * value) / 512) * 0.7 +
+                random.z() * 0.25,
               3,
             ),
           ]),
@@ -1137,14 +1224,16 @@
       };
     },
     ttest2: () => {
-      const n = t(131);
+      const random = createRandom(131);
       return {
-        csv: i(
+        csv: toTsv(
           ["Máy", "Độ dày lớp mạ (μm)"],
           [
             ["Máy cũ", 12.41, 0.09],
             ["Máy mới", 12.3, 0.05],
-          ].flatMap(([t, i, e]) => c(20, () => [t, h(i + n.z() * e, 3)])),
+          ].flatMap(([part, value, amount]) =>
+            times(20, () => [part, toDecimals(value + random.z() * amount, 3)]),
+          ),
         ),
         v: {
           y: "@Độ dày lớp mạ (μm)",
@@ -1154,7 +1243,7 @@
       };
     },
     prop: () => ({
-      csv: i(
+      csv: toTsv(
         ["Giai đoạn", "Số lỗi", "Số kiểm"],
         [
           ["Trước cải tiến", 46, 1200],
@@ -1170,34 +1259,34 @@
       caption: ["Defect rate before and after an improvement", "Tỉ lệ lỗi trước và sau cải tiến"],
     }),
     var1: () =>
-      m("10", {
+      fromCase("10", {
         c: "@Khối lượng sản phẩm (g)",
         s0: "0.05",
       }),
     nonpar: () =>
-      m("11", {
+      fromCase("11", {
         y: "@Độ co ngót (%)",
         g: "@Lòng khuôn",
       }),
     vartest: () =>
-      m("11", {
+      fromCase("11", {
         y: "@Độ co ngót (%)",
         g: "@Lòng khuôn",
       }),
     paretotails: () =>
-      m("15", {
+      fromCase("15", {
         c: "@Độ nhám bề mặt Ra (μm)",
         t: "10",
       }),
     capsigma: () =>
-      m("10", {
+      fromCase("10", {
         c: "@Khối lượng sản phẩm (g)",
         lsl: "18.2",
         usl: "18.8",
         level: "4",
       }),
     concession: () =>
-      m("10", {
+      fromCase("10", {
         c: "@Khối lượng sản phẩm (g)",
         lsl: "18.35",
         usl: "18.65",
@@ -1205,7 +1294,7 @@
         ask: "1",
       }),
     agreesheet: () =>
-      m("21", {
+      fromCase("21", {
         s: "@Mã mẫu",
         a: "@Người kiểm",
         r: "@Kết quả đánh giá",
@@ -1213,20 +1302,25 @@
         ng: "NG",
       }),
     shortrun: () => {
-      const n = t(83);
-      const e = [];
+      const random = createRandom(83);
+      const list = [];
       [
         ["Trục A", 12, 0.004],
         ["Bạc B", 25, 0.006],
         ["Chốt C", 8, 0.003],
         ["Trục A", 12, 0.004],
-      ].forEach(([t, i, a], o) =>
-        c(8, (c) =>
-          e.push([e.length + 1, t, i.toFixed(3), h(i + n.z() * a + (o === 2 && c > 5 ? a * 3.6 : 0), 4)]),
+      ].forEach(([part, value, amount], index) =>
+        times(8, (value2) =>
+          list.push([
+            list.length + 1,
+            part,
+            value.toFixed(3),
+            toDecimals(value + random.z() * amount + (index === 2 && value2 > 5 ? amount * 3.6 : 0), 4),
+          ]),
         ),
       );
       return {
-        csv: i(["Thứ tự", "Mã hàng", "Danh định (mm)", "Kích thước đo (mm)"], e),
+        csv: toTsv(["Thứ tự", "Mã hàng", "Danh định (mm)", "Kích thước đo (mm)"], list),
         v: {
           part: "@Mã hàng",
           x: "@Kích thước đo (mm)",
@@ -1236,19 +1330,29 @@
       };
     },
     shiftreport: () => {
-      const n = t(97);
-      const e = [];
+      const random = createRandom(97);
+      const list = [];
       [
         ["Chiều dài", 49.9, 50.1, 50, 0.018],
         ["Chiều rộng", 19.95, 20.05, 20.004, 0.01],
         ["Độ dày", 1.95, 2.05, 1.985, 0.013],
-      ].forEach(([t, i, a, o, s]) =>
-        ["Sáng", "Chiều", "Đêm"].forEach((r, m) =>
-          e.push(["28/12/2026", r, t, i, a, ...c(5, () => h(o + (m === 2 ? s * 0.8 : 0) + n.z() * s, 3))]),
+      ].forEach(([part, part2, part3, amount, value]) =>
+        ["Sáng", "Chiều", "Đêm"].forEach((item, index) =>
+          list.push([
+            "28/12/2026",
+            item,
+            part,
+            part2,
+            part3,
+            ...times(5, () => toDecimals(amount + (index === 2 ? value * 0.8 : 0) + random.z() * value, 3)),
+          ]),
         ),
       );
       return {
-        csv: i(["Ngày", "Ca", "Đặc tính", "LSL", "USL", "Mẫu 1", "Mẫu 2", "Mẫu 3", "Mẫu 4", "Mẫu 5"], e),
+        csv: toTsv(
+          ["Ngày", "Ca", "Đặc tính", "LSL", "USL", "Mẫu 1", "Mẫu 2", "Mẫu 3", "Mẫu 4", "Mẫu 5"],
+          list,
+        ),
         v: {
           a: "@Mẫu 1",
           b: "@Mẫu 5",
@@ -1262,16 +1366,20 @@
       };
     },
     threeway: () => {
-      const n = t(101);
-      const e = [];
-      c(25, (t) => {
-        const i = 3.2 + n.z() * 0.008;
-        c(5, (c) =>
-          e.push([t + 1, `Khoang ${c + 1}`, h(i + [0, 0.012, -0.009, 0.004, -0.006][c] + n.z() * 0.004, 3)]),
+      const random = createRandom(101);
+      const list = [];
+      times(25, (value) => {
+        const total = 3.2 + random.z() * 0.008;
+        times(5, (index) =>
+          list.push([
+            value + 1,
+            `Khoang ${index + 1}`,
+            toDecimals(total + [0, 0.012, -0.009, 0.004, -0.006][index] + random.z() * 0.004, 3),
+          ]),
         );
       });
       return {
-        csv: i(["Lần lấy mẫu", "Khoang khuôn", "Độ dày thành (mm)"], e),
+        csv: toTsv(["Lần lấy mẫu", "Khoang khuôn", "Độ dày thành (mm)"], list),
         v: {
           c: "@Độ dày thành (mm)",
           b: "@Lần lấy mẫu",
@@ -1286,15 +1394,17 @@
       };
     },
     altplan: () => {
-      const n = t(113);
-      const e = [];
+      const random = createRandom(113);
+      const list = [];
       [
         [85, 5200],
         [105, 2100],
         [125, 930],
-      ].forEach(([t, i]) => c(12, () => e.push([t, h(i * (-Math.log(n.u())) ** (1 / 2.4), 0)])));
+      ].forEach(([part, value]) =>
+        times(12, () => list.push([part, toDecimals(value * (-Math.log(random.u())) ** (1 / 2.4), 0)])),
+      );
       return {
-        csv: i(["Nhiệt độ thử (°C)", "Tuổi thọ (giờ)"], e),
+        csv: toTsv(["Nhiệt độ thử (°C)", "Tuổi thọ (giờ)"], list),
         v: {
           c: "@Tuổi thọ (giờ)",
           x: "@Nhiệt độ thử (°C)",
@@ -1309,7 +1419,7 @@
       };
     },
     enscore: () => ({
-      csv: i(
+      csv: toTsv(
         ["Phòng đo", "Kết quả (mm)", "U phòng đo", "Giá trị chuẩn (mm)", "U chuẩn"],
         [
           ["PT-01", 10.0021, 0.0018, 10.001, 0.0008],
@@ -1329,8 +1439,8 @@
       caption: ["Six laboratories measure the same gauge block", "Sáu phòng đo cùng đo một căn mẫu"],
     }),
     mixture: () => {
-      const n = t(127);
-      const e = [];
+      const random = createRandom(127);
+      const list = [];
       [
         [1, 0, 0],
         [0, 1, 0],
@@ -1342,20 +1452,28 @@
         [2 / 3, 1 / 6, 1 / 6],
         [1 / 6, 2 / 3, 1 / 6],
         [1 / 6, 1 / 6, 2 / 3],
-      ].forEach(([t, i, a]) =>
-        c(2, () => {
-          const c = +h(t, 4);
-          const o = +h(i, 4);
-          e.push([
-            c.toFixed(4),
-            o.toFixed(4),
-            h(1 - c - o, 4),
-            h(t * 24 + i * 19 + a * 15 + t * 26 * i + i * 9 * a + n.z() * 0.4, 1),
+      ].forEach(([amount, value, value2]) =>
+        times(2, () => {
+          const decimals = +toDecimals(amount, 4);
+          const decimals2 = +toDecimals(value, 4);
+          list.push([
+            decimals.toFixed(4),
+            decimals2.toFixed(4),
+            toDecimals(1 - decimals - decimals2, 4),
+            toDecimals(
+              amount * 24 +
+                value * 19 +
+                value2 * 15 +
+                amount * 26 * value +
+                value * 9 * value2 +
+                random.z() * 0.4,
+              1,
+            ),
           ]);
         }),
       );
       return {
-        csv: i(["Nhựa A", "Nhựa B", "Phụ gia", "Độ bền kéo (MPa)"], e),
+        csv: toTsv(["Nhựa A", "Nhựa B", "Phụ gia", "Độ bền kéo (MPa)"], list),
         v: {
           y: "@Độ bền kéo (MPa)",
           a: "@Nhựa A",
@@ -1366,33 +1484,34 @@
       };
     },
   };
-  const x = ["line", "scatter", "hist", "imr"];
-  window.SPCExampleFor = (t) => {
-    if (Object.prototype.hasOwnProperty.call(N, t)) {
-      return N[t]();
+  const BASIC_TYPES = ["line", "scatter", "hist", "imr"];
+  window.SPCExampleFor = (index) => {
+    if (Object.prototype.hasOwnProperty.call(EXAMPLES, index)) {
+      return EXAMPLES[index]();
     }
-    const i = SPCExamples.project[t] || Object.values(SPCExamples.project).find((n) => n.type === t);
-    const h = SPCExamples.cases.find((n) => n.type === t);
-    if (i && i.csv) {
+    const projectEntry =
+      SPCExamples.project[index] || Object.values(SPCExamples.project).find((value) => value.type === index);
+    const match = SPCExamples.cases.find((value) => value.type === index);
+    if (projectEntry && projectEntry.csv) {
       return {
-        csv: i.csv,
-        v: i.v,
+        csv: projectEntry.csv,
+        v: projectEntry.v,
         caption: ["New machine project", "Dự án máy mới"],
       };
     }
-    if (h) {
+    if (match) {
       return {
-        csv: h.csv,
-        v: h.v,
-        caption: h.name,
+        csv: match.csv,
+        v: match.v,
+        caption: match.name,
       };
     }
-    const c = window.SPCChartExamples && window.SPCChartExamples[t];
-    if (c && c.csv && !x.includes(t)) {
+    const spcChartExamples = window.SPCChartExamples && window.SPCChartExamples[index];
+    if (spcChartExamples && spcChartExamples.csv && !BASIC_TYPES.includes(index)) {
       return {
-        csv: c.csv,
-        v: c.v || {},
-        caption: /^Illustrative/.test(c.caption[0]) ? null : c.caption,
+        csv: spcChartExamples.csv,
+        v: spcChartExamples.v || {},
+        caption: /^Illustrative/.test(spcChartExamples.caption[0]) ? null : spcChartExamples.caption,
       };
     } else {
       return null;

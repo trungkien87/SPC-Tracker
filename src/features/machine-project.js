@@ -2,47 +2,47 @@
 (function () {
   "use strict";
 
-  const byId = (e) => document.getElementById(e);
+  const byId = (id) => document.getElementById(id);
   const SPCApp = window.SPCApp;
   const SPCExamples = window.SPCExamples;
-  const a = SPCApp.pair;
-  const i = SPCApp.flat;
-  const h = (e, textContent, n) =>
+  const pairText = SPCApp.pair;
+  const flatText = SPCApp.flat;
+  const createElement = (tag, textContent, children) =>
     Object.assign(
-      document.createElement(e),
+      document.createElement(tag),
       textContent
         ? {
             textContent,
           }
         : {},
-      n || {},
+      children || {},
     );
-  const r = (e, t) => {
+  const readStored = (key, fallback) => {
     try {
-      return JSON.parse(localStorage.getItem(e)) || t;
-    } catch (e) {
-      return t;
+      return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch (error) {
+      return fallback;
     }
   };
-  const c = (e, t) => {
+  const writeStored = (key, value) => {
     try {
-      localStorage.setItem(e, JSON.stringify(t));
-    } catch (e) {}
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {}
   };
-  const o = () =>
+  const showChart = () =>
     byId("type").scrollIntoView({
       block: "nearest",
     });
-  const s = (e, n) => {
-    SPCApp.sample(e.csv, n, e.type, e.v);
+  const loadSample = (item, flatTextResult) => {
+    SPCApp.sample(item.csv, flatTextResult, item.type, item.v);
   };
-  const p = {
+  const ROLES = {
     pe: ["Process", "Quy trình"],
     qe: ["Quality", "Quality"],
     pm: ["Maintenance (PM)", "Bảo trì (PM)"],
     rd: ["Product / end-product testing", "Sản phẩm / thử nghiệm sản phẩm cuối"],
   };
-  const l = [
+  const PHASES = [
     [
       "idea",
       "Idea",
@@ -464,7 +464,7 @@
       ],
     ],
   ];
-  const m = Object.assign(
+  const project = Object.assign(
     {
       at: "idea",
       role: "",
@@ -477,26 +477,27 @@
       cgk: "",
       done: {},
     },
-    r("spc-tracker-project", {}),
+    readStored("spc-tracker-project", {}),
   );
-  if (!m.done || typeof m.done != "object") {
-    m.done = {};
+  if (!project.done || typeof project.done != "object") {
+    project.done = {};
   }
-  if (!l.some((e) => e[0] === m.at)) {
-    m.at = "idea";
+  if (!PHASES.some((phase) => phase[0] === project.at)) {
+    project.at = "idea";
   }
-  const u = () => c("spc-tracker-project", m);
-  const g = byId("project");
-  const d = (e) => (String(e || "").trim() ? Number(String(e).trim().replace(",", ".")) : NaN);
-  const y = () => {
-    const e = d(m.usl) - d(m.lsl);
-    if (e > 0) {
-      return String(+e.toPrecision(10));
+  const saveProject = () => writeStored("spc-tracker-project", project);
+  const projectPanel = byId("project");
+  const parseNumber = (cell) =>
+    String(cell || "").trim() ? Number(String(cell).trim().replace(",", ".")) : NaN;
+  const toleranceWidth = () => {
+    const difference = parseNumber(project.usl) - parseNumber(project.lsl);
+    if (difference > 0) {
+      return String(+difference.toPrecision(10));
     } else {
       return "";
     }
   };
-  const f = {
+  const REPORT_INPUTS = {
     relreport: ["lsl", "usl", "cgk"],
     procreport: ["lsl", "usl"],
     acceptchart: ["lsl", "usl"],
@@ -507,34 +508,40 @@
     runtest: ["c"],
     charreport: ["cgk"],
   };
-  const k = (e) =>
+  const fillProjectInputs = (index) =>
     SPCApp.fillInputs(
       Object.fromEntries(
         [
-          ["mc", m.mc],
-          ["part", m.part],
-          ["who", m.who],
-          ...(f[e] || []).map((e) => [e, e === "tol" ? y() : e === "c" ? m.cyc : m[e]]),
-        ].filter((e) => e[1]),
+          ["mc", project.mc],
+          ["part", project.part],
+          ["who", project.who],
+          ...(REPORT_INPUTS[index] || []).map((value) => [
+            value,
+            value === "tol" ? toleranceWidth() : value === "c" ? project.cyc : project[value],
+          ]),
+        ].filter((item) => item[1]),
       ),
     );
-  const v = (t) => {
-    const n = byId("type").querySelector(`option[value="${t}"]`);
-    if (window.Extra.types[t]) {
-      return ((e) => a(...window.Extra.types[e].name))(t);
-    } else if (n) {
-      return n.textContent;
+  const chartName = (type) => {
+    const element = byId("type").querySelector(`option[value="${type}"]`);
+    if (window.Extra.types[type]) {
+      return ((type) => pairText(...window.Extra.types[type].name))(type);
+    } else if (element) {
+      return element.textContent;
     } else {
-      return t;
+      return type;
     }
   };
-  function b() {
-    const e = g.open;
-    g.replaceChildren(
-      h("summary", a("New machine project: from idea to SOP", "Dự án máy mới: ý tưởng đến SOP")),
+  function renderProject() {
+    const open = projectPanel.open;
+    projectPanel.replaceChildren(
+      createElement(
+        "summary",
+        pairText("New machine project: from idea to SOP", "Dự án máy mới: ý tưởng đến SOP"),
+      ),
     );
-    g.open = e;
-    const r = h("div", "", {
+    projectPanel.open = open;
+    const container3 = createElement("div", "", {
       className: "row",
     });
     [
@@ -545,25 +552,25 @@
       ["usl", "USL", "USL"],
       ["cyc", "Specified cycle time (s)", "Chu kỳ trong spec (giây)"],
       ["cgk", "Cgk of the gauge", "Cgk thiết bị đo"],
-    ].forEach(([e, t, n]) => {
-      const i = h("label");
-      const c = h("input", "", {
-        value: m[e],
+    ].forEach(([index, part, part2]) => {
+      const label = createElement("label");
+      const input = createElement("input", "", {
+        value: project[index],
         maxLength: 60,
       });
-      c.dataset.p = e;
-      c.oninput = () => {
-        m[e] = c.value;
-        u();
+      input.dataset.p = index;
+      input.oninput = () => {
+        project[index] = input.value;
+        saveProject();
       };
-      i.append(h("span", a(t, n)), c);
-      r.append(i);
+      label.append(createElement("span", pairText(part, part2)), input);
+      container3.append(label);
     });
-    g.append(
-      r,
-      h(
+    projectPanel.append(
+      container3,
+      createElement(
         "p",
-        a(
+        pairText(
           "Type once: filled into every report opened from here with your data. Kept on this computer only.",
           "Nhập một lần: tự điền vào mọi báo cáo mở từ đây bằng dữ liệu của bạn. Chỉ lưu trên máy này.",
         ),
@@ -572,80 +579,93 @@
         },
       ),
     );
-    const c = h("div", "", {
+    const container4 = createElement("div", "", {
       className: "stages",
     });
-    l.forEach((e, t) => {
-      const n = e[7].filter((t, n) => m.done[e[0] + n]).length;
-      const i = h("button", `${t + 1}. ${a(e[1], e[2])} ${n}/${e[7].length}`, {
-        type: "button",
-        className: (e[0] === m.at ? "on" : "") + (n === e[7].length ? " full" : ""),
-      });
-      i.dataset.stage = e[0];
-      i.setAttribute("aria-pressed", e[0] === m.at);
-      i.onclick = () => {
-        m.at = e[0];
-        u();
-        b();
-        const t = g.querySelector(`[data-stage="${e[0]}"]`);
-        if (t) {
-          t.focus();
+    PHASES.forEach((phase, index) => {
+      const validPhaseEntryCount = phase[7].filter((item, index) => project.done[phase[0] + index]).length;
+      const button = createElement(
+        "button",
+        `${index + 1}. ${pairText(phase[1], phase[2])} ${validPhaseEntryCount}/${phase[7].length}`,
+        {
+          type: "button",
+          className:
+            (phase[0] === project.at ? "on" : "") + (validPhaseEntryCount === phase[7].length ? " full" : ""),
+        },
+      );
+      button.dataset.stage = phase[0];
+      button.setAttribute("aria-pressed", phase[0] === project.at);
+      button.onclick = () => {
+        project.at = phase[0];
+        saveProject();
+        renderProject();
+        const element = projectPanel.querySelector(`[data-stage="${phase[0]}"]`);
+        if (element) {
+          element.focus();
         }
       };
-      c.append(i);
+      container4.append(button);
     });
-    g.append(c);
-    const d = l.find((e) => e[0] === m.at) || l[0];
-    const y = h("div", "", {
+    projectPanel.append(container4);
+    const match = PHASES.find((phase) => phase[0] === project.at) || PHASES[0];
+    const container = createElement("div", "", {
       className: "task",
     });
-    const f = h("select", "", {
+    const select = createElement("select", "", {
       id: "projectRole",
     });
-    f.setAttribute("aria-label", i(a("Role", "Vai trò")));
-    f.append(
-      new Option(i(a("All four engineers", "Cả bốn kỹ sư")), ""),
-      ...Object.entries(p).map(([e, t]) => new Option(i(a(...t)), e)),
+    select.setAttribute("aria-label", flatText(pairText("Role", "Vai trò")));
+    select.append(
+      new Option(flatText(pairText("All four engineers", "Cả bốn kỹ sư")), ""),
+      ...Object.entries(ROLES).map(([key, entries]) => new Option(flatText(pairText(...entries)), key)),
     );
-    f.value = m.role;
-    f.onchange = () => {
-      m.role = f.value;
-      u();
-      b();
+    select.value = project.role;
+    select.onchange = () => {
+      project.role = select.value;
+      saveProject();
+      renderProject();
     };
-    y.append(h("b", a(d[1], d[2])), h("p", a(d[3], d[4])), f);
-    d[7].forEach(([e, t, n, i], r) => {
-      if (m.role && e !== m.role) {
+    container.append(
+      createElement("b", pairText(match[1], match[2])),
+      createElement("p", pairText(match[3], match[4])),
+      select,
+    );
+    match[7].forEach(([position, part, part2, part3], index) => {
+      if (project.role && position !== project.role) {
         return;
       }
-      const c = h("label", "", {
+      const label = createElement("label", "", {
         className: "check todo",
       });
-      const o = h("input", "", {
+      const input = createElement("input", "", {
         type: "checkbox",
-        checked: !!m.done[d[0] + r],
+        checked: !!project.done[match[0] + index],
       });
-      o.onchange = () => {
-        if (o.checked) {
-          m.done[d[0] + r] = 1;
+      input.onchange = () => {
+        if (input.checked) {
+          project.done[match[0] + index] = 1;
         } else {
-          delete m.done[d[0] + r];
+          delete project.done[match[0] + index];
         }
-        u();
-        b();
+        saveProject();
+        renderProject();
       };
-      const s = h("span", a(n, i));
-      s.prepend(h("em", a(...p[e]) + (t ? " ●" : "")), " ");
-      c.append(o, " ", s);
-      y.append(c);
+      const span = createElement("span", pairText(part2, part3));
+      span.prepend(createElement("em", pairText(...ROLES[position]) + (part ? " ●" : "")), " ");
+      label.append(input, " ", span);
+      container.append(label);
     });
-    y.append(
-      h("p", "✔ " + a("Go on when: ", "Qua chặng khi: ") + " " + a(d[5], d[6]), {
-        className: "gate",
-      }),
-      h(
+    container.append(
+      createElement(
         "p",
-        a(
+        "✔ " + pairText("Go on when: ", "Qua chặng khi: ") + " " + pairText(match[5], match[6]),
+        {
+          className: "gate",
+        },
+      ),
+      createElement(
+        "p",
+        pairText(
           "Suggested checklist written for this app from general practice, not taken from a standard. Your company or customer procedure comes first.",
           "Danh mục gợi ý do ứng dụng tự soạn theo thực hành chung, không trích từ tiêu chuẩn nào. Quy trình của công ty hoặc khách hàng luôn được ưu tiên.",
         ),
@@ -654,126 +674,135 @@
         },
       ),
     );
-    g.append(y);
-    const w = h("div", "", {
+    projectPanel.append(container);
+    const container2 = createElement("div", "", {
       className: "task",
     });
-    w.append(h("b", a("Tools for this stage", "Công cụ cho chặng này")));
-    d[8].forEach(([e, r]) => {
-      const c = h("div", "", {
+    container2.append(createElement("b", pairText("Tools for this stage", "Công cụ cho chặng này")));
+    match[8].forEach(([part, index]) => {
+      const container = createElement("div", "", {
         className: "tool",
       });
-      const p = h("button", v(e), {
+      const button = createElement("button", chartName(part), {
         type: "button",
-        title: i(a("Open with the data loaded now", "Mở với dữ liệu đang có")),
+        title: flatText(pairText("Open with the data loaded now", "Mở với dữ liệu đang có")),
       });
-      p.dataset.open = e;
-      p.onclick = () => {
-        SPCApp.open(e);
-        k(e);
-        o();
+      button.dataset.open = part;
+      button.onclick = () => {
+        SPCApp.open(part);
+        fillProjectInputs(part);
+        showChart();
       };
-      c.append(p);
-      if (r) {
-        const e = h("button", "▶ " + a("sample", "mẫu"), {
+      container.append(button);
+      if (index) {
+        const button = createElement("button", "▶ " + pairText("sample", "mẫu"), {
           type: "button",
           className: "mini",
-          title: i(
-            a("Load sample data (replaces the table loaded now)", "Nạp dữ liệu mẫu (thay bảng đang mở)"),
+          title: flatText(
+            pairText(
+              "Load sample data (replaces the table loaded now)",
+              "Nạp dữ liệu mẫu (thay bảng đang mở)",
+            ),
           ),
         });
-        e.dataset.example = r;
-        e.onclick = () => {
-          s(
-            SPCExamples.project[r],
-            i(
-              a(
+        button.dataset.example = index;
+        button.onclick = () => {
+          loadSample(
+            SPCExamples.project[index],
+            flatText(
+              pairText(
                 "Sample: grinding machine project (assumed numbers)",
                 "Mẫu: dự án máy mài trục (số giả định)",
               ),
             ),
           );
-          k();
-          o();
+          fillProjectInputs();
+          showChart();
         };
-        c.append(e);
+        container.append(button);
       }
-      w.append(c);
+      container2.append(container);
     });
-    const C = d[7].filter((e, t) => !m.done[d[0] + t]);
-    const S = h(
+    const validMatchEntry = match[7].filter((item, index) => !project.done[match[0] + index]);
+    const button = createElement(
       "button",
-      a("Turn unfinished checks into an open-item list", "Đưa mục chưa xong thành danh sách việc tồn"),
+      pairText("Turn unfinished checks into an open-item list", "Đưa mục chưa xong thành danh sách việc tồn"),
       {
         type: "button",
       },
     );
-    S.id = "projectOpenItems";
-    S.disabled = !C.length;
-    S.onclick = () => {
-      const e = a("en", "vi") !== "en";
+    button.id = "projectOpenItems";
+    button.disabled = !validMatchEntry.length;
+    button.onclick = () => {
+      const condition = pairText("en", "vi") !== "en";
       SPCApp.sample(
         [
-          (e
+          (condition
             ? ["Nội dung", "Mức", "Phụ trách", "Hạn", "Trạng thái"]
             : ["Item", "Class", "Owner", "Due", "Status"]
           ).join("\t"),
-          ...C.map((t) => {
-            var n;
+          ...validMatchEntry.map((row) => {
+            var rowEntry;
             return [
-              ((n = e ? t[3] : t[2]), String(n).replace(/[\t\n]/g, " ")),
-              t[1] ? "A" : "B",
-              p[t[0]][e ? 1 : 0],
+              ((rowEntry = condition ? row[3] : row[2]), String(rowEntry).replace(/[\t\n]/g, " ")),
+              row[1] ? "A" : "B",
+              ROLES[row[0]][condition ? 1 : 0],
               "",
-              e ? "chưa làm" : "open",
+              condition ? "chưa làm" : "open",
             ].join("\t");
           }),
         ].join("\n"),
-        i(a(d[1], d[2])),
+        flatText(pairText(match[1], match[2])),
         "punchlist",
         {},
       );
-      k();
-      o();
+      fillProjectInputs();
+      showChart();
     };
-    w.append(
-      S,
-      h("p", a("▶ replaces the table loaded now. ● = must-have.", "▶ thay bảng đang mở. ● = bắt buộc."), {
-        className: "info",
-      }),
+    container2.append(
+      button,
+      createElement(
+        "p",
+        pairText("▶ replaces the table loaded now. ● = must-have.", "▶ thay bảng đang mở. ● = bắt buộc."),
+        {
+          className: "info",
+        },
+      ),
     );
-    g.append(w);
+    projectPanel.append(container2);
   }
-  const w = byId("examples");
-  let C = r("spc-tracker-industry", "");
-  function S() {
-    const r = w.open;
-    const p = [...new Map(SPCExamples.cases.map((e) => [e.g[0], e.g])).values()];
-    if (!p.some((e) => e[0] === C)) {
-      C = "";
+  const examplesPanel = byId("examples");
+  let selectedIndustry = readStored("spc-tracker-industry", "");
+  function renderExamples() {
+    const open = examplesPanel.open;
+    const items = [...new Map(SPCExamples.cases.map((value) => [value.g[0], value.g])).values()];
+    if (!items.some((item) => item[0] === selectedIndustry)) {
+      selectedIndustry = "";
     }
-    w.replaceChildren(h("summary", a("Examples by industry", "Ví dụ theo ngành")));
-    w.open = r;
-    const l = h("select", "", {
+    examplesPanel.replaceChildren(
+      createElement("summary", pairText("Examples by industry", "Ví dụ theo ngành")),
+    );
+    examplesPanel.open = open;
+    const select = createElement("select", "", {
       id: "industry",
     });
-    l.setAttribute("aria-label", i(a("Industry", "Ngành")));
-    l.append(
-      new Option(i(a("Choose an industry…", "Chọn ngành…")), ""),
-      ...p.map((e) => new Option(i(a(...e)), e[0])),
+    select.setAttribute("aria-label", flatText(pairText("Industry", "Ngành")));
+    select.append(
+      new Option(flatText(pairText("Choose an industry…", "Chọn ngành…")), ""),
+      ...items.map((item) => new Option(flatText(pairText(...item)), item[0])),
     );
-    l.value = C;
-    l.onchange = () => {
-      C = l.value;
-      c("spc-tracker-industry", C);
-      S();
+    select.value = selectedIndustry;
+    select.onchange = () => {
+      selectedIndustry = select.value;
+      writeStored("spc-tracker-industry", selectedIndustry);
+      renderExamples();
     };
-    w.append(l);
-    if (C) {
-      w.append(
-        h(
+    examplesPanel.append(select);
+    if (selectedIndustry) {
+      examplesPanel.append(
+        createElement(
           "p",
-          a(
+          pairText(
             "Numbers and limits are assumed. Opening a case replaces the table loaded now.",
             "Dữ liệu và giới hạn là giả định. Mở tình huống sẽ thay bảng đang mở.",
           ),
@@ -783,58 +812,71 @@
         ),
       );
       SPCExamples.cases
-        .filter((e) => e.g[0] === C)
-        .forEach((n) => {
-          const r = h("div", "", {
+        .filter((value) => value.g[0] === selectedIndustry)
+        .forEach((validCase) => {
+          const container = createElement("div", "", {
             className: "task",
           });
-          const c = h("button", "▶ " + a("Open with sample data", "Mở với dữ liệu mẫu"), {
-            type: "button",
-          });
-          const p = h("details");
-          const l = a("en", "vi") !== "en";
-          c.dataset.case = n.id;
-          c.onclick = () => {
-            s(n, i(a(...n.name)));
-            o();
+          const button = createElement(
+            "button",
+            "▶ " + pairText("Open with sample data", "Mở với dữ liệu mẫu"),
+            {
+              type: "button",
+            },
+          );
+          const details = createElement("details");
+          const condition = pairText("en", "vi") !== "en";
+          button.dataset.case = validCase.id;
+          button.onclick = () => {
+            loadSample(validCase, flatText(pairText(...validCase.name)));
+            showChart();
           };
-          r.append(h("b", a(...n.name)), h("p", a(...n.ask)), c);
-          n.also
-            .filter((t) => window.Extra.types[t] || byId("type").querySelector(`option[value="${t}"]`))
-            .forEach((e) => {
-              const n = h("button", v(e), {
+          container.append(
+            createElement("b", pairText(...validCase.name)),
+            createElement("p", pairText(...validCase.ask)),
+            button,
+          );
+          validCase.also
+            .filter(
+              (item) => window.Extra.types[item] || byId("type").querySelector(`option[value="${item}"]`),
+            )
+            .forEach((item) => {
+              const button = createElement("button", chartName(item), {
                 type: "button",
               });
-              n.onclick = () => {
-                SPCApp.open(e);
-                o();
+              button.onclick = () => {
+                SPCApp.open(item);
+                showChart();
               };
-              r.append(n);
+              container.append(button);
             });
-          p.append(h("summary", a("Show the answer", "Xem lời giải")), h("p", a(...n.ans)));
-          if (l) {
+          details.append(
+            createElement("summary", pairText("Show the answer", "Xem lời giải")),
+            createElement("p", pairText(...validCase.ans)),
+          );
+          if (condition) {
             [
-              ["Bối cảnh: ", n.why],
-              ["Nên làm: ", n.act],
-              ["Hay nhầm: ", n.trap],
-            ].forEach(([e, t]) => {
-              const n = h("p");
-              n.append(h("b", e), t);
-              p.append(n);
+              ["Bối cảnh: ", validCase.why],
+              ["Nên làm: ", validCase.act],
+              ["Hay nhầm: ", validCase.trap],
+            ].forEach(([part, part2]) => {
+              const paragraph = createElement("p");
+              paragraph.append(createElement("b", part), part2);
+              details.append(paragraph);
             });
           }
-          r.append(p);
-          w.append(r);
+          container.append(details);
+          examplesPanel.append(container);
         });
     }
   }
-  const T = () => {
-    b();
-    S();
+  const renderAll = () => {
+    renderProject();
+    renderExamples();
   };
-  T();
-  window.SPCProject = l;
-  new MutationObserver(T).observe(byId("lang"), {
+  renderAll();
+  window.SPCProject = PHASES;
+  new MutationObserver(renderAll).observe(byId("lang"), {
     childList: true,
     characterData: true,
     subtree: true,

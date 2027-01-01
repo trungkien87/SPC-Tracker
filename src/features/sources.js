@@ -1871,58 +1871,58 @@
       "s",
     ],
   ];
-  const a = (t, e) => window.SPCApp.pair(t, e);
-  const byId = (t) => document.getElementById(t);
-  const o = byId("sources");
-  const s = (t, e, n, a) => {
-    const i = Object.assign(document.createElement(e), a || {});
-    if (n) {
-      i.textContent = n;
+  const pairText = (english, vietnamese) => window.SPCApp.pair(english, vietnamese);
+  const byId = (id) => document.getElementById(id);
+  const sourcesPanel = byId("sources");
+  const appendElement = (parent, tag, text, properties) => {
+    const element = Object.assign(document.createElement(tag), properties || {});
+    if (text) {
+      element.textContent = text;
     }
-    t.append(i);
-    return i;
+    parent.append(element);
+    return element;
   };
-  const r = {
-    r: () => a("page opened and checked", "đã mở và đối chiếu trang này"),
+  const STATUS_TEXT = {
+    r: () => pairText("page opened and checked", "đã mở và đối chiếu trang này"),
     t: () =>
-      a(
+      pairText(
         "original paper: title and DOI checked, full text not read",
         "bài gốc: đã kiểm tên bài và DOI, chưa đọc toàn văn",
       ),
     s: () =>
-      a(
+      pairText(
         "standard: only the public information page was read, not the full text",
         "tiêu chuẩn: chỉ đọc trang thông tin công khai, chưa đọc toàn văn",
       ),
   };
-  const c = (t, [e, href, a]) => {
-    const i = s(t, "li");
-    s(i, "a", e, {
+  const appendReference = (value, [part, href, index]) => {
+    const appendElementResult = appendElement(value, "li");
+    appendElement(appendElementResult, "a", part, {
       href,
       target: "_blank",
       rel: "noopener noreferrer",
     });
-    s(i, "small", " (" + r[a]() + ")");
+    appendElement(appendElementResult, "small", " (" + STATUS_TEXT[index]() + ")");
   };
-  let h = null;
+  let renderedLanguage = null;
   function show() {
-    const r = byId("type").value;
-    const l = SRC[r];
-    const p = byId("chart").data && byId("chart").data.length;
-    const d = o.open && h === r;
-    o.replaceChildren();
-    o.hidden = !p;
-    if (!p) {
+    const typeValue = byId("type").value;
+    const srcEntry = SRC[typeValue];
+    const data = byId("chart").data && byId("chart").data.length;
+    const condition = sourcesPanel.open && renderedLanguage === typeValue;
+    sourcesPanel.replaceChildren();
+    sourcesPanel.hidden = !data;
+    if (!data) {
       return;
     }
-    h = r;
-    s(o, "summary", a("Formula & sources", "Công thức và nguồn"));
-    o.open = d;
-    if (!l) {
-      s(
-        o,
+    renderedLanguage = typeValue;
+    appendElement(sourcesPanel, "summary", pairText("Formula & sources", "Công thức và nguồn"));
+    sourcesPanel.open = condition;
+    if (!srcEntry) {
+      appendElement(
+        sourcesPanel,
         "p",
-        a(
+        pairText(
           "The chart shows the data as it is and uses no statistical formula. Surfaces and contours are interpolated for display.",
           "Đồ thị trình bày nguyên dữ liệu, không dùng công thức thống kê. Mặt và đường mức được nội suy để hiển thị.",
         ),
@@ -1932,29 +1932,31 @@
       );
       return;
     }
-    s(o, "p", a("Method: " + l[0], "Phương pháp: " + l[1]), {
+    appendElement(sourcesPanel, "p", pairText("Method: " + srcEntry[0], "Phương pháp: " + srcEntry[1]), {
       className: "formula",
     });
-    const m = s(o, "ul");
-    l[2].forEach((e) => c(m, REF[e]));
-    const g = NATION.filter((t) => t[0].includes(r));
-    if (g.length) {
-      const t = s(o, "details");
-      s(
-        t,
+    const appendElementResult = appendElement(sourcesPanel, "ul");
+    srcEntry[2].forEach((item) => appendReference(appendElementResult, REF[item]));
+    const validNation = NATION.filter((row) => row[0].includes(typeValue));
+    if (validNation.length) {
+      const appendElementResult = appendElement(sourcesPanel, "details");
+      appendElement(
+        appendElementResult,
         "summary",
-        a(
-          `Standards and papers from other countries (${g.length})`,
-          `Tiêu chuẩn và bài viết các nước (${g.length})`,
+        pairText(
+          `Standards and papers from other countries (${validNation.length})`,
+          `Tiêu chuẩn và bài viết các nước (${validNation.length})`,
         ),
       );
-      const e = s(t, "ul");
-      g.forEach((t) => c(e, [t[1] + (t[2] ? ". " + t[2] : ""), t[3], t[4]]));
+      const appendElementResult2 = appendElement(appendElementResult, "ul");
+      validNation.forEach((row) =>
+        appendReference(appendElementResult2, [row[1] + (row[2] ? ". " + row[2] : ""), row[3], row[4]]),
+      );
     }
-    s(
-      o,
+    appendElement(
+      sourcesPanel,
       "p",
-      a(
+      pairText(
         "Links need an internet connection. Sources explain the method and do not certify this software.",
         "Liên kết cần kết nối mạng. Tài liệu giải thích phương pháp, không phải chứng nhận cho phần mềm.",
       ),
@@ -1964,14 +1966,14 @@
     );
   }
   const line = () => {
-    const n = SRC[byId("type").value];
-    if (n) {
+    const srcEntry = SRC[byId("type").value];
+    if (srcEntry) {
       return (
-        a("Formula: " + n[0], "Công thức: " + n[1]) +
+        pairText("Formula: " + srcEntry[0], "Công thức: " + srcEntry[1]) +
         " [" +
-        n[2]
+        srcEntry[2]
           .slice(0, 3)
-          .map((e) => REF[e][0].split(". ").slice(0, 2).join(". ") + ", " + REF[e][1])
+          .map((item) => REF[item][0].split(". ").slice(0, 2).join(". ") + ", " + REF[item][1])
           .join(" ; ") +
         "]"
       );
@@ -1985,12 +1987,12 @@
     NATION,
     show,
     line,
-    attach: (t) => {
-      const e = line();
-      if (e && t.querySelector("tr")) {
-        s(t, "p", e);
+    attach: (panel) => {
+      const lineResult = line();
+      if (lineResult && panel.querySelector("tr")) {
+        appendElement(panel, "p", lineResult);
       }
-      return t;
+      return panel;
     },
   };
   document.addEventListener("spc:stats", show);

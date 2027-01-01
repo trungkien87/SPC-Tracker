@@ -2,11 +2,11 @@
 (function () {
   "use strict";
 
-  const byId = (t) => document.getElementById(t);
-  const e = (t, e) => (document.documentElement.lang === "en" ? e : t);
-  const n = "spc-tracker-core-charts";
-  const i = byId("profile");
-  const o = [
+  const byId = (id) => document.getElementById(id);
+  const localized = (vietnamese, english) => (document.documentElement.lang === "en" ? english : vietnamese);
+  const storageKey = "spc-tracker-core-charts";
+  const panel = byId("profile");
+  const AGE_BANDS = [
     ["", "Không nói", "Not stated"],
     ["18-20", "18–20", "18–20"],
     ["21-25", "21–25", "21–25"],
@@ -14,13 +14,13 @@
     ["36-45", "36–45", "36–45"],
     ["46+", "Từ 46", "46 or over"],
   ];
-  const a = [
+  const ROLES = [
     ["student", "Sinh viên", "Undergraduate"],
     ["grad", "Cao học / nghiên cứu sinh", "Postgraduate"],
     ["teacher", "Giảng viên / giáo viên", "Lecturer / teacher"],
     ["industry", "Đi làm", "Working in industry"],
   ];
-  const s = [
+  const FIELDS = [
     ["quality", "Chất lượng / sản xuất", "Quality / manufacturing"],
     ["engineering", "Kỹ thuật", "Engineering"],
     ["business", "Kinh tế / quản trị", "Business / economics"],
@@ -28,7 +28,7 @@
     ["it", "CNTT / dữ liệu", "IT / data"],
     ["other", "Khác", "Other"],
   ];
-  const c = [
+  const SKILLS = [
     [
       "spc",
       "SPC / IATF 16949",
@@ -68,13 +68,13 @@
       ["scatter", "line", "hist", "regress"],
     ],
   ];
-  const r = {
+  const ROLE_CHARTS = {
     student: ["bar", "line", "hist", "scatter", "pie", "ttest2", "regress"],
     grad: ["scatter", "regress", "anova1", "ttest2", "box", "hist", "chisq", "line"],
     teacher: ["hist", "bar", "box", "line", "ttest2", "anova1", "scatter"],
     industry: ["pareto", "imr", "hist", "line", "bar", "capsummary"],
   };
-  const h = {
+  const profile = {
     age: "",
     role: "student",
     field: "other",
@@ -82,288 +82,314 @@
     picks: null,
     note: "",
   };
-  const l = () => new Map([...byId("type").querySelectorAll("option")].map((t) => [t.value, t.textContent]));
-  function u() {
-    const t = new Map();
-    const n = (e, n) => {
-      if (!t.has(e)) {
-        t.set(e, n);
+  const chartNames = () =>
+    new Map([...byId("type").querySelectorAll("option")].map((item) => [item.value, item.textContent]));
+  function suggestCharts() {
+    const map = new Map();
+    const addSuggestion = (item, addSuggestion) => {
+      if (!map.has(item)) {
+        map.set(item, addSuggestion);
       }
     };
-    c.filter((t) => h.skills.includes(t[0])).forEach((t) => t[3].forEach((e) => n(e, t[1])));
-    const i = a.find((t) => t[0] === h.role);
-    r[h.role].forEach((t) => n(t, e(i[1], i[2])));
-    const o = l();
-    h.picks = [...t]
-      .filter(([t]) => o.has(t))
+    SKILLS.filter((skill) => profile.skills.includes(skill[0])).forEach((validSkill) =>
+      validSkill[3].forEach((item) => addSuggestion(item, validSkill[1])),
+    );
+    const match = ROLES.find((role) => role[0] === profile.role);
+    ROLE_CHARTS[profile.role].forEach((item) => addSuggestion(item, localized(match[1], match[2])));
+    const chartNamesResult = chartNames();
+    profile.picks = [...map]
+      .filter(([part]) => chartNamesResult.has(part))
       .slice(0, 14)
-      .map(([t, reason]) => ({
-        id: t,
+      .map(([id, reason]) => ({
+        id,
         reason,
         on: true,
       }));
   }
-  const d = () => ({
-    ageBand: h.age || null,
-    role: h.role,
-    field: h.field,
-    skills: h.skills.slice(),
+  const profileSummary = () => ({
+    ageBand: profile.age || null,
+    role: profile.role,
+    field: profile.field,
+    skills: profile.skills.slice(),
   });
-  const g = (t, e, ...n) => {
-    const i = Object.assign(document.createElement(t), e);
-    i.append(...n);
-    return i;
+  const createElement = (tag, properties, ...children) => {
+    const element = Object.assign(document.createElement(tag), properties);
+    element.append(...children);
+    return element;
   };
-  function p(t, n, i) {
-    const o = g("select", {}, ...t.map((t) => new Option(e(t[1], t[2]), t[0])));
-    o.value = n;
-    o.onchange = () => {
-      i(o.value);
-      u();
-      y();
+  function createSelect(values, value, callback) {
+    const select = createElement(
+      "select",
+      {},
+      ...values.map((value) => new Option(localized(value[1], value[2]), value[0])),
+    );
+    select.value = value;
+    select.onchange = () => {
+      callback(select.value);
+      suggestCharts();
+      renderPanel();
     };
-    return o;
+    return select;
   }
-  const m = (checked, e, n) => {
-    const i = g("input", {
+  const createCheckbox = (checked, text, callback) => {
+    const input = createElement("input", {
       type: "checkbox",
       checked,
     });
-    i.onchange = () => n(i.checked);
-    return g(
+    input.onchange = () => callback(input.checked);
+    return createElement(
       "label",
       {
         className: "check",
       },
-      i,
-      " " + e,
+      input,
+      " " + text,
     );
   };
-  let b = "";
-  function y() {
-    const t = i.open;
-    const r = g("textarea", {
+  let cvText = "";
+  function renderPanel() {
+    const open = panel.open;
+    const textarea = createElement("textarea", {
       rows: 4,
-      value: b,
+      value: cvText,
       id: "cvText",
-      placeholder: e(
+      placeholder: localized(
         "Dán chữ trong CV vào đây (không bắt buộc)",
         "Paste the text of your CV here (optional)",
       ),
     });
-    r.oninput = () => {
-      b = r.value;
+    textarea.oninput = () => {
+      cvText = textarea.value;
     };
-    const k = g("button", {
+    const button2 = createElement("button", {
       type: "button",
       id: "cvRead",
-      textContent: e("Đọc CV ngay trên máy", "Read the CV on this device"),
+      textContent: localized("Đọc CV ngay trên máy", "Read the CV on this device"),
     });
-    k.onclick = () => {
-      (function (t) {
-        const e = String(t).toLowerCase().normalize("NFC");
-        const n = e.match(
+    button2.onclick = () => {
+      (function (cvText) {
+        const normalizeResult = String(cvText).toLowerCase().normalize("NFC");
+        const match = normalizeResult.match(
           /(?:year of birth|date of birth|\bdob\b|sinh năm|năm sinh|ngày sinh)[^\n]{0,20}?((?:19|20)\d\d)/,
         );
-        const i = n ? new Date().getFullYear() - Number(n[1]) : null;
-        h.age =
-          i === null || i < 18
+        const difference = match ? new Date().getFullYear() - Number(match[1]) : null;
+        profile.age =
+          difference === null || difference < 18
             ? ""
-            : i <= 20
+            : difference <= 20
               ? "18-20"
-              : i <= 25
+              : difference <= 25
                 ? "21-25"
-                : i <= 35
+                : difference <= 35
                   ? "26-35"
-                  : i <= 45
+                  : difference <= 45
                     ? "36-45"
                     : "46+";
-        h.role = /giảng viên|giáo viên|lecturer|professor|teacher/.test(e)
+        profile.role = /giảng viên|giáo viên|lecturer|professor|teacher/.test(normalizeResult)
           ? "teacher"
-          : /nghiên cứu sinh|học viên cao học|phd (student|candidate)|master'?s (student|candidate)/.test(e)
+          : /nghiên cứu sinh|học viên cao học|phd (student|candidate)|master'?s (student|candidate)/.test(
+                normalizeResult,
+              )
             ? "grad"
             : /engineer|manager|supervisor|technician|kỹ sư|quản lý|giám sát|trưởng (ca|phòng|nhóm)|chuyên viên/.test(
-                  e,
+                  normalizeResult,
                 )
               ? "industry"
               : "student";
-        h.field = /iatf|\bspc\b|quality|manufactur|production|chất lượng|sản xuất/.test(e)
+        profile.field = /iatf|\bspc\b|quality|manufactur|production|chất lượng|sản xuất/.test(normalizeResult)
           ? "quality"
-          : /mechanic|electri|automation|civil|cơ khí|điện|tự động|xây dựng/.test(e)
+          : /mechanic|electri|automation|civil|cơ khí|điện|tự động|xây dựng/.test(normalizeResult)
             ? "engineering"
-            : /business|marketing|account|finance|kinh tế|quản trị|kế toán|tài chính/.test(e)
+            : /business|marketing|account|finance|kinh tế|quản trị|kế toán|tài chính/.test(normalizeResult)
               ? "business"
-              : /biolog|chemi|medic|pharma|sinh học|hoá|hóa|dược|y khoa/.test(e)
+              : /biolog|chemi|medic|pharma|sinh học|hoá|hóa|dược|y khoa/.test(normalizeResult)
                 ? "science"
-                : /software|computer|công nghệ thông tin|lập trình|data scien/.test(e)
+                : /software|computer|công nghệ thông tin|lập trình|data scien/.test(normalizeResult)
                   ? "it"
                   : "other";
-        h.skills = c.filter((t) => t[2].test(e)).map((t) => t[0]);
-      })(b);
-      h.note = "";
-      u();
-      y();
+        profile.skills = SKILLS.filter((skill) => skill[2].test(normalizeResult)).map(
+          (validSkill) => validSkill[0],
+        );
+      })(cvText);
+      profile.note = "";
+      suggestCharts();
+      renderPanel();
     };
-    const f = [
-      g("summary", {
-        textContent: e("Gợi ý đồ thị theo CV", "Suggest charts from your CV"),
+    const items = [
+      createElement("summary", {
+        textContent: localized("Gợi ý đồ thị theo CV", "Suggest charts from your CV"),
       }),
-      g("p", {
+      createElement("p", {
         className: "info",
         id: "cvSafe",
-        textContent: e(
+        textContent: localized(
           'Yên tâm: CV được đọc ngay trên máy bạn, không lưu lại và không gửi đi đâu. Máy chỉ nhớ danh sách loại đồ thị bạn chọn. Nếu bấm "Hỏi AI", chỉ các mục chung ở khung bên dưới được gửi cho Google, không có tên, điện thoại, email, trường, công ty hay câu chữ nào trong CV. Không muốn dùng AI thì bỏ qua nút đó.',
           'Your CV is read on this device, not stored and not sent anywhere. Only your chosen chart list is remembered. If you press "Ask AI", only the general items in the box below go to Google: no name, phone, email, school, company or any CV text. Skip that button if you prefer not to use AI.',
         ),
       }),
-      r,
-      k,
-      g(
+      textarea,
+      button2,
+      createElement(
         "label",
         {},
-        e("Bạn là ", "You are "),
-        p(a, h.role, (t) => (h.role = t)),
+        localized("Bạn là ", "You are "),
+        createSelect(ROLES, profile.role, (value) => (profile.role = value)),
       ),
-      g(
+      createElement(
         "label",
         {},
-        e("Lĩnh vực ", "Field "),
-        p(s, h.field, (t) => (h.field = t)),
+        localized("Lĩnh vực ", "Field "),
+        createSelect(FIELDS, profile.field, (value) => (profile.field = value)),
       ),
-      g(
+      createElement(
         "label",
         {},
-        e("Nhóm tuổi ", "Age group "),
-        p(o, h.age, (t) => (h.age = t)),
+        localized("Nhóm tuổi ", "Age group "),
+        createSelect(AGE_BANDS, profile.age, (value) => (profile.age = value)),
       ),
-      ...c.map((t) =>
-        m(h.skills.includes(t[0]), t[1], (e) => {
-          h.skills = e ? [...h.skills, t[0]] : h.skills.filter((e) => e !== t[0]);
-          u();
-          y();
+      ...SKILLS.map((skill) =>
+        createCheckbox(profile.skills.includes(skill[0]), skill[1], (value) => {
+          profile.skills = value
+            ? [...profile.skills, skill[0]]
+            : profile.skills.filter((skill2) => skill2 !== skill[0]);
+          suggestCharts();
+          renderPanel();
         }),
       ),
     ];
-    if (h.picks) {
-      const t = l();
-      f.push(
-        g("p", {
+    if (profile.picks) {
+      const chartNamesResult = chartNames();
+      items.push(
+        createElement("p", {
           className: "info",
-          textContent: e("Đề xuất (bỏ dấu loại không cần):", "Suggestions (untick what you do not need):"),
+          textContent: localized(
+            "Đề xuất (bỏ dấu loại không cần):",
+            "Suggestions (untick what you do not need):",
+          ),
         }),
-        g(
+        createElement(
           "div",
           {
             id: "cvPicks",
           },
-          ...h.picks.map((e) => m(e.on, `${t.get(e.id) || e.id} — ${e.reason}`, (t) => (e.on = t))),
+          ...profile.picks.map((pick) =>
+            createCheckbox(
+              pick.on,
+              `${chartNamesResult.get(pick.id) || pick.id} — ${pick.reason}`,
+              (value) => (pick.on = value),
+            ),
+          ),
         ),
       );
-      const i = g("button", {
+      const button = createElement("button", {
         type: "button",
         id: "cvApply",
-        textContent: e("Đưa lên danh sách chính", "Use as my main list"),
+        textContent: localized("Đưa lên danh sách chính", "Use as my main list"),
       });
-      i.onclick = () => {
-        const t = h.picks.filter((t) => t.on).map((t) => t.id);
-        if (t.length) {
-          window.SPCApp.setCore(t);
+      button.onclick = () => {
+        const ids = profile.picks.filter((pick) => pick.on).map((validPick) => validPick.id);
+        if (ids.length) {
+          window.SPCApp.setCore(ids);
           try {
-            localStorage.setItem(n, JSON.stringify(t));
-          } catch (t) {}
-          h.note = e(
+            localStorage.setItem(storageKey, JSON.stringify(ids));
+          } catch (error) {}
+          profile.note = localized(
             "Đã đổi danh sách chính. Các loại khác nằm trong mục nâng cao.",
             "Main list updated. Other charts are under the advanced boxes.",
           );
-          y();
+          renderPanel();
         }
       };
-      f.push(i);
+      items.push(button);
     }
-    const v = g("button", {
+    const button3 = createElement("button", {
       type: "button",
       id: "cvReset",
-      textContent: e("Về danh sách mặc định", "Back to the default list"),
+      textContent: localized("Về danh sách mặc định", "Back to the default list"),
     });
-    v.onclick = () => {
+    button3.onclick = () => {
       window.SPCApp.setCore(null);
       try {
-        localStorage.removeItem(n);
-      } catch (t) {}
-      h.note = e("Đã về mặc định.", "Default list restored.");
-      y();
+        localStorage.removeItem(storageKey);
+      } catch (error) {}
+      profile.note = localized("Đã về mặc định.", "Default list restored.");
+      renderPanel();
     };
-    const C = g("button", {
+    const button = createElement("button", {
       type: "button",
       id: "cvAsk",
-      textContent: e("Hỏi AI (chỉ gửi đoạn dưới)", "Ask AI (sends only the text below)"),
+      textContent: localized("Hỏi AI (chỉ gửi đoạn dưới)", "Ask AI (sends only the text below)"),
     });
-    C.onclick = () =>
-      (async function (t) {
-        const n = (t) => {
-          h.note = t;
-          y();
+    button.onclick = () =>
+      (async function (button) {
+        const showNote = (value) => {
+          profile.note = value;
+          renderPanel();
         };
-        const i = window.AskAI.check();
-        if (i) {
-          return n(i);
+        const checkResult = window.AskAI.check();
+        if (checkResult) {
+          return showNote(checkResult);
         }
-        t.disabled = true;
-        const o = l();
-        const a = [...o.keys()];
+        button.disabled = true;
+        const chartNamesResult = chartNames();
+        const items = [...chartNamesResult.keys()];
         try {
-          const t =
+          const askResult =
             (await window.AskAI.ask(
               'Suggest up to 12 chart/analysis ids this user probably needs. Return JSON {"charts":[{"id":..., "reason": short text}]}. Allowed ids: ' +
-                a.join(",") +
-                e(". Viết reason bằng tiếng Việt.", ". Write reasons in English."),
-              d(),
+                items.join(",") +
+                localized(". Viết reason bằng tiếng Việt.", ". Write reasons in English."),
+              profileSummary(),
             )) || {};
-          const i = (Array.isArray(t.charts) ? t.charts : []).filter((t) => t && o.has(t.id)).slice(0, 12);
-          if (!i.length) {
+          const part = (Array.isArray(askResult.charts) ? askResult.charts : [])
+            .filter((chart) => chart && chartNamesResult.has(chart.id))
+            .slice(0, 12);
+          if (!part.length) {
             throw new Error("empty");
           }
-          h.picks = i.map((t) => ({
-            id: t.id,
-            reason: "AI: " + String(t.reason || "").slice(0, 160),
+          profile.picks = part.map((item) => ({
+            id: item.id,
+            reason: "AI: " + String(item.reason || "").slice(0, 160),
             on: true,
           }));
-          n(
-            e(
+          showNote(
+            localized(
               "AI có thể chọn sai. Bỏ dấu những loại không cần rồi mới áp dụng.",
               "AI can be wrong. Untick what you do not need before applying.",
             ),
           );
-        } catch (t) {
-          n(e("Không dùng được trả lời của AI: ", "Could not use the AI reply: ") + t.message);
+        } catch (error) {
+          showNote(
+            localized("Không dùng được trả lời của AI: ", "Could not use the AI reply: ") + error.message,
+          );
         } finally {
-          t.disabled = false;
+          button.disabled = false;
         }
-      })(C);
-    f.push(
-      v,
-      g("pre", {
+      })(button);
+    items.push(
+      button3,
+      createElement("pre", {
         id: "cvSend",
-        textContent: JSON.stringify(d()),
+        textContent: JSON.stringify(profileSummary()),
       }),
-      C,
-      g("p", {
+      button,
+      createElement("p", {
         className: "info",
         id: "cvNote",
-        textContent: h.note,
+        textContent: profile.note,
       }),
     );
-    i.replaceChildren(...f);
-    i.open = t;
+    panel.replaceChildren(...items);
+    panel.open = open;
   }
   try {
-    const t = JSON.parse(localStorage.getItem(n) || "null");
-    if (Array.isArray(t) && t.length) {
-      window.SPCApp.setCore(t.filter((t) => typeof t == "string"));
+    const parsed = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (Array.isArray(parsed) && parsed.length) {
+      window.SPCApp.setCore(parsed.filter((item) => typeof item == "string"));
     }
-  } catch (t) {}
-  y();
-  new MutationObserver(y).observe(document.documentElement, {
+  } catch (error) {}
+  renderPanel();
+  new MutationObserver(renderPanel).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["lang"],
   });

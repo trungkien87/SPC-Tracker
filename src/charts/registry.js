@@ -1,111 +1,113 @@
 /* Registry of chart types. Every file in charts/ registers its types with Extra.add(id, definition). */
-(function (e) {
+(function (window) {
   "use strict";
 
   const types = {};
   const GROUPS = {};
-  e.Extra = {
+  window.Extra = {
     types,
     GROUPS,
-    group(e, t, i) {
-      GROUPS[e] = [t, i];
+    group(id, nameEn, nameVi) {
+      GROUPS[id] = [nameEn, nameVi];
     },
-    add(e, l) {
-      types[e] = l;
+    add(index, value) {
+      types[index] = value;
     },
-    col: (e, t, l, i) =>
+    col: (id, labelEn, labelVi, options) =>
       Object.assign(
         {
-          id: e,
-          label: [t, l],
+          id,
+          label: [labelEn, labelVi],
           kind: "col",
         },
-        i,
+        options,
       ),
-    num: (e, t, l, def, r) =>
+    num: (id, labelEn, labelVi, def, options) =>
       Object.assign(
         {
-          id: e,
-          label: [t, l],
+          id,
+          label: [labelEn, labelVi],
           kind: "num",
           def,
         },
-        r,
+        options,
       ),
-    text: (e, t, l, def, r) =>
+    text: (id, labelEn, labelVi, def, options) =>
       Object.assign(
         {
-          id: e,
-          label: [t, l],
+          id,
+          label: [labelEn, labelVi],
           kind: "text",
           def,
         },
-        r,
+        options,
       ),
-    sel: (e, t, l, options, r) =>
+    sel: (id, labelEn, labelVi, options, options2) =>
       Object.assign(
         {
-          id: e,
-          label: [t, l],
+          id,
+          label: [labelEn, labelVi],
           kind: "select",
           options,
         },
-        r,
+        options2,
       ),
-    pair(e, t) {
-      if (!(t > 0) || !Number.isFinite(t) || !Number.isFinite(e)) {
-        return `${e} ± ${t}`;
+    pair(english, vietnamese) {
+      if (!(vietnamese > 0) || !Number.isFinite(vietnamese) || !Number.isFinite(english)) {
+        return `${english} ± ${vietnamese}`;
       }
-      const l = Number(t.toPrecision(2));
-      const i = 1 - Math.floor(Math.log10(l));
-      if (i > 12) {
-        return `${Number(e.toPrecision(12))} ± ${l}`;
+      const number = Number(vietnamese.toPrecision(2));
+      const difference = 1 - Math.floor(Math.log10(number));
+      if (difference > 12) {
+        return `${Number(english.toPrecision(12))} ± ${number}`;
       }
-      if (i >= 0) {
-        return `${e.toFixed(i)} ± ${l.toFixed(i)}`;
+      if (difference >= 0) {
+        return `${english.toFixed(difference)} ± ${number.toFixed(difference)}`;
       }
-      const r = 10 ** -i;
-      return `${Math.round(e / r) * r} ± ${l}`;
+      const power = 10 ** -difference;
+      return `${Math.round(english / power) * power} ± ${number}`;
     },
-    py: (e) =>
-      JSON.stringify(e, (e, t) =>
-        typeof t == "string"
-          ? t.replace(/\u2063/g, " / ").replace(/\u2064/g, "")
-          : typeof t != "number" || Number.isFinite(t)
-            ? t
+    py: (value) =>
+      JSON.stringify(value, (value, text) =>
+        typeof text == "string"
+          ? text.replace(/\u2063/g, " / ").replace(/\u2064/g, "")
+          : typeof text != "number" || Number.isFinite(text)
+            ? text
             : null,
       ).replace(
         /("(?:\\.|[^"\\])*")|\b(null|true|false)\b/g,
-        (e, t, l) =>
-          t ||
+        (match, group, group2) =>
+          group ||
           {
             null: "np.nan",
             true: "True",
             false: "False",
-          }[l],
+          }[group2],
       ),
   };
-  const i = [
+  const PYTHON_HEADER = [
     "import matplotlib.pyplot as plt",
     "import numpy as np",
     "from cycler import cycler",
     "",
     'plt.rcParams.update({"axes.prop_cycle": cycler(color=["#2F6CB6", "#129ECB", "#464B7E", "#AC6D9A", "#54954F", "#12687A", "#A0745C"]), "image.cmap": "Blues"})',
   ];
-  e.Extra.pyCode = (t, l, r) => {
-    const a = [];
-    const s = (t, l, i, s) => {
-      if (t) {
-        a.push(`plt.gcf().axes[0].${i}(${e.Extra.py(t)})`);
-      } else if (l) {
-        a.push(`plt.gcf().axes[0].${s}() or plt.gcf().axes[0].${i}(${e.Extra.py(r(l))})`);
+  window.Extra.pyCode = (title, xTitle, yTitle) => {
+    const list = [];
+    const addAxisPython = (title, fallback, setter, getter) => {
+      if (title) {
+        list.push(`plt.gcf().axes[0].${setter}(${window.Extra.py(title)})`);
+      } else if (fallback) {
+        list.push(
+          `plt.gcf().axes[0].${getter}() or plt.gcf().axes[0].${setter}(${window.Extra.py(yTitle(fallback))})`,
+        );
       }
     };
-    if (l.title) {
-      a.push(`plt.gcf().axes[0].set_title(${e.Extra.py(l.title)})`);
+    if (xTitle.title) {
+      list.push(`plt.gcf().axes[0].set_title(${window.Extra.py(xTitle.title)})`);
     }
-    s(l.x, t.xTitle, "set_xlabel", "get_xlabel");
-    s(l.y, t.yTitle, "set_ylabel", "get_ylabel");
-    return [...i, ...(t.py || []), ...a, "plt.tight_layout()", "plt.show()"].join("\n");
+    addAxisPython(xTitle.x, title.xTitle, "set_xlabel", "get_xlabel");
+    addAxisPython(xTitle.y, title.yTitle, "set_ylabel", "get_ylabel");
+    return [...PYTHON_HEADER, ...(title.py || []), ...list, "plt.tight_layout()", "plt.show()"].join("\n");
   };
 })(window);
