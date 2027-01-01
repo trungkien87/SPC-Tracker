@@ -86,7 +86,8 @@
                 /\{\{(\w+)\|([^}]+)\}\}/g,
                 '<button type="button" class="linkBtn" data-tool="$1">$2</button>',
               )
-              .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"),
+              .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+              .replace(/‹([^›]+)›/g, '<b class="uiName">$1</b>'),
       )
       .join("");
   const cellsOf = (line) => {

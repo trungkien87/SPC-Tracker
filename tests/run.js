@@ -802,6 +802,58 @@ const pageErrors = [],
         return found;
       });
       check("G7", "Help: contents, links, sources, both languages say the same", !faults.length, faults);
+      // the names of buttons and fields in the articles are the names on the screen
+      const unknown = [];
+      for (const [language, column] of [
+        ["vi", 2],
+        ["en", 3],
+      ]) {
+        await page.click("[aria-controls=langMenu]");
+        await page.click(`[data-lang=${language}]`);
+        await see(page, "imr");
+        await page.waitForTimeout(400);
+        await page.click("#ribbonTabs [data-tab=chart]");
+        unknown.push(
+          ...(await page.evaluate((column) => {
+            const names = new Set();
+            const collect = () =>
+              document
+                .querySelectorAll("button, label > span, option, h2, h3, #ribbon .rc, #fmtPick, [aria-label]")
+                .forEach((item) => {
+                  if (item.closest("#helpDlg")) return;
+                  names.add(item.textContent.trim());
+                  names.add(item.getAttribute("aria-label") || "");
+                });
+            collect();
+            // what appears only in some states: an edited sample, own data, the menu of the background
+            const bounds = document.querySelector("#chart .nsewdrag").getBoundingClientRect();
+            SPCChartTools.openAt(bounds.left + 60, bounds.top + 12, document.querySelector("#chart"));
+            document.querySelector("#chartMenu button").click();
+            collect();
+            document.getElementById("paste").value = document
+              .getElementById("paste")
+              .value.replace("50.2", "50.3");
+            document.getElementById("paste").dispatchEvent(new Event("input"));
+            collect();
+            SPCSave.save();
+            SPCApp.pair && names.add(SPCApp.flat(SPCApp.pair("Load example", "Tải ví dụ")));
+            names.add(SPCApp.flat(SPCApp.pair("Back to my data", "Quay lại dữ liệu của tôi")));
+            return SPCHelp.PAGES.flatMap((item) =>
+              [...item[column].matchAll(/‹([^›]+)›/g)]
+                .filter((match) => !names.has(match[1]))
+                .map((match) => item[0] + ": " + match[1]),
+            );
+          }, column)),
+        );
+      }
+      check("G9", "Help: every button and field it names exists on the screen", !unknown.length, [
+        ...new Set(unknown),
+      ]);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.waitForTimeout(400);
+      await page.click("[aria-controls=langMenu]");
+      await page.click("[data-lang=vi]");
       // the numbers of each example are on the screen after its button is pressed
       const wrong = [];
       for (const id of await page.evaluate(() => SPCHelp.METHODS.map((method) => method.id))) {
@@ -1341,6 +1393,34 @@ const pageErrors = [],
         fileAsked && loaded[0] === "" && loaded[1] && !(await now()).dirty,
         loaded,
       );
+      await page.click("#ribbonTabs [data-tab=chart]");
+      const style = async (command) => {
+        await page.click("#ribbonTabs [data-tab=chart]");
+        await page.click("#ribbon [data-command=template]");
+        await page.click(`#chartMenu button:has-text("${command}")`);
+        await wait();
+      };
+      await goTo("imr");
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "title");
+      await page.fill("#title", "Mẫu A");
+      await style("Lưu mẫu");
+      await goTo("hist");
+      await page.click("#saveDrop");
+      await wait();
+      await style("Áp dụng mẫu");
+      const styled = await page.evaluate(() => [
+        document.getElementById("type").value,
+        document.getElementById("title").value,
+        SPCSave.isDirty(),
+      ]);
+      check(
+        "S11",
+        "A style applied to another chart counts as an unsaved change",
+        styled.join() === "imr,Mẫu A,true",
+        styled,
+      );
+      await page.click("#saveChart");
       let warned = "";
       page.on("dialog", (dialog) => {
         warned = dialog.type();

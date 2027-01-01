@@ -1267,6 +1267,7 @@
   };
   const COMMANDS = [
     ["Mở file", "Open a file", "Dữ liệu", "Data", click("file"), "excel csv"],
+    ["Lưu thay đổi", "Save changes", "Đồ thị", "Chart", () => window.SPCSave.save(), "luu save ctrl s", 1],
     ["Tải ví dụ", "Load the example", "Dữ liệu", "Data", click("sample"), "mau sample"],
     [
       "LSL, USL, Target",

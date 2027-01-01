@@ -299,6 +299,7 @@
   }
   const dialog = byId("saveDlg");
   let waiting = null;
+  let afterwards = [];
   let onCancel = null;
   function runActions(actions) {
     busy = true;
@@ -341,7 +342,9 @@
   byId("saveCancel").onclick = () => dialog.close("");
   dialog.addEventListener("close", () => {
     const actions = waiting;
+    const changes = afterwards;
     waiting = null;
+    afterwards = [];
     if (!dialog.returnValue) {
       onCancel?.();
       return;
@@ -352,7 +355,10 @@
       applyState(clean);
     }
     runActions(actions);
+    changes.forEach((change) => change());
   });
+  /* a change that follows an opened chart: it counts as unsaved */
+  const then = (change) => (waiting ? afterwards.push(change) : change());
   /* what a function of the app fills in moves the start of the chart: it is no change of the user */
   function preset(action) {
     if (waiting) {
@@ -373,5 +379,5 @@
     paintButton();
   }
   SPCUI.onPaint.push(paintButton);
-  window.SPCSave = { guard, preset, isDirty, changedParts, save };
+  window.SPCSave = { guard, then, preset, isDirty, changedParts, save };
 })();

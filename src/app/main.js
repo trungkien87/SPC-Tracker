@@ -3926,12 +3926,9 @@
       return showTemplateInfo("tplNone");
     }
     if (byId("type").value !== item.type) {
-      return guarded(() => {
-        open(item.type);
-        applyTemplate(item);
-      });
+      guarded(() => open(item.type));
     }
-    applyTemplate(item);
+    window.SPCSave.then(() => applyTemplate(item));
   };
   function applyTemplate(item) {
     for (const templateInput of TEMPLATE_INPUTS) {

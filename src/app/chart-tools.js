@@ -1264,7 +1264,7 @@
           control.placeholder = "";
           delete control.dataset.hint;
         }
-      } else if (!control.placeholder) {
+      } else if (!control.placeholder || control.dataset.hint) {
         const limit = ["imr", "xbar"].includes(typeNow()) && LIMITS[key];
         const hint = limit ? [limit, limit] : HINTS[key];
         control.placeholder = hint

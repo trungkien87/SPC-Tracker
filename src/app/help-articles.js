@@ -1,6 +1,6 @@
 /* SPC Tracker. Text of the Help window: basics, one article per family of methods, how-to pages.
    Small markup: "- " list, "1. " steps, "| a | b |" table with a header row, "= " formula, "! " remark,
-   **bold**, [[type|text]] opens a chart, {{tool|text}} opens a tool. Numbers are written 1.5 and shown as
+   **bold**, ‹name› the exact name of a button or field (checked by test G9), [[type|text]] opens a chart, {{tool|text}} opens a tool. Numbers are written 1.5 and shown as
    1,5 in Vietnamese text, except in the example, which repeats the numbers of the chart. */
 (function () {
   "use strict";
@@ -15,41 +15,53 @@
 2. **Xem độ ổn định.** Đồ thị [[imr|I-MR]] đánh dấu đỏ tấm 14, 24, 25. Tấm 14 là sự cố riêng lẻ; 24 và 25 nằm cuối một chuỗi 8 tấm cùng phía, nghĩa là trung bình đã dịch.
 3. **Tìm nguyên nhân.** Nhiệt độ dung dịch ở tấm 14 là 46.9 °C, trong khi các tấm khác khoảng 50 °C. Cột bên cạnh số đo thường chứa câu trả lời.
 4. **Chưa tính Cpk.** Quá trình chưa ổn định nên Cpk chưa dự đoán được gì. Xử lý nguyên nhân trước, rồi thu dữ liệu mới.
-5. **Ghi lại.** Bấm Báo cáo → Thêm vào báo cáo, hoặc Xuất sang ảnh, Excel, Word, PowerPoint.
-Với dữ liệu của bạn: tab Dữ liệu → Mở file, hoặc dán bảng từ Excel. Dòng đầu là tên cột.`,
+5. **Ghi lại.** ‹Lưu› giữ thay đổi bạn đã làm trên đồ thị. ‹Báo cáo› → ‹Thêm đồ thị này› gom vào báo cáo. ‹Xuất› tạo ảnh, Excel, Word, PowerPoint.
+Với dữ liệu của bạn: tab ‹Dữ liệu› → ‹Mở file›, hoặc dán bảng từ Excel. Dòng đầu là tên cột.`,
       `Check the line width of an FPC after etching: is the process stable, and does it meet the limits?
 1. **Load the example.** Press the button at the end. The table holds 25 panels in production order, one value each.
 2. **Look at stability.** The [[imr|I-MR]] chart marks panels 14, 24 and 25 in red. Panel 14 is a single event; 24 and 25 end a run of 8 panels on one side, so the mean has moved.
 3. **Find the cause.** The etchant was 46.9 °C at panel 14 and about 50 °C at the others. The column next to the measurement often holds the answer.
 4. **No Cpk yet.** The process is not stable, so Cpk predicts nothing. Remove the cause first, then collect new data.
-5. **Keep it.** Press Report → Add to report, or Export to an image, Excel, Word or PowerPoint.
-With your own data: Data tab → Open file, or paste a table from Excel. The first row holds the column names.`,
+5. **Keep it.** ‹Save› keeps what you changed on the chart. ‹Report› → ‹Add this chart› collects it. ‹Export› makes an image, Excel, Word or PowerPoint.
+With your own data: ‹Data› tab → ‹Open file›, or paste a table from Excel. The first row holds the column names.`,
       "imr",
     ],
     [
       "screen",
       ["Màn hình chính", "Main screen"],
       `| Vùng | Dùng để |
-| Dải lệnh phía trên | Chọn đồ thị theo mục đích. Mũi tên ở góc nhóm mở mọi đồ thị của nhóm. |
-| Tab Đồ thị | Hiện khi đã có đồ thị: giới hạn, quy tắc, trục, lưới, chú giải, đường tham chiếu |
-| Khung bên trái | Dữ liệu, Thiết lập, Trình bày |
+| Biểu tượng SPC Tracker | Về Trang chủ |
+| Kính lúp, hoặc Ctrl + K | Tìm đồ thị, lệnh, bài trợ giúp. Gõ không dấu cũng được |
+| Dải lệnh phía trên | Chọn đồ thị theo mục đích. Mũi tên ở góc nhóm mở mọi đồ thị của nhóm; bấm lần nữa để đóng |
+| Tab ‹Đồ thị›, màu xanh cổ vịt | Hiện khi đã có đồ thị: xem, ẩn hiện, thêm ghi chú, trình bày |
+| Khung bên trái | ‹Dữ liệu›, ‹Thiết lập›, ‹Định dạng› |
 | Khung đồ thị | Đồ thị, kết luận, bảng kết quả, công thức và nguồn |
+| Nút ‹Lưu› | Sáng lên khi có thay đổi chưa lưu |
+**Cần thêm chỗ**
+- Thu gọn dải lệnh: bấm đúp vào một tab, hoặc Ctrl + F1. Làm lại để mở ra.
+- Màn hình hẹp: nút ít dùng chuyển vào thư viện ở góc nhóm.
 **Màn hình lớn**
 - Chữ, khung và đồ thị tự tăng theo màn hình 2K, 4K. Chỉnh thêm bằng Ctrl và phím + hoặc −.
-- TV, máy chiếu: nút Trình chiếu chỉ giữ đồ thị và kết quả. Esc để thoát.
+- TV, máy chiếu: nút ‹Trình chiếu toàn màn hình› chỉ giữ đồ thị và kết quả. Esc để thoát.
 **Máy tính bảng, điện thoại**
-- Khung bên trái mở bằng nút Dữ liệu và thiết lập.
+- Khung bên trái mở bằng nút ‹Dữ liệu và thiết lập›.
 - Nhấn giữ trên đồ thị để mở lệnh.`,
       `| Area | Use |
-| Ribbon | Choose a chart by purpose. The arrow in the corner of a group opens all charts of that group. |
-| Chart tab | Shown once there is a chart: limits, rules, axes, grid, legend, reference lines |
-| Left panel | Data, Setup, Appearance |
+| SPC Tracker icon | Back to Home |
+| Magnifier, or Ctrl + K | Find a chart, a command or a help article |
+| Ribbon | Choose a chart by purpose. The arrow in the corner of a group opens all its charts; press again to close |
+| ‹Chart› tab, teal | Shown once there is a chart: view, show and hide, add notes, appearance |
+| Left panel | ‹Data›, ‹Setup›, ‹Format› |
 | Chart panel | Chart, conclusion, results, formula and sources |
+| ‹Save› button | Lights up when there are unsaved changes |
+**More room**
+- Fold the ribbon: double-click a tab, or Ctrl + F1. Repeat to open it.
+- Narrow screen: less used buttons move into the gallery in the corner of the group.
 **Large screens**
 - Text, panels and charts grow on 2K and 4K screens. Fine-tune with Ctrl and + or −.
-- TV, projector: Presentation keeps only the chart and the result. Esc leaves it.
+- TV, projector: ‹Full-screen presentation› keeps only the chart and the result. Esc leaves it.
 **Tablet, phone**
-- The left panel opens with the Data and setup button.
+- The left panel opens with ‹Data and setup›.
 - Press and hold on the chart to open its commands.`,
     ],
     [
@@ -173,7 +185,12 @@ Phần mềm tự nhận dấu chấm hoặc dấu phẩy. Với số như ’12
 **Ghép, tính cột mới, lọc**
 - Ghép file thứ hai theo cột đầu tiên.
 - Tạo cột bằng công thức: ’c2*1.8+32’, với c2 là cột thứ hai.
-- Lọc theo điều kiện. File gốc không bị thay đổi.`,
+- Lọc theo điều kiện. File gốc không bị thay đổi.
+**Học từ ví dụ**
+1. Mở một đồ thị rồi bấm ‹Tải ví dụ›. Bảng mẫu hiện ở tab ‹Dữ liệu›, các ô ở tab ‹Thiết lập› đã điền sẵn. Chữ mờ như "ví dụ: 40" chỉ là gợi ý, chưa được dùng để tính.
+2. Sửa một số trong bảng để xem đồ thị đổi theo. Bảng trên 200 dòng chỉ xem.
+3. Dán bảng của bạn vào cùng ô đó khi đã quen.
+Dữ liệu của bạn được giữ khi xem ví dụ. Nút ‹Quay lại dữ liệu của tôi› nằm trên đồ thị.`,
       `**Supported formats**
 .xlsx, .xls, .csv, .txt, .tsv, or a table copied from Excel. For a file with several sheets, choose one under Sheet.
 **Recommended layout**
@@ -189,7 +206,12 @@ Dots and commas are detected automatically. For a value such as ’12.005’ the
 **Join, add a column, filter**
 - Join a second file on the first column.
 - Create a column from a formula: ’c2*1.8+32’, where c2 is the second column.
-- Filter by a condition. The source file is never changed.`,
+- Filter by a condition. The source file is never changed.
+**Learning from the example**
+1. Open a chart and press ‹Load example›. The sample table appears on the ‹Data› tab and the inputs on the ‹Setup› tab are filled in. Grey text such as "e.g. 40" is a hint and is not used in the calculation.
+2. Change a number in the table and watch the chart follow. Tables over 200 rows are read-only.
+3. Paste your own table into the same box when you are ready.
+Your data is kept while you look at an example. ‹Back to my data› stands above the chart.`,
     ],
     [
       "setup",
@@ -224,42 +246,108 @@ Results update after every change.
     [
       "look",
       ["Tùy chỉnh đồ thị", "Customising a chart"],
-      `Bấm chuột phải vào đúng phần cần sửa. Màn hình chạm: nhấn giữ. Bàn phím: Shift + F10. Nút … trên đồ thị mở cùng danh sách lệnh.
-| Nơi bấm | Lệnh |
+      `**Ba nơi, mỗi nơi một việc**
+| Nơi | Dùng để |
+| Chuột phải trên đồ thị | Làm việc với đúng phần đã bấm. Nhấn giữ trên màn hình chạm; Shift + F10 trên bàn phím |
+| Tab ‹Đồ thị› | Xem, bật tắt nhanh, thêm đường và ghi chú |
+| Tab ‹Định dạng› | Nhập số, tên, màu chính xác |
+| Nơi bấm chuột phải | Lệnh |
 | Điểm dữ liệu | Xem dòng, ghi chú, loại khỏi tính toán, khôi phục |
-| Đường nối | Màu, kiểu đường, kiểu điểm, nhãn số |
-| Trục | Min, max, thang log, lưới, tên trục, đường tham chiếu |
-| Đường giới hạn | Sửa giá trị, xoá |
-| Chú giải | Vị trí, ẩn |
-| Nền đồ thị | Lệnh của cả đồ thị |
+| Đường nối | Ẩn chuỗi, định dạng chuỗi |
+| Trục | Khoảng tự động, thêm đường tham chiếu, định dạng trục |
+| Đường giới hạn | Mở ô tương ứng ở tab Thiết lập |
+| Chú giải | Ẩn, định dạng |
+| Nền đồ thị | ‹Thêm›, ‹Định dạng›, ‹Sao chép ảnh› |
+**Sửa trục, màu, tên cho chính xác**
+1. Mở tab ‹Định dạng›, chọn phần cần sửa ở ô ‹Phần cần định dạng›.
+2. Mỗi ô hiện giá trị đồ thị đang dùng. Chữ "Tự động" nghĩa là phần mềm tự tính.
+3. Nhập giá trị mới. Có thể chỉ nhập Min hoặc chỉ nhập Max; đầu còn lại vẫn tự động.
+4. Bấm "↺ Tự động" ở cạnh ô để trả về ban đầu.
+**Thêm ghi chú**
+1. Bấm chuột phải vào chỗ cần ghi → ‹Thêm› → ‹Ghi chú…›.
+2. Gõ nội dung, Enter. Vị trí đã điền sẵn theo chỗ vừa bấm.
+3. Kéo mũi tên hoặc chữ để dời. Xoá: tab ‹Định dạng› → ‹Ghi chú›, xoá dòng đó.
 **Loại điểm khỏi tính toán**
 1. Bấm chuột phải vào điểm → Loại khỏi tính toán.
 2. Nhập lý do, ví dụ: đo nhầm tấm, đã đo lại. Bắt buộc có lý do.
 3. Điểm vẫn hiện ở dạng rỗng. Kết quả và báo cáo ghi số điểm đã loại.
 ! Chỉ loại khi đã xác minh nguyên nhân. Loại điểm xấu để tăng Cpk là làm sai kết quả.
-**Nơi khác để chỉnh**
-- **Tab Đồ thị:** giới hạn, quy tắc, trục, lưới, chú giải, nhãn số.
-- **Tab Trình bày:** kích thước ảnh xuất (px), độ phân giải PNG, mẫu trình bày để dùng lại.
-- **Sửa chữ:** bấm vào tiêu đề hoặc tên trục ngay trên đồ thị.
+**Dùng lại kiểu trình bày**
+- Tab ‹Đồ thị› → ‹Mẫu› lưu một kiểu để áp dụng cho dữ liệu khác. ‹Đặt lại› trả định dạng về ban đầu.
+- Bấm vào tiêu đề hoặc tên trục ngay trên đồ thị để sửa chữ.
 Chỉnh sửa trên đồ thị không đi kèm mã Python.`,
-      `Right-click the part to change. Touch screen: press and hold. Keyboard: Shift + F10. The … button on the chart opens the same commands.
-| Where | Commands |
+      `**Three places, one job each**
+| Place | Use |
+| Right-click on the chart | Work with the part you clicked. Press and hold on a touch screen; Shift + F10 on the keyboard |
+| ‹Chart› tab | View, quick switches, add lines and notes |
+| ‹Format› tab | Exact numbers, names and colours |
+| Right-click on | Commands |
 | Data point | View the row, note, leave out of calculation, restore |
-| Line | Colour, line style, marker, values |
-| Axis | Min, max, log scale, grid, name, reference line |
-| Limit line | Edit the value, remove |
-| Legend | Position, hide |
-| Chart background | Commands for the whole chart |
+| Line | Hide the series, format the series |
+| Axis | Automatic range, add a reference line, format the axis |
+| Limit line | Opens its input on the Setup tab |
+| Legend | Hide, format |
+| Chart background | ‹Add›, ‹Format›, ‹Copy the image› |
+**Exact axes, colours and names**
+1. Open the ‹Format› tab and choose the part under ‹Part to format›.
+2. Each field shows the value the chart uses now. "Automatic" means the software works it out.
+3. Enter a new value. Min or Max alone is enough; the other end stays automatic.
+4. Press "↺ Automatic" next to the field to go back.
+**Adding a note**
+1. Right-click the place → ‹Add› → ‹Note…›.
+2. Type the text and press Enter. The position is already the place you clicked.
+3. Drag the arrow or the text to move it. To delete: ‹Format› tab → ‹Notes›, remove its line.
 **Leaving a point out of the calculation**
 1. Right-click the point → Leave out of calculation.
 2. Enter a reason, for example: wrong panel measured, measured again. A reason is required.
 3. The point stays on the chart as an open marker. Results and reports state how many points were left out.
 ! Leave a point out only when the cause is verified. Removing bad points to raise Cpk falsifies the result.
-**Other places**
-- **Chart tab:** limits, rules, axes, grid, legend, values.
-- **Appearance tab:** exported image size (px), PNG resolution, saved styles.
-- **Text:** click the title or an axis name on the chart.
+**Using a style again**
+- ‹Chart› tab → ‹Style› saves a style to apply to other data. ‹Reset› puts the format back to the start.
+- Click the title or an axis name on the chart to edit the text.
 Edits made on the chart are not included in the Python code.`,
+    ],
+    [
+      "save",
+      ["Lưu thay đổi", "Saving changes"],
+      `Thay đổi trên đồ thị chỉ được giữ khi bạn bấm ‹Lưu› hoặc Ctrl + S. Nút sáng lên khi có thay đổi chưa lưu.
+**Khi quên lưu**
+Mở đồ thị khác, file khác hoặc ví dụ khác, phần mềm hỏi và nêu những gì đã đổi:
+| Nút | Kết quả |
+| ‹Lưu› | Giữ thay đổi, rồi đi tiếp |
+| ‹Loại bỏ› | Trả đồ thị về lần lưu gần nhất, rồi đi tiếp |
+| ‹Huỷ› | Ở lại, chưa đổi gì |
+Khi đóng trang, trình duyệt hiện câu hỏi riêng của nó. Trình duyệt không cho thêm nút Lưu ở đó: chọn ở lại, rồi bấm ‹Lưu›.
+**Những gì được lưu**
+- Các ô ở tab ‹Thiết lập›: cột, LSL, USL, quy tắc.
+- Các ô ở tab ‹Định dạng›: tiêu đề, trục, màu, đường tham chiếu, ghi chú và vị trí đã kéo.
+- Khoảng đang phóng to. Chỉ phóng to thì phần mềm không hỏi; muốn giữ thì bấm ‹Lưu›.
+- Bảng ví dụ đã sửa. Nút ‹Về dữ liệu mẫu gốc› trả bảng về ban đầu.
+**Những gì không được lưu**
+- File và bảng số đo của bạn. Lần sau hãy mở lại file đó; thiết lập đã lưu tự trở về.
+- Điểm đã loại, cột tính thêm, bộ lọc và danh sách báo cáo: mất khi đóng trang.
+**Lưu theo đồ thị và dữ liệu**
+Mỗi bản lưu thuộc về một loại đồ thị với đúng một bảng dữ liệu, nên ghi chú của lô này không hiện trên lô khác. Muốn dùng lại kiểu trình bày cho dữ liệu mới, dùng ‹Mẫu› ở tab ‹Đồ thị›.
+! Bản lưu nằm trong trình duyệt của máy này. Xoá dữ liệu trình duyệt hoặc đổi máy thì không còn. Kết quả cần giữ lâu dài: xuất báo cáo.`,
+      `Changes on a chart are kept only when you press ‹Save› or Ctrl + S. The button lights up when there are unsaved changes.
+**When you forget to save**
+Opening another chart, file or example asks first and names what was changed:
+| Button | Result |
+| ‹Save› | Keeps the changes, then goes on |
+| ‹Discard› | Puts the chart back to the last save, then goes on |
+| ‹Cancel› | Stays, nothing changes |
+When the page is closed, the browser shows its own question. A Save button cannot be added there: choose to stay, then press ‹Save›.
+**What is saved**
+- The inputs on the ‹Setup› tab: columns, LSL, USL, rules.
+- The inputs on the ‹Format› tab: title, axes, colours, reference lines, notes and where you moved them.
+- The zoomed range. Zooming alone does not ask; press ‹Save› to keep it.
+- An edited sample table. ‹Back to the original sample› restores the table.
+**What is not saved**
+- Your file and your measurements. Open the same file next time; the saved settings come back.
+- Points left out, added columns, filters and the report list: gone when the page is closed.
+**Saved per chart and data**
+Each save belongs to one type of chart with exactly one table, so a note on this lot does not appear on another lot. To use a style with new data, take ‹Style› on the ‹Chart› tab.
+! Saves stay in the browser of this computer. They are gone when the browser data is cleared or on another computer. Export a report for results you must keep.`,
     ],
     [
       "export",
@@ -419,8 +507,19 @@ These are common practice. Customer or company requirements always take priority
     ],
     [
       "moved",
-      ["Vị trí mới trên thanh lệnh", "New places on the ribbon"],
-      `10 tab phân tích gộp còn 7. Tên đồ thị không đổi; gõ tên vào ô Tìm đồ thị là cách nhanh nhất.
+      ["Vị trí mới của các lệnh", "New places of the commands"],
+      `**Thay đổi ở bản 0.2.0**
+| Trước | Bây giờ |
+| Ô Tìm đồ thị luôn hiện | Kính lúp trên hàng tab, hoặc Ctrl + K |
+| Tab Trình bày | Tab ‹Định dạng›, chọn từng phần |
+| Thanh công cụ nổi trên đồ thị | Tab ‹Đồ thị›, nhóm ‹Xem› |
+| LSL, USL, quy tắc ở tab Đồ thị | Chỉ còn ở tab ‹Thiết lập› |
+| Đặt min, max ở menu chuột phải | Tab ‹Định dạng› → ‹Trục X›, ‹Trục Y› |
+| Kích thước ảnh ở tab Trình bày | ‹Xuất› → ‹Ảnh khác, kích thước› |
+| Nút ? ở khung bên trái | Phím F1 khi đang ở khung đó |
+| Thay đổi tự mất khi đổi đồ thị | Nút ‹Lưu›, có hỏi khi quên |
+**Thay đổi ở bản 0.1.0**
+10 tab phân tích gộp còn 7. Tên đồ thị không đổi.
 | Trước | Bây giờ |
 | Kiểm định, hồi quy | Kiểm định, DOE |
 | DOE | Kiểm định, DOE: các nhóm có chữ DOE ở đầu |
@@ -428,9 +527,19 @@ These are common practice. Customer or company requirements always take priority
 | Phân bố | Tuổi thọ, phân bố |
 | Đồ thị 2D | Đồ thị 2D, 3D |
 | Đồ thị 3D | Đồ thị 2D, 3D: các nhóm có chữ 3D ở đầu |
-| Sửa trục, lưới, chú giải | Tab Đồ thị, hoặc chuột phải trên đồ thị |
-Các tab Kiểm soát, Năng lực, Hệ thống đo, Chất lượng và dự án giữ nguyên. Đồ thị ít dùng nằm trong mũi tên ở góc nhóm.`,
-      `The 10 analysis tabs are now 7. Chart names are unchanged; typing the name in the search box is the fastest way.
+Đồ thị ít dùng nằm trong mũi tên ở góc nhóm.`,
+      `**Changed in 0.2.0**
+| Before | Now |
+| Search box always shown | Magnifier in the tab row, or Ctrl + K |
+| Appearance tab | ‹Format› tab, one part at a time |
+| Floating toolbar on the chart | ‹Chart› tab, group ‹View› |
+| LSL, USL, rules on the Chart tab | Only on the ‹Setup› tab |
+| Min, max in the right-click menu | ‹Format› tab → ‹X axis›, ‹Y axis› |
+| Image size on the Appearance tab | ‹Export› → ‹Other images, size› |
+| ? button in the left panel | F1 while you are in that panel |
+| Changes lost when the chart changes | ‹Save› button, asks when you forget |
+**Changed in 0.1.0**
+The 10 analysis tabs are now 7. Chart names are unchanged.
 | Before | Now |
 | Tests, regression | Tests, DOE |
 | DOE | Tests, DOE: groups that start with DOE |
@@ -438,13 +547,16 @@ Các tab Kiểm soát, Năng lực, Hệ thống đo, Chất lượng và dự �
 | Distributions | Life, distributions |
 | 2D charts | 2D, 3D charts |
 | 3D charts | 2D, 3D charts: groups that start with 3D |
-| Axes, grid, legend | Chart tab, or right-click on the chart |
-Control, Capability, Measurement and Quality, projects are unchanged. Less used charts are behind the arrow in the corner of a group.`,
+Less used charts are behind the arrow in the corner of a group.`,
     ],
     [
       "keys",
       ["Phím tắt", "Keyboard"],
       `| Phím | Tác dụng |
+| Ctrl + S | Lưu thay đổi của đồ thị |
+| Ctrl + K | Tìm đồ thị, lệnh, bài trợ giúp |
+| Ctrl + F1 | Thu gọn, mở dải lệnh |
+| F1 | Trợ giúp cho khung hoặc đồ thị đang dùng |
 | Shift + F10 | Mở lệnh của đồ thị |
 | ← → | Chuyển tab; chuyển điểm khi đang ở đồ thị |
 | ↑ ↓ | Di chuyển trong menu |
@@ -454,6 +566,10 @@ Control, Capability, Measurement and Quality, projects are unchanged. Less used 
 | Esc | Đóng menu, cửa sổ, chế độ trình chiếu |
 | Ctrl và + hoặc − | Phóng to, thu nhỏ toàn bộ màn hình |`,
       `| Key | Action |
+| Ctrl + S | Save the changes of the chart |
+| Ctrl + K | Find a chart, a command or a help article |
+| Ctrl + F1 | Fold or open the ribbon |
+| F1 | Help for the panel or chart in use |
 | Shift + F10 | Open the chart commands |
 | ← → | Change tab; move between points when on the chart |
 | ↑ ↓ | Move in a menu |
@@ -474,6 +590,8 @@ Tính được, nhưng không dùng để dự đoán. Tìm nguyên nhân của 
 Thường do quy ước tứ phân vị, cách ước lượng σ hoặc quy tắc bỏ ô trống. So sánh theo mục Công thức và nguồn dưới đồ thị.
 **p = 0.06 thì kết luận thế nào?**
 Chưa đủ bằng chứng là có khác biệt, không phải chứng minh hai nhóm giống nhau. Xem khoảng tin cậy và cân nhắc lấy thêm mẫu.
+**Mở lại file nhưng không thấy thiết lập đã lưu?**
+Bản lưu đi theo đúng nội dung bảng. File đã thêm hoặc sửa dòng được xem là dữ liệu mới. Dùng ‹Mẫu› để mang kiểu trình bày sang.
 **Dùng khi không có mạng được không?**
 Được, trừ Trợ lý AI và các liên kết tài liệu.`,
       `**Can Cpk be calculated for an unstable process?**
@@ -484,6 +602,8 @@ Short-term spread can be estimated in several ways. Use the method your customer
 Usually because of quartile conventions, the estimate of σ or the handling of empty cells. Compare using Formula & sources below the chart.
 **What does p = 0.06 mean?**
 There is not enough evidence of a difference. It does not prove the groups are equal. Look at the confidence interval and consider more samples.
+**The same file is open but the saved settings are missing?**
+A save belongs to the exact content of the table. A file with added or changed rows counts as new data. Use ‹Style› to carry the look over.
 **Does it work offline?**
 Yes, except for the AI assistant and links to references.`,
     ],
@@ -2135,7 +2255,7 @@ The mean is sensitive to odd points; the median is not.`,
     [["Phương pháp", "Methods"], METHODS.map((method) => method.id)],
     [
       ["Thao tác", "How to"],
-      ["data", "setup", "look", "export", "project", "ai"],
+      ["data", "setup", "look", "save", "export", "project", "ai"],
     ],
     [
       ["Tra cứu", "Reference"],
