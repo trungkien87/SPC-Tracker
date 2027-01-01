@@ -59,13 +59,13 @@
   /* ---- the state of the chart */
   const NOT_SAVED = new Set([
     ...["type", "findType", "moreStats", "moreMath", "fmtPart", "edSeries", "edColor", "edWidth", "edDash"],
-    ...["edSymbol", "edSize", "edName"],
+    ...["edSymbol", "edSize", "edName", "edMode", "edShape", "edFill", "edEdge", "edEdgeWidth", "edOpacity"],
   ]);
   const controlKey = (control) => (control.dataset.k ? "k:" + control.dataset.k : control.id);
   const controls = () =>
     [...document.querySelectorAll("#pSet :is(input, select, textarea), #pLook :is(input, select, textarea)")]
       .map((control) => [controlKey(control), control])
-      .filter(([key]) => key && !NOT_SAVED.has(key));
+      .filter(([key, control]) => key && !NOT_SAVED.has(key) && !control.dataset.look);
   function valueOf(control) {
     if (control.type === "checkbox") {
       return control.checked;
@@ -372,7 +372,14 @@
       names.add(english ? "series" : "chuỗi dữ liệu");
     }
     if (!same(clean.edits.layout, now.edits.layout)) {
-      names.add(english ? "position of texts and hidden parts" : "vị trí chữ và phần ẩn");
+      const others = (layout) => Object.entries(layout).filter(([key]) => !key.startsWith("@"));
+      const looks = (layout) => Object.entries(layout).filter(([key]) => key.startsWith("@"));
+      if (!same(others(clean.edits.layout), others(now.edits.layout))) {
+        names.add(english ? "position of texts and hidden parts" : "vị trí chữ và phần ẩn");
+      }
+      if (!same(looks(clean.edits.layout), looks(now.edits.layout))) {
+        names.add(english ? "general format" : "định dạng chung");
+      }
     }
     if (clean.table !== now.table) {
       names.add(english ? "sample table" : "bảng dữ liệu mẫu");

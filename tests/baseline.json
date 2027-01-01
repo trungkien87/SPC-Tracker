@@ -4,9 +4,9 @@
   "n": 3,
   "notes": "BIỂU ĐỒ KIỂM SOÁT CHẤP NHẬN|20 nhóm × 5 · trung bình được phép dời, miễn là ít hàng ngoài giới hạn|CẦN CHỈNH NGAY|Chi tiết|…………………|Đặc tính|Đường kính trục SOP (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Giới hạn chấp nhận (trung bình)|11.990560 … 11.998440|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Vượt giới hạn chấp nhận|2|/ 20 nhóm|Trôi mỗi nhóm|+0.0003799|p ‹ 0.001|Còn chạy được|0|nhóm nữa thì phải chỉnh|Phân tán trong nhóm|0.0006889|σ|Biểu đồ X̄ thường sẽ báo|14|nhóm (±3σ của trung bình)|Kết luận|Dùng biểu đồ này là hợp: trung bình có dời, còn phân tán nhỏ và ổn định so với dung sai.|Dùng biểu đồ này có hợp không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Phân tán so với dung sai|dung sai = 16.0σ|từ 10σ|✔ đạt|2. Trung bình có dời thật|14 / 20 nhóm ngoài ±3σ, trôi dần|có; nếu không thì X̄ tốt hơn|✔ có|3. Phân tán ổn định|không có bất thường|không nhóm nào vượt giới hạn|✔ đạt|Trung bình từng nhóm|vùng xanh = chạy, không cần chỉnh|giới hạn chấp nhận 11.990560|giới hạn chấp nhận 11.998440|LSL 11.989|USL 12.000|Phân tán trong từng nhóm (s)|phải ổn định, vì giới hạn tính từ số này|Đề xuất hành động|1.  Nhóm #19, #20 vượt giới hạn chấp nhận: chỉnh máy và lọc hàng làm từ nhóm đạt gần nhất.|Người lập|Kiểm tra|Phê duyệt",
   "title": "",
-  "data": "cd56759a8d3cb2b6",
+  "data": "2b069b8035675a1c",
   "src": "0417062548b13211",
-  "py": "bef1913c88124c26"
+  "py": "c00f534aa2a1b6d7"
  },
  "accfactor": {
   "stats": "Hệ số gia tốc AF26.0311000 khi thử tương đương khi dùng26031Nếu tính theo giờ: số năm khi dùng2.9715AF nếu Ea thấp hơn / cao hơn 10%18.79 / 36.06Ea và n phụ thuộc cơ chế hỏng: hãy lấy từ thử nghiệm của bạn hoặc nguồn có trích dẫn. Giá trị điền sẵn chỉ là ví dụ. Hệ số chỉ đúng khi mẫu thử hỏng cùng cơ chế với khi dùng thật.",
@@ -265,9 +265,9 @@
   "n": 20,
   "notes": "Biểu đồ Xbar|Biểu đồ R|Số đo từng nhóm|Phân bố và giới hạn|Đồ thị xác suất chuẩn|Độ rộng so với dung sai",
   "title": "Tổng hợp năng lực: Độ dày kem hàn (μm)",
-  "data": "c7f3d21b9cb029bc",
+  "data": "c9aa401efc848280",
   "src": "d0994d8e3e0cb20e",
-  "py": "838d1e306dd8001a"
+  "py": "5f8f58c9cf7e9471"
  },
  "charreport": {
   "stats": "Độ tròn (μm): Cm / Cmk— / 2.31  (1.84 … 2.77)Độ nhám Ra (μm): Cm / Cmk— / 2.35  (1.87 … 2.82)Độ đảo hướng kính (μm): Cm / Cmk— / 2.53  (2.02 … 3.04)Đường kính đầu trục (mm): Cm / Cmk2.74 / 2.72  (2.18 … 3.27)Đường kính giữa trục (mm): Cm / Cmk2.81 / 2.74  (2.19 … 3.29)Hành động 1Độ đảo hướng kính (μm): không theo phân bố chuẩn (p 0.006), kiểm lại chỉ số bằng phân bố khác.Đặc tính chỉ có một giới hạn thì không có Cm, chỉ xét Cmk.",
@@ -454,9 +454,9 @@
   "n": 1,
   "notes": "α = 0.05: 0.73627",
   "title": "Pareto of effects: Lực bóc mối hàn (N)",
-  "data": "ed7f4703d87cefaa",
+  "data": "38d0ef06609694dc",
   "src": "497ab1854c46d002",
-  "py": "ffc9ffacb134c652"
+  "py": "44c30318a1193b35"
  },
  "doeplan": {
   "stats": "Số lần chạy16Chép bảng vào Excel, chạy đúng thứ tự, điền kết quả đo, rồi dùng \"DOE: phân tích\".",
@@ -679,9 +679,9 @@
   "n": 2,
   "notes": "Residuals vs fitted|Normal probability plot",
   "title": "ANOVA: Lực bóc mối hàn (N)",
-  "data": "7ac2cb191952e947",
+  "data": "7bade557f036432e",
   "src": "09f641285b188686",
-  "py": "6b72d385fe7681e1"
+  "py": "d5d476a032bfa645"
  },
  "glyph": {
   "stats": "Các cánh, ngược kim đồng hồ từ bên phải: Độ cứng, Độ nhám, Kích thước, Ngoại quan, Giao hàng",
@@ -814,9 +814,9 @@
   "n": 2,
   "notes": "Original|Johnson SU",
   "title": "Johnson: Đường kính (mm)",
-  "data": "6d307d0b0bae63b8",
+  "data": "713551d2171fa145",
   "src": "5eddb453d38bfaee",
-  "py": "b9ff396ebe527cb7"
+  "py": "29c7d895b981ef14"
  },
  "kde": {
   "stats": "Độ rộng hạt nhân0.0019885",
@@ -994,9 +994,9 @@
   "n": 2,
   "notes": "",
   "title": "Paired t: Sai số đo trước − Sai số đo sau",
-  "data": "5815469a6aafbbe0",
+  "data": "5681e80c88f07c3f",
   "src": "f25fb42cdd0a9145",
-  "py": "fe1aa345f31e679d"
+  "py": "7508598d16f79578"
  },
  "parallel": {
   "stats": "",
@@ -1111,9 +1111,9 @@
   "n": 2,
   "notes": "",
   "title": "Power curve (n = 23)",
-  "data": "eda895a330b89c00",
+  "data": "54e7b8d08e996394",
   "src": "f2c232d2118c6d2a",
-  "py": "51fc52047bc3201b"
+  "py": "0afcde6cee2d61eb"
  },
  "probcalc": {
   "stats": "P(X ≤ 1.96)0.975002P(X > 1.96)0.024998",
@@ -1129,7 +1129,7 @@
   "n": 39,
   "notes": "BÁO CÁO NĂNG LỰC QUÁ TRÌNH|Cp, Cpk, Pp, Ppk · 2027-03-01 → 2027-03-05|ĐẠT CÓ ĐIỀU KIỆN|Chi tiết|…………………|Đặc tính|Đường kính trục (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cpk ≥ 1.33|Máy / dây chuyền|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cpk 2027-03-05|1.90|95%: 1.34 … 2.45|Ppk|1.94|phân tán toàn bộ|Cpk thấp nhất|1.90|2027-03-05|Lệch tâm|2%|nửa dung sai, về USL|Độ ổn định 2027-03-05|OK|không có bất thường|Đo thấy ngoài giới hạn|0 / 125|dự kiến 2027-03-05 0.00 ppm|Kết luận|2027-03-05: Cpk 1.90 đạt mức 1.33, nhưng chưa thể khẳng định vì: dữ liệu còn ít (5 nhóm · n = 25).|Cpk này có đáng tin không? (2027-03-05)|Thực tế|Mức thường yêu cầu|Đánh giá|1. Hệ thống đo|chưa ghi|%GRR ≤ 10; từ 10 đến 30 là có điều kiện|– chưa kiểm|2. Lượng dữ liệu|5 nhóm · n = 25|từ 25 nhóm và 100 số đo|▲ còn ít|3. Trung bình ổn định|không có bất thường|không điểm ngoài ±3σ, không lệch một phía|✔ đạt|4. Phân tán ổn định|không có bất thường|không điểm vượt UCL|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.378|p ≥ 0.005|✔ đạt|Số đo theo kỳ|hộp 25–75%, vạch = trung vị, râu min–max|LSL 11.989|USL 12.000|Diễn biến Cpk và Ppk|● Cpk   ○ Ppk   vạch 95%|≥ 1.33|1.96|2.39|2.29|1.93|1.90|Phân bố · 2027-03-05|LSL 11.989|USL 12.000|Trung bình nhóm (x̄) · 2027-03-05|±3σ|UCL|x̄|LCL|Giấy xác suất chuẩn · 2027-03-05|Phân tán trong nhóm (s) · 2027-03-05|UCL|UCL|s̄|Kỳ|n|Trung bình|Lệch tâm|s trong nhóm|s toàn bộ|Cp|Cpk|Pp|Ppk|ppm|Kết quả|2027-03-01|25|11.995029|+10%|0.0008451|0.0008714|2.17|1.96|2.10|1.90|0.01|✔ đạt|2027-03-02|25|11.994349|−3%|0.0007456|0.0007943|2.46|2.39|2.31|2.24|0.00|✔ đạt|2027-03-03|25|11.994624|+2%|0.0007835|0.0007561|2.34|2.29|2.42|2.37|0.00|✔ đạt|2027-03-04|25|11.994608|+2%|0.0009304|0.0009864|1.97|1.93|1.86|1.82|0.03|✔ đạt|2027-03-05|25|11.994628|+2%|0.0009448|0.0009237|1.94|1.90|1.98|1.94|0.00|✔ đạt|Đề xuất hành động|1.  Mới có 5 nhóm · n = 25: lấy thêm cho đủ 25 nhóm và 100 số đo, trải qua nhiều ca, rồi báo cáo lại.|2.  Bổ sung %GRR của thiết bị đo: thiếu số này thì không tách được dao động chi tiết với sai số đo.|Người lập|Kiểm tra|Phê duyệt",
   "title": "",
-  "data": "2931f8d7e5ac8415",
+  "data": "1c5554db56b26caa",
   "src": "d1c995c3382f87f5",
   "py": "cfa1677482340246"
  },
@@ -1156,9 +1156,9 @@
   "n": 2,
   "notes": "",
   "title": "Đường kính (mm): normal probability plot",
-  "data": "814da2b11b956ab5",
+  "data": "0ca676b44b0a90e8",
   "src": "690e60c2173da8ad",
-  "py": "69f2a769e41dc85f"
+  "py": "b4edf014dec4c467"
  },
  "quiver": {
   "stats": "Độ dài mũi tên được co cho vừa hình.",
@@ -1201,16 +1201,16 @@
   "n": 7,
   "notes": "Actual vs fitted|Residuals vs fitted|Normal probability plot|Residual histogram",
   "title": "Regression: Khối lượng (g)",
-  "data": "d2d8f69240caa819",
+  "data": "ffd9b925d2ade4b8",
   "src": "ca267d3ca8d1487a",
-  "py": "434db423abbbeb54"
+  "py": "953fecb1750c76d8"
  },
  "relreport": {
   "stats": "Lần chạy này: n / trung bình / s50 / 11.994237 / 0.0007412Lần chạy này: Cm / Cmk (95%)2.47 / 2.36  (1.88 … 2.83)Kết luậnCmk ≥ 1.67: đạtHành động 1Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.Hành động 2Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.",
   "n": 7,
   "notes": "BÁO CÁO RELEASE MÁY|Năng lực máy Cm / Cmk (ISO 22514-3: Pm / Pmk) · Lần chạy này|ĐẠT, CHƯA KIỂM ĐO|Chi tiết|…………………|Đặc tính|Đường kính trục FAT (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cmk ≥ 1.67|Máy|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cmk Lần chạy này|2.36|95%: 1.88 … 2.83|Cm|2.47|chỉ xét phân tán|Lệch tâm|-5%|của nửa dung sai|Dự kiến ngoài giới hạn|0.00|ppm|Độ ổn định (I-MR)|OK|không có tín hiệu|Phân bố chuẩn, p|0.751|Anderson-Darling|Kết luận|Cmk 2.36 đạt mức 1.67; lần chạy ổn định, đủ số chi tiết, phân bố chuẩn. Chưa ghi Cgk hoặc %GRR của thiết bị đo.|Cmk này có đáng tin không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Thiết bị đo|chưa ghi|Cgk ≥ 1.33|– chưa kiểm|2. Số chi tiết|50 chi tiết liên tiếp|từ 50 chi tiết|✔ đạt|3. Ổn định trong lúc chạy|không có bất thường|không điểm nào vượt giới hạn I-MR|✔ đạt|4. Không trôi dần|không có bất thường|không xu hướng, số liền nhau độc lập|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.751|p ≥ 0.05|✔ đạt|Số đo theo thứ tự làm|Lần chạy này: n = 50|Lần chạy này: x̄ = 11.994237|LSL 11.989|USL 12.000|#15: 11.99293|Phân bố · Lần chạy này|Đồ thị xác suất chuẩn|Cmk, khoảng tin cậy 95%|≥ 1.67|LSL 11.989|USL 12.000|2.36|Giai đoạn|n|Trung bình|s|Min|Max|Cm|Cmk|Kết quả|Lần chạy này|50|11.994237|0.0007412|11.99293|11.99568|2.47|2.36|▲ có điều kiện|Đề xuất hành động|1.  Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.|2.  Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.|Người lập|Chất lượng|Sản xuất|Phê duyệt",
   "title": "",
-  "data": "b31699023b06e11f",
+  "data": "bc405568a0efeaf9",
   "src": "92ce6a5fb1becbd3",
   "py": "c345575b635cb85b"
  },
@@ -1228,7 +1228,7 @@
   "n": 1,
   "notes": "",
   "title": "Repeated measures: Thời gian thao tác (giây)",
-  "data": "8dfc8b890b2c4af0",
+  "data": "9dfaf37a9d228be9",
   "src": "9cdbc888adc4ac09",
   "py": "921f576aaef3d386"
  },
@@ -1399,9 +1399,9 @@
   "n": 1,
   "notes": "",
   "title": "Trung bình từ dữ liệu tóm tắt",
-  "data": "24e79717dcd1890a",
+  "data": "9c2a5023260505aa",
   "src": "87132b8388239776",
-  "py": "2e74e7a44595759a"
+  "py": "8bb91507a80eb487"
  },
  "surf": {
   "stats": "",
@@ -1507,9 +1507,9 @@
   "n": 3,
   "notes": "",
   "title": "2-sample t: Độ dày lớp mạ (μm)",
-  "data": "b2b17687dd8b2927",
+  "data": "b092f37bb0f82687",
   "src": "326367a4d9739734",
-  "py": "6620016c702fc213"
+  "py": "7b40247ba4afeca8"
  },
  "uncert": {
   "stats": "Trung bình các lần đo25.001Lặp lại (loại A)u = 0.0004158 ; 8.8681%Giấy hiệu chuẩnu = 0.0006 ; 18.466%Độ phân giảiu = 0.00028868 ; 4.2745%Sai số cho phépu = 0.0011547 ; 68.392%Độ không đảm bảo chuẩn tổng hợp u_c0.0013963Bậc tự do hiệu dụng1144.4Hệ số phủ k (95,45%)2.0022Độ không đảm bảo mở rộng U0.0027956Kết quả25.0010 ± 0.0028Các hệ số nhạy đều bằng 1, các thành phần độc lập. Độ phân giải và sai số cho phép coi là phân bố chữ nhật.",

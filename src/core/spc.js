@@ -67,35 +67,29 @@
     we: ["beyond", "twoOfThree", "fourOfFive", "eight"],
     nelson: ["beyond", "nine", "trend", "alternate", "twoOfThree", "fourOfFive", "within", "outside"],
   };
+  /* normal distribution to full double precision: a series in the middle, a continued fraction in the tails */
   function normCdf(z) {
-    const magnitudeRatio = Math.abs(z) / Math.SQRT2;
-    const ratio = 1 / (1 + magnitudeRatio * 0.5);
-    const product =
-      ratio *
-      Math.exp(
-        -magnitudeRatio * magnitudeRatio -
-          1.26551223 +
-          ratio *
-            (1.00002368 +
-              ratio *
-                (0.37409196 +
-                  ratio *
-                    (0.09678418 +
-                      ratio *
-                        (ratio *
-                          (0.27886807 +
-                            ratio *
-                              (ratio * (1.48851587 + ratio * (ratio * 0.17087277 - 0.82215223)) -
-                                1.13520398)) -
-                          0.18628806)))),
-      );
-    if (z >= 0) {
-      return 1 - product / 2;
-    } else {
-      return product / 2;
+    if (Number.isNaN(z)) {
+      return NaN;
     }
+    const distance = Math.abs(z);
+    const density = Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+    if (distance < 3) {
+      let term = z;
+      let total = z;
+      for (let step = 3; Math.abs(term) > 1e-17 * Math.abs(total); step += 2) {
+        term *= (z * z) / step;
+        total += term;
+      }
+      return 0.5 + density * total;
+    }
+    let fraction = distance;
+    for (let step = 120; step > 0; step--) {
+      fraction = distance + step / fraction;
+    }
+    return z > 0 ? 1 - density / fraction : density / fraction;
   }
-  function normInv(probability) {
+  function normInvStart(probability) {
     const items = [
       -39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716,
       2.506628277459239,
@@ -135,6 +129,18 @@
         product +
         1)
     );
+  }
+  /* the rational start is good to 9 digits; one step of Halley on the exact distribution gives the rest */
+  function normInv(probability) {
+    if (!(probability > 0 && probability < 1)) {
+      return normInvStart(probability);
+    }
+    if (probability > 0.5) {
+      return -normInv(1 - probability);
+    }
+    const start = normInvStart(probability);
+    const error = (normCdf(start) - probability) * Math.sqrt(2 * Math.PI) * Math.exp((start * start) / 2);
+    return start - error / (1 + (start * error) / 2);
   }
   const boxCoxValue = (value, lambda) =>
     Math.abs(lambda) < 1e-9 ? Math.log(value) : (Math.pow(value, lambda) - 1) / lambda;

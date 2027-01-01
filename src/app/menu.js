@@ -1240,96 +1240,18 @@
   setInterval(follow, 300);
   /* search */
   let sel = 0;
-  const keys = (type) => {
+  const wordsFor = (type) => {
     const type2 = window.Extra.types[type];
     const placeEntry = place[type];
-    return plain(
-      [
-        type,
-        nameOf(type),
-        type2 ? type2.fn + " " + type2.name.join(" ") : "",
-        SPCInfo.words(type),
-        placeEntry
-          ? placeEntry[0][1] + " " + placeEntry[0][2] + " " + placeEntry[1][0] + " " + placeEntry[1][1]
-          : "",
-      ].join(" "),
-    );
+    return [
+      type,
+      type2 ? type2.fn + " " + type2.name.join(" ") : "",
+      SPCInfo.words(type),
+      placeEntry
+        ? placeEntry[0][1] + " " + placeEntry[0][2] + " " + placeEntry[1][0] + " " + placeEntry[1][1]
+        : "",
+    ].join(" ");
   };
-  const HELP_ITEMS = () => [
-    ...window.SPCHelp.PAGES,
-    ...window.SPCHelp.METHODS.map((item) => [item.id, item.title]),
-  ];
-  const click = (id) => () => byId(id).click();
-  const format = (part) => () => window.SPCFormat.open(part);
-  const ribbonCommand = (name) => () => {
-    pick("chart");
-    peek(true);
-    setTimeout(() => nav.querySelector(`[data-command="${name}"]`)?.click(), 0);
-  };
-  const COMMANDS = [
-    ["Mở file", "Open a file", "Dữ liệu", "Data", click("file"), "excel csv"],
-    ["Lưu thay đổi", "Save changes", "Đồ thị", "Chart", () => window.SPCSave.save(), "luu save ctrl s", 1],
-    ["Tải ví dụ", "Load the example", "Dữ liệu", "Data", click("sample"), "mau sample"],
-    [
-      "LSL, USL, Target",
-      "LSL, USL, Target",
-      "Thiết lập",
-      "Setup",
-      () => SPCUI.showOption("limits"),
-      "gioi han limit",
-      1,
-    ],
-    ["Quy tắc bất thường", "Rules", "Thiết lập", "Setup", () => SPCUI.showOption("rules"), "nelson", 1],
-    ["Chú giải", "Legend", "Đồ thị", "Chart", ribbonCommand("legend"), "", 1],
-    ["Lưới", "Grid", "Đồ thị", "Chart", ribbonCommand("grid"), "", 1],
-    ["Nhãn số", "Values", "Đồ thị", "Chart", ribbonCommand("labels"), "label", 1],
-    ["Thêm đường tham chiếu", "Add a reference line", "Đồ thị", "Chart", ribbonCommand("line"), "target", 1],
-    ["Thêm ghi chú", "Add a note", "Đồ thị", "Chart", ribbonCommand("note"), "annotation", 1],
-    ["Định dạng đồ thị", "Format the chart", "Định dạng", "Format", format("chart"), "co chu font mau", 1],
-    ["Tiêu đề", "Title", "Định dạng", "Format", format("title"), "", 1],
-    [
-      "Trục X: tên, min, max",
-      "X axis: name, min, max",
-      "Định dạng",
-      "Format",
-      format("x"),
-      "khoang range",
-      1,
-    ],
-    [
-      "Trục Y: tên, min, max",
-      "Y axis: name, min, max",
-      "Định dạng",
-      "Format",
-      format("y"),
-      "khoang range",
-      1,
-    ],
-    [
-      "Màu, kiểu đường của chuỗi",
-      "Series colour and style",
-      "Định dạng",
-      "Format",
-      format("series:0"),
-      "line marker",
-      1,
-    ],
-    ["Xuất ảnh PNG", "Export as PNG", "Xuất", "Export", click("png"), "anh image", 1],
-    ["Xuất Excel", "Export to Excel", "Xuất", "Export", click("xlsOut"), "xlsx", 1],
-    ["Xuất Word", "Export to Word", "Xuất", "Export", click("docOut"), "docx", 1],
-    ["Xuất PowerPoint", "Export to PowerPoint", "Xuất", "Export", click("pptOut"), "pptx slide", 1],
-    ["Thêm vào báo cáo", "Add to the report", "Báo cáo", "Report", click("repAdd"), "", 1],
-    ["Trình chiếu", "Present", "Đồ thị", "Chart", click("present"), "toan man hinh fullscreen", 1],
-    [
-      "Thu gọn hoặc mở ribbon",
-      "Collapse or open the ribbon",
-      "Ctrl + F1",
-      "Ctrl + F1",
-      () => setFold(!folded),
-      "",
-    ],
-    ["Chọn theo công việc", "Choose by task", "Gợi ý", "Suggestions", () => SPCUI.tool("tasks"), ""],
-  ];
   const RECENT = "spc-recent";
   const recent = () => {
     try {
@@ -1347,45 +1269,10 @@
     } catch (error) {}
   }
   function search() {
-    const parts = plain(find.value).split(/\s+/).filter(Boolean);
-    const has = (text) => parts.every((item) => text.includes(item));
-    const score = (type) => {
-      const name = plain(nameOf(type));
-      return (
-        (type === parts[0]
-          ? 0
-          : name.startsWith(parts.join(" "))
-            ? 1
-            : name.includes(parts.join(" "))
-              ? 2
-              : has(name)
-                ? 3
-                : 4) *
-          100 +
-        name.length / 10
-      );
-    };
-    const charts = (
-      parts.length
-        ? Object.keys(place)
-            .filter((key) => has(keys(key)))
-            .sort((first, second) => score(first) - score(second))
-        : recent()
-    ).slice(0, 8);
-    const ready = SPCChartTools.hasChart();
-    const commands = COMMANDS.filter(
-      (item) =>
-        (ready || !item[6]) &&
-        (parts.length ? has(plain(item.slice(0, 4).concat(item[5]).join(" "))) : false),
-    ).slice(0, 6);
-    const pages = parts.length
-      ? HELP_ITEMS()
-          .filter((item) => has(plain(item[1].join(" "))))
-          .slice(0, 5)
-      : [];
+    const groups = window.SPCSearch.find(find.value, recent());
     sel = 0;
     let number = 0;
-    const line = (text, note, run, data) => {
+    const line = (entry) => {
       const button = createElement(
         "button",
         {
@@ -1394,36 +1281,25 @@
           id: "hit-" + number++,
           onclick: () => {
             closeFinder();
-            run();
+            entry.go();
           },
         },
-        createElement("span", { textContent: text }),
-        createElement("small", { textContent: note }),
+        createElement("span", { textContent: entry.name }),
+        createElement("small", { textContent: entry.place }),
       );
       button.setAttribute("role", "option");
-      if (data) {
-        button.dataset.id = data;
+      if (entry.type) {
+        button.dataset.id = entry.type;
       }
       return button;
     };
-    const block = (title, rows) =>
-      rows.length ? [createElement("p", { className: "hitHead", textContent: title }), ...rows] : [];
     hits.replaceChildren(
-      ...block(
-        parts.length ? bilingual("Charts", "Đồ thị") : bilingual("Recent", "Mở gần đây"),
-        charts.map((type) =>
-          line(nameOf(type), bilingual(place[type][0][1], place[type][0][2]), () => openChart(type), type),
-        ),
+      ...groups.flatMap(({ title, rows }) =>
+        rows.length
+          ? [createElement("p", { className: "hitHead", textContent: title }), ...rows.map(line)]
+          : [],
       ),
-      ...block(
-        bilingual("Commands", "Lệnh"),
-        commands.map((item) => line(bilingual(item[1], item[0]), bilingual(item[3], item[2]), item[4])),
-      ),
-      ...block(
-        bilingual("Help", "Trợ giúp"),
-        pages.map((item) => line(bilingual(item[1][1], item[1][0]), "", () => SPCUI.help(item[0]))),
-      ),
-      ...(number || !parts.length
+      ...(number || !find.value.trim()
         ? []
         : [
             createElement("p", {
@@ -1531,6 +1407,12 @@
     TABS,
     place,
     go: openChart,
+    /* a tab of the ribbon, also while the ribbon is folded */
+    show: (name) => {
+      pick(name);
+      peek(true);
+    },
+    wordsFor,
     nameOf,
     pick,
     groupBox,

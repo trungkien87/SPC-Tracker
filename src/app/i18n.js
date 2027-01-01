@@ -410,7 +410,7 @@ window.I18N = {
     title: "Title",
     xlabel: "X axis label",
     ylabel: "Y axis label",
-    color: "Color",
+    color: "Colour",
     ai: "AI assistant",
     aiwho: "AI provider",
     aimodel: "Change model",

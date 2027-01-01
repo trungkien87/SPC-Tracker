@@ -27,7 +27,7 @@
     if (x <= 0) {
       return 0;
     }
-    if (shape > 10000) {
+    if (shape > 100000) {
       return Phi((Math.cbrt(x / shape) - 1 + 1 / (shape * 9)) * 3 * sqrt(shape));
     }
     const exponential = exp(-x + shape * log(x) - lgam(shape));
@@ -36,7 +36,7 @@
       let ratio2 = ratio;
       for (
         let step = 1;
-        step < 2000 &&
+        step < 5000 &&
         ((ratio *= x / (shape + step)), (ratio2 += ratio), !(abs(ratio) < abs(ratio2) * 1e-16));
         step++
       );
@@ -46,7 +46,7 @@
     let value = 1e300;
     let ratio = 1 / difference;
     let ratio2 = ratio;
-    for (let step = 1; step < 2000; step++) {
+    for (let step = 1; step < 5000; step++) {
       const product = -step * (step - shape);
       difference += 2;
       ratio = product * ratio + difference;
@@ -627,7 +627,12 @@
             ((value + 1) / 2) * log(1 + (amount * amount) / value),
         ),
       cdf: (value, amount) => {
-        const product = betaI(amount / 2, 0.5, amount / (amount + value * value)) * 0.5;
+        const square = value * value;
+        if (square < amount) {
+          const half = betaI(0.5, amount / 2, square / (amount + square)) * 0.5;
+          return value > 0 ? 0.5 + half : 0.5 - half;
+        }
+        const product = betaI(amount / 2, 0.5, amount / (amount + square)) * 0.5;
         if (value > 0) {
           return 1 - product;
         } else {

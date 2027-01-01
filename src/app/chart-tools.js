@@ -7,6 +7,7 @@
   const SPCUI = window.SPCUI;
   const SPCApp = window.SPCApp;
   const SPCEditor = window.SPCEditor;
+  const SPCLook = window.SPCLook;
   const words = (vietnamese, english) => SPCUI.say([vietnamese, english]);
   /* ribbon buttons have room for one language only */
   const short = (vietnamese, english) => (SPCUI.now() === "en" ? english : vietnamese);
@@ -527,14 +528,67 @@
       .value.split(";")
       .map((part) => part.trim())
       .filter(Boolean);
-  const splitLine = (text) => {
+  const splitLine = (source) => {
+    const { text, style } = SPCLook.readStyle(source);
     const cut = text.lastIndexOf("=");
-    return { name: text.slice(0, Math.max(0, cut)).trim(), value: text.slice(cut + 1).trim() };
+    return { name: text.slice(0, Math.max(0, cut)).trim(), value: text.slice(cut + 1).trim(), style };
   };
+  /* ---- the look of a note or a line, set in the same small editor */
+  const optionTags = (options, chosen, first) =>
+    (first ? `<option value="">${first}</option>` : "") +
+    options
+      .map(
+        ([value, vietnamese, english]) =>
+          `<option value="${value}" ${value === chosen ? "selected" : ""}>${words(vietnamese, english)}</option>`,
+      )
+      .join("");
+  const colorField = (name, text, value, start) =>
+    `<label>${text}<input type="color" name="${name}" list="swatches" value="${value || start}"></label>`;
+  const optionalColor = (name, text, value, start) =>
+    `<span class="optColor"><label class="check"><input type="checkbox" name="has-${name}" ${value ? "checked" : ""}> ${text}</label><input type="color" name="${name}" list="swatches" aria-label="${text}" value="${value || start}"></span>`;
+  const faceButton = (name, sign, text, on) =>
+    `<label class="face ${name}" title="${text}"><input type="checkbox" name="${name}" aria-label="${text}" ${on ? "checked" : ""}><span aria-hidden="true">${sign}</span></label>`;
+  const TEXT_COLOR = "#1c1c1c";
+  const LINE_COLOR = "#666666";
+  const fontSizeNow = () => (chart()._fullLayout.font || {}).size || 13;
+  const noteStyleFields = (style) =>
+    `<fieldset><legend>${words("Chữ", "Text")}</legend><div class="faces">` +
+    faceButton("bold", "B", words("Đậm", "Bold"), style.bold) +
+    faceButton("italic", "I", words("Nghiêng", "Italic"), style.italic) +
+    faceButton("underline", "U", words("Gạch chân", "Underline"), style.underline) +
+    `<label class="sizeBox">${words("Cỡ", "Size")}<input type="number" name="size" min="6" max="72" step="1" value="${style.size || fontSizeNow()}"></label>` +
+    `<label>${words("Màu", "Colour")}<input type="color" name="color" list="swatches" value="${style.color || TEXT_COLOR}"></label></div>` +
+    `<label>${words("Phông chữ", "Font")}<select name="font">${optionTags(SPCLook.FONTS, style.font || "sans")}</select></label></fieldset>` +
+    `<fieldset><legend>${words("Khung và mũi tên", "Box and arrow")}</legend><div class="two2">` +
+    optionalColor("fill", words("Nền", "Fill"), style.fill, "#fff4cc") +
+    optionalColor("border", words("Viền", "Border"), style.border, "#666666") +
+    `<label class="check"><input type="checkbox" name="arrow" ${style.noarrow ? "" : "checked"}> ${words("Mũi tên", "Arrow")}</label>` +
+    "</div></fieldset>";
+  /* only what differs from the chart is written, so a later change of the chart still reaches the note */
+  const noteStyleFrom = (values) => ({
+    size: Number(values.size) >= 6 && Number(values.size) !== fontSizeNow() ? Number(values.size) : undefined,
+    color: values.color !== TEXT_COLOR ? values.color : undefined,
+    font: values.font !== "sans" ? values.font : undefined,
+    bold: !!values.bold,
+    italic: !!values.italic,
+    underline: !!values.underline,
+    fill: values["has-fill"] ? values.fill : undefined,
+    border: values["has-border"] ? values.border : undefined,
+    noarrow: !values.arrow,
+  });
+  const lineStyleFields = (style) =>
+    `<div class="three">${colorField("color", words("Màu", "Colour"), style.color, LINE_COLOR)}` +
+    `<label>${words("Độ dày", "Width")}<input type="number" name="width" min="0.5" max="12" step="0.5" value="${style.width || 1.5}"></label>` +
+    `<label>${words("Kiểu", "Style")}<select name="dash">${optionTags(SPCLook.DASHES, style.dash || "dot")}</select></label></div>`;
+  const lineStyleFrom = (values) => ({
+    color: values.color !== LINE_COLOR ? values.color : undefined,
+    width: Number(values.width) > 0 && Number(values.width) !== 1.5 ? Number(values.width) : undefined,
+    dash: values.dash !== "dot" ? values.dash : undefined,
+  });
   function editLine(line, position, direction = "href", at = null) {
     const current = line
       ? splitLine(linesOf(line.id)[line.index])
-      : { name: "Target", value: alongAxis(at, direction === "href" ? "y" : "x") };
+      : { name: "Target", value: alongAxis(at, direction === "href" ? "y" : "x"), style: {} };
     openEditor(
       line
         ? words("Sửa đường tham chiếu", "Edit reference line")
@@ -543,10 +597,11 @@
         ? ""
         : `<label>${words("Hướng", "Direction")}<select name="id"><option value="href">${words("Ngang", "Horizontal")}</option><option value="vref" ${direction === "vref" ? "selected" : ""}>${words("Dọc", "Vertical")}</option></select></label>`) +
         textField("name", words("Tên", "Name"), current.name, false, 24) +
-        textField("value", words("Giá trị", "Value"), current.value, true),
+        textField("value", words("Giá trị", "Value"), current.value, true) +
+        lineStyleFields(current.style),
       keeps((values) => {
         const value = numberIn(values.value);
-        const name = values.name.replace(/[;=]/g, " ").trim();
+        const name = values.name.replace(/[;={}]/g, " ").trim();
         if (!name) {
           return refuse(words("Nhập tên đường.", "Enter a name."));
         }
@@ -555,7 +610,10 @@
         }
         const id = line ? line.id : values.id;
         const lines = linesOf(id);
-        lines[line ? line.index : lines.length] = `${name} = ${values.value.trim()}`;
+        lines[line ? line.index : lines.length] = SPCLook.writeStyle(
+          `${name} = ${values.value.trim()}`,
+          lineStyleFrom(values),
+        );
         setValue(byId(id), lines.join("; "));
       }),
       position,
@@ -577,18 +635,16 @@
       .filter((row) => row.trim());
     const head = point ? `${point.x}; ${point.y}; ` : "";
     const existing = point ? rows.findIndex((row) => row.startsWith(head)) : -1;
+    if (existing >= 0) {
+      return editNoteRow(existing, position);
+    }
     openEditor(
       words("Ghi chú trên đồ thị", "Note on the chart"),
-      textField(
-        "text",
-        words("Nội dung", "Text"),
-        existing >= 0 ? rows[existing].slice(head.length) : "",
-        false,
-        120,
-      ) +
+      textField("text", words("Nội dung", "Text"), "", false, 120) +
         (point
           ? ""
-          : `<div class="two2">${textField("x", words("Tại X", "At X"), spotValue.x)}${textField("y", words("Tại Y", "At Y"), spotValue.y, true)}</div>`),
+          : `<div class="two2">${textField("x", words("Tại X", "At X"), spotValue.x)}${textField("y", words("Tại Y", "At Y"), spotValue.y, true)}</div>`) +
+        noteStyleFields({}),
       keeps((values) => {
         if (!values.text.trim()) {
           return refuse(words("Nhập nội dung ghi chú.", "Enter the note."));
@@ -601,7 +657,7 @@
           return refuse(words("Nhập vị trí X và Y.", "Enter the X and Y position."));
         }
         const start = point ? head : `${values.x.trim()}; ${values.y.trim()}; `;
-        rows[existing >= 0 ? existing : rows.length] = start + values.text.trim();
+        rows.push(SPCLook.writeStyle(start + values.text.trim(), noteStyleFrom(values)));
         setValue(byId("annot"), rows.join("\n"));
       }),
       position,
@@ -621,24 +677,30 @@
     chart()
       .layout.annotations.slice(0, index)
       .filter((note) => note.name === "spc-note").length;
-  function rewriteNote(index) {
+  const rewriteNote = (index) => editNoteRow(noteNumber(index));
+  const splitNote = (row) => {
+    const { text: plainRow, style } = SPCLook.readStyle(row || "");
+    const [x = "", y = "", ...text] = plainRow.split(";");
+    return { x: x.trim(), y: y.trim(), text: text.join(";").trim(), style };
+  };
+  function editNoteRow(number, position) {
     const rows = noteRows();
-    const number = noteNumber(index);
-    const [x, y, ...text] = (rows[number] || "").split(";");
+    const { x, y, text, style } = splitNote(rows[number]);
     openEditor(
       words("Sửa ghi chú", "Edit the note"),
-      textField("text", words("Nội dung", "Text"), text.join(";").trim(), false, 120),
+      textField("text", words("Nội dung", "Text"), text, false, 120) + noteStyleFields(style),
       keeps((values) => {
         if (!values.text.trim()) {
           return refuse(words("Nhập nội dung ghi chú.", "Enter the note."));
         }
-        rows[number] = `${x.trim()}; ${y.trim()}; ${values.text.trim()}`;
+        rows[number] = SPCLook.writeStyle(`${x}; ${y}; ${values.text.trim()}`, noteStyleFrom(values));
         setValue(byId("annot"), rows.join("\n"));
       }),
+      position,
     );
   }
-  function removeNote(index) {
-    const number = noteNumber(index);
+  const removeNote = (index) => removeNoteRow(noteNumber(index));
+  function removeNoteRow(number) {
     setValue(
       byId("annot"),
       noteRows()
@@ -786,7 +848,13 @@
       const value = horizontal ? shape.y0 : shape.x0;
       const distance = Math.abs(axis._offset + axis.r2p(value) - (horizontal ? y : x));
       if (distance < 7 && (!best || distance < best.distance)) {
-        best = { distance, value, horizontal, plain: /^[xy]$/.test(reference) };
+        best = {
+          distance,
+          value,
+          horizontal,
+          plain: /^[xy]$/.test(reference),
+          part: SPCLook.kindOfLine(shape),
+        };
       }
     }
     if (!best) {
@@ -891,6 +959,12 @@
     remove: true,
     run: () => SPCEditor.hide(name, true),
   });
+  const formatLine = (part) =>
+    part === "limits"
+      ? ["-", formatItem("đường giới hạn", "limit lines", part)]
+      : part === "center"
+        ? ["-", formatItem("đường tâm", "centre line", part)]
+        : [];
   const legendPlace = (value) => () => setValue(byId("edLegend"), value);
   function commandsFor(target) {
     if (target.kind === "point") {
@@ -1030,6 +1104,7 @@
               run: () => SPCUI.showOption("limits"),
             },
             hideItem("limits", "Ẩn các đường giới hạn", "Hide the limit lines"),
+            ...formatLine(target.part),
           ],
         ];
       }
@@ -1054,6 +1129,7 @@
             brief: words("Trợ giúp", "Help"),
             run: () => byId("chartHelp").click(),
           },
+          ...formatLine(target.part),
         ],
       ];
     }
@@ -1430,11 +1506,67 @@
   );
   /* ---- Format tab: one picker, only the options of the picked part */
   const part = byId("fmtPart");
+  const hasLine = (kind) =>
+    ((chart().layout || {}).shapes || []).some((shape) => SPCLook.kindOfLine(shape) === kind && !isSheet());
+  /* the lines and notes of the chart as a list: press one to edit it */
+  function paintLists() {
+    const row = (text, edit, remove) => {
+      const name = element("button", { type: "button", className: "itemName", textContent: text });
+      name.title = words("Sửa và định dạng", "Edit and format");
+      name.onclick = () => {
+        const bounds = name.getBoundingClientRect();
+        returnTo = name;
+        edit([bounds.right + 8, bounds.top]);
+      };
+      const drop = element("button", { type: "button", className: "iconBtn" });
+      drop.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
+      drop.title = words("Xoá", "Delete");
+      drop.setAttribute("aria-label", drop.title + ": " + text);
+      drop.onclick = remove;
+      return element("div", {}, name, drop);
+    };
+    const add = (text, run) => {
+      const button = element("button", { type: "button", textContent: text });
+      button.onclick = () => {
+        const bounds = button.getBoundingClientRect();
+        returnTo = button;
+        run([bounds.right + 8, bounds.top]);
+      };
+      return button;
+    };
+    byId("lineList").replaceChildren(
+      ...["href", "vref"].flatMap((id) =>
+        linesOf(id).map((line, index) => {
+          const { name, value } = splitLine(line);
+          return row(
+            (name ? name + " = " : "") + value,
+            (position) => editLine({ id, index }, position),
+            () => removeLine({ id, index }),
+          );
+        }),
+      ),
+      add(words("Thêm đường…", "Add a line…"), (position) => editLine(null, position)),
+    );
+    byId("noteList").replaceChildren(
+      ...noteRows().map((line, number) =>
+        row(
+          splitNote(line).text || line,
+          (position) => editNoteRow(number, position),
+          () => removeNoteRow(number),
+        ),
+      ),
+      add(words("Thêm ghi chú…", "Add a note…"), (position) => editNote(null, position)),
+    );
+  }
   function paintFormat(wanted) {
     const keep = wanted || part.value || "chart";
     const series = (chart().data || []).slice(0, 40);
     const option = (value, text) => new Option(text, value);
     const seriesGroup = element("optgroup", { label: words("Chuỗi dữ liệu", "Series") });
+    if (series.length > 1) {
+      seriesGroup.append(option("series:all", words("Tất cả chuỗi", "All series")));
+    }
     series.forEach((trace, index) =>
       seriesGroup.append(option("series:" + index, plainText(trace.name) || `${index + 1}`)),
     );
@@ -1442,6 +1574,8 @@
       option("chart", words("Toàn đồ thị", "Whole chart")),
       option("title", words("Tiêu đề", "Title")),
       ...(hasAxes() ? [option("x", words("Trục X", "X axis")), option("y", words("Trục Y", "Y axis"))] : []),
+      ...(hasLine("limits") ? [option("limits", words("Đường giới hạn", "Limit lines"))] : []),
+      ...(hasLine("center") ? [option("center", words("Đường tâm", "Centre line"))] : []),
       option("legend", words("Chú giải", "Legend")),
       ...(canSetAxes()
         ? [
@@ -1469,11 +1603,12 @@
         byId("edSeries").onchange();
       }
     }
+    paintLists();
     paintValues();
   }
   /* each option shows what the chart uses now; an empty input still means "automatic" */
   const layoutNow = () => chart()._fullLayout || {};
-  const seriesNow = () => (chart()._fullData || [])[Number(byId("edSeries").value)] || {};
+  const seriesNow = () => (chart()._fullData || [])[Number(byId("edSeries").value) || 0] || {};
   const single = (value) => (Array.isArray(value) ? value[0] : value);
   const hex = (color) => {
     const parts = /^rgba?\((\d+), ?(\d+), ?(\d+)/.exec(color || "");
@@ -1485,7 +1620,9 @@
             .join("")
       : /^#[0-9a-f]{6}$/i.test(color)
         ? color
-        : "";
+        : /^#[0-9a-f]{3}$/i.test(color)
+          ? color.replace(/[0-9a-f]/gi, "$&$&")
+          : "";
   };
   const limitNow = (letter, end) => () => {
     const axis = layoutNow()[letter + "axis"];
@@ -1497,9 +1634,15 @@
   };
   const titleNow = (letter) => () => plainText(((layoutNow()[letter + "axis"] || {}).title || {}).text);
   const look = (key) => ({
-    automatic: () => SPCEditor.get(Number(byId("edSeries").value), key) === undefined,
-    clear: () => SPCEditor.set(Number(byId("edSeries").value), key, undefined),
+    automatic: () => (SPCEditor.get(byId("edSeries").value, key) ?? "") === "",
+    clear: () => SPCEditor.set(byId("edSeries").value, key, undefined),
   });
+  const usual = (value) => (Array.isArray(value) ? value.find((item) => typeof item === "string") : value);
+  const isLineType = () => /^scatter(3d|gl)?$/.test(seriesNow().type || "");
+  const hasBody = (mode) =>
+    mode.includes("markers") || /^(bar|histogram|box|violin)$/.test(seriesNow().type || "");
+  const edgeNow = () =>
+    (/^(box|violin)$/.test(seriesNow().type) ? seriesNow().line : (seriesNow().marker || {}).line) || {};
   const FORMAT = {
     title: { now: () => plainText((layoutNow().title || {}).text) },
     xLabel: { now: titleNow("x") },
@@ -1518,6 +1661,27 @@
     edSymbol: { now: () => single((seriesNow().marker || {}).symbol), ...look("symbol"), shown: "markers" },
     edSize: { now: () => single((seriesNow().marker || {}).size), ...look("size"), shown: "markers" },
     edName: { now: () => plainText(seriesNow().name), ...look("name") },
+    edMode: { now: () => seriesNow().mode, ...look("mode"), shown: () => isLineType() },
+    edShape: {
+      now: () => (seriesNow().line || {}).shape,
+      ...look("shape"),
+      shown: (mode) => seriesNow().type === "scatter" && mode.includes("lines"),
+    },
+    edFill: {
+      now: () =>
+        hex(
+          /^(box|violin)$/.test(seriesNow().type) ? seriesNow().fillcolor : usual(seriesNow().marker?.color),
+        ),
+      ...look("fill"),
+      shown: (mode) => hasBody(mode),
+    },
+    edEdge: { now: () => hex(single(edgeNow().color)), ...look("edge"), shown: (mode) => hasBody(mode) },
+    edEdgeWidth: {
+      now: () => single(edgeNow().width),
+      ...look("edgeWidth"),
+      shown: (mode) => hasBody(mode),
+    },
+    edOpacity: { now: () => Math.round((seriesNow().opacity ?? 1) * 100), ...look("opacity") },
     edLegend: {
       now: () => {
         const legend = layoutNow().legend || {};
@@ -1525,6 +1689,152 @@
       },
     },
   };
+  /* ---- the options of chart-look.js: inputs, what they show now, and their way back to automatic */
+  const faceOf = (font = {}) => {
+    const bold = font.weight === "bold" || Number(font.weight) >= 600;
+    return bold
+      ? font.style === "italic"
+        ? "both"
+        : "bold"
+      : font.style === "italic"
+        ? "italic"
+        : "regular";
+  };
+  const familyOf = (font = {}) =>
+    /times|^serif/i.test(font.family || "")
+      ? "serif"
+      : /mono|consol|courier/i.test(font.family)
+        ? "mono"
+        : "sans";
+  const fontNow = (font, prefix) => ({
+    [prefix + "Size"]: font.size,
+    [prefix + "Color"]: hex(font.color),
+    [prefix + "Face"]: faceOf(font),
+    [prefix + "Font"]: familyOf(font),
+  });
+  const axisNow = (letter) => {
+    const axis = (layoutNow().scene || layoutNow())[letter + "axis"] || {};
+    return {
+      ...fontNow((axis.title || {}).font || {}, "name"),
+      step: typeof axis.dtick === "number" ? Number(axis.dtick.toPrecision(6)) : "",
+      digits: "",
+      tickSize: (axis.tickfont || {}).size,
+      tickColor: hex((axis.tickfont || {}).color),
+      angle: axis.tickangle === "auto" ? "" : axis.tickangle,
+      lineColor: hex(axis.linecolor),
+      lineWidth: axis.linewidth,
+      grid: axis.showgrid ? "on" : "off",
+      gridColor: hex(axis.gridcolor),
+      gridWidth: axis.gridwidth,
+    };
+  };
+  const acrossNow = (kind) => {
+    const shape = (layoutNow().shapes || []).find((item) => SPCLook.kindOfLine(item) === kind);
+    const line = (shape && shape.line) || {};
+    return { color: hex(line.color), width: line.width, dash: line.dash };
+  };
+  const LOOK_NOW = {
+    chart: () => ({
+      font: familyOf(layoutNow().font),
+      textColor: hex((layoutNow().font || {}).color),
+      plotFill: hex(layoutNow().plot_bgcolor) || "#ffffff",
+      paperFill: hex(layoutNow().paper_bgcolor) || "#ffffff",
+      palette: "standard",
+    }),
+    title: () => ({
+      ...fontNow((layoutNow().title || {}).font || {}, "text"),
+      align: { 0: "left", 1: "right" }[(layoutNow().title || {}).x] || "center",
+    }),
+    x: () => axisNow("x"),
+    y: () => axisNow("y"),
+    legend: () => {
+      const legend = layoutNow().legend || {};
+      return {
+        size: (legend.font || {}).size,
+        color: hex((legend.font || {}).color),
+        fill: hex(legend.bgcolor) || "#ffffff",
+        border: hex(legend.bordercolor),
+      };
+    },
+    limits: () => acrossNow("limits"),
+    center: () => acrossNow("center"),
+  };
+  const isLinear = (letter) => ((layoutNow().scene || layoutNow())[letter + "axis"] || {}).type === "linear";
+  const LABELS = [];
+  function buildLooks() {
+    const swatches = element("datalist", { id: "swatches" });
+    swatches.append(...SPCLook.SWATCHES.map((value) => element("option", { value })));
+    document.body.append(swatches);
+    for (const [name, groups] of Object.entries(SPCLook.GROUPS)) {
+      const section = document.querySelector(`.fmt[data-part="${name}"]`);
+      for (const { title, fields } of groups) {
+        if (title) {
+          const heading = element("h4", {});
+          LABELS.push([heading, title]);
+          section.append(heading);
+        }
+        let row = null;
+        for (const [index, field] of fields.entries()) {
+          const id = `look-${name}-${field.key}`;
+          const control = element(field.kind === "select" ? "select" : "input", { id });
+          const text = element("span", {});
+          const label = element("label", {}, text, " ", control);
+          LABELS.push([text, field.label]);
+          control.dataset.look = `${name}.${field.key}`;
+          if (field.kind === "color") {
+            control.type = "color";
+            control.setAttribute("list", "swatches");
+          } else if (field.kind === "number") {
+            control.inputMode = "decimal";
+          } else {
+            control.append(
+              new Option("", ""),
+              ...field.options.map(([value, vietnamese, english]) => {
+                const option = new Option("", value);
+                LABELS.push([option, [vietnamese, english]]);
+                return option;
+              }),
+            );
+          }
+          if (index % 2 === 0) {
+            row = element("div", { className: "row" });
+            section.append(row);
+          }
+          row.append(label);
+          FORMAT[id] = lookRule(name, field, control);
+        }
+      }
+    }
+  }
+  function lookRule(name, field, control) {
+    const key = `${name}.${field.key}`;
+    const write = () => {
+      const typed = control.value.trim();
+      if (field.kind !== "number") {
+        return SPCEditor.setLook(key, typed);
+      }
+      const value = numberIn(typed);
+      if (Number.isNaN(value)) {
+        SPCUI.toast(wrongNumber());
+        return paintValues();
+      }
+      if (value === null || (field.key === "step" && value <= 0)) {
+        return SPCEditor.setLook(key, undefined);
+      }
+      const rounded = field.key === "digits" ? Math.round(value) : value;
+      SPCEditor.setLook(key, Math.min(field.max, Math.max(field.min, rounded)));
+    };
+    control[field.kind === "color" ? "oninput" : "onchange"] = write;
+    return {
+      now: () => LOOK_NOW[name]()[field.key],
+      automatic: () => SPCEditor.look(key) === undefined,
+      clear: () => SPCEditor.setLook(key, undefined),
+      set: () => SPCEditor.look(key),
+      shown: field.linear ? () => isLinear(name) : undefined,
+    };
+  }
+  buildLooks();
+  SPCUI.onPaint.push(() => LABELS.forEach(([target, text]) => (target.textContent = words(...text))));
   for (const [id, rule] of Object.entries(FORMAT)) {
     const control = byId(id);
     rule.automatic ??= () => !control.value.trim() || control.dataset.peek === control.value;
@@ -1567,15 +1877,24 @@
       const control = byId(id);
       const current = String(rule.now() ?? "");
       const automatic = rule.automatic();
-      control.parentElement.hidden = !!rule.shown && !mode.includes(rule.shown);
+      control.parentElement.hidden =
+        !!rule.shown && !(typeof rule.shown === "function" ? rule.shown(mode) : mode.includes(rule.shown));
+      if (rule.set && document.activeElement !== control && !automatic) {
+        control.value = rule.set();
+      } else if (rule.set && automatic && control.dataset.peek === undefined && control.type !== "color") {
+        if (document.activeElement !== control) {
+          control.value = "";
+        }
+      }
       if (control.type === "color") {
         if (current) {
           control.value = current;
         }
       } else if (control.tagName === "SELECT") {
         const match = [...control.options].find((option) => option.value && option.value === current);
-        control.options[0].textContent =
-          words("Tự động", "Automatic") + (match ? `: ${match.textContent}` : "");
+        control.options[0].textContent = match
+          ? `${match.textContent} ${words("(tự động)", "(auto)")}`
+          : words("Tự động", "Automatic");
       } else {
         control.placeholder = current;
       }
@@ -1583,6 +1902,7 @@
       rule.tag.disabled = automatic;
       rule.tag.title = automatic ? "" : words("Trở về tự động", "Back to automatic");
     }
+    byId("edNameWrap").hidden = byId("edSeries").value === "all";
     for (const letter of ["x", "y"]) {
       const row = byId(letter + "min").closest(".row");
       row.hidden = !/^(linear|log)$/.test((layoutNow()[letter + "axis"] || {}).type || "");

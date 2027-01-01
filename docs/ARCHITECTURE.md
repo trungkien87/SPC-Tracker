@@ -80,6 +80,22 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 - Phần đã ẩn nằm trong `SPCEditor` với khoá `#title`, `#x`, `#y`, `#limits`, `#lines`, `#notes`. Kết quả tính không phụ thuộc phần này.
 - `SPCChartInfo.title(type, text)` đổi tiêu đề tính sẵn sang chữ hiển thị; `SPCEditor.sourceTitle()` là chữ gốc, dùng để so baseline.
 
+## Định dạng
+
+`app/chart-look.js` chứa toàn bộ tuỳ chọn định dạng và cách áp dụng; phần vẽ dùng thuộc tính có sẵn của plotly.js.
+
+- Định dạng của một ghi chú hoặc đường tham chiếu viết trong ngoặc nhọn ở cuối dòng: `8; 54; Thay cuộn {size=18 color=#c62828 bold}`. Đọc, ghi bằng `SPCLook.readStyle`, `SPCLook.writeStyle`.
+- Định dạng của tiêu đề, trục, chú giải, đường giới hạn nằm trong `SPCEditor` với khoá `@phần.tên`, ví dụ `@y.step`. Ô nhập ở tab Định dạng được tạo từ `SPCLook.GROUPS`: thêm một dòng ở đó là có ô mới.
+- Chuỗi `all` là định dạng chung; chuỗi riêng được ưu tiên.
+
+## Tìm kiếm
+
+`app/search.js` đọc nút, ô nhập, menu đang có trên màn hình và các mục của Trợ giúp, nên không cần khai báo lệnh mới. Từ đồng nghĩa nằm trong `ALSO`. Kết quả chỉ dẫn tới nơi cần tìm, không tự chạy lệnh.
+
+## Độ chính xác
+
+Phép tính là mã của dự án, vì plotly.js và SheetJS không có hàm thống kê. `scripts/reference.py` tính cùng dữ liệu bằng SciPy, statsmodels và ghi `tests/reference.json`; test R1, R2 so ở mỗi lần chạy. Hai thư viện đó chỉ dùng khi phát triển, không nằm trong sản phẩm.
+
 ## Trợ giúp
 
 Tên nút và tên ô viết trong dấu ‹ ›; test G9 kiểm tra tên đó có trên màn hình.

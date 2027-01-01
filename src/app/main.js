@@ -1195,6 +1195,7 @@
       })();
     }
   }
+  const SPCLook = window.SPCLook;
   const AXIS_LIMIT_INPUTS = ["xmin", "xmax", "ymin", "ymax", "href", "vref"];
   const DISPLAY_INPUTS = [
     ...AXIS_LIMIT_INPUTS,
@@ -1281,10 +1282,12 @@
         ? byId(id)
             .value.split(";")
             .map((part) => {
-              const cut = part.lastIndexOf("=");
+              const { text, style } = SPCLook.readStyle(part);
+              const cut = text.lastIndexOf("=");
               return {
-                name: part.slice(0, Math.max(0, cut)).trim(),
-                value: parseLimitInput(part.slice(cut + 1)),
+                style,
+                name: text.slice(0, Math.max(0, cut)).trim(),
+                value: parseLimitInput(text.slice(cut + 1)),
               };
             })
             .filter((item) => item.value !== null)
@@ -1296,6 +1299,8 @@
       vref: vertical.map((item) => item.value),
       hrefNames: horizontal.map((item) => item.name),
       vrefNames: vertical.map((item) => item.name),
+      hrefStyles: horizontal.map((item) => item.style),
+      vrefStyles: vertical.map((item) => item.style),
       imgW: imageSize("imgW", 1200),
       imgH: imageSize("imgH", 750),
       style: "auto",
@@ -1333,7 +1338,8 @@
       for (const validPart of byId("annot")
         .value.split("\n")
         .filter((part) => part.trim())) {
-        const [part, part2, ...parts] = validPart.split(";");
+        const { text: plainNote, style } = SPCLook.readStyle(validPart);
+        const [part, part2, ...parts] = plainNote.split(";");
         const limit = Core.parseLimit(part || "", value);
         const limitInput = limit === null && part.trim() ? part.trim() : limit;
         /* an axis of names takes a name; a wrong one is left out when the chart is drawn */
@@ -1344,6 +1350,7 @@
             x: limitInput,
             y: partLimitInput,
             text,
+            style,
           });
         } else {
           flag = true;
@@ -1434,6 +1441,8 @@
     settings.yaxis = Object.assign({}, settings.yaxis);
     const toAxisScale = (item, value) =>
       item.type === "log" && typeof value === "number" ? Math.log10(value) : value;
+    /* the name of a line has the colour of its line */
+    const lineLabel = (style) => (style && style.color ? { font: { color: style.color } } : {});
     const label = (name, value) => safe(`${name ? name + " " : ""}${fmt(value)}`);
     settings.annotations = [
       ...(settings.annotations || []),
@@ -1446,6 +1455,7 @@
         arrowhead: 2,
         ax: 30,
         ay: -35,
+        ...SPCLook.noteLook(note.style || {}),
       })),
       ...(item.noLabels
         ? []
@@ -1460,6 +1470,7 @@
               showarrow: false,
               bgcolor: "rgba(255,255,255,0.8)",
               name: "spc-line",
+              ...lineLabel((item.hrefStyles || [])[index]),
               text: label(item.hrefNames[index], value),
             })),
             ...item.vref.map((value, index) => ({
@@ -1472,6 +1483,7 @@
               showarrow: false,
               bgcolor: "rgba(255,255,255,0.8)",
               name: "spc-line",
+              ...lineLabel((item.vrefStyles || [])[index]),
               text: label(item.vrefNames[index], value),
             })),
           ]),
@@ -1505,27 +1517,27 @@
     };
     settings.shapes = [
       ...(settings.shapes || []),
-      ...item.href.map((item) => ({
+      ...item.href.map((value, index) => ({
         type: "line",
         name: "spc-line",
         xref: "paper",
         x0: 0,
         x1: 1,
         yref: "y",
-        y0: item,
-        y1: item,
-        line,
+        y0: value,
+        y1: value,
+        line: { ...line, ...SPCLook.lineLook((item.hrefStyles || [])[index] || {}) },
       })),
-      ...item.vref.map((item) => ({
+      ...item.vref.map((value, index) => ({
         type: "line",
         name: "spc-line",
         yref: "paper",
         y0: 0,
         y1: 1,
         xref: "x",
-        x0: item,
-        x1: item,
-        line,
+        x0: value,
+        x1: value,
+        line: { ...line, ...SPCLook.lineLook((item.vrefStyles || [])[index] || {}) },
       })),
     ];
   }
@@ -3909,6 +3921,7 @@
     const fromEntriesResult = Object.fromEntries(
       TEMPLATE_INPUTS.map((templateInput) => [templateInput, byId(templateInput).value]),
     );
+    fromEntriesResult.looks = window.SPCEditor.looks();
     fromEntriesResult.logx = byId("logx").checked;
     fromEntriesResult.logy = byId("logy").checked;
     if (dataset) {
@@ -3942,6 +3955,7 @@
         byId(templateInput).value = item[templateInput];
       }
     }
+    window.SPCEditor.setLooks(item.looks || {});
     byId("logx").checked = !!item.logx;
     byId("logy").checked = !!item.logy;
     if (dataset) {
@@ -4196,7 +4210,10 @@
       if (select.offsetParent && text) {
         const computedStyle = getComputedStyle(select);
         textMeasurer.font = `${computedStyle.fontSize} ${computedStyle.fontFamily}`;
-        flag = textMeasurer.measureText(text).width > select.clientWidth - 30;
+        /* an automatic option begins with its value and has its tag above: no second line for it */
+        flag =
+          !(select.closest(".fmt") && !select.value) &&
+          textMeasurer.measureText(text).width > select.clientWidth - 30;
       }
       if (flag) {
         if (!nextElementSibling) {

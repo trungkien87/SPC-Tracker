@@ -128,13 +128,20 @@
 <section class="fmt" data-part="x"><label><span data-i18n="xlabel">Tên trục X</span> <input id="xLabel"></label><div class="row range"><label>Min <input id="xmin" inputmode="decimal"></label><label>Max <input id="xmax" inputmode="decimal"></label></div></section>
 <section class="fmt" data-part="y"><label><span data-i18n="ylabel">Tên trục Y</span> <input id="yLabel"></label><div class="row range"><label>Min <input id="ymin" inputmode="decimal"></label><label>Max <input id="ymax" inputmode="decimal"></label></div></section>
 <section class="fmt" data-part="series"><select id="edSeries" hidden></select>
-<div class="row"><label><span data-i18n="color">Màu</span> <input type="color" id="edColor" value="#2F6CB6"></label><label><span data-i18n="width">Độ dày</span> <input id="edWidth" inputmode="decimal"></label></div>
-<div class="row"><label><span data-i18n="style">Kiểu đường</span> <select id="edDash"><option value="">—</option><option value="solid">———</option><option value="dash">– – –</option><option value="dot">· · · ·</option><option value="dashdot">– · –</option></select></label></div>
+<h4 data-ui="fLine">Đường</h4>
+<div class="row"><label><span data-i18n="color">Màu</span> <input type="color" id="edColor" value="#2F6CB6" list="swatches"></label><label><span data-ui="fWidth">Độ dày (px)</span> <input id="edWidth" inputmode="decimal"></label></div>
+<div class="row"><label><span data-i18n="style">Kiểu đường</span> <select id="edDash"><option value="">—</option><option value="solid">———</option><option value="dash">– – –</option><option value="dot">· · · ·</option><option value="dashdot">– · –</option><option value="longdash">—— ——</option></select></label><label><span data-ui="fShape">Cách nối</span> <select id="edShape"><option value="">—</option><option value="linear" data-ui="fStraight">Thẳng</option><option value="spline" data-ui="fSmooth">Cong mềm</option><option value="hv" data-ui="fStep">Bậc thang</option></select></label></div>
+<label><span data-ui="fMode">Hiển thị</span> <select id="edMode"><option value="">—</option><option value="lines+markers" data-ui="fBoth">Đường và điểm</option><option value="lines" data-i18n="stLine">Chỉ đường</option><option value="markers" data-i18n="stMarker">Chỉ điểm</option></select></label>
+<h4 data-ui="fMark">Điểm và nền</h4>
 <div class="row"><label><span data-i18n="edSymbol">Kiểu điểm</span> <select id="edSymbol"><option value="">—</option><option value="circle">●</option><option value="circle-open">○</option><option value="square">■</option><option value="square-open">□</option><option value="diamond">◆</option><option value="triangle-up">▲</option><option value="x-thin-open">×</option><option value="cross-thin-open">+</option></select></label><label><span data-i18n="edSize">Cỡ điểm</span> <input id="edSize" inputmode="decimal"></label></div>
-<label><span data-i18n="edName">Tên trong chú giải</span> <input id="edName"></label></section>
-<section class="fmt" data-part="lines"><div id="advRefs"><label><span data-i18n="href">Đường ngang</span> <input id="href"></label><label><span data-i18n="vref">Đường dọc</span> <input id="vref"></label></div></section>
-<section class="fmt" data-part="notes"><label id="advNotes"><span data-i18n="annot">Ghi chú</span> <textarea id="annot" rows="4"></textarea></label></section>
-<section class="fmt" data-part="legend"><label><span id="fmtPlace"></span> <select id="edLegend"><option value="" data-i18n="auto">Tự nhận</option><option value="on" data-i18n="lgOn">Hiện</option><option value="bottom" data-i18n="lgBottom">Phía dưới</option><option value="right" data-i18n="lgRight">Bên phải</option><option value="off" data-i18n="lgOff">Ẩn</option></select></label></section>
+<div class="row"><label><span data-ui="fFill">Màu nền</span> <input type="color" id="edFill" value="#2F6CB6" list="swatches"></label><label><span data-ui="fOpacity">Độ đậm (%)</span> <input id="edOpacity" inputmode="numeric"></label></div>
+<div class="row"><label><span data-ui="fEdge">Màu viền</span> <input type="color" id="edEdge" value="#1C1C1C" list="swatches"></label><label><span data-ui="fEdgeWidth">Độ dày viền (px)</span> <input id="edEdgeWidth" inputmode="decimal"></label></div>
+<label id="edNameWrap"><span data-i18n="edName">Tên trong chú giải</span> <input id="edName"></label></section>
+<section class="fmt" data-part="limits"></section>
+<section class="fmt" data-part="center"></section>
+<section class="fmt" data-part="lines"><div class="itemList" id="lineList"></div><details><summary data-ui="asText">Nhập dạng văn bản</summary><div id="advRefs"><label><span data-i18n="href">Đường ngang</span> <input id="href"></label><label><span data-i18n="vref">Đường dọc</span> <input id="vref"></label></div></details></section>
+<section class="fmt" data-part="notes"><div class="itemList" id="noteList"></div><details><summary data-ui="asText">Nhập dạng văn bản</summary><label id="advNotes"><span data-i18n="annot">Ghi chú</span> <textarea id="annot" rows="4"></textarea></label></details></section>
+<section class="fmt" data-part="legend"><label><span id="fmtPlace"></span> <select id="edLegend"><option value="" data-i18n="auto">Tự nhận</option><option value="on" data-i18n="lgOn">Hiện</option><option value="bottom" data-i18n="lgBottom">Phía dưới</option><option value="right" data-i18n="lgRight">Bên phải</option><option value="top" data-ui="lTop">Phía trên</option><option value="topleft" data-ui="lTL">Trong, trên trái</option><option value="topright" data-ui="lTR">Trong, trên phải</option><option value="bottomleft" data-ui="lBL">Trong, dưới trái</option><option value="bottomright" data-ui="lBR">Trong, dưới phải</option><option value="off" data-i18n="lgOff">Ẩn</option></select></label></section>
 <section class="fmt" data-part="chart"><div class="row"><label><span data-i18n="color">Màu</span> <input id="color" type="color" value="#2F6CB6"></label><label><span data-i18n="edFont">Cỡ chữ</span> <input id="edFont" inputmode="numeric"></label></div>
 <div id="advLine"><div class="row"><label><span data-i18n="style">Kiểu đường</span> <select id="lineStyle"><option value="auto" data-i18n="auto">Tự nhận</option><option value="line" data-i18n="stLine">Chỉ đường</option><option value="marker" data-i18n="stMarker">Chỉ điểm</option><option value="dash" data-i18n="stDash">Đường đứt</option><option value="step" data-i18n="stStep">Bậc thang</option></select></label><label><span data-i18n="width">Độ dày</span> <select id="lineWidth"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></label></div>
 <label><span data-i18n="movmean">Trung bình trượt (số điểm)</span> <input id="movmean" inputmode="numeric"></label>
@@ -249,6 +256,7 @@
 <script src="charts/regression-and-mixture.js"></script>
 <script src="app/storage-migration.js"></script>
 <script src="app/i18n.js"></script>
+<script src="app/chart-look.js"></script>
 <script src="app/chart-editor.js"></script>
 <script src="app/theme.js"></script>
 <script src="features/ai-assistant.js"></script>
@@ -271,5 +279,6 @@
 <script src="app/menu.js"></script>
 <script src="app/help-articles.js"></script>
 <script src="app/help.js"></script>
+<script src="app/search.js"></script>
 </body>
 </html>

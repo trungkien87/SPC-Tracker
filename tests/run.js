@@ -36,9 +36,11 @@ require("child_process").execFileSync(process.execPath, [
 const pageErrors = [],
   net = [];
 (async () => {
-  const browser = await chromium.launch();
+  // pages of one browser share one process for drawing; three browsers use the cores of the machine
+  const browsers = await Promise.all([0, 1, 2].map(() => chromium.launch()));
+  let opened = 0;
   const openPage = async (width = 1440, height = 900, settings = {}) => {
-    const browserContext = await browser.newContext({
+    const browserContext = await browsers[opened++ % browsers.length].newContext({
       viewport: { width, height },
       hasTouch: !!settings.touch,
       acceptDownloads: true,
@@ -163,15 +165,18 @@ const pageErrors = [],
       SPCApp.open(value);
       document.querySelector("#sampleBar button.see")?.click();
     }, value);
-  // ---- A: calculations, split into 3 parallel runs
+  // ---- A: calculations, split into parallel runs
   const base = !MAKE && fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE)) : {},
     out = {},
-    helpBad = [];
+    helpBad = [],
+    styled = [],
+    styleBad = [];
+  const PARTS = 6;
   const calc = async (value) => {
     const page = await openPage(1440, 900, { file: "file://" + FIXED });
     const ids = (
       await page.evaluate(() => [...document.querySelectorAll("#type option")].map((item) => item.value))
-    ).filter((_, index) => index % 3 == value);
+    ).filter((_, index) => index % PARTS == value);
     for (const id of ids) {
       await see(page, id);
       await page.waitForTimeout(60);
@@ -211,12 +216,46 @@ const pageErrors = [],
           return [textCount, lisCount];
         });
         if (result[0] < 120) helpBad.push(id);
+        // W5: the same look on this chart as well: it must draw, and no result may change
+        const fault = await page.evaluate(async () => {
+          const before = document.querySelector("#stats").textContent;
+          const count = (chart.data || []).length;
+          SPCEditor.load({
+            series: {
+              all: { width: 3, size: 8, edge: "#1c1c1c", fill: "#54954f", opacity: 80, dash: "dash" },
+            },
+            layout: {
+              "@chart.font": "serif",
+              "@chart.palette": "safe",
+              "@title.textFace": "both",
+              "@x.tickSize": 14,
+              "@x.step": 1,
+              "@y.digits": 2,
+              "@y.gridWidth": 2,
+              "@legend.size": 15,
+              "@limits.width": 3,
+              "@center.color": "#54954f",
+            },
+          });
+          try {
+            SPCApp.draw();
+            await new Promise((done) => setTimeout(done, 20));
+            const same = document.querySelector("#stats").textContent === before;
+            return same && (chart.data || []).length === count ? "" : "changed";
+          } catch (error) {
+            return error.message;
+          } finally {
+            SPCEditor.clear();
+          }
+        });
+        styled.push(id);
+        if (fault) styleBad.push(id + ": " + fault);
       }
     }
     await page.context().close();
   };
   if (MAKE) {
-    await Promise.all([0, 1, 2].map(calc));
+    await Promise.all(Array.from({ length: PARTS }, (_, part) => calc(part)));
     for (const key in out) {
       delete out[key].ov;
       delete out[key].look;
@@ -226,16 +265,10 @@ const pageErrors = [],
     }
     fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + "\n");
     console.log("baseline", Object.keys(out).length);
-    await browser.close();
+    await Promise.all(browsers.map((browser) => browser.close()));
     return;
   }
-  const part1 = async () => {
-    await suite("A", async () => {
-      await Promise.all([0, 1].map(calc));
-    });
-  };
-  const group2 = async () => {
-    await suite("A", () => calc(2));
+  const known = async () => {
     await suite("A3", async () => {
       const page = await openPage();
       await page.setInputFiles("#file", CSV);
@@ -819,7 +852,9 @@ const pageErrors = [],
             const names = new Set();
             const collect = () =>
               document
-                .querySelectorAll("button, label > span, option, h2, h3, #ribbon .rc, #fmtPick, [aria-label]")
+                .querySelectorAll(
+                  "button, summary, label > span, option, h2, h3, #ribbon .rc, #fmtPick, [aria-label]",
+                )
                 .forEach((item) => {
                   if (item.closest("#helpDlg")) return;
                   names.add(item.textContent.trim());
@@ -1623,6 +1658,383 @@ const pageErrors = [],
       );
       await page.context().close();
     });
+  // ---- R: results against SciPy, statsmodels and NIST data (tests/reference.json, made by scripts/reference.py)
+  const reference = JSON.parse(fs.readFileSync(path.join(__dirname, "reference.json"), "utf8"));
+  const setInputs = (page, inputs) =>
+    page.evaluate((entries) => {
+      for (const [key, value] of Object.entries(entries)) {
+        const control = document.querySelector(`#extraCtl [data-k="${key}"]`) || document.getElementById(key);
+        control.value = value;
+        for (const name of ["input", "change"]) control.dispatchEvent(new Event(name, { bubbles: true }));
+      }
+    }, inputs);
+  const independent = () =>
+    suite("R", async () => {
+      const page = await openPage(1366, 768);
+      const wrong = await page.evaluate((cases) => {
+        const bad = [];
+        const near = (value, expected, share) =>
+          Math.abs(value - expected) <= Math.max(1e-14, Math.abs(expected) * share);
+        for (const [name, parameters, expected] of cases) {
+          if (name === "weibull") {
+            // both sides search for a maximum, so the last digits depend on where the search stops
+            const fit = Spc.weibull(...parameters);
+            if (!near(fit.beta, expected[0], 1e-5) || !near(fit.eta, expected[1], 1e-5)) bad.push(name);
+            continue;
+          }
+          const [kind, law] = name.split(":");
+          const [module, method] = name.split(".");
+          const value = !law
+            ? window[module][method](...parameters)
+            : kind === "quantile"
+              ? Dist.quantile(law, ...parameters)
+              : Dist.D[law][kind](...parameters);
+          if (!near(value, expected, 1e-10)) bad.push([name, parameters, value, expected].join(" "));
+        }
+        return bad;
+      }, reference.functions);
+      check(
+        "R1",
+        "Distributions and special functions equal SciPy to 10 digits",
+        reference.functions.length > 300 && !wrong.length,
+        wrong.length ? wrong : reference.functions.length + " values",
+      );
+      const different = [];
+      let count = 0;
+      for (const [type, { csv, set, rows }] of Object.entries(reference.screens)) {
+        await page.evaluate(() => localStorage.clear());
+        await page.reload();
+        await page.waitForTimeout(300);
+        await page.setInputFiles("#file", {
+          name: type + ".csv",
+          mimeType: "text/csv",
+          buffer: Buffer.from(csv),
+        });
+        await page.waitForTimeout(300);
+        await page.evaluate((name) => SPCMenu.go(name), type);
+        await page.waitForTimeout(200);
+        await setInputs(page, set);
+        await page.waitForTimeout(250);
+        const lines = (await page.innerText("#stats")).split(/\n+/);
+        for (const [pattern, values] of rows) {
+          const at = lines.findIndex((line) => new RegExp(pattern).test(line));
+          const text = at < 0 ? "" : lines[at] + (lines[at].includes("\t") ? "" : " " + lines[at + 1]);
+          const numbers = text.match(/-?\d+(\.\d+)?/g) || [];
+          // a shown number may differ from the reference by half of its last digit
+          const shows = (value) =>
+            (value < 0.001 && value > 0 && text.includes("< 0.001")) ||
+            numbers.some((number) => {
+              const decimals = (number.split(".")[1] || "").length;
+              const unit = decimals ? 10 ** -decimals : 10 ** Math.max(0, number.replace("-", "").length - 5);
+              return Math.abs(Number(number) - value) <= unit * 0.505;
+            });
+          for (const value of values) {
+            count++;
+            if (!shows(value)) different.push(`${type} ${pattern}: ${value} in "${text}"`);
+          }
+        }
+      }
+      check(
+        "R2",
+        "Results on the screen equal SciPy and statsmodels, also on the Longley data of NIST",
+        count > 60 && !different.length,
+        different.length ? different : count + " values, " + reference.madeBy,
+      );
+      await page.context().close();
+    });
+  // ---- Q: search leads to the place
+  const searching = () =>
+    suite("Q", async () => {
+      const page = await openPage(1366, 768);
+      const choose = async (word, position = 0) => {
+        await page.evaluate(() => {
+          document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+          document.querySelectorAll(".found").forEach((element) => element.classList.remove("found"));
+        });
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Control+k");
+        await page.fill("#chartFind", word);
+        const button = page.locator("#chartHits button").nth(position);
+        const name = await button.locator("span").textContent();
+        await button.click();
+        await page.waitForSelector(".found", { timeout: 2500 }).catch(() => {});
+        await page.waitForTimeout(150);
+        const place = await page.evaluate(() => {
+          const element = document.querySelector(".found");
+          const box = element && element.getBoundingClientRect();
+          return {
+            text: element ? element.textContent.trim() : "",
+            id: element ? element.id || element.dataset.command || element.dataset.go || "" : "",
+            control: element?.querySelector?.("input, select, textarea")?.id || "",
+            seen: !!box && box.width > 0 && box.bottom > 0 && box.top < innerHeight,
+            tab: document.querySelector("#ribbonTabs [aria-selected=true]").dataset.tab,
+            panel: SPCUI.currentTab(),
+            type: document.querySelector("#type").value,
+            help: document.querySelector("#helpDlg").open
+              ? document.querySelector("#helpText h3").textContent
+              : "",
+          };
+        });
+        return { name, ...place };
+      };
+      const without = await choose("them ghi chu");
+      await see(page, "imr");
+      await page.waitForTimeout(500);
+      const grid = await page.evaluate(() => chart._fullLayout.yaxis.showgrid);
+      const problems = [];
+      for (const [word, test] of [
+        ["ghi chu", (at) => at.tab === "chart" && at.id === "note"],
+        ["tham chieu", (at) => at.tab === "chart" && at.id === "line"],
+        ["luoi", (at) => at.tab === "chart" && at.id === "grid"],
+        ["lsl", (at) => at.panel === "setup" && at.control === "lsl"],
+        ["quy tac bat thuong", (at) => at.panel === "setup" && at.control === "rules"],
+        ["co diem", (at) => at.panel === "look" && at.control === "edSize"],
+        ["truc x min", (at) => at.panel === "look" && at.control === "xmin"],
+        ["truc y buoc chia", (at) => at.panel === "look" && at.control === "look-y-step"],
+        ["excel", (at) => at.id === "xlsOut"],
+        ["svg", (at) => at.id === "svg"],
+        ["hoan tac", (at) => at.id === "undo"],
+        ["phong vung", (at) => at.text === "" && at.seen],
+      ]) {
+        const at = await choose(word);
+        if (!at.seen || !test(at)) problems.push(word + " → " + JSON.stringify(at));
+      }
+      check(
+        "Q1",
+        "Search for a tool: its tab, panel or menu opens and the button or input is marked",
+        !problems.length && grid === (await page.evaluate(() => chart._fullLayout.yaxis.showgrid)),
+        problems,
+      );
+      const lost = [];
+      for (const [word, type, tab] of [
+        ["xbar", "xbar", "spc"],
+        ["anova mot yeu to", "anova1", "test"],
+        ["bubble", null, null],
+      ]) {
+        const at = await choose(word);
+        if (!at.seen || (type && (at.type !== type || at.tab !== tab))) lost.push(word + JSON.stringify(at));
+      }
+      check(
+        "Q2",
+        "Search for a chart: it opens, its tab is shown and its button is marked",
+        !lost.length,
+        lost,
+      );
+      await page.evaluate(() => SPCMenu.go("imr"));
+      const astray = [];
+      for (const [word, title, heading] of [
+        ["them ghi chu", "Tùy chỉnh đồ thị", "Thêm ghi chú"],
+        ["chon bo quy tac", "Thiết lập phân tích", "Chọn bộ quy tắc"],
+      ]) {
+        await page.evaluate(() =>
+          document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()),
+        );
+        await page.keyboard.press("Control+k");
+        await page.fill("#chartFind", word);
+        const names = await page.locator("#chartHits button span").allTextContents();
+        await page.keyboard.press("Escape");
+        const at = await choose(word, names.indexOf(`${title} › ${heading}`));
+        const inView = await page.evaluate(() => {
+          const box = document.querySelector("#helpText").getBoundingClientRect();
+          const mark = document.querySelector("#helpText .found")?.getBoundingClientRect();
+          return !!mark && mark.top >= box.top && mark.bottom <= box.bottom;
+        });
+        if (at.help !== title || at.text !== heading || !inView) astray.push(word + JSON.stringify(at));
+      }
+      check("Q3", "Search for a topic of Help: its article opens at the section", !astray.length, astray);
+      await page.evaluate(() =>
+        document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()),
+      );
+      await page.keyboard.press("Control+k");
+      const first = async (word) => {
+        await page.fill("#chartFind", word);
+        return (await page.locator("#chartHits button span").allTextContents()).join("|");
+      };
+      const noted = await first("ghi chu");
+      const colour = (await first("màu")).split("|")[0];
+      check(
+        "Q4",
+        "Words match from their beginning; letters with marks go first; without a chart the search says so",
+        !/Điểm z|nhân nhượng/.test(noted) && /màu/i.test(colour) && /Mở file/.test(without.text),
+        [noted, colour, without.text],
+      );
+      await page.context().close();
+    });
+  // ---- W: how the parts of a chart look
+  const looks = () =>
+    suite("W", async () => {
+      const page = await openPage(1366, 768);
+      const wait = (time = 250) => page.waitForTimeout(time);
+      await see(page, "imr");
+      await wait(500);
+      const results = await page.textContent("#stats");
+      await page.click("#ribbonTabs [data-tab=chart]");
+      await page.click("#ribbon [data-command=note]");
+      await page.fill("#chartEdit [name=text]", "Đổi cuộn {lô 2}");
+      await page.fill("#chartEdit [name=size]", "20");
+      for (const name of ["bold", "italic", "underline"]) await page.check(`#chartEdit [name=${name}]`);
+      await page.fill("#chartEdit [name=color]", "#c62828");
+      await page.check("#chartEdit [name=has-fill]");
+      await page.uncheck("#chartEdit [name=arrow]");
+      await page.click("#chartEdit [type=submit]");
+      await wait();
+      const note = () =>
+        page.evaluate(() => {
+          const index = chart.layout.annotations.findIndex((item) => item.name === "spc-note");
+          const item = chart._fullLayout.annotations[index];
+          return [
+            item.text,
+            item.font.size,
+            item.font.weight,
+            item.font.style,
+            item.font.lineposition,
+            item.font.color,
+            item.bgcolor,
+            item.showarrow,
+          ].join();
+        });
+      const styled = await note();
+      await page.click("#ribbon [data-command=line]");
+      await page.fill("#chartEdit [name=value]", "50.2");
+      await page.fill("#chartEdit [name=width]", "4");
+      await page.fill("#chartEdit [name=color]", "#54954f");
+      await page.selectOption("#chartEdit [name=dash]", "dash");
+      await page.click("#chartEdit [type=submit]");
+      await wait();
+      const line = () =>
+        page.evaluate(() => {
+          const { color, width, dash } = chart.layout.shapes.find((shape) => shape.name === "spc-line").line;
+          return [color, width, dash].join();
+        });
+      const drawn = await line();
+      check(
+        "W1",
+        "A note takes size, colour, bold, italic, underline, fill and arrow; a line colour, width and style",
+        styled === "Đổi cuộn {lô 2},20,bold,italic,under,#c62828,#fff4cc,false" && drawn === "#54954f,4,dash",
+        [styled, drawn],
+      );
+      const look = (part, inputs) =>
+        page.selectOption("#fmtPart", part).then(async () => {
+          for (const [id, value] of Object.entries(inputs)) {
+            const isSelect = await page.evaluate(
+              (id) => document.getElementById(id).tagName === "SELECT",
+              id,
+            );
+            await (isSelect ? page.selectOption("#" + id, value) : page.fill("#" + id, value));
+            await page.press("#" + id, "Tab");
+            await wait(60);
+          }
+        });
+      await page.click("#tabLook");
+      await look("chart", { "look-chart-font": "serif", "look-chart-plotFill": "#f5f5f5" });
+      await look("title", {
+        "look-title-textSize": "22",
+        "look-title-textFace": "bold",
+        "look-title-align": "left",
+      });
+      await look("y", {
+        "look-y-step": "4",
+        "look-y-digits": "1",
+        "look-y-tickSize": "15",
+        "look-y-lineWidth": "3",
+        "look-y-grid": "off",
+      });
+      await look("limits", {
+        "look-limits-color": "#c62828",
+        "look-limits-width": "3",
+        "look-limits-dash": "dot",
+      });
+      await look("center", { "look-center-color": "#54954f" });
+      await look("legend", { "look-legend-size": "17", edLegend: "topleft" });
+      await look("series:all", { edWidth: "4", edSize: "9" });
+      await look("series:1", { edWidth: "2", edShape: "hv", edEdge: "#1c1c1c", edOpacity: "50" });
+      await wait();
+      const figure = () =>
+        page.evaluate(() => {
+          const full = chart._fullLayout;
+          const kinds = (kind) =>
+            chart.layout.shapes
+              .filter((shape) => SPCLook.kindOfLine(shape) === kind)
+              .map((shape) => shape.line.color + shape.line.width + shape.line.dash)
+              .filter((item, index, all) => all.indexOf(item) === index)
+              .join("/");
+          return [
+            /Times/.test(full.font.family),
+            full.plot_bgcolor,
+            full.title.font.size + full.title.font.weight + full.title.x,
+            [full.yaxis.dtick, full.yaxis.tickformat, full.yaxis.tickfont.size, full.yaxis.linewidth].join(
+              " ",
+            ),
+            full.yaxis.showgrid,
+            full.legend.font.size + "/" + full.legend.x,
+            kinds("limits"),
+            kinds("center").startsWith("#54954f"),
+            chart._fullData.map((trace) => trace.line.width + "/" + trace.marker.size).join(" "),
+            chart._fullData[1].line.shape + chart._fullData[1].opacity,
+          ].join("|");
+        });
+      const wanted = "true|#f5f5f5|22bold0|4 .1f 15 3|false|17/0.02|#c628283dot|true|4/9 2/9|hv0.5";
+      const set = await figure();
+      const marked = await page.evaluate(() => new Set(chart.data[0].marker.color).size);
+      check(
+        "W2",
+        "Format: text, axes, limit lines, legend, one series and all series take what is set; red points stay red",
+        set === wanted && marked > 1 && (await page.textContent("#stats")) === results,
+        [set, marked],
+      );
+      await page.click("#undo");
+      await wait();
+      const undone = await figure();
+      await page.click("#redo");
+      await wait();
+      await page.click("#saveChart");
+      await page.reload();
+      await wait(600);
+      await see(page, "imr");
+      await wait(500);
+      check(
+        "W3",
+        "The look is undone, done again, saved and there after the page is opened anew",
+        undone !== wanted &&
+          (await figure()) === wanted &&
+          (await note()) === styled &&
+          (await line()) === drawn,
+        [undone, await figure()],
+      );
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "y");
+      await page.fill("#look-y-step", "0.0001");
+      await page.press("#look-y-step", "Tab");
+      await wait();
+      const ticks = await page.evaluate(() => document.querySelectorAll("#chart .ytick").length);
+      await page.click('.fmt[data-part="y"] label:has(#look-y-step) .autoTag');
+      await wait();
+      const automatic = await page.evaluate(() => SPCEditor.look("y.step") === undefined);
+      await page.selectOption("#fmtPart", "notes");
+      await page.click("#noteList .itemName");
+      const reopened = await page.evaluate(() => {
+        const field = (name) => document.querySelector(`#chartEdit [name=${name}]`);
+        return [
+          field("text").value,
+          field("size").value,
+          field("bold").checked,
+          field("arrow").checked,
+        ].join();
+      });
+      await page.keyboard.press("Escape");
+      await page.click("#noteList .iconBtn");
+      await wait();
+      check(
+        "W4",
+        "A step far too small does no harm; back to automatic; notes are edited and removed in their list",
+        ticks < 60 &&
+          automatic &&
+          reopened === "Đổi cuộn {lô 2},20,true,false" &&
+          (await page.inputValue("#annot")) === "",
+        [ticks, automatic, reopened],
+      );
+      await page.context().close();
+    });
   // ---- S: saving the changes of a chart
   const saving = () =>
     suite("S", async () => {
@@ -1654,6 +2066,7 @@ const pageErrors = [],
       await page.fill("#ymax", "60");
       await page.fill("#yLabel", "Tên mới");
       await page.selectOption("#fmtPart", "notes");
+      await page.click('.fmt[data-part="notes"] summary');
       await page.fill("#annot", "8; 54; Thử");
       await page.selectOption("#fmtPart", "series:0");
       await page.fill("#edWidth", "5");
@@ -1998,47 +2411,44 @@ const pageErrors = [],
       );
       await page.context().close();
     });
-  await Promise.all([
-    (async () => {
-      await examples("vi", 0, 3);
-      await examples("en", 0, 3);
-      await examples("vi", 1, 3);
-    })(),
-    (async () => {
-      await part1();
-      await commands();
-      await layout();
-      await saving();
-      await naming();
-    })(),
-    (async () => {
-      await group2();
-      await articles();
-      await direct();
-      await work();
-      await examples("en", 1, 3);
-    })(),
-    (async () => {
-      await data();
-      await menu();
-      await screens([
+  // independent scenarios, each on pages of its own; the long ones first, so that all workers end together
+  const jobs = [
+    ...Array.from({ length: PARTS }, (_, part) => () => suite("A", () => calc(part))),
+    ...[0, 1, 2].flatMap((part) => ["vi", "en"].map((language) => () => examples(language, part, 3))),
+    independent,
+    direct,
+    saving,
+    menu,
+    articles,
+    looks,
+    searching,
+    work,
+    commands,
+    known,
+    layout,
+    naming,
+    misc,
+    data,
+    () =>
+      screens([
         ["hd", 1280, 720],
         ["laptop", 1366, 768],
         ["fhd", 1920, 1080],
         ["tv", 1920, 1080],
-      ]);
-      await screens([
+      ]),
+    () =>
+      screens([
         ["2k", 2560, 1440],
         ["4k", 3840, 2160],
         ["tablet-landscape", 1280, 800, 1],
         ["tablet-portrait", 800, 1280, 1],
         ["phone", 390, 844, 1],
-      ]);
-      await misc();
-      await examples("vi", 2, 3);
-      await examples("en", 2, 3);
-    })(),
-  ]);
+      ]),
+  ];
+  const worker = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) await job();
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
   check(
     "L1",
     "Every chart draws its own example in both languages; answers of the cases match the results",
@@ -2067,6 +2477,12 @@ const pageErrors = [],
   const dirtyBad = ids.filter((id) => out[id].dirty);
   check("S1", "No chart type counts as changed before the user changes it", !dirtyBad.length, dirtyBad);
   check("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
+  check(
+    "W5",
+    "The same look on every chart: all of them draw and no result changes",
+    styled.length === ids.length && !styleBad.length,
+    styleBad.length ? styleBad : styled.length + " charts",
+  );
   const menuBad = ids.filter((id) => out[id].menu.length).map((id) => id + ": " + out[id].menu);
   check(
     "K8",
@@ -2116,6 +2532,6 @@ const pageErrors = [],
     );
   const failedCount = list.filter((item) => !item.pass).length;
   console.log(`\nTotal: ${list.length} checks, passed ${list.length - failedCount}, failed ${failedCount}`);
-  await browser.close();
+  await Promise.all(browsers.map((browser) => browser.close()));
   process.exitCode = failedCount ? 1 : 0;
 })();

@@ -29,6 +29,12 @@ Nhóm A dùng dữ liệu cố định ở `tests/fixtures/data`, nên đổi v�
 npm run baseline
 ```
 
+`tests/reference.json` giữ kết quả do SciPy và statsmodels tính. Chỉ cần tạo lại khi thêm phép đối chiếu:
+
+```bash
+pip install scipy statsmodels && python scripts/reference.py
+```
+
 ## 2. Kiểm tra tự động
 
 | ID     | Điểm kiểm tra                                                                     | Kết quả mong đợi                                                                                        |
@@ -139,6 +145,20 @@ npm run baseline
 | V5     | Bấm vào điểm, vào ghi chú; phím Delete                                            | Hiện lệnh; sửa và xoá được ghi chú                                                                      |
 | V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                    | Đúng trạng thái; kết quả tính không đổi                                                                 |
 | V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                | Chuỗi vẫn ẩn                                                                                            |
+| **R**  | **Đối chiếu phần mềm độc lập**                                                    |                                                                                                         |
+| R1     | 355 giá trị của các hàm phân bố so với SciPy                                      | Trùng 10 chữ số (ước lượng Weibull: lệch < 10⁻⁵)                                                        |
+| R2     | 13 màn phân tích so với SciPy, statsmodels, dữ liệu Longley của NIST              | Trùng tới chữ số hiển thị cuối                                                                          |
+| **Q**  | **Tìm kiếm**                                                                      |                                                                                                         |
+| Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                     | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
+| Q2     | Tìm đồ thị                                                                        | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
+| Q3     | Tìm mục trong Trợ giúp                                                            | Mở đúng bài, cuộn tới đúng mục                                                                          |
+| Q4     | Từ "ghi chu", "màu"; tìm lệnh khi chưa có đồ thị                                  | Không có kết quả lạc; báo cần mở đồ thị                                                                 |
+| **W**  | **Định dạng**                                                                     |                                                                                                         |
+| W1     | Ghi chú và đường tham chiếu có định dạng                                          | Đúng cỡ, màu, kiểu chữ, nền, đường                                                                      |
+| W2     | Chữ, trục, giới hạn, chú giải, một chuỗi, tất cả chuỗi                            | Đúng giá trị; điểm vi phạm vẫn đỏ; kết quả tính không đổi                                               |
+| W3     | Hoàn tác, làm lại, lưu, mở lại trang                                              | Định dạng còn nguyên                                                                                    |
+| W4     | Bước chia quá nhỏ; về tự động; danh sách ghi chú                                  | Không treo; sửa, xoá được                                                                               |
+| W5     | Một kiểu định dạng trên 181 đồ thị                                                | Đồ thị nào cũng vẽ; kết quả không đổi                                                                   |
 | **N**  | **Tên**                                                                           |                                                                                                         |
 | N1     | Tên tab, nhóm, đồ thị                                                             | Không dấu phẩy, dấu hai chấm; tối đa 42 ký tự                                                           |
 | N2     | Tiêu đề trên đồ thị; tìm bằng từ của tên cũ                                       | Theo ngôn ngữ giao diện; vẫn tìm được                                                                   |
@@ -186,6 +206,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.2.0     | 2027-01-01 | Claude     | 100/100            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.3.0     | 2027-01-01 | Claude     | 113/113            | Chưa làm            | U5, U6  | Đã sửa ở 0.3.1    |
 | 0.3.1     | 2027-01-01 | Claude     | 115/115            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.4.0     | 2027-01-01 | Claude     | 126/126            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

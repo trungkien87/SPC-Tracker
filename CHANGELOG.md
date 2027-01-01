@@ -2,6 +2,13 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.4.0 – 2027-01-01
+
+- **Tìm kiếm tới đúng nơi:** chọn một kết quả là mở đúng tab và đánh dấu nút lệnh, ô nhập, lệnh trong menu Xuất, Báo cáo, hoặc mở Trợ giúp tại đúng mục. Khi chưa có đồ thị, lệnh vẫn tìm thấy kèm lời báo cần mở đồ thị. Hết các kết quả không liên quan do khớp giữa từ.
+- **Ghi chú:** cỡ, màu, phông, đậm, nghiêng, gạch chân, nền, viền, mũi tên. **Đường tham chiếu:** màu, độ dày, kiểu đường riêng cho từng đường. Cả hai có danh sách để sửa, xoá ở tab Định dạng.
+- **Định dạng đồ thị:** chữ của tiêu đề, trục, chú giải; bước chia, số lẻ, góc xoay, nét trục, lưới; đường giới hạn, đường tâm; chuỗi dữ liệu thêm cách nối, màu nền, viền, độ đậm; sửa một lần cho tất cả chuỗi; bảng màu dễ phân biệt và thang xám.
+- **Độ chính xác:** hàm phân bố chuẩn, hàm ngược và hàm gamma tính lại theo công thức chính xác hơn (trước đây lệch tới 1,5 × 10⁻⁷). Thêm bộ đối chiếu với SciPy, statsmodels và dữ liệu Longley của NIST.
+
 ## 0.3.1 – 2027-01-01
 
 - Sửa lỗi: trên máy chậm, chữ đang gõ cho chuỗi dữ liệu ở tab Định dạng bị xoá khi đồ thị vẽ lại.

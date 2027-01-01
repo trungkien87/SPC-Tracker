@@ -55,6 +55,10 @@
   const TEXT_INPUTS = { "title.text": "title", "xaxis.title.text": "xLabel", "yaxis.title.text": "yLabel" };
   /* what is hidden is kept with the edits under "#name" */
   const HIDE = "#";
+  /* the look of a part is kept there too, under "@part.option" */
+  const LOOK = "@";
+  const SPCLook = window.SPCLook;
+  const ALL = "all";
   const isHidden = (name) => layoutEdits[HIDE + name] === true;
   const isAcross = (shape) =>
     shape.type === "line" &&
@@ -113,6 +117,18 @@
       result.annotations = result.annotations.map((note) =>
         isLost(note) ? { text: note.text, name: note.name, visible: false } : note,
       );
+    }
+  }
+  /* what is set for all series, then what is set for this one */
+  const editsFor = (index) =>
+    seriesEdits[ALL] || seriesEdits[index] ? { ...seriesEdits[ALL], ...seriesEdits[index] } : null;
+  /* "all" means all: what single series had before is replaced */
+  function setAll(key, value) {
+    (seriesEdits[ALL] = seriesEdits[ALL] || {})[key] = value;
+    for (const [index, edits] of Object.entries(seriesEdits)) {
+      if (index !== ALL) {
+        delete edits[key];
+      }
     }
   }
   const announce = (changes) => document.dispatchEvent(new CustomEvent("spc:plot", { detail: changes }));
@@ -246,8 +262,9 @@
       }
       return value || amount;
     });
+    mapped = SPCLook.applyPalette(mapped, layoutEdits[LOOK + "chart.palette"]);
     mapped = mapped.map((item, index) =>
-      seriesEdits[index]
+      editsFor(index)
         ? (function (item, seriesEdit) {
             const result = Object.assign({}, item);
             if (seriesEdit.name !== undefined) {
@@ -299,8 +316,8 @@
                 size: seriesEdit.size,
               });
             }
-            return result;
-          })(item, seriesEdits[index])
+            return SPCLook.styleSeries(result, seriesEdit);
+          })(item, editsFor(index))
         : item,
     );
     const result = Object.assign({}, amount);
@@ -313,7 +330,7 @@
     }
     for (const [key, entry] of Object.entries(layoutEdits)) {
       const place = /^annotations\[(\d+)\]/.exec(key);
-      if (!key.startsWith(HIDE) && !(place && !(result.annotations || [])[place[1]])) {
+      if (!/^[#@]/.test(key) && !(place && !(result.annotations || [])[place[1]])) {
         setPath(result, key, entry);
       }
     }
@@ -350,6 +367,18 @@
     if (legendPlace) {
       result.showlegend = legendPlace !== "off";
     }
+    const INSIDE = {
+      top: { orientation: "h", x: 0.5, xanchor: "center", y: 1.02, yanchor: "bottom" },
+      topleft: { orientation: "v", x: 0.02, xanchor: "left", y: 0.98, yanchor: "top" },
+      topright: { orientation: "v", x: 0.98, xanchor: "right", y: 0.98, yanchor: "top" },
+      bottomleft: { orientation: "v", x: 0.02, xanchor: "left", y: 0.02, yanchor: "bottom" },
+      bottomright: { orientation: "v", x: 0.98, xanchor: "right", y: 0.02, yanchor: "bottom" },
+    };
+    if (INSIDE[legendPlace]) {
+      delete layoutEdits["legend.x"];
+      delete layoutEdits["legend.y"];
+      result.legend = Object.assign({}, result.legend, INSIDE[legendPlace]);
+    }
     if (legendPlace === "right" || legendPlace === "bottom") {
       delete layoutEdits["legend.x"];
       delete layoutEdits["legend.y"];
@@ -361,6 +390,15 @@
           : { orientation: "h", x: 0.5, xanchor: "center", y: -0.18, yanchor: "top" },
       );
     }
+    SPCLook.apply(
+      result,
+      mapped,
+      Object.fromEntries(
+        Object.entries(layoutEdits)
+          .filter(([key]) => key.startsWith(LOOK))
+          .map(([key, value]) => [key.slice(1), value]),
+      ),
+    );
     if (byId("edLabels").checked) {
       mapped = mapped.map(withValueLabels);
     }
@@ -398,7 +436,8 @@
               ),
           ),
       );
-      if (edSeriesValue && Number(edSeriesValue) < mapped.length) {
+      edSeriesElement.append(new Option("*", ALL));
+      if (edSeriesValue && (edSeriesValue === ALL || Number(edSeriesValue) < mapped.length)) {
         edSeriesElement.value = edSeriesValue;
       }
     })(mapped);
@@ -453,8 +492,11 @@
   };
   const redraw = () => window.SPCApp.draw();
   const editSeries = (index, value) => {
-    const number = Number(byId("edSeries").value);
-    if (seriesIndexes[number]) {
+    const number = byId("edSeries").value;
+    if (number === ALL) {
+      setAll(index, value);
+      redraw();
+    } else if (seriesIndexes[number]) {
       (seriesEdits[number] = seriesEdits[number] || {})[index] = value;
       redraw();
     }
@@ -467,7 +509,23 @@
   byId("edSize").onchange = () =>
     editSeries("size", Math.min(60, Math.max(0, Number(byId("edSize").value) || 0)));
   byId("edName").onchange = () => editSeries("name", byId("edName").value);
+  byId("edMode").onchange = () => editSeries("mode", byId("edMode").value);
+  byId("edShape").onchange = () => editSeries("shape", byId("edShape").value);
+  byId("edFill").oninput = () => editSeries("fill", byId("edFill").value);
+  byId("edEdge").oninput = () => editSeries("edge", byId("edEdge").value);
+  const numberOrNone = (id, low, high) => {
+    const typed = byId(id).value.trim().replace(",", ".");
+    return typed === "" || !Number.isFinite(Number(typed))
+      ? undefined
+      : Math.min(high, Math.max(low, Number(typed)));
+  };
+  byId("edEdgeWidth").onchange = () => editSeries("edgeWidth", numberOrNone("edEdgeWidth", 0, 8));
+  byId("edOpacity").onchange = () => editSeries("opacity", numberOrNone("edOpacity", 5, 100));
   const SERIES_INPUTS = {
+    edMode: "mode",
+    edShape: "shape",
+    edEdgeWidth: "edgeWidth",
+    edOpacity: "opacity",
     edWidth: "width",
     edDash: "dash",
     edSymbol: "symbol",
@@ -475,12 +533,14 @@
     edName: "name",
   };
   function showSeries() {
-    const edits = seriesEdits[Number(byId("edSeries").value)] || {};
+    const edits = seriesEdits[byId("edSeries").value] || {};
     for (const [id, key] of Object.entries(SERIES_INPUTS)) {
       byId(id).value = edits[key] ?? "";
     }
-    if (edits.color) {
-      byId("edColor").value = edits.color;
+    for (const [id, key] of Object.entries({ edColor: "color", edFill: "fill", edEdge: "edge" })) {
+      if (edits[key]) {
+        byId(id).value = edits[key];
+      }
     }
   }
   byId("edSeries").onchange = showSeries;
@@ -502,7 +562,11 @@
     set: (index, key, value) => {
       byId("edSeries").value = String(index);
       const edits = (seriesEdits[index] = seriesEdits[index] || {});
-      edits[key] = value;
+      if (index === ALL) {
+        setAll(key, value);
+      } else {
+        edits[key] = value;
+      }
       if (key === "hidden" && !!value === (startVisible[index] === "legendonly")) {
         delete edits.hidden;
       }
@@ -530,6 +594,27 @@
     },
     hideLabel: (index) => {
       layoutEdits[`annotations[${index}].visible`] = false;
+      redraw();
+    },
+    look: (name) => layoutEdits[LOOK + name],
+    /* for a saved style: the look of the parts, without what belongs to one chart */
+    looks: () =>
+      Object.fromEntries(
+        Object.entries(layoutEdits).filter(([key]) => key.startsWith(LOOK) && !/\.(step|digits)$/.test(key)),
+      ),
+    setLooks: (looks) => {
+      for (const [key, value] of Object.entries(looks)) {
+        if (key.startsWith(LOOK)) {
+          layoutEdits[key] = value;
+        }
+      }
+    },
+    setLook: (name, value) => {
+      if (value === undefined || value === "") {
+        delete layoutEdits[LOOK + name];
+      } else {
+        layoutEdits[LOOK + name] = value;
+      }
       redraw();
     },
     sourceTitle: () => sourceTitle,
@@ -576,6 +661,10 @@
       "edLegend",
       "edDash",
       "edSymbol",
+      "edMode",
+      "edShape",
+      "edEdgeWidth",
+      "edOpacity",
     ]) {
       byId(item).value = "";
     }

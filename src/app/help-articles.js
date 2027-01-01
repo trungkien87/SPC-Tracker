@@ -31,7 +31,7 @@ With your own data: ‹Data› tab → ‹Open file›, or paste a table from Ex
       ["Màn hình chính", "Main screen"],
       `| Vùng | Dùng để |
 | Biểu tượng SPC Tracker | Về Trang chủ |
-| Kính lúp, hoặc Ctrl + K | Tìm đồ thị, lệnh, bài trợ giúp. Gõ không dấu cũng được |
+| Kính lúp, hoặc Ctrl + K | Tìm đồ thị, nút lệnh, ô nhập, mục trợ giúp. Chọn kết quả là tới đúng nơi đó. Gõ không dấu cũng được |
 | Dải lệnh phía trên | Chọn đồ thị theo mục đích. Mũi tên ở góc nhóm mở mọi đồ thị của nhóm; bấm lần nữa để đóng |
 | Tab ‹Đồ thị›, màu xanh cổ vịt | Hiện khi đã có đồ thị: ẩn hiện thành phần, thêm ghi chú, trình bày |
 | Hàng nút trên đồ thị | Phóng vùng, di chuyển, phóng to, thu nhỏ, khung nhìn trước và sau, xem toàn bộ |
@@ -50,7 +50,7 @@ With your own data: ‹Data› tab → ‹Open file›, or paste a table from Ex
 - Nhấn giữ trên đồ thị để mở lệnh.`,
       `| Area | Use |
 | SPC Tracker icon | Back to Home |
-| Magnifier, or Ctrl + K | Find a chart, a command or a help article |
+| Magnifier, or Ctrl + K | Finds charts, buttons, inputs and sections of Help. Choosing a result goes to that place |
 | Ribbon | Choose a chart by purpose. The arrow in the corner of a group opens all its charts; press again to close |
 | ‹Chart› tab, teal | Shown once there is a chart: show and hide elements, add notes, appearance |
 | Buttons above the chart | Zoom to a region, pan, zoom in, zoom out, previous and next view, full view |
@@ -282,11 +282,21 @@ Phần đã ẩn luôn lấy lại được ở ‹Thành phần›. Ẩn không
 2. Mỗi ô hiện giá trị đồ thị đang dùng. Chữ "Tự động" nghĩa là phần mềm tự tính.
 3. Nhập giá trị mới. Có thể chỉ nhập Min hoặc chỉ nhập Max; đầu còn lại vẫn tự động.
 4. Bấm "↺ Tự động" ở cạnh ô để trả về ban đầu.
+| Phần | Định dạng được |
+| ‹Toàn đồ thị› | Phông và màu chữ, màu nền, bảng màu |
+| ‹Tiêu đề› | Cỡ, màu, kiểu chữ, phông, căn lề |
+| ‹Trục X›, ‹Trục Y› | Khoảng, bước chia, số lẻ, góc xoay, cỡ và màu chữ, nét trục, lưới |
+| ‹Đường giới hạn›, ‹Đường tâm› | Màu, độ dày, kiểu đường |
+| Từng chuỗi hoặc ‹Tất cả chuỗi› | Màu, độ dày, kiểu đường, cách nối, kiểu và cỡ điểm, màu nền, viền, độ đậm |
+| ‹Chú giải› | Vị trí, cỡ và màu chữ, nền, viền |
+Điểm vi phạm vẫn đỏ khi đổi màu chuỗi. Định dạng không làm đổi kết quả tính.
 **Thêm ghi chú**
 1. Bấm chuột phải vào chỗ cần ghi → ‹Thêm› → ‹Ghi chú…›.
 2. Gõ nội dung, Enter. Vị trí đã điền sẵn theo chỗ vừa bấm.
-3. Kéo mũi tên hoặc chữ để dời. Sửa, xoá: bấm vào ghi chú.
+3. Cùng hộp đó có cỡ, màu, phông, đậm, nghiêng, gạch chân, nền, viền, mũi tên.
+4. Kéo mũi tên hoặc chữ để dời. Sửa, xoá: bấm vào ghi chú, hoặc dùng danh sách ở tab ‹Định dạng› → ‹Ghi chú›.
 Bấm ra ngoài hoặc bấm ‹Lưu› khi đang gõ vẫn giữ nội dung; Esc là bỏ.
+Đường tham chiếu làm tương tự: có màu, độ dày, kiểu đường riêng cho từng đường.
 **Loại điểm khỏi tính toán**
 1. Bấm chuột phải vào điểm → Loại khỏi tính toán.
 2. Nhập lý do, ví dụ: đo nhầm tấm, đã đo lại. Bắt buộc có lý do.
@@ -327,11 +337,21 @@ What is hidden can always be found again under ‹Elements›. Hiding does not c
 2. Each field shows the value the chart uses now. "Automatic" means the software works it out.
 3. Enter a new value. Min or Max alone is enough; the other end stays automatic.
 4. Press "↺ Automatic" next to the field to go back.
+| Part | What can be set |
+| ‹Whole chart› | Font and text colour, background, palette |
+| ‹Title› | Size, colour, style, font, alignment |
+| ‹X axis›, ‹Y axis› | Range, step, decimals, angle, text size and colour, axis line, grid |
+| ‹Limit lines›, ‹Centre line› | Colour, width, style |
+| One series or ‹All series› | Colour, width, line style, connection, marker and size, fill, border, opacity |
+| ‹Legend› | Position, text size and colour, fill, border |
+Points out of limits stay red when the colour of a series changes. Formatting does not change the results.
 **Adding a note**
 1. Right-click the place → ‹Add› → ‹Note…›.
 2. Type the text and press Enter. The position is already the place you clicked.
-3. Drag the arrow or the text to move it. To edit or delete: click the note.
+3. The same box has size, colour, font, bold, italic, underline, fill, border and arrow.
+4. Drag the arrow or the text to move it. To edit or delete: click the note, or use the list on the ‹Format› tab → ‹Notes›.
 Pressing elsewhere or ‹Save› while typing keeps the text; Esc drops it.
+Reference lines work the same way: each line has its own colour, width and style.
 **Leaving a point out of the calculation**
 1. Right-click the point → Leave out of calculation.
 2. Enter a reason, for example: wrong panel measured, measured again. A reason is required.
@@ -542,7 +562,11 @@ These are common practice. Customer or company requirements always take priority
     [
       "moved",
       ["Vị trí mới của các lệnh", "New places of the commands"],
-      `**Thay đổi ở bản 0.3.0**
+      `**Thay đổi ở bản 0.4.0**
+| Trước | Bây giờ |
+| Kết quả tìm kiếm chỉ mở đồ thị hoặc trang Trợ giúp | Tới đúng nút, ô nhập hoặc mục hướng dẫn và đánh dấu nơi đó |
+| Gõ đường tham chiếu, ghi chú thành chữ | Danh sách ở tab ‹Định dạng›; cách gõ cũ nằm trong ‹Nhập dạng văn bản› |
+**Thay đổi ở bản 0.3.0**
 | Trước | Bây giờ |
 | Kéo chuột là phóng to ngay | Bấm ‹Phóng vùng› rồi mới kéo |
 | ‹Xem toàn bộ› ở tab Đồ thị | Hàng nút phía trên đồ thị |
@@ -567,7 +591,11 @@ These are common practice. Customer or company requirements always take priority
 | Đồ thị 2D | Đồ thị 2D & 3D |
 | Đồ thị 3D | Đồ thị 2D & 3D: các nhóm có chữ 3D |
 Đồ thị ít dùng nằm trong mũi tên ở góc nhóm.`,
-      `**Changed in 0.3.0**
+      `**Changed in 0.4.0**
+| Before | Now |
+| A search result only opened a chart or a Help page | Goes to the button, input or section of Help and marks it |
+| Reference lines and notes typed as text | Lists on the ‹Format› tab; the old way is under ‹Type as text› |
+**Changed in 0.3.0**
 | Before | Now |
 | Dragging zoomed at once | Press ‹Zoom to a region› first, then drag |
 | ‹Full view› on the Chart tab | Row of buttons above the chart |
@@ -632,6 +660,8 @@ Less used charts are behind the arrow in the corner of a group.`,
       ["Câu hỏi thường gặp", "Questions"],
       `**Quá trình chưa ổn định thì có tính Cpk không?**
 Tính được, nhưng không dùng để dự đoán. Tìm nguyên nhân của các tín hiệu trước.
+**Kết quả tính đã được kiểm chứng thế nào?**
+Các hàm phân bố được so với SciPy ở 355 giá trị, trùng 10 chữ số. Kết quả trên màn hình của 13 phép phân tích (t, ANOVA, Kruskal-Wallis, Levene, tương quan, khi bình phương, hồi quy, Gage R&R, Ppk…) được so với SciPy, statsmodels; hồi quy dùng bộ dữ liệu chuẩn Longley của NIST. Đồ thị khác được so với công thức độc lập hoặc với kết quả của bản trước, chưa so với phần mềm khác. Trước khi dùng cho quyết định quan trọng, nên đối chiếu một bộ dữ liệu với phần mềm đang dùng ở nhà máy.
 **Vì sao có nhiều giá trị Cpk?**
 Độ phân tán ngắn hạn có nhiều cách ước lượng. Dùng cách khách hàng hoặc công ty quy định và ghi tên cách tính cạnh con số.
 **Vì sao kết quả khác phần mềm khác?**
@@ -644,6 +674,8 @@ Bản lưu đi theo đúng nội dung bảng. File đã thêm hoặc sửa dòng
 Được, trừ Trợ lý AI và các liên kết tài liệu.`,
       `**Can Cpk be calculated for an unstable process?**
 Yes, but it predicts nothing. Find the cause of the signals first.
+**How were the results checked?**
+The distribution functions were compared with SciPy at 355 values and agree to 10 digits. The results on the screen of 13 analyses (t, ANOVA, Kruskal-Wallis, Levene, correlation, chi-square, regression, Gage R&R, Ppk…) were compared with SciPy and statsmodels; regression uses the Longley reference data of NIST. Other charts were compared with independent formulas or with the previous version, not with other software. Before an important decision, compare one data set with the software your plant already uses.
 **Why are there several Cpk values?**
 Short-term spread can be estimated in several ways. Use the method your customer or company requires and name it next to the number.
 **Why do results differ from other software?**

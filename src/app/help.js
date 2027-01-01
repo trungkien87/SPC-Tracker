@@ -470,6 +470,85 @@
     nav();
     byId("helpNav").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   }
+  /* ---- sections of an article: what a search can point at */
+  const headingsIn = (container) =>
+    [...container.querySelectorAll("h3, h4, h5")].filter((heading) => !heading.closest("table"));
+  function sectionsOf(topic) {
+    const container = createElement("div", {});
+    container.append(body(topic));
+    const headings = headingsIn(container);
+    const texts = headings.map(() => "");
+    let start = "";
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    let position = -1;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const heading = node.parentElement.closest("h3, h4, h5");
+      if (heading && headings.includes(heading)) {
+        position = headings.indexOf(heading);
+      } else if (position < 0) {
+        start += " " + node.data;
+      } else {
+        texts[position] += " " + node.data;
+      }
+    }
+    return [
+      { topic, title: title(topic), heading: "", index: -1, text: start },
+      ...headings.map((heading, index) => ({
+        topic,
+        title: title(topic),
+        heading: heading.textContent.replace(/^\d+\. /, ""),
+        index,
+        text: texts[index],
+      })),
+    ];
+  }
+  const sectionCache = {};
+  /* the article on the open chart changes with it and the catalogue repeats the charts: both stay out */
+  window.SPCHelpSections = () =>
+    (sectionCache[SPCUI.now()] ??= ORDER.filter((topic) => !["chart", "catalog"].includes(topic)).flatMap(
+      sectionsOf,
+    ));
+  /* the words looked for are marked without changing the page */
+  function markWords(parts) {
+    if (!window.Highlight || !CSS.highlights) {
+      return null;
+    }
+    const ranges = [];
+    const walker = document.createTreeWalker(byId("helpText"), NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const source = node.data.normalize("NFC");
+      const text = plain(source);
+      if (source !== node.data || text.length !== source.length) {
+        continue;
+      }
+      for (const part of parts) {
+        for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + part.length)) {
+          if (at === 0 || !/[\p{L}\p{N}]/u.test(text[at - 1])) {
+            const range = new Range();
+            range.setStart(node, at);
+            range.setEnd(node, at + part.length);
+            ranges.push(range);
+          }
+        }
+      }
+    }
+    CSS.highlights.set("help-hit", new Highlight(...ranges));
+    return ranges;
+  }
+  function goTo({ section = -1, words: parts = [] }) {
+    const ranges = markWords(parts);
+    /* the title of the page is the first heading and not a section */
+    const heading = section >= 0 ? headingsIn(byId("helpText"))[section + 1] : null;
+    const box = byId("helpText");
+    const place = heading || (ranges && ranges[0]);
+    if (place) {
+      box.scrollTop += place.getBoundingClientRect().top - box.getBoundingClientRect().top - 24;
+    }
+    if (heading) {
+      heading.classList.add("found");
+      setTimeout(() => heading.classList.remove("found"), 2600);
+    }
+  }
   const textCache = {};
   function plainBody(topic) {
     if (topic === "chart") return plain(body(topic).textContent);
@@ -487,7 +566,10 @@
       const button = createElement("button", {
         type: "button",
         textContent: title(topic),
-        onclick: () => show(topic),
+        onclick: () => {
+          show(topic);
+          goTo({ words: validParts });
+        },
       });
       button.dataset.topic = topic;
       if (topic === cur) {
@@ -519,9 +601,11 @@
   }
   byId("helpFind").oninput = () => {
     const navResult = nav();
-    if (navResult.length && byId("helpFind").value.trim() && navResult[0] !== cur) {
+    const parts = plain(byId("helpFind").value).split(/\s+/).filter(Boolean);
+    if (navResult.length && parts.length && navResult[0] !== cur) {
       show(navResult[0]);
     }
+    goTo(parts.length ? { words: parts } : {});
   };
   function loadExample(type) {
     SPCMenu.go(type);
@@ -560,13 +644,14 @@
     childList: true,
     subtree: true,
   });
-  SPCUI.help = (topic) => {
+  SPCUI.help = (topic, place) => {
     byId("helpFind").value = "";
     if (!byId("helpDlg").open) {
       byId("helpDlg").showModal();
     }
     show(topic);
-    byId("helpText").focus();
+    byId("helpText").focus({ preventScroll: true });
+    goTo(place || {});
   };
   byId("helpOpen").onclick = () => SPCUI.help(cur === "chart" ? "start" : cur);
   /* F1: the article of the panel in use, otherwise the article of the chart */

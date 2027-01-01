@@ -2595,3 +2595,132 @@ main:has(#empty:not([hidden])) #paste {
     display: none;
   }
 }
+
+/* Looks: small editors and the Format tab */
+.edit {
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+}
+.edit fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.edit legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.faces {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+}
+.face {
+  position: relative;
+}
+.face input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.face span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  font-size: 14px;
+}
+.face.bold span {
+  font-weight: 700;
+}
+.face.italic span {
+  font-style: italic;
+}
+.face.underline span {
+  text-decoration: underline;
+}
+.face input:checked + span {
+  border-color: var(--act);
+  background: var(--sel);
+  color: var(--act2);
+}
+.face input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.faces .sizeBox {
+  width: 72px;
+  margin-left: auto;
+}
+.faces label:last-child {
+  width: 56px;
+}
+.three {
+  display: grid;
+  grid-template-columns: 56px 1fr 1fr;
+  gap: 8px;
+}
+.edit :is(.faces, .three, .optColor) input[type="color"] {
+  width: 100%;
+  height: 32px;
+  padding: 2px;
+}
+.optColor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.edit .optColor input[type="color"] {
+  width: 40px;
+}
+.fmt h4 {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fmt h4:first-child {
+  margin-top: 0;
+}
+.itemList {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.itemList > div {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+.itemList .itemName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fmt details > :not(summary) {
+  margin-top: 12px;
+}
+::highlight(help-hit) {
+  background: #ffe58a;
+  color: #1c1c1c;
+}
+#ribbon button.found,
+.pop button.found,
+.fmt label.found {
+  box-shadow: 0 0 0 2px var(--ring);
+}
