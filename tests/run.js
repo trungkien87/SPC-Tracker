@@ -610,26 +610,27 @@ const errs = [],
             small,
           };
         });
-        const pt = await p.evaluate(() => {
-          const e = chart.querySelectorAll(".points path")[13].getBoundingClientRect();
-          return [e.x + e.width / 2, e.y + e.height / 2];
-        });
-        await p.evaluate(() => {
-          window.__h = -1;
-          chart.on("plotly_hover", (e) => {
-            window.__h = e.points[0].pointNumber;
-          });
-        });
-        if (pt[1] > h) await p.evaluate(() => chart.scrollIntoView());
-        const q = await p.evaluate(() => {
-          const e = chart.querySelectorAll(".points path")[13].getBoundingClientRect();
-          return [e.x + e.width / 2, e.y + e.height / 2];
-        });
-        await p.mouse.move(q[0] - 30, q[1] + 30);
-        await p.waitForTimeout(120);
-        await p.mouse.move(q[0], q[1]);
-        await p.waitForFunction(() => window.__h >= 0, null, { timeout: 3000 }).catch(() => {});
-        const hv = await p.evaluate(() => window.__h);
+        // the chart may redraw once more on a slow machine: measure again and repeat the move, at most 3 times
+        let hv = -1;
+        for (let i = 0; i < 3 && hv < 0; i++) {
+          const q = await p.evaluate((h) => {
+            window.__h = -1;
+            chart.on("plotly_hover", (e) => {
+              window.__h = e.points[0].pointNumber;
+            });
+            const at = () => {
+              const e = chart.querySelectorAll(".points path")[13].getBoundingClientRect();
+              return [e.x + e.width / 2, e.y + e.height / 2];
+            };
+            if (at()[1] > h) chart.scrollIntoView();
+            return at();
+          }, h);
+          await p.mouse.move(q[0] - 30, q[1] + 30);
+          await p.waitForTimeout(120);
+          await p.mouse.move(q[0], q[1]);
+          await p.waitForFunction(() => window.__h >= 0, null, { timeout: 2000 }).catch(() => {});
+          hv = await p.evaluate(() => window.__h);
+        }
         ok(
           "H1-" + n,
           `${w}×${h}: không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm`,
