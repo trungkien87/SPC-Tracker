@@ -48,6 +48,34 @@ const pageErrors = [],
     page.on("console", (item) => item.type() == "error" && pageErrors.push(item.text()));
     page.on("request", (item) => /^http/.test(item.url()) && net.push(item.url()));
     await page.clock.setFixedTime(new Date(settings.time || "2026-12-31T10:00:00"));
+    await page.addInitScript(() => {
+      // what a figure says, without how it looks: sizes, fonts and single colours are left out. A list of
+      // colours marks points, so it is kept as "first colour, second colour…".
+      const LOOK =
+        /^(font|textfont|insidetextfont|outsidetextfont|tickfont|titlefont|hoverlabel|size|width|height|dash|opacity|family|symbol|fillcolor|linecolor|bgcolor|bordercolor|colorscale|textposition|columnwidth|pad|align|lighting|cliponaxis|meta|sizeref)$/;
+      window.plainFigure = (value, key = "") => {
+        if (/colors?$/i.test(key)) {
+          const seen = [];
+          const rank = (item) =>
+            Array.isArray(item)
+              ? item.map(rank)
+              : typeof item === "number"
+                ? item
+                : (seen.includes(item) || seen.push(item), seen.indexOf(item));
+          return Array.isArray(value) ? rank(value) : 0;
+        }
+        if (Array.isArray(value)) return value.map((item) => window.plainFigure(item));
+        if (value && typeof value === "object" && !ArrayBuffer.isView(value))
+          return Object.fromEntries(
+            Object.entries(value)
+              .filter(([name]) => !LOOK.test(name))
+              .map(([name, item]) => [name, window.plainFigure(item, name)])
+              .filter(([, item]) => item !== 0 && JSON.stringify(item) !== "{}")
+              .sort(([first], [second]) => (first < second ? -1 : 1)),
+          );
+        return value;
+      };
+    });
     await page.goto(settings.file || FILE);
     await page.waitForTimeout(400);
     return page;
@@ -87,7 +115,9 @@ const pageErrors = [],
             .replace(/<[^>]*>/g, ""),
           title: chartElement.layout?.title?.text || "",
           ov: document.documentElement.scrollWidth - innerWidth,
-          data: JSON.stringify([chartElement.data || [], chartElement.layout?.shapes || []]),
+          data: JSON.stringify(
+            window.plainFigure([chartElement.data || [], chartElement.layout?.shapes || []]),
+          ),
           src: document.getElementById("sources").textContent,
         };
       });
