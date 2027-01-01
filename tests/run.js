@@ -130,8 +130,10 @@ const pageErrors = [],
     return page;
   };
   const suite = async (value, callback) => {
+    const started = Date.now();
     try {
       await callback();
+      if (process.env.TIME) console.log(value, Math.round((Date.now() - started) / 1000) + " s");
     } catch (error) {
       check(value, "Scenario stopped before the end", false, error.message.split("\n")[0]);
     }
@@ -710,6 +712,59 @@ const pageErrors = [],
       check("G6", "AI, Tasks, Project and Examples by industry open and work", list.every(Boolean), list);
       await page.context().close();
     });
+  // ---- L: example data of the app itself (the other suites use the fixed copies)
+  const exampleFaults = [];
+  const examples = (language, part, parts) =>
+    suite("L" + language + part, async () => {
+      const page = await openPage();
+      if (language === "en") await page.evaluate(() => document.querySelector("[data-lang=en]").click());
+      await page.waitForTimeout(200);
+      const faults = await page.evaluate(
+        async ({ language, part, parts }) => {
+          const vietnamese = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i;
+          const faults = [];
+          const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          const numbers = (text) => (text.replace(/−/g, "-").match(/\d+\.\d+/g) || []).map(String);
+          const found = (text, number) =>
+            numbers(text).some((value) =>
+              // a share may be written in percent
+              [+value, value * 100].some((size) => size.toFixed(number.split(".")[1].length) === number),
+            );
+          const types = [...document.querySelectorAll("#type option")].map((option) => option.value);
+          for (const type of types.filter((_, index) => index % parts === part)) {
+            SPCApp.open(type);
+            const example = SPCExampleFor(type);
+            const before = SPCApp.hasData();
+            const button = document.querySelector("#sampleBar button.see");
+            if (!example) {
+              if (button && !before) faults.push(type + ": button without example");
+              continue;
+            }
+            if (button) button.click();
+            await wait(30);
+            if (!chart.data?.length && chart.layout?.meta !== "report") faults.push(type + ": no chart");
+            if (!example.caption || example.caption.some((text) => !text || text.length > 80))
+              faults.push(type + ": caption");
+            if (language === "en" && vietnamese.test(example.csv + Object.values(example.v).join()))
+              faults.push(type + ": Vietnamese words");
+            if (document.getElementById("gtitle") && (chart.layout?.title?.text || "").length > 50)
+              faults.push(type + ": title over 50 characters");
+          }
+          for (const item of SPCExamples.cases.filter((_, index) => index % parts === part)) {
+            SPCApp.sample(item.csv, "", item.type, item.v);
+            await wait(30);
+            const stats = document.getElementById("stats").innerText;
+            const answer = item.ans[language === "en" ? 0 : 1];
+            const wrong = numbers(answer).filter((number) => !found(stats + " " + item.ask[0], number));
+            if (wrong.length) faults.push(`case ${item.id}: ${wrong} not in the results`);
+          }
+          return faults;
+        },
+        { language, part, parts },
+      );
+      exampleFaults.push(...faults.map((fault) => language + " " + fault));
+      await page.context().close();
+    });
   // ---- K: ribbon tab and context menu of the chart
   const commands = () =>
     suite("K", async () => {
@@ -922,7 +977,7 @@ const pageErrors = [],
         });
         // the chart may redraw once more on a slow machine: measure again and repeat the move, at most 3 times
         let number = -1;
-        for (let step = 0; step < 3 && number < 0; step++) {
+        for (let step = 0; step < 3 && number !== 13; step++) {
           const result = await page.evaluate((value) => {
             window.__h = -1;
             chart.on("plotly_hover", (item) => {
@@ -938,7 +993,8 @@ const pageErrors = [],
           await page.mouse.move(result[0] - 30, result[1] + 30);
           await page.waitForTimeout(120);
           await page.mouse.move(result[0], result[1]);
-          await page.waitForFunction(() => window.__h >= 0, null, { timeout: 2000 }).catch(() => {});
+          // on a phone the first move can already touch a neighbour, so wait for the point itself
+          await page.waitForFunction(() => window.__h === 13, null, { timeout: 2000 }).catch(() => {});
           number = await page.evaluate(() => window.__h);
         }
         check(
@@ -1064,12 +1120,18 @@ const pageErrors = [],
     });
   await Promise.all([
     (async () => {
+      await examples("vi", 0, 3);
+      await examples("en", 0, 3);
+      await examples("vi", 1, 3);
+    })(),
+    (async () => {
       await part1();
       await commands();
     })(),
     (async () => {
       await group2();
       await work();
+      await examples("en", 1, 3);
     })(),
     (async () => {
       await data();
@@ -1088,8 +1150,17 @@ const pageErrors = [],
         ["phone", 390, 844, 1],
       ]);
       await misc();
+      await examples("vi", 2, 3);
+      await examples("en", 2, 3);
     })(),
   ]);
+  check(
+    "L1",
+    "Every chart draws its own example in both languages; answers of the cases match the results",
+    !exampleFaults.length,
+    exampleFaults.slice(0, 12).join(" | "),
+  );
+
   const ids = Object.keys(out),
     diff = ids.filter((id) => {
       const baseEntry = base[id],

@@ -2448,3 +2448,25 @@
   }
   window.SPCChartExamples = i;
 })();
+
+/* stand-ins for what the app now keeps in its data files; the values are the old ones */
+window.SPCDatasets = { localize: (example) => example };
+window.SPCBasicExample = () => {
+  const defects = ["Nứt", "Cong", "Cong", "Xước", "Cong", "Nứt", "Cong", "Xước", "Cong", "Thiếu cứng"];
+  const values = [
+    60.1, 59.8, 60.4, 59.9, 60.2, 60, 59.6, 60.3, 60.5, 59.7, 60.1, 59.9, 60.2, 62.3, 60, 59.8, 60.4, 60.6, 60.5,
+    60.7, 60.4, 60.8, 60.6, 60.5, 60.9,
+  ];
+  return {
+    table: [["Lần đo", "Độ cứng HRC", "Nhiệt độ tôi", "Loại lỗi"]].concat(
+      values.map((value, index) => [
+        index + 1,
+        value,
+        Math.round(820 + (value - 60) * 12 + (index % 3) - 1),
+        defects[index % defects.length],
+      ]),
+    ),
+    lsl: "58",
+    usl: "62",
+  };
+};

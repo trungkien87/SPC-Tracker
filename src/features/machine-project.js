@@ -33,7 +33,8 @@
     byId("type").scrollIntoView({
       block: "nearest",
     });
-  const loadSample = (item, flatTextResult) => {
+  const loadSample = (example, flatTextResult) => {
+    const item = window.SPCDatasets.localize(example);
     SPCApp.sample(item.csv, flatTextResult, item.type, item.v);
   };
   const ROLES = {
@@ -711,8 +712,8 @@
             SPCExamples.project[index],
             flatText(
               pairText(
-                "Sample: grinding machine project (assumed numbers)",
-                "Mẫu: dự án máy mài trục (số giả định)",
+                "Sample: laser drill project (assumed numbers)",
+                "Mẫu: dự án máy khoan laser (số giả định)",
               ),
             ),
           );
@@ -780,15 +781,15 @@
       selectedIndustry = "";
     }
     examplesPanel.replaceChildren(
-      createElement("summary", pairText("Examples by industry", "Ví dụ theo ngành")),
+      createElement("summary", pairText("Examples by process", "Ví dụ theo công đoạn")),
     );
     examplesPanel.open = open;
     const select = createElement("select", "", {
       id: "industry",
     });
-    select.setAttribute("aria-label", flatText(pairText("Industry", "Ngành")));
+    select.setAttribute("aria-label", flatText(pairText("Process", "Công đoạn")));
     select.append(
-      new Option(flatText(pairText("Choose an industry…", "Chọn ngành…")), ""),
+      new Option(flatText(pairText("Choose a process…", "Chọn công đoạn…")), ""),
       ...items.map((item) => new Option(flatText(pairText(...item)), item[0])),
     );
     select.value = selectedIndustry;
@@ -825,7 +826,6 @@
             },
           );
           const details = createElement("details");
-          const condition = pairText("en", "vi") !== "en";
           button.dataset.case = validCase.id;
           button.onclick = () => {
             loadSample(validCase, flatText(pairText(...validCase.name)));
@@ -854,17 +854,18 @@
             createElement("summary", pairText("Show the answer", "Xem lời giải")),
             createElement("p", pairText(...validCase.ans)),
           );
-          if (condition) {
-            [
-              ["Bối cảnh: ", validCase.why],
-              ["Nên làm: ", validCase.act],
-              ["Hay nhầm: ", validCase.trap],
-            ].forEach(([part, part2]) => {
-              const paragraph = createElement("p");
-              paragraph.append(createElement("b", part), part2);
-              details.append(paragraph);
-            });
-          }
+          [
+            [["Background: ", "Bối cảnh: "], validCase.why],
+            [["To do: ", "Nên làm: "], validCase.act],
+            [["Common mistake: ", "Hay nhầm: "], validCase.trap],
+          ].forEach(([heading, text]) => {
+            const paragraph = createElement("p");
+            paragraph.append(
+              createElement("b", pairText(...heading)),
+              pairText(...[].concat(text, text).slice(0, 2)),
+            );
+            details.append(paragraph);
+          });
           container.append(details);
           examplesPanel.append(container);
         });

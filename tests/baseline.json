@@ -210,7 +210,7 @@
   "stats": "",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "title": "Nhiệt độ nhựa – Áp suất – Khối lượng",
   "data": "559c95971b0e46c7",
   "src": "4f226b421a2007a4",
   "py": "b465020151182a87"
@@ -354,7 +354,7 @@
   "stats": "",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "d48ff280027729b2",
   "src": "4f226b421a2007a4",
   "py": "90184d73f3bab4c2"
@@ -903,7 +903,7 @@
   "stats": "",
   "n": 22,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "d7dfcb179be13e45",
   "src": "4f226b421a2007a4",
   "py": "b153fab3ea16de4c"
@@ -912,7 +912,7 @@
   "stats": "",
   "n": 23,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "49d130871a353d1c",
   "src": "4f226b421a2007a4",
   "py": "6817b4e9a7853d0e"
@@ -921,7 +921,7 @@
   "stats": "",
   "n": 23,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "8330e7e150d71c88",
   "src": "4f226b421a2007a4",
   "py": "88d1db348ceff5eb"
@@ -993,7 +993,7 @@
   "stats": "Số cặp / chênh lệch trung bình / độ lệch chuẩn20 / 0.212 / 0.51698KTC 95% của chênh lệch-0.029955 … 0.45395T / bậc tự do / p1.8339 / 19 / 0.082Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khácTứ phân vị boxplot nội suy tuyến tính tại vị trí (n + 1)p; râu kéo tới giá trị xa nhất trong 1,5 × IQR. Công cụ khác có thể dùng quy ước tứ phân vị khác.",
   "n": 2,
   "notes": "",
-  "title": "Paired t: Sai số đo trước (mΩ) − Sai số đo sau (mΩ)",
+  "title": "Paired t: Sai số đo trước − Sai số đo sau",
   "data": "5815469a6aafbbe0",
   "src": "f25fb42cdd0a9145",
   "py": "fe1aa345f31e679d"
@@ -1208,7 +1208,7 @@
  "relreport": {
   "stats": "Lần chạy này: n / trung bình / s50 / 11.994237 / 0.0007412Lần chạy này: Cm / Cmk (95%)2.47 / 2.36  (1.88 … 2.83)Kết luậnCmk ≥ 1.67: đạtHành động 1Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.Hành động 2Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.",
   "n": 7,
-  "notes": "BÁO CÁO RELEASE MÁY|Năng lực máy Cm / Cmk (ISO 22514-3: Pm / Pmk) · Lần chạy này|ĐẠT, CHƯA KIỂM ĐO|Chi tiết|…………………|Đặc tính|Đường kính trục FAT (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cmk ≥ 1.67|Máy|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cmk Lần chạy này|2.36|95%: 1.88 … 2.83|Cm|2.47|chỉ xét phân tán|Lệch tâm|-5%|của nửa dung sai|Dự kiến ngoài giới hạn|0.00|ppm|Độ ổn định (I-MR)|OK|không có tín hiệu|Phân bố chuẩn, p|0.751|Anderson-Darling|Kết luận|Cmk 2.36 đạt mức 1.67; lần chạy ổn định, đủ số chi tiết, phân bố chuẩn. Chưa ghi Cgk hoặc %GRR của thiết bị đo.|Cmk này có đáng tin không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Thiết bị đo|chưa ghi|Cgk ≥ 1.33|– chưa kiểm|2. Số chi tiết|50 chi tiết liên tiếp|từ 50 chi tiết|✔ đạt|3. Ổn định trong lúc chạy|không có bất thường|không chi tiết nào vượt giới hạn kiểm soát I-MR|✔ đạt|4. Không trôi dần|không có bất thường|không xu hướng, số liền nhau độc lập|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.751|p ≥ 0.05|✔ đạt|Số đo theo thứ tự làm|Lần chạy này: n = 50|Lần chạy này: x̄ = 11.994237|LSL 11.989|USL 12.000|#15: 11.99293|Phân bố · Lần chạy này|Đồ thị xác suất chuẩn|Cmk, khoảng tin cậy 95%|≥ 1.67|LSL 11.989|USL 12.000|2.36|Giai đoạn|n|Trung bình|s|Min|Max|Cm|Cmk|Kết quả|Lần chạy này|50|11.994237|0.0007412|11.99293|11.99568|2.47|2.36|▲ có điều kiện|Đề xuất hành động|1.  Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.|2.  Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.|Người lập|Chất lượng|Sản xuất|Phê duyệt",
+  "notes": "BÁO CÁO RELEASE MÁY|Năng lực máy Cm / Cmk (ISO 22514-3: Pm / Pmk) · Lần chạy này|ĐẠT, CHƯA KIỂM ĐO|Chi tiết|…………………|Đặc tính|Đường kính trục FAT (mm)|Giới hạn kỹ thuật|11.989 … 12.000|Yêu cầu|Cmk ≥ 1.67|Máy|…………………|Thiết bị đo|…………………|Người lập|…………………|Ngày lập|31/12/2026|Cmk Lần chạy này|2.36|95%: 1.88 … 2.83|Cm|2.47|chỉ xét phân tán|Lệch tâm|-5%|của nửa dung sai|Dự kiến ngoài giới hạn|0.00|ppm|Độ ổn định (I-MR)|OK|không có tín hiệu|Phân bố chuẩn, p|0.751|Anderson-Darling|Kết luận|Cmk 2.36 đạt mức 1.67; lần chạy ổn định, đủ số chi tiết, phân bố chuẩn. Chưa ghi Cgk hoặc %GRR của thiết bị đo.|Cmk này có đáng tin không?|Thực tế|Mức thường yêu cầu|Đánh giá|1. Thiết bị đo|chưa ghi|Cgk ≥ 1.33|– chưa kiểm|2. Số chi tiết|50 chi tiết liên tiếp|từ 50 chi tiết|✔ đạt|3. Ổn định trong lúc chạy|không có bất thường|không điểm nào vượt giới hạn I-MR|✔ đạt|4. Không trôi dần|không có bất thường|không xu hướng, số liền nhau độc lập|✔ đạt|5. Phân bố chuẩn|Anderson–Darling p = 0.751|p ≥ 0.05|✔ đạt|Số đo theo thứ tự làm|Lần chạy này: n = 50|Lần chạy này: x̄ = 11.994237|LSL 11.989|USL 12.000|#15: 11.99293|Phân bố · Lần chạy này|Đồ thị xác suất chuẩn|Cmk, khoảng tin cậy 95%|≥ 1.67|LSL 11.989|USL 12.000|2.36|Giai đoạn|n|Trung bình|s|Min|Max|Cm|Cmk|Kết quả|Lần chạy này|50|11.994237|0.0007412|11.99293|11.99568|2.47|2.36|▲ có điều kiện|Đề xuất hành động|1.  Cmk đạt yêu cầu, kể cả cận dưới 95%. Kiểm thiết bị đo (Cgk hoặc %GRR) xong rồi mới khoá thông số và release.|2.  Chưa ghi Cgk hoặc %GRR của thiết bị đo: kiểm thiết bị đo trước khi tin vào Cmk này.|Người lập|Chất lượng|Sản xuất|Phê duyệt",
   "title": "",
   "data": "b31699023b06e11f",
   "src": "92ce6a5fb1becbd3",
@@ -1218,7 +1218,7 @@
   "stats": "",
   "n": 11,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "1f26e20b21cd5395",
   "src": "4f226b421a2007a4",
   "py": "0e039a5b4ce34823"
@@ -1281,7 +1281,7 @@
   "stats": "",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "title": "Nhiệt độ nhựa – Áp suất – Khối lượng",
   "data": "559c95971b0e46c7",
   "src": "4f226b421a2007a4",
   "py": "41164dc151464c0f"
@@ -1416,7 +1416,7 @@
   "stats": "",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "60585c58227e5488",
   "src": "4f226b421a2007a4",
   "py": "296cff475df44287"
@@ -1425,7 +1425,7 @@
   "stats": "",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "d933d3542aceacce",
   "src": "4f226b421a2007a4",
   "py": "ac4bd436aa9acb22"
@@ -1443,7 +1443,7 @@
   "stats": "Vị trí X được xê dịch nhẹ để thấy các điểm trùng nhau.",
   "n": 1,
   "notes": "",
-  "title": "Nhiệt độ nhựa (°C) – Áp suất (bar) – Khối lượng (g)",
+  "title": "Nhiệt độ nhựa – Áp suất – Khối lượng",
   "data": "6ff1686a6cc719cf",
   "src": "4f226b421a2007a4",
   "py": "6b48bb2f3234664e"
@@ -1569,7 +1569,7 @@
   "stats": "",
   "n": 11,
   "notes": "",
-  "title": "Nhiệt độ tôi (°C) – Thời gian giữ (phút) – Độ cứng (HRC)",
+  "title": "Nhiệt độ tôi – Thời gian giữ – Độ cứng",
   "data": "68b80a7cc22dff7b",
   "src": "4f226b421a2007a4",
   "py": "022781b8000ad0d8"
@@ -1596,7 +1596,7 @@
   "stats": "N dùng / trung vị chênh lệch20 / 0.065Tổng hạng dương / p (xấp xỉ chuẩn)144 / 0.151Kết luậnp ≥ 0.05: chưa đủ bằng chứng là khác",
   "n": 1,
   "notes": "",
-  "title": "Wilcoxon: Sai số đo trước (mΩ) − Sai số đo sau (mΩ)",
+  "title": "Wilcoxon: Sai số đo trước − Sai số đo sau",
   "data": "46b5310138c49823",
   "src": "2f4bc5695687709d",
   "py": "cdcacc6bcd07abf3"

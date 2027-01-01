@@ -1142,7 +1142,7 @@
                   .map((value) => "#" + (value + 1))
                   .join(", ")}${sortedItems.length > 6 ? "…" : ""}`
               : say("no signal", "không có bất thường"),
-            say("no part outside the I-MR control limits", "không chi tiết nào vượt giới hạn kiểm soát I-MR"),
+            say("no part outside the I-MR control limits", "không điểm nào vượt giới hạn I-MR"),
             condition ? judge("warn", say("not stable", "chưa ổn định")) : judge("ok", sayResult),
           ],
           [
@@ -1299,7 +1299,13 @@
         max,
         `#${position + 1}: ${formatValue(max)}`,
         {
-          color: BAD,
+          color: (
+            condition5
+              ? contextLimits.usl !== null && max > contextLimits.usl
+              : contextLimits.lsl !== null && max < contextLimits.lsl
+          )
+            ? BAD
+            : NAVY,
           arrow: [-46, condition5 ? -8 : 8],
           bg: "rgba(255,255,255,0.85)",
         },

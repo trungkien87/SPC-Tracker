@@ -35,7 +35,7 @@
     </div>
       <textarea id="paste" rows="5" data-i18n-ph="paste" placeholder="Hoặc dán bảng copy từ Excel vào đây (dòng đầu là tên cột)"></textarea></div>
       <label id="sheetWrap" hidden><span data-i18n="sheet">Sheet</span> <select id="sheet"></select></label>
-      <button type="button" id="caseOpen" data-ui="cases">Ví dụ theo ngành</button>
+      <button type="button" id="caseOpen" data-ui="cases">Ví dụ theo công đoạn</button>
       <div class="group"><details id="dataOpt">
       <summary data-i18n="dataOpt">Cách đọc dữ liệu: dấu thập phân, dòng tên cột</summary>
       <div class="row">
@@ -250,7 +250,7 @@
       <p class="warn" id="aiNote"></p>
       <label class="check"><input type="checkbox" id="adult"> <span data-i18n="adult">Tôi đủ 18 tuổi và đã đọc cảnh báo</span></label>
       <details><summary data-i18n="aimodel">Đổi model</summary><label>Model <input id="model" autocomplete="off" spellcheck="false" value="gemini-3.8-flash"></label></details>
-      <label><span data-i18n="want">Bạn muốn gì?</span> <textarea id="question" rows="3" data-i18n-ph="qph" placeholder="Ví dụ: vẽ độ cứng theo thời gian, giới hạn 58 đến 62"></textarea></label>
+      <label><span data-i18n="want">Bạn muốn gì?</span> <textarea id="question" rows="3" data-i18n-ph="qph" placeholder="Ví dụ: vẽ bề rộng mạch theo tấm, giới hạn 40 đến 60"></textarea></label>
       <p class="info"><span data-i18n="sent">Nội dung sẽ gửi đi (chỉ tên cột, kiểu, số dòng và câu hỏi):</span> → <b id="aiHost"></b></p>
       <pre id="preview"></pre>
       <button id="ask" type="button" data-i18n="ask">Gửi cho AI</button>
@@ -294,9 +294,9 @@
 <script src="app/main.js"></script>
 <script src="app/chart-select.js"></script>
 <script src="features/sources.js"></script>
-<script src="data/examples-industry.js"></script>
-<script src="data/examples-charts.js"></script>
-<script src="data/examples-generated.js"></script>
+<script src="data/datasets.js"></script>
+<script src="data/cases.js"></script>
+<script src="data/chart-examples.js"></script>
 <script src="features/tasks.js"></script>
 <script src="features/machine-project.js"></script>
 <script src="features/cv-suggestions.js"></script>

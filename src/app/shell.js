@@ -7,7 +7,7 @@
   const KEY = "spc-tracker-lang";
   const TEXTS = {
     open: ["Mở file", "Open file"],
-    cases: ["Ví dụ theo ngành", "Examples by industry"],
+    cases: ["Ví dụ theo công đoạn", "Examples by process"],
     panel: ["Dữ liệu và thiết lập", "Data and setup"],
     repAdd: ["Thêm đồ thị này", "Add this chart"],
     report: ["Báo cáo", "Report"],
@@ -49,7 +49,7 @@
   const TOOL = {
     tasks: ["Chọn theo công việc", "Choose by task", "choose"],
     project: ["Dự án máy mới", "New machine project", "project"],
-    examples: ["Ví dụ theo ngành", "Examples by industry", "start"],
+    examples: ["Ví dụ theo công đoạn", "Examples by process", "start"],
     profile: ["Gợi ý đồ thị theo CV", "Chart suggestions from a CV", "choose"],
     ai: ["Trợ lý AI", "AI assistant", "ai"],
   };

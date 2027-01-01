@@ -36,14 +36,14 @@
 <li><b>Thiết lập.</b> Chọn cột dữ liệu, nhập LSL/USL nếu có. Kết quả cập nhật ngay.</li>
 <li><b>Đọc kết quả.</b> Kết luận và điểm bất thường nằm đầu bảng kết quả.</li>
 <li><b>Lưu lại.</b> Thêm vào Báo cáo hoặc Xuất sang ảnh, Excel, Word, PowerPoint.</li></ol>
-<p>Chưa có dữ liệu: chọn một đồ thị để xem ví dụ, hoặc mở <button type="button" class="linkBtn" data-tool="examples">Ví dụ theo ngành</button>.</p>`,
+<p>Chưa có dữ liệu: chọn một đồ thị để xem ví dụ, hoặc mở <button type="button" class="linkBtn" data-tool="examples">Ví dụ theo công đoạn</button>.</p>`,
       `
 <ol><li><b>Load data.</b> Data tab: open an Excel/CSV file or paste a table from Excel. The first row holds column names.</li>
 <li><b>Choose a chart.</b> Pick a tab by purpose in the menu, or type a name in the search box.</li>
 <li><b>Set up.</b> Choose the data columns and enter LSL/USL if you have them. Results update at once.</li>
 <li><b>Read the result.</b> The conclusion and abnormal points come first.</li>
 <li><b>Keep it.</b> Add to the Report, or Export to an image, Excel, Word or PowerPoint.</li></ol>
-<p>No data yet: choose any chart to see an example, or open <button type="button" class="linkBtn" data-tool="examples">Examples by industry</button>.</p>`,
+<p>No data yet: choose any chart to see an example, or open <button type="button" class="linkBtn" data-tool="examples">Examples by process</button>.</p>`,
     ],
     [
       "data",

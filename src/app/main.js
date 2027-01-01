@@ -1831,7 +1831,8 @@
                   ),
             );
           }
-          const titleValue = byId("title").value || drawResult.title || flat(pair(...chartTypeResult.name));
+          const titleValue =
+            byId("title").value || shortTitle(drawResult.title || flat(pair(...chartTypeResult.name)));
           const settings = Object.assign(
             {
               margin: {
@@ -3547,24 +3548,12 @@
     keepOwnData();
     isLoadingSample = true;
     loadSequence++;
-    const items = [["Lần đo", "Độ cứng HRC", "Nhiệt độ tôi", "Loại lỗi"]];
-    const items2 = ["Nứt", "Cong", "Cong", "Xước", "Cong", "Nứt", "Cong", "Xước", "Cong", "Thiếu cứng"];
-    [
-      60.1, 59.8, 60.4, 59.9, 60.2, 60, 59.6, 60.3, 60.5, 59.7, 60.1, 59.9, 60.2, 62.3, 60, 59.8, 60.4, 60.6,
-      60.5, 60.7, 60.4, 60.8, 60.6, 60.5, 60.9,
-    ].forEach((item, index) =>
-      items.push([
-        index + 1,
-        item,
-        Math.round(820 + (item - 60) * 12 + (index % 3) - 1),
-        items2[index % items2.length],
-      ]),
-    );
+    const example = window.SPCBasicExample();
     byId("paste").value = "";
     closeWorkbook();
-    loadTable(items, translate("sampleName"));
-    byId("lsl").value = "58";
-    byId("usl").value = "62";
+    loadTable(example.table, translate("sampleName"));
+    byId("lsl").value = example.lsl;
+    byId("usl").value = example.usl;
     byId("agg").value = "count";
     isLoadingSample = false;
     sampleKind = "base";
@@ -3681,6 +3670,9 @@
       true)
     );
   }
+  /* a long default title drops the units, which the axes already show */
+  const shortTitle = (text) =>
+    text.length > 50 ? text.replace(/ \([^()]*[%/°µμ²³Ωa-zA-Z][^()]*\)/g, "") : text;
   const needsData = (type) => type !== "func" && (!chartType(type) || !chartType(type).noData);
   const hasExample = (type) => needsData(type) || !!(window.SPCExampleFor && window.SPCExampleFor(type));
   const showExample = (type) => {
