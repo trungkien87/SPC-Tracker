@@ -2388,6 +2388,8 @@
           ticksuffix: "%",
           showgrid: false,
         };
+        /* both scales end at the total, so 100% stands at the height of all defects together */
+        result.yaxis = { range: [0, paretoResult.counts.reduce((total, count) => total + count, 0) * 1.05] };
         result.xaxis = {
           type: "category",
         };
@@ -2513,8 +2515,8 @@
           translateResult3 = headEntry;
           _ = translate("freq");
           result.shapes = [
-            [lsl, "#CF272D"],
-            [usl, "#CF272D"],
+            [lsl, "#404040"],
+            [usl, "#404040"],
             [chartLimits.center, "#1C1C1C"],
           ]
             .filter((item) => item[0] !== null)
@@ -2913,7 +2915,7 @@
           logx: type !== "bar" && byId("logx").checked && condition,
           logy: type !== "bar" && byId("logy").checked,
         };
-        const items = ["#129ECB", "#15803D", "#AC6D9A", "#12687A", "#8A435B", "#796640"];
+        const items = ["#129ECB", "#15803D", "#AC6D9A", "#12687A", "#A0745C", "#796640"];
         const validNumbers = [...byId("more").selectedOptions]
           .map((item) => Number(item.value))
           .filter((number2) => number2 !== yValueNumber && number2 !== number);
@@ -2997,7 +2999,7 @@
               x,
               y: x.map(curve.predict),
               line: {
-                color: "#CF272D",
+                color: "#1C1C1C",
               },
               name: translate("fitName"),
             });
@@ -3030,7 +3032,7 @@
                 x,
                 y: x.map(polyfitResult.predict),
                 line: {
-                  color: "#CF272D",
+                  color: "#1C1C1C",
                 },
                 name: translate("fitName"),
               });

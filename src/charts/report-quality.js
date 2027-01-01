@@ -34,7 +34,7 @@
   } = sheetKit;
   const { NAVY, BLUE, TEAL, GREY, OK: ok, BAD, WARN, MUTED, LINE } = sheetKit.C;
   const toPython = Extra.py;
-  const GROUP_COLORS = [BLUE, TEAL, "#F57000", "#80529A", "#E3769B", "#666666"];
+  const GROUP_COLORS = [BLUE, TEAL, "#A84100", "#AC6D9A", "#A0745C", "#666666"];
   const unique = (values) => [...new Set(values)];
   const shortText = (text, limit) =>
     String(text).length > limit ? String(text).slice(0, limit - 1) + "…" : String(text);
@@ -525,8 +525,7 @@
         level === "ok" ? "#F0FBF3" : level === "warn" ? "#FFFDEB" : "#FFF2F0",
         LINE,
       );
-      report.rect(0.016, 0.021, top, top + total2, color);
-      report.say(0.034, top + 17, say("Conclusion", "Kết luận"), {
+      report.say(0.026, top + 17, say("Conclusion", "Kết luận"), {
         size: 13,
         bold: true,
         color,
@@ -714,9 +713,9 @@
         });
         const difference = count - 1;
         [
-          [totals2[difference], "UCL", WARN],
-          [flag ? lastMapped.pt[difference].rc : lastMapped.c0, flag ? (condition2 ? "MR̄" : "s̄") : "x̄", ok],
-          ...(!flag || maximums[difference] > 0 ? [[maximums[difference], "LCL", WARN]] : []),
+          [totals2[difference], "UCL", NAVY],
+          [flag ? lastMapped.pt[difference].rc : lastMapped.c0, flag ? (condition2 ? "MR̄" : "s̄") : "x̄", NAVY],
+          ...(!flag || maximums[difference] > 0 ? [[maximums[difference], "LCL", NAVY]] : []),
         ].forEach(([part, part2, color]) =>
           report.mark(axis, 1, part, part2, {
             px: true,
@@ -881,7 +880,7 @@
         report.area(axis, 0, 1, requiredCpk, product, "rgba(21,128,61,0.07)", {
           px: true,
         });
-        report.seg(axis, 0, 1, requiredCpk, requiredCpk, ok, {
+        report.seg(axis, 0, 1, requiredCpk, requiredCpk, NAVY, {
           px: true,
           dash: "dash",
         });
@@ -889,7 +888,7 @@
           px: true,
           at: "left",
           v: "top",
-          color: ok,
+          color: NAVY,
           dx: 3,
         });
         mapped.forEach((item, index) =>
@@ -1270,7 +1269,7 @@
       const product =
         Math.max(requirement * 1.5, ...sorted.map((item) => Math.min(item.ci[1], requirement * 2.2))) * 1.05;
       const total = 86;
-      report.rect(0.016, 0.984, top, top + 24, NAVY);
+      report.rect(0.016, 0.984, top, top + 24, "#E6E6E6");
       [
         [say("Characteristic / limits", "Đặc tính / giới hạn"), 0.026],
         [say("Values in order", "Số đo theo thứ tự"), 0.235],
@@ -1282,7 +1281,7 @@
         report.say(part2, top + 12, part, {
           size: 11,
           bold: true,
-          color: "#fff",
+          color: "#1C1C1C",
           at: part3,
         }),
       );
@@ -1292,8 +1291,7 @@
         const formatValue = (value, digits = item.d) => value.toFixed(digits);
         report.rect(0.016, 0.984, top, top + total, index % 2 ? "#F5F5F5" : "#fff");
         report.rule(0.016, 0.984, top + total);
-        report.rect(0.016, 0.02, top, top + total, color);
-        report.say(0.028, top + 24, shortText(item.name, 24), {
+        report.say(0.026, top + 24, shortText(item.name, 24), {
           size: 13,
           bold: true,
         });
@@ -1336,13 +1334,13 @@
         [item.L.lsl, item.L.usl].forEach(
           (item) =>
             item !== null &&
-            report.seg(axis2, 0, 1, item, item, BAD, {
+            report.seg(axis2, 0, 1, item, item, NAVY, {
               px: true,
               dash: "dash",
               width: 1.2,
             }),
         );
-        report.seg(axis2, 0, 1, item.m, item.m, ok, {
+        report.seg(axis2, 0, 1, item.m, item.m, NAVY, {
           px: true,
           width: 1.2,
         });
@@ -1375,7 +1373,7 @@
         report.area(axis, requirement, product, 0, 1, "rgba(21,128,61,0.08)", {
           py: true,
         });
-        report.seg(axis, requirement, requirement, 0, 1, ok, {
+        report.seg(axis, requirement, requirement, 0, 1, NAVY, {
           py: true,
           dash: "dash",
         });
@@ -2028,7 +2026,7 @@
         [number + product, "+10% T", "bottom"],
         [number - product, "−10% T", "top"],
       ].forEach(([part, value, part2]) => {
-        report.seg(axis, 0, 1, part, part, BAD, {
+        report.seg(axis, 0, 1, part, part, NAVY, {
           px: true,
           dash: "dash",
           above: true,
@@ -2037,18 +2035,18 @@
           px: true,
           at: "right",
           v: part2,
-          color: BAD,
+          color: NAVY,
           dx: -3,
         });
       });
-      report.seg(axis, 0, 1, number, number, ok, {
+      report.seg(axis, 0, 1, number, number, NAVY, {
         px: true,
       });
       report.mark(axis, 0, number, say("reference", "giá trị chuẩn"), {
         px: true,
         at: "left",
         v: "top",
-        color: ok,
+        color: NAVY,
         dx: 3,
         dy: -8,
       });
@@ -2102,7 +2100,7 @@
         },
       );
       histogram(report, axis2, validNumbers, average, callbackResult, BLUE);
-      report.seg(axis2, number, number, 0, 1, ok, {
+      report.seg(axis2, number, number, 0, 1, NAVY, {
         py: true,
       });
       report.seg(axis2, average, average, 0, 1, BLUE, {
@@ -2607,7 +2605,7 @@
         y: items3.map(percentOfStudy),
         width: 0.36,
         marker: {
-          color: "#7B9FC3",
+          color: "#9AC8EC",
         },
       });
       if (number !== null) {
@@ -2622,7 +2620,7 @@
         });
       }
       [10, 30].forEach((item, index) =>
-        report.seg(panelAxisResult, 0, 1, item, item, index ? BAD : ok, {
+        report.seg(panelAxisResult, 0, 1, item, item, NAVY, {
           px: true,
           dash: "dash",
         }),
@@ -2714,10 +2712,10 @@
             );
           }
         });
-        values2.forEach(([part, value]) =>
+        values2.forEach(([part, value, dash]) =>
           report.seg(panelAxisResult, 0, 1, part, part, value, {
             px: true,
-            dash: value === ok ? "solid" : "dash",
+            dash,
           }),
         );
       };
@@ -2727,8 +2725,8 @@
         say("Range by operator", "Độ rộng R theo người đo"),
         `UCL ${formatValue(product, placesResult + 1)}`,
         [
-          [average, ok],
-          [product, BAD],
+          [average, NAVY, "solid"],
+          [product, NAVY, "dash"],
         ],
       );
       drawOperatorPanel(
@@ -2737,9 +2735,9 @@
         say("Average by operator", "Trung bình theo người đo"),
         say("most points should be outside", "phần lớn điểm nên nằm ngoài"),
         [
-          [keepRowsResultAverage, ok],
-          [_, BAD],
-          [difference, BAD],
+          [keepRowsResultAverage, NAVY, "solid"],
+          [_, NAVY, "dash"],
+          [difference, NAVY, "dash"],
         ],
       );
       openPanel(1, 1, say("Measurement by operator", "Số đo theo người đo"));
@@ -3202,7 +3200,7 @@
       report.area(axis, 0, 1, 0.9, 1.12, "rgba(21,128,61,0.08)", {
         px: true,
       });
-      report.area(axis, 0, 1, 0.7, 0.9, "rgba(245,112,0,0.08)", {
+      report.area(axis, 0, 1, 0.7, 0.9, "rgba(168,65,0,0.08)", {
         px: true,
       });
       records.forEach((record, index) => {
@@ -3241,7 +3239,7 @@
         y: records.map((record) => record.fa),
         width: 0.36,
         marker: {
-          color: "#DCB87A",
+          color: "#A0745C",
         },
       });
       top += 232;
@@ -3297,8 +3295,8 @@
         zmin: 0,
         zmax,
         colorscale: [
-          [0, "#DAF8DF"],
-          [0.01, "#FFEE99"],
+          [0, "#B7F3C2"],
+          [0.01, "#FFE270"],
           [1, BAD],
         ],
         showscale: false,
@@ -3718,7 +3716,7 @@
           },
         });
       });
-      report.seg(axis, 0, 1, weibullScale(0.1), weibullScale(0.1), WARN, {
+      report.seg(axis, 0, 1, weibullScale(0.1), weibullScale(0.1), NAVY, {
         px: true,
         dash: "dash",
       });
@@ -3727,7 +3725,7 @@
         at: "left",
         v: "bottom",
         dx: 3,
-        color: WARN,
+        color: NAVY,
       });
       mapped.forEach((item, index) =>
         report.mark(axis, 1, 0.13 - index * 0.07, "● " + item.g, {
@@ -3772,7 +3770,7 @@
           },
         }),
       );
-      report.seg(axis2, 0, 1, 90, 90, WARN, {
+      report.seg(axis2, 0, 1, 90, 90, NAVY, {
         px: true,
         dash: "dash",
       });
@@ -3780,11 +3778,11 @@
         px: true,
         at: "right",
         v: "top",
-        color: WARN,
+        color: NAVY,
         dx: -3,
       });
       if (number !== null) {
-        report.seg(axis2, number, number, 0, 1, BAD, {
+        report.seg(axis2, number, number, 0, 1, NAVY, {
           py: true,
           dash: "dash",
         });
@@ -3793,7 +3791,7 @@
           at: "left",
           v: "bottom",
           dx: 4,
-          color: BAD,
+          color: NAVY,
         });
       }
       top += 342;
@@ -4056,7 +4054,7 @@
         x: sortedRecords.flatMap((sortedRecord) => [sortedRecord.a, sortedRecord.b, null]),
         y: sortedRecords.flatMap((sortedRecord, index) => [index, index, null]),
         line: {
-          color: "#C7CBD1",
+          color: "#CFCFCF",
           width: 3,
         },
       });

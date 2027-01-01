@@ -280,7 +280,7 @@
           marker: {
             color: "#C2E6FF",
             line: {
-              color: "#7784B1",
+              color: "#464B7E",
               width: 1,
             },
           },
@@ -292,7 +292,7 @@
           x,
           y: normalCurve(withinResult),
           line: {
-            color: "#CF272D",
+            color: "#2F6CB6",
             width: 2.5,
           },
           name: context.tr("Within", "Trong nhóm"),
@@ -311,9 +311,9 @@
         },
       ];
       const validItems = [
-        ["LSL", limit, "#CF272D"],
-        [context.tr("Target", "Đích"), limit3, "#15803D"],
-        ["USL", limit2, "#CF272D"],
+        ["LSL", limit, "#404040"],
+        [context.tr("Target", "Đích"), limit3, "#404040"],
+        ["USL", limit2, "#404040"],
       ].filter((item) => item[1] !== null);
       const shapes = validItems.map(([, part, color]) => ({
         type: "line",

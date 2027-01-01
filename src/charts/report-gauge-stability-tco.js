@@ -251,7 +251,7 @@
         [number + toleranceNumber * 0.1, "+10% T", "bottom"],
         [number - toleranceNumber * 0.1, "−10% T", "top"],
       ].forEach(([part, part2, part3]) => {
-        report.seg(axis, 0, 1, part, part, BAD, {
+        report.seg(axis, 0, 1, part, part, NAVY, {
           px: true,
           dash: "dash",
         });
@@ -259,11 +259,11 @@
           px: true,
           at: "right",
           v: part3,
-          color: BAD,
+          color: NAVY,
           dx: -3,
         });
       });
-      report.seg(axis, 0, 1, number, number, ok, {
+      report.seg(axis, 0, 1, number, number, NAVY, {
         px: true,
       });
       report.put(axis, {
@@ -645,7 +645,7 @@
       );
       [
         ["once", NAVY, say("purchase", "mua ban đầu")],
-        ["run", "#FCBF1D", say("running", "vận hành")],
+        ["run", "#9AC8EC", say("running", "vận hành")],
       ].forEach(([position, color, text], index) => {
         report.put(axis, {
           type: "bar",
@@ -685,7 +685,7 @@
           nticks: 6,
         },
       );
-      const items2 = [BLUE, "#FCBF1D", "#08908C", "#80529A", GREY];
+      const items2 = [BLUE, "#A0745C", "#12687A", "#AC6D9A", GREY];
       records.forEach((record, index) => {
         const x = Array.from(
           {

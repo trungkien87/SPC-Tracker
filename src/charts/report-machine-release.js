@@ -9,13 +9,15 @@
   const INK = "#1C1C1C";
   const color = "#666666";
   const LINE = "#E6E6E6";
-  const NAVY = "#333842";
+  const NAVY = "#404040";
   const BLUE = "#2F6CB6";
-  const TEAL = "#08908C";
+  const TEAL = "#12687A";
   const GREY = "#8F8F8F";
   const GOOD_COLOR = "#15803D";
   const BAD = "#CF272D";
   const WARN = "#A84100";
+  /* narrowest width at which a one-page report is drawn, in px */
+  const SHEET_WIDTH = 900;
   const sum = (values) => values.reduce((total, value) => total + value, 0);
   const mean = (values) => sum(values) / values.length;
   const deviationOf = (values) => {
@@ -114,7 +116,7 @@
           showarrow: false,
           text: context.safe(String(text)).replace(/\n/g, "<br>"),
           font: {
-            size: style.size || 12.5,
+            size: Math.max(12, style.size || 13),
             color: style.color || INK,
             weight: style.bold ? 700 : 400,
           },
@@ -130,10 +132,10 @@
           linecolor: "#8F8F8F",
           linewidth: 1,
           ticks: "",
-          gridcolor: "#F0F2F5",
+          gridcolor: "#E6E6E6",
           zeroline: false,
           tickfont: {
-            size: 11,
+            size: 12,
             color: "#545454",
           },
           separatethousands: false,
@@ -224,7 +226,7 @@
               xshift: options.dx || 0,
               yshift: options.dy || 0,
               font: {
-                size: options.size || 11,
+                size: Math.max(12, options.size || 12),
                 color: options.color || INK,
                 weight: options.bold === false ? 400 : 700,
               },
@@ -246,15 +248,15 @@
         );
       },
       header(title, subtitle, verdict, status) {
-        settings.rect(0, 1, 0, 62, NAVY);
+        settings.rect(0, 1, 0, 62, "#ffffff");
+        settings.rule(0, 1, 62, "#CFCFCF");
         settings.say(0.018, 23, title, {
-          size: 19,
+          size: 20,
           bold: true,
-          color: "#ffffff",
         });
         settings.say(0.018, 46, subtitle, {
           size: 12,
-          color: "#C2E6FF",
+          color,
         });
         const goodColor =
           verdict.level === "ok"
@@ -264,31 +266,40 @@
               : verdict.level === "none"
                 ? "#545454"
                 : BAD;
-        settings.rect(0.76, 0.985, 12, 50, goodColor, "#ffffff", 1.5);
-        settings.say(0.8725, 31, verdict.text, {
+        const left = Math.min(0.76, 0.985 - (verdict.text.length * 9 + 24) / SHEET_WIDTH);
+        settings.rect(left, 0.985, 12, 50, goodColor);
+        settings.say((left + 0.985) / 2, 31, verdict.text, {
           size: Math.min(15, Math.floor(330 / verdict.text.length)),
           bold: true,
           color: "#ffffff",
           at: "center",
         });
-        settings.rect(0.016, 0.984, 72, 72 + Math.ceil(status.length / 4) * 34, "#F5F5F5", LINE);
+        settings.rect(0.016, 0.984, 72, 72 + Math.ceil(status.length / 4) * 38, "#F5F5F5", LINE);
         status.forEach(([part2, part], index) => {
           const total = 0.026 + (index % 4) * 0.242;
-          const total2 = 72 + Math.floor(index / 4) * 34;
-          settings.say(total, total2 + 10, part2, {
+          const total2 = 72 + Math.floor(index / 4) * 38;
+          settings.say(total, total2 + 11, part2, {
             size: 10,
             color,
           });
-          settings.say(total, total2 + 24, part || "…………………", {
+          settings.say(total, total2 + 27, part || "…………………", {
             size: 12,
             bold: Boolean(part),
             color: part ? INK : "#CFCFCF",
           });
         });
-        return 72 + Math.ceil(status.length / 4) * 34 + 12;
+        return 72 + Math.ceil(status.length / 4) * 38 + 12;
       },
-      tiles(top, items) {
-        const ratio = (0.968 - (items.length - 1) * 0.012) / items.length;
+      tiles(top, items, columns = items.length) {
+        /* text of 12 px must fit: too many tiles for the width go on two rows */
+        const longest = Math.max(
+          ...items.map(([part, , part3]) => Math.max(String(part).length, String(part3 || "").length)),
+        );
+        if (columns > 3 && (0.968 / columns - 0.022) * SHEET_WIDTH < longest * 6.4) {
+          const half = Math.ceil(items.length / 2);
+          return settings.tiles(settings.tiles(top, items.slice(0, half), half), items.slice(half), half);
+        }
+        const ratio = (0.968 - (columns - 1) * 0.012) / columns;
         items.forEach(([part, part2, part3, value], index) => {
           const total = 0.016 + index * (ratio + 0.012);
           const goodColor =
@@ -307,17 +318,16 @@
                   : "#F5F5F5",
             LINE,
           );
-          settings.rect(total, total + 0.004, top, top + 70, goodColor);
-          settings.say(total + 0.014, top + 13, part, {
+          settings.say(total + 0.01, top + 13, part, {
             size: 11,
             color,
           });
-          settings.say(total + 0.014, top + 36, part2, {
+          settings.say(total + 0.01, top + 36, part2, {
             size: 21,
             bold: true,
             color: goodColor,
           });
-          settings.say(total + 0.014, top + 59, part3 || "", {
+          settings.say(total + 0.01, top + 59, part3 || "", {
             size: 10.5,
             color,
           });
@@ -331,7 +341,7 @@
           bold: true,
           color: NAVY,
         });
-        if (value2) {
+        if (value2 && (amount - tab) * SHEET_WIDTH > value4.length * 7.4 + value2.length * 6.4 + 24) {
           settings.say(amount - 0.01, value + 14, value2, {
             size: 11,
             color,
@@ -340,12 +350,11 @@
         }
       },
       table: (top, columns, rows, rowHeight = 24, left = 0.016, right = 0.984) => {
-        settings.rect(left, right, top, top + 24, NAVY);
+        settings.rect(left, right, top, top + 24, LINE);
         columns.forEach(([part, part2, part3]) =>
           settings.say(part2, top + 12, part, {
             size: 11,
             bold: true,
-            color: "#ffffff",
             at: part3,
           }),
         );
@@ -387,15 +396,15 @@
               : status === "none"
                 ? "#F5F5F5"
                 : "#FFF2F0",
+          LINE,
         );
-        settings.rect(0.016, 0.021, top, top + total, goodColor);
-        settings.say(0.034, top + 16, title, {
+        settings.say(0.026, top + 16, title, {
           size: 13,
           bold: true,
           color: goodColor,
         });
         lines.forEach((text, index) =>
-          settings.say(0.034, top + 38 + index * 17, text.replace(/ {2}/g, "\xA0\xA0"), {
+          settings.say(0.026, top + 38 + index * 17, text.replace(/ {2}/g, "\xA0\xA0"), {
             size: 12,
           }),
         );
@@ -464,7 +473,6 @@
               shapes,
               annotations,
               font: {
-                family: '"Segoe UI", Roboto, Arial, sans-serif',
                 size: 12,
                 color: INK,
               },
@@ -567,7 +575,7 @@
     ].forEach(([amount, value, part]) => {
       if (value !== null) {
         if (direction === "y") {
-          sheet.seg(axes, 0, 1, value, value, BAD, {
+          sheet.seg(axes, 0, 1, value, value, NAVY, {
             px: true,
             dash: "dash",
             above: true,
@@ -576,18 +584,18 @@
             px: true,
             at: "right",
             v: amount === "USL" ? "bottom" : "top",
-            color: BAD,
+            color: NAVY,
             dx: -3,
           });
         } else {
-          sheet.seg(axes, value, value, 0, 1, BAD, {
+          sheet.seg(axes, value, value, 0, 1, NAVY, {
             py: true,
             dash: "dash",
           });
           sheet.mark(axes, value, 1, `${amount} ${part || value}`, {
             py: true,
             v: "bottom",
-            color: BAD,
+            color: NAVY,
           });
         }
       }
@@ -692,8 +700,7 @@
       title === "ok" ? "#F0FBF3" : title === "warn" ? "#FFFDEB" : "#FFF2F0",
       LINE,
     );
-    sheet.rect(0.016, 0.021, top, top + total, goodColor);
-    sheet.say(0.034, top + 17, status("Conclusion", "Kết luận"), {
+    sheet.say(0.026, top + 17, status("Conclusion", "Kết luận"), {
       size: 13,
       bold: true,
       color: goodColor,
@@ -846,7 +853,7 @@
       const blues = mapped.map((item, index) =>
         index === mapped.length - 1
           ? BLUE
-          : ["#8F8F8F", TEAL, "#80529A"][index + (mapped.length < 3 ? 1 : 0)] || GREY,
+          : ["#8F8F8F", TEAL, "#AC6D9A"][index + (mapped.length < 3 ? 1 : 0)] || GREY,
       );
       const ratio3 =
         sum(
@@ -1255,7 +1262,7 @@
             size: 13,
             color: "rgba(0,0,0,0)",
             line: {
-              color: "#F57000",
+              color: "#A84100",
               width: 2.2,
             },
           },
@@ -1274,7 +1281,7 @@
           1,
           (contextLimits.lsl + contextLimits.usl) / 2,
           (contextLimits.lsl + contextLimits.usl) / 2,
-          "#83B77E",
+          NAVY,
           {
             px: true,
             dash: "dot",
@@ -1396,7 +1403,7 @@
       report.area(axis2, requiredCmk, axisMaximum(mapped, requiredCmk), 0, 1, "rgba(21,128,61,0.07)", {
         py: true,
       });
-      report.seg(axis2, requiredCmk, requiredCmk, 0, 1, GOOD_COLOR, {
+      report.seg(axis2, requiredCmk, requiredCmk, 0, 1, NAVY, {
         py: true,
         dash: "dash",
       });

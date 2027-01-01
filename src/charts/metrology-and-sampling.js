@@ -54,7 +54,7 @@
     marker: {
       color: "#9AC8EC",
       line: {
-        color: "#303030",
+        color: "#404040",
         width: 1,
       },
     },
@@ -223,8 +223,8 @@
       return {
         traces: [
           histogramBars(totals, ratios, "En"),
-          lineTrace([0.5, ratios.length + 0.5], [1, 1], "+1", "#CF272D", "dash"),
-          lineTrace([0.5, ratios.length + 0.5], [-1, -1], "−1", "#CF272D", "dash"),
+          lineTrace([0.5, ratios.length + 0.5], [1, 1], "+1", "#404040", "dash"),
+          lineTrace([0.5, ratios.length + 0.5], [-1, -1], "−1", "#404040", "dash"),
         ],
         layout: {},
         title,
@@ -301,10 +301,10 @@
         traces: [
           histogramBars(validItemEntries, ratios, "z"),
           ...[
-            [2, "#FCBF1D"],
-            [-2, "#FCBF1D"],
-            [3, "#CF272D"],
-            [-3, "#CF272D"],
+            [2, "#8F8F8F"],
+            [-2, "#8F8F8F"],
+            [3, "#404040"],
+            [-3, "#404040"],
           ].map(([part, part2]) => lineTrace(items, [part, part], String(part), part2, "dash")),
         ],
         layout: {
@@ -405,7 +405,7 @@
           items,
           items.map((item) => averageEquation + equation * item),
           context.tr("Fitted line", "Đường chuẩn"),
-          "#CF272D",
+          "#1C1C1C",
         ),
       );
       if (input !== null) {
@@ -656,10 +656,10 @@
             name: "AQL, RQL",
             marker: {
               size: 10,
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
-          Object.assign(lineTrace(products, products2, "AOQ", "#08908C"), {
+          Object.assign(lineTrace(products, products2, "AOQ", "#12687A"), {
             yaxis: "y2",
           }),
           Object.assign(
@@ -920,7 +920,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -935,7 +935,7 @@
             y0: 0,
             y1: 1,
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           })),
@@ -1129,8 +1129,8 @@
         text: shortText(text),
         showarrow: false,
         xanchor: "left",
-        bgcolor: "#FFE6E3",
-        bordercolor: "#CF272D",
+        bgcolor: "#F5F5F5",
+        bordercolor: "#404040",
       });
       items.forEach(([value, values]) =>
         context.stat(`${value}: number of causes`, `${value}: số nguyên nhân`, String(values.length)),
@@ -1391,7 +1391,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -1406,7 +1406,7 @@
             y0: 0,
             y1: 1,
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           })),

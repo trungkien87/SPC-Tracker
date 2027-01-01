@@ -1016,7 +1016,7 @@
           "Bản thân hiệp biến đã khác nhau giữa các nhóm. Nếu xử lý có thể làm thay đổi nó, hoặc nhóm không được chia ngẫu nhiên, phép hiệu chỉnh có thể gây hiểu sai.",
         );
       }
-      const items = ["#2F6CB6", "#129ECB", "#AC6D9A", "#4D6905", "#12687A", "#A0745C", "#796640"];
+      const items = ["#2F6CB6", "#129ECB", "#AC6D9A", "#54954F", "#12687A", "#A0745C", "#796640"];
       const title = `ANCOVA: ${context.head[context.v.y]}`;
       const traces = [];
       const items2 = ["fig, ax = plt.subplots(figsize=(9, 5))"];

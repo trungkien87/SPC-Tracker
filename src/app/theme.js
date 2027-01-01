@@ -4,7 +4,7 @@
 
   const linecolor = "#1C1C1C";
   const gridcolor = "#E6E6E6";
-  const colorway = ["#2F6CB6", "#129ECB", "#464B7E", "#AC6D9A", "#54954F", "#12687A", "#A0745C"];
+  const colorway = ["#2F6CB6", "#AC6D9A", "#12687A", "#A0745C", "#129ECB", "#464B7E", "#54954F"];
   const sequential = [
     "#E6F5FF",
     "#C2E6FF",
@@ -40,7 +40,7 @@
     zeroline: false,
     showbackground: false,
     tickfont: {
-      size: 11,
+      size: 12,
     },
     title: {
       font: {
@@ -64,7 +64,7 @@
   const CHART_THEME = {
     layout: {
       font: {
-        family: "Arial, Helvetica, sans-serif",
+        family: '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         size: 13,
         color: linecolor,
       },
@@ -77,6 +77,7 @@
       colorscale: {
         sequential,
         sequentialminus: sequential,
+        diverging: sequential,
       },
       xaxis,
       yaxis: xaxis,
@@ -100,7 +101,7 @@
           tickangle: 80,
           nticks: 5,
           tickfont: {
-            size: 11,
+            size: 12,
           },
         },
       },
@@ -137,6 +138,20 @@
     }
     const result = Object.assign({}, trace);
     const type = trace.type || "scatter";
+    if (type === "table") {
+      result.header = Object.assign({}, trace.header, {
+        fill: { color: "#E6E6E6" },
+        line: { color: "#CFCFCF" },
+        font: { size: 13, color: linecolor, weight: 700 },
+      });
+      result.cells = Object.assign({}, trace.cells, {
+        fill: { color: "#FFFFFF" },
+        line: { color: "#E6E6E6" },
+        font: { size: 13, color: linecolor },
+        height: 26,
+      });
+      return result;
+    }
     if (type === "scatter" || type === "scatterpolar") {
       if (trace.line) {
         result.line = Object.assign({}, trace.line, {
@@ -183,6 +198,12 @@
         },
         trace.marker,
       );
+    } else if (/^(contour|heatmap|histogram2d|histogram2dcontour)$/.test(type) && !trace.colorscale) {
+      /* lines on white need the darker part of the scale */
+      result.colorscale =
+        trace.contours && trace.contours.coloring === "lines"
+          ? sequential.slice(2).map(([, item], index) => [index / 6, item])
+          : sequential;
     } else if (type === "surface" && Array.isArray(trace.x) && Array.isArray(trace.y)) {
       const contourSettingsResult = contourSettings(trace.x);
       const contourSettingsResult2 = Array.isArray(trace.y[0])
@@ -210,6 +231,27 @@
       );
     }
     return result;
+  }
+  const MIN_TEXT = 12;
+  const raiseText = (font) => {
+    if (font && typeof font.size === "number" && font.size < MIN_TEXT) {
+      font.size = MIN_TEXT;
+    }
+  };
+  /* one reading size on every chart: text of 12 px or more, axis titles all alike. 3D scenes keep their own */
+  function evenText(layout) {
+    for (const [name, axis] of Object.entries(layout)) {
+      if (/^[xy]axis\d*$/.test(name) && axis) {
+        raiseText(axis.tickfont);
+        if (axis.title && axis.title.font && layout.meta !== "report") {
+          delete axis.title.font.size;
+        }
+      }
+    }
+    (layout.annotations || []).forEach((annotation) => raiseText(annotation.font));
+    if (layout.legend) {
+      raiseText(layout.legend.font);
+    }
   }
   const plotlyReact = window.Plotly.react.bind(window.Plotly);
   window.Plotly.react = (value, values, amount, value2) => {
@@ -252,6 +294,8 @@
         t: 45,
       });
     }
+    evenText(result);
+    values.forEach((trace) => raiseText(trace.textfont));
     return plotlyReact(value, values.map(styleTrace), result, value2);
   };
 })();

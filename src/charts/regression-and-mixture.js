@@ -560,7 +560,7 @@
               y: ratios,
               name: "P",
               line: {
-                color: "#CF272D",
+                color: "#1C1C1C",
               },
             },
           ],
@@ -898,7 +898,7 @@
             x: [minimum, maximum],
             y,
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
           {
@@ -1307,7 +1307,7 @@
             x: [total],
             y: [midEntryTotal],
             marker: {
-              color: "#CF272D",
+              color: "#1C1C1C",
               size: 14,
               symbol: "star",
             },
@@ -1558,9 +1558,9 @@
         "#54954F",
         "#12687A",
         "#A0745C",
-        "#000000",
+        "#1C1C1C",
         "#8F8F8F",
-        "#E3769B",
+        "#A0745C",
       ];
       items2.forEach((item, index) => {
         const text = index ? String(index + 1) : "";
@@ -1721,7 +1721,7 @@
             y: y2,
             name: context.safe(`y = ${context.v.f}`),
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -1846,7 +1846,7 @@
             y: products,
             name: "CDF",
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],

@@ -7,7 +7,7 @@
   const { col, num, sel, text, py: callback } = Extra;
   Extra.group("dist", "Probability distributions", "Phân bố xác suất");
   const DISTRIBUTION_CHOICES = Object.entries(Dist.D).map(([key, entry]) => [key, entry.name, entry.name]);
-  const CURVE_COLORS = ["#CF272D", "#15803D", "#AC6D9A"];
+  const CURVE_COLORS = ["#1C1C1C", "#15803D", "#AC6D9A"];
   const linspace = (from, to, count) =>
     Array.from(
       {
@@ -42,7 +42,7 @@
     width: histogram.width,
     name: "data",
     marker: {
-      color: "#7B9FC3",
+      color: "#9AC8EC",
       line: {
         color: "#fff",
         width: 1,
@@ -254,7 +254,7 @@
             y: validIndexes.map((validIndex) => ecdfResult.x[validIndex]),
             name: "data",
           },
-          curveTrace(items, items, "y = x", "#CF272D"),
+          curveTrace(items, items, "y = x", "#1C1C1C"),
         ];
         return distributionFigure(text, items2, {
           xTitle: context.tr("Theoretical quantile", "Phân vị lý thuyết"),
@@ -465,7 +465,7 @@
       context.stat("Bandwidth", "Độ rộng hạt nhân", context.fmt(kdeResult.h));
       return distributionFigure(
         `ksdensity: ${context.head[context.v.c]}`,
-        [histogramTrace(hist), curveTrace(kdeResult.x, kdeResult.y, "KDE", "#CF272D")],
+        [histogramTrace(hist), curveTrace(kdeResult.x, kdeResult.y, "KDE", "#1C1C1C")],
         {
           hist,
         },
@@ -541,7 +541,7 @@
       );
       return distributionFigure(
         `GMM (${lower}): ${context.head[context.v.c]}`,
-        [histogramTrace(hist), curveTrace(grid, totals, "GMM", "#CF272D")],
+        [histogramTrace(hist), curveTrace(grid, totals, "GMM", "#1C1C1C")],
         {
           hist,
         },

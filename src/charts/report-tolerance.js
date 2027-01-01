@@ -276,7 +276,7 @@
         ([value]) =>
           value !== null &&
           product > 0 &&
-          report.area(axis, 0, 1, value - product, value + product, "rgba(252,191,29,0.16)", {
+          report.area(axis, 0, 1, value - product, value + product, "rgba(255,226,112,0.3)", {
             px: true,
           }),
       );
@@ -701,7 +701,7 @@
         y: part.map((item, index) => index),
         width: 0.62,
         marker: {
-          color: part.map((item, index) => (index ? "#7B9FC3" : NAVY)),
+          color: part.map((item, index) => (index ? "#9AC8EC" : NAVY)),
         },
       });
       part.forEach((item, index) =>

@@ -271,7 +271,7 @@
         base: table.map((item) => item.run),
         width: 0.6,
         marker: {
-          color: "#FCBF1D",
+          color: WARN,
         },
       });
       table.forEach((item, index) =>
@@ -315,7 +315,7 @@
         y: items.map((item) => item[1]),
         width: 0.62,
         marker: {
-          color: items.map((item) => (item[1] > maximum ? WARN : item[0] === 0 ? NAVY : "#7B9FC3")),
+          color: items.map((item) => (item[1] > maximum ? WARN : item[0] === 0 ? NAVY : "#9AC8EC")),
         },
       });
       items.forEach((item, index) =>
@@ -541,7 +541,7 @@
       );
       const ratio = 0.5 / mapped.length;
       const rowPosition = (index) => 0.48 + (index + 0.5) * ratio;
-      report.rect(0.016, 0.984, top, top + 24, NAVY);
+      report.rect(0.016, 0.984, top, top + 24, "#E6E6E6");
       [
         [say("Criterion", "Tiêu chí"), 0.026],
         [say("Weight", "Trọng số"), 0.39, RIGHT],
@@ -550,7 +550,7 @@
         report.say(part2, top + 12, part, {
           size: 11,
           bold: true,
-          color: "#fff",
+          color: "#1C1C1C",
           at: part3,
         }),
       );
@@ -558,7 +558,7 @@
         report.say(rowPosition(index), top + 12, cut(record.n, Math.floor(90 / mapped.length)), {
           size: 11,
           bold: true,
-          color: "#fff",
+          color: "#1C1C1C",
           at: "center",
         }),
       );
@@ -632,7 +632,7 @@
           base: mapped2.slice(),
           width: 0.62,
           marker: {
-            color: ["#003B99", "#2F6CB6", "#40B5FC", "#08908C", "#7FC3BF", "#CF96F1", "#FCBF1D", "#FFE270"][
+            color: ["#464B7E", "#2F6CB6", "#129ECB", "#12687A", "#54954F", "#AC6D9A", "#A0745C", "#796640"][
               index % 8
             ],
             line: {
@@ -918,8 +918,8 @@
             step >= number || step * step2 >= needsAction
               ? "#FFC3BD"
               : step * step2 >= needsAction / 2
-                ? "#FFF7C2"
-                : "#DAF8DF";
+                ? "#FFE270"
+                : "#B7F3C2";
           report.area(axis2, step2 - 0.48, step2 + 0.48, step - 0.48, step + 0.48, text);
         }
       }
@@ -1439,7 +1439,7 @@
       [
         [ok, 0],
         ["#CFCFCF", 1],
-        ["#FCBF1D", 2],
+        [WARN, 2],
         [BAD, 3],
       ].forEach(([part, index]) => {
         const products = simulateLineResult.use.map((row) => row[index] * 100);

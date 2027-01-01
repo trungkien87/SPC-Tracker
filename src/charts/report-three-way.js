@@ -474,9 +474,9 @@
           callback(axis);
         }
         [
-          [value2, "UCL", WARN],
-          [average, "CL", ok],
-          ...(value === null || (!callback && value === 0) ? [] : [[value, "LCL", WARN]]),
+          [value2, "UCL", NAVY],
+          [average, "CL", NAVY],
+          ...(value === null || (!callback && value === 0) ? [] : [[value, "LCL", NAVY]]),
         ].forEach(([part, value, color]) => {
           report.seg(axis, 0, 1, part, part, color, {
             px: true,

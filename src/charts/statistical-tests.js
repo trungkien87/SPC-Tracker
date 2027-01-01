@@ -2316,7 +2316,7 @@
                 y0: 0,
                 y1: 1,
                 line: {
-                  color: "#CF272D",
+                  color: "#404040",
                   dash: "dash",
                 },
               },
@@ -2502,7 +2502,7 @@
                 color: "#E6E6E6",
               },
               line: {
-                color: "#303030",
+                color: "#404040",
               },
             },
             cells: {
@@ -2709,7 +2709,7 @@
         x,
         y,
         line: {
-          color: "#CF272D",
+          color: "#1C1C1C",
           width: 1,
         },
       });
@@ -2908,7 +2908,7 @@
               y0: 0,
               y1: 1,
               line: {
-                color: "#CF272D",
+                color: "#404040",
                 dash: "dash",
               },
             },
@@ -3016,7 +3016,7 @@
             x: [sampleSizeResult],
             y: [powerAt(sampleSizeResult)],
             marker: {
-              color: "#CF272D",
+              color: "#1C1C1C",
               size: 9,
             },
           },
@@ -3215,7 +3215,7 @@
             x: validNumbers[0],
             y: validNumbers[1],
             marker: {
-              color: "#000",
+              color: "#1C1C1C",
               size: 6,
               symbol: "circle-open",
             },
@@ -3349,7 +3349,7 @@
                 color: "#E6E6E6",
               },
               line: {
-                color: "#303030",
+                color: "#404040",
               },
             },
             cells: {
@@ -3522,7 +3522,7 @@
             y0: 0,
             y1: 1,
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           });
@@ -3944,7 +3944,7 @@
             x: _,
             y: normalCurve(sigma),
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
           addPanelResult,
@@ -3980,7 +3980,7 @@
                 text: ["", value2],
                 textposition: "top center",
                 line: {
-                  color: value2 === "Target" ? "#15803D" : "#CF272D",
+                  color: "#404040",
                   dash: "dash",
                   width: 1.5,
                 },
@@ -4019,7 +4019,7 @@
             x: [item.x[0], item.x[item.x.length - 1]],
             y: [(item.x[0] - item.mean) / item.sd, (item.x[item.x.length - 1] - item.mean) / item.sd],
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
           addPanelResult2,
@@ -4032,7 +4032,7 @@
         context.tr("Spread against limits", "Độ rộng so với dung sai"),
       );
       const items3 = [
-        [context.tr("Specs", "Dung sai"), limit ?? minimum, limit2 ?? yMaximum, "#CF272D"],
+        [context.tr("Specs", "Dung sai"), limit ?? minimum, limit2 ?? yMaximum, "#404040"],
         [context.tr("Overall", "Toàn bộ"), average - deviation * 3, average + deviation * 3, "#1C1C1C"],
         [context.tr("Within", "Trong nhóm"), average - sigma * 3, average + sigma * 3, "#2F6CB6"],
       ];
@@ -4059,7 +4059,7 @@
         ),
       );
       layout.yaxis6.type = "category";
-      const title = `${context.tr("Process capability summary", "Báo cáo tổng hợp năng lực quá trình")}: ${context.head[context.v.c]}`;
+      const title = `${context.tr("Capability summary", "Tổng hợp năng lực")}: ${context.head[context.v.c]}`;
       const controlChartPython = (value, settings) => [
         `${value}.plot(range(${settings.from || 1}, ${(settings.from || 1) + settings.y.length}), ${callback(settings.y)}, "o-", ms=3)`,
         ...[

@@ -525,8 +525,8 @@
       used.y.forEach((value) => fillResult[Math.min(maximum - 1, Math.floor((value - minimum) / width))]++);
       const totals = fillResult.map((item, index) => minimum + width * (index + 0.5));
       const validItems = [
-        ["LSL", expectedPPM, "#CF272D"],
-        ["USL", expectedPPM2, "#CF272D"],
+        ["LSL", expectedPPM, "#404040"],
+        ["USL", expectedPPM2, "#404040"],
         [context.tr("Mean", "Trung bình"), average, "#1C1C1C"],
       ].filter((item) => item[1] !== null);
       const title = `Box-Cox (λ = ${used.lambda.toFixed(2)}): ${context.head[context.v.c]}`;
@@ -542,7 +542,7 @@
             y: fillResult,
             width,
             marker: {
-              color: "#7B9FC3",
+              color: "#9AC8EC",
               line: {
                 color: "#fff",
                 width: 1,
@@ -1206,7 +1206,7 @@
             x: y.map((value) => mean.mean + value * mean.sd),
             y,
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
             name: "Normal",
           },
@@ -1377,7 +1377,7 @@
       const y = x.map((value) => Math.pow(value / weibullResult.eta, weibullResult.beta)).map(Math.log);
       const x2 = weibullResult.points.map((point) => point.t);
       const weibullScaleResults = weibullResult.points.map((point) => weibullScale(point.F));
-      const title = `Weibull: ${context.head[context.v.c]} (β = ${fmt(weibullResult.beta)}, η = ${fmt(weibullResult.eta)})`;
+      const title = `Weibull: ${context.head[context.v.c]}`;
       return {
         traces: [
           {
@@ -1396,7 +1396,7 @@
             y,
             name: "Weibull",
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -1576,7 +1576,7 @@
             name: `n = ${demoSizeResult}`,
             marker: {
               size: 11,
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -1756,7 +1756,7 @@
             name: context.tr("This test", "Phép thử này"),
             marker: {
               size: 11,
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -2048,7 +2048,7 @@
             y: lifeLine(0.5),
             name: "B50",
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
           {
@@ -2058,7 +2058,7 @@
             y: lifeLine(0.1),
             name: "B10",
             line: {
-              color: "#F57000",
+              color: "#A84100",
               dash: "dash",
             },
           },
@@ -2413,7 +2413,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -2425,7 +2425,7 @@
             y: ratios,
             name: context.tr("Normal curve", "Đường chuẩn"),
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -2438,7 +2438,7 @@
             y0: 0,
             y1: 1,
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           })),
@@ -2575,7 +2575,7 @@
         y: [level, level],
       });
       const product = (partToleranceUsedK / 200) * toleranceNumber;
-      const title = `Type 1: ${context.head[context.v.c]} (Cg = ${fmt(varRepeatability)}, Cgk = ${fmt(cgk)})`;
+      const title = `Type 1: ${context.head[context.v.c]}`;
       return {
         traces: [
           {
@@ -2597,14 +2597,14 @@
               `Chuẩn ± ${partToleranceUsedK / 2}% dung sai`,
             ),
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           }),
           Object.assign(levelLine(number - product), {
             showlegend: false,
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           }),

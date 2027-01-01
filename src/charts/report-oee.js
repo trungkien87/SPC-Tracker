@@ -340,7 +340,7 @@
         [acceptanceControlLimits, "top"],
       ].forEach(([value, part]) => {
         if (value !== null) {
-          report.seg(axis, 0, 1, value, value, WARN, {
+          report.seg(axis, 0, 1, value, value, NAVY, {
             px: true,
             dash: "dash",
           });
@@ -348,7 +348,7 @@
             px: true,
             at: "left",
             v: part,
-            color: WARN,
+            color: NAVY,
             dx: 4,
           });
         }
@@ -423,10 +423,10 @@
           color: _.map((item, index) => (validIndexes2.includes(index) ? BAD : TEAL)),
         },
       });
-      report.seg(axis2, 0, 1, product, product, ok, {
+      report.seg(axis2, 0, 1, product, product, NAVY, {
         px: true,
       });
-      report.seg(axis2, 0, 1, product + product2, product + product2, BAD, {
+      report.seg(axis2, 0, 1, product + product2, product + product2, NAVY, {
         px: true,
         dash: "dash",
       });
@@ -848,10 +848,10 @@
         [Math.min(oee.net, oee.run), Math.max(oee.net, oee.run), WARN],
         ...(condition
           ? [
-              [oee.good + oee.redo, oee.net, "#80529A"],
+              [oee.good + oee.redo, oee.net, "#AC6D9A"],
               [oee.good, oee.good + oee.redo, "#12687A"],
             ]
-          : [[oee.good, oee.net, "#80529A"]]),
+          : [[oee.good, oee.net, "#AC6D9A"]]),
         [0, oee.good, ok],
       ];
       items4.forEach(([value, amount, color], index) => {
@@ -1051,9 +1051,9 @@
           },
         );
         [
-          ["A", "#7B9FC3"],
-          ["P", "#DCB87A"],
-          ["Q", "#83B77E"],
+          ["A", "#9AC8EC"],
+          ["P", "#A0745C"],
+          ["Q", "#54954F"],
         ].forEach(([index, color]) =>
           report.put(axis, {
             type: "scatter",
@@ -1080,13 +1080,13 @@
             color: settings.map((setting) => (setting.O * 100 >= oeeTarget ? ok : BAD)),
           },
         });
-        report.seg(axis, 0, 1, oeeTarget, oeeTarget, ok, {
+        report.seg(axis, 0, 1, oeeTarget, oeeTarget, NAVY, {
           px: true,
           dash: "dash",
         });
         const sortedRecords = [
           ["A", "#2F6CB6"],
-          ["P", "#B88513"],
+          ["P", "#796640"],
           ["Q", "#54954F"],
           ["O", NAVY],
         ]

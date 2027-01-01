@@ -325,7 +325,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -480,7 +480,7 @@
                   name: context.tr("Required life", "Tuổi thọ yêu cầu"),
                   marker: {
                     size: 10,
-                    color: "#CF272D",
+                    color: "#1C1C1C",
                   },
                 },
               ]
@@ -819,7 +819,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },

@@ -32,7 +32,7 @@
     "#15803D",
     "#AC6D9A",
     "#12687A",
-    "#8A435B",
+    "#A0745C",
     "#796640",
     "#545454",
   ];
@@ -668,7 +668,7 @@
           x: xValues,
           yaxis: "y2",
           marker: {
-            color: "#7B9FC3",
+            color: "#9AC8EC",
           },
         },
         {
@@ -676,7 +676,7 @@
           y: yValues,
           xaxis: "x2",
           marker: {
-            color: "#7B9FC3",
+            color: "#9AC8EC",
           },
         },
       ];
@@ -1449,7 +1449,7 @@
           x: projectRowResult,
           y: projectRowResult2,
           marker: {
-            color: "#7B9FC3",
+            color: "#9AC8EC",
           },
         },
         ...records.map((record) => ({
@@ -1458,7 +1458,7 @@
           x: [0, record.x],
           y: [0, record.y],
           line: {
-            color: "#CF272D",
+            color: "#1C1C1C",
           },
         })),
         {
@@ -1537,7 +1537,7 @@
             x: uniqueKept.map(context.safe),
             y,
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],

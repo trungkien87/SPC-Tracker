@@ -76,6 +76,55 @@ const pageErrors = [],
         return value;
       };
     });
+    await page.addInitScript(() => {
+      // the context menu stays short and offers only what the chart supports
+      window.menuFaults = (element) => {
+        if (!SPCChartTools.hasChart()) return [];
+        const [title, items] = SPCChartTools.commandsFor({ kind: "background" });
+        const real = items.filter((item) => item !== "-");
+        const offers = (pattern) => real.some((item) => pattern.test(item.text));
+        return [
+          !title && "no title",
+          real.length > 12 && "too many",
+          real.some((item) => item.text.length > 28) && "too long",
+          element.layout.meta === "report" && offers(/^(Trục|Thêm)$/) && "axes on a sheet",
+          element._fullLayout.scene && offers(/^Thêm$/) && "lines in 3D",
+        ].filter(Boolean);
+      };
+      // colours a chart may use; continuous colour scales are free
+      const TOKENS =
+        "1C1C1C 404040 545454 666666 8F8F8F CFCFCF E6E6E6 F5F5F5 FFFFFF FFF 2F6CB6 129ECB 464B7E AC6D9A 54954F 12687A A0745C 796640 9AC8EC C2E6FF E6F5FF CF272D A84100 15803D FFC3BD FFE270 B7F3C2 FFF2F0 FFFDEB F0FBF3 8CCBFF 5CB0FF 2789F2 0067E6 0050BF 003B99 002873".split(
+          " ",
+        );
+      window.lookFaults = (element) => {
+        const faults = [];
+        if (!element._fullLayout || !element.data?.length) return faults;
+        const families = new Set();
+        for (const text of element.querySelectorAll(".main-svg text")) {
+          // Plotly keeps an invisible "Click to enter…" label where a title is missing
+          if (!text.textContent.trim() || !text.style.fontSize || text.style.opacity === "0") continue;
+          if (text.closest(".modebar") || /^Click to enter/.test(text.textContent)) continue;
+          const style = text.style;
+          families.add(style.fontFamily);
+          if (parseFloat(style.fontSize) < 11.9) faults.push("small text: " + text.textContent.slice(0, 20));
+        }
+        if (families.size > 1) faults.push("fonts: " + [...families]);
+        const walk = (value, key = "") => {
+          if (/scale$/i.test(key) || !value || ArrayBuffer.isView(value)) return;
+          if (Array.isArray(value) && /^[xyz]$|text|hover|customdata/.test(key)) return;
+          if (typeof value === "string") {
+            if (/^#[0-9a-f]{3,6}$/i.test(value) && !TOKENS.includes(value.slice(1).toUpperCase()))
+              faults.push("colour " + value);
+          } else if (typeof value === "object")
+            Object.entries(value).forEach(([name, item]) => walk(item, name));
+        };
+        walk([element.data, element.layout]);
+        for (const shape of element.layout.shapes || [])
+          if (shape.type === "line" && /^#CF272D$/i.test(shape.line?.color || "") && shape.line.dash)
+            if (/dash/.test(shape.line.dash)) faults.push("red limit line");
+        return [...new Set(faults)];
+      };
+    });
     await page.goto(settings.file || FILE);
     await page.waitForTimeout(400);
     return page;
@@ -119,6 +168,8 @@ const pageErrors = [],
             window.plainFigure([chartElement.data || [], chartElement.layout?.shapes || []]),
           ),
           src: document.getElementById("sources").textContent,
+          look: window.lookFaults(chartElement),
+          menu: window.menuFaults(chartElement),
         };
       });
       await page.evaluate(() => {
@@ -145,6 +196,8 @@ const pageErrors = [],
     await Promise.all([0, 1, 2].map(calc));
     for (const key in out) {
       delete out[key].ov;
+      delete out[key].look;
+      delete out[key].menu;
       for (const item of ["stats", "notes", "title"]) out[key][item] = norm(out[key][item]);
     }
     fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + "\n");
@@ -808,28 +861,6 @@ const pageErrors = [],
           marked.filter((color) => color !== marked[0]).length === 1,
         [mirrored, focused],
       );
-      // every chart: the menu stays short, nothing throws, sheets and 3D get only what they support
-      const bad = await page.evaluate(async () => {
-        const list = [];
-        for (const { value } of document.querySelectorAll("#type option")) {
-          SPCApp.open(value);
-          document.querySelector("#sampleBar button.see")?.click();
-          if (!SPCChartTools.hasChart()) continue;
-          const [title, items] = SPCChartTools.commandsFor({ kind: "background" });
-          const real = items.filter((item) => item !== "-");
-          const sheet = chart.layout.meta === "report";
-          if (!title || real.length > 12 || real.some((item) => item.text.length > 28)) list.push(value);
-          if (sheet && real.some((item) => /^(Trục|Thêm)$/.test(item.text))) list.push(value + ":sheet");
-          if (chart._fullLayout.scene && real.some((item) => item.text === "Thêm")) list.push(value + ":3D");
-        }
-        return list;
-      });
-      check(
-        "K8",
-        "Every chart: at most 12 commands, at most 28 characters, only supported ones",
-        !bad.length,
-        bad,
-      );
       await see(page, "surf");
       await wait(900);
       const middle = [box[0] + box[2] / 2, box[1] + 200];
@@ -841,6 +872,18 @@ const pageErrors = [],
       await right(middle);
       await wait(100);
       const clicked = await page.locator("#chartMenu button").count();
+      await see(page, "pareto");
+      await wait(400);
+      const scales = await page.evaluate(() => [
+        chart.layout.yaxis.range[1] / chart.data[0].y.reduce((total, count) => total + count, 0),
+        chart.layout.yaxis2.range[1] / 100,
+      ]);
+      check(
+        "J2",
+        "Pareto: 100% stands at the height of the total count",
+        Math.abs(scales[0] - scales[1]) < 1e-9,
+        scales,
+      );
       check("K9", "3D: dragging opens no menu, a click does", !dragged && clicked > 3, [dragged, clicked]);
       await page.context().close();
     });
@@ -1020,11 +1063,13 @@ const pageErrors = [],
       await page.context().close();
     });
   await Promise.all([
-    part1(),
+    (async () => {
+      await part1();
+      await commands();
+    })(),
     (async () => {
       await group2();
       await work();
-      await commands();
     })(),
     (async () => {
       await data();
@@ -1064,6 +1109,20 @@ const pageErrors = [],
   );
   check("A2", "Results match the baseline", !diff.length, diff.join(" "));
   check("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
+  const menuBad = ids.filter((id) => out[id].menu.length).map((id) => id + ": " + out[id].menu);
+  check(
+    "K8",
+    "Every chart: at most 12 commands, at most 28 characters, only supported ones",
+    !menuBad.length,
+    menuBad.join(" | "),
+  );
+  const lookBad = ids.filter((id) => out[id].look.length).map((id) => id + ": " + out[id].look.slice(0, 3));
+  check(
+    "J1",
+    "Every chart: one font, text of 12 px or more, colours from the palette, no red limit lines",
+    !lookBad.length,
+    lookBad.join(" | "),
+  );
   check(
     "H5",
     "No type makes the page overflow sideways (1440 px)",

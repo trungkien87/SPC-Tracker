@@ -293,7 +293,7 @@
           y: part.map((item, index) => index),
           width: 0.6,
           marker: {
-            color: part.map((item, index) => (index ? "#7B9FC3" : BAD)),
+            color: part.map((item, index) => (index ? "#9AC8EC" : BAD)),
           },
         });
         part.forEach((item, index) =>
@@ -332,7 +332,7 @@
           width: 0.6,
           marker: {
             color: validRecords.map((validRecord) =>
-              validRecord.g === sortedRecords[0].g ? BAD : "#7B9FC3",
+              validRecord.g === sortedRecords[0].g ? BAD : "#9AC8EC",
             ),
           },
         });
@@ -377,7 +377,7 @@
             say("cycle ≤ target, downtime ≤ 2.5%, OEE ≥ 90%", "cycle ≤ mục tiêu, downtime ≤ 2,5%, OEE ≥ 90%"),
           ],
         ];
-        report.rect(0.016, 0.984, top, top + 24, NAVY);
+        report.rect(0.016, 0.984, top, top + 24, "#E6E6E6");
         report.say(
           0.026,
           top + 12,
@@ -388,7 +388,7 @@
           {
             size: 11,
             bold: true,
-            color: "#fff",
+            color: "#1C1C1C",
           },
         );
         top += 24;
@@ -681,23 +681,23 @@
       ]);
       const ratio = 0.52 / headEntries.length;
       const rowPosition = (index) => 0.455 + (index + 0.5) * ratio;
-      report.rect(0.016, 0.984, top, top + 24, NAVY);
+      report.rect(0.016, 0.984, top, top + 24, "#E6E6E6");
       report.say(0.026, top + 12, say("Requirement (● = must-have)", "Yêu cầu (● = bắt buộc)"), {
         size: 11,
         bold: true,
-        color: "#fff",
+        color: "#1C1C1C",
       });
       report.say(0.44, top + 12, say("Limit", "Giới hạn"), {
         size: 11,
         bold: true,
-        color: "#fff",
+        color: "#1C1C1C",
         at: RIGHT,
       });
       headEntries.forEach((headEntry, index) =>
         report.say(rowPosition(index), top + 12, cut(headEntry, Math.floor(96 / headEntries.length)), {
           size: 11,
           bold: true,
-          color: index === total ? "#FFEE99" : "#fff",
+          color: index === total ? "#2F6CB6" : "#1C1C1C",
           at: "center",
         }),
       );
@@ -720,10 +720,10 @@
             top + 30 - 3,
             meetsRequirementResult === null
               ? index <= total && validRecord.m
-                ? "#FFF7C2"
-                : "#F0F2F5"
+                ? "#FFE270"
+                : "#E6E6E6"
               : meetsRequirementResult
-                ? "#DAF8DF"
+                ? "#B7F3C2"
                 : "#FFC3BD",
           );
           const last = [...Array(index).keys()].filter((item) => validRecord.v[item] !== null).pop();
@@ -1062,7 +1062,7 @@
         const mapped = part.map(() => 0);
         [
           ["A", BAD],
-          ["B", "#FCBF1D"],
+          ["B", WARN],
           ["C", GREY],
         ].forEach(([value, color]) => {
           const validLevelCounts = part.map((item) => item.l.filter((item) => item.c === value).length);
@@ -1364,7 +1364,7 @@
           width: 2.6,
         },
       });
-      report.seg(axis, 0, 1, costPerHour * value2, costPerHour * value2, BAD, {
+      report.seg(axis, 0, 1, costPerHour * value2, costPerHour * value2, NAVY, {
         px: true,
         dash: "dash",
       });
@@ -1372,7 +1372,7 @@
         px: true,
         at: "right",
         v: "bottom",
-        color: BAD,
+        color: NAVY,
       });
       if (bestInterval) {
         report.seg(axis, firstTotal, firstTotal, 0, 1, color, {

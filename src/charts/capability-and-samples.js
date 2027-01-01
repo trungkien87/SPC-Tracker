@@ -40,7 +40,7 @@
     marker: {
       color: "#9AC8EC",
       line: {
-        color: "#303030",
+        color: "#404040",
         width: 1,
       },
     },
@@ -301,7 +301,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -464,7 +464,7 @@
             y: ratios,
             name: context.tr("Expected", "Kỳ vọng"),
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -967,8 +967,8 @@
       );
       const densities = x.map((entry) => item.pdf(entry, ...params));
       const validItems = [
-        ["LSL", number, "#CF272D"],
-        ["USL", uslNumber, "#CF272D"],
+        ["LSL", number, "#404040"],
+        ["USL", uslNumber, "#404040"],
         [`−${number2}σ`, quantileFromZ(-number2), "#AC6D9A"],
         [`+${number2}σ`, quantileFromZ(number2), "#AC6D9A"],
       ].filter((item) => item[1] !== null);
@@ -983,7 +983,7 @@
             marker: {
               color: "#9AC8EC",
               line: {
-                color: "#303030",
+                color: "#404040",
                 width: 1,
               },
             },
@@ -995,7 +995,7 @@
             y: densities,
             name: context.tr("Fitted model", "Mô hình khớp"),
             line: {
-              color: "#CF272D",
+              color: "#1C1C1C",
             },
           },
         ],
@@ -1181,7 +1181,7 @@
             y: safeResults.map(() => number2),
             name: context.tr("Required", "Yêu cầu"),
             line: {
-              color: "#CF272D",
+              color: "#404040",
               dash: "dash",
             },
           },
@@ -1480,7 +1480,7 @@
           y0: validItem[1],
           y1: validItem[1],
           line: {
-            color: "#CF272D",
+            color: "#404040",
             dash: "dash",
           },
         }));
