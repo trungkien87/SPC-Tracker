@@ -3,10 +3,10 @@
   "use strict";
 
   const byId = (e) => document.getElementById(e);
-  const VeNhanh = window.VeNhanh;
-  const VeNhanhMau = window.VeNhanhMau;
-  const a = VeNhanh.pair;
-  const i = VeNhanh.flat;
+  const SPCApp = window.SPCApp;
+  const SPCExamples = window.SPCExamples;
+  const a = SPCApp.pair;
+  const i = SPCApp.flat;
   const h = (e, textContent, n) =>
     Object.assign(
       document.createElement(e),
@@ -34,7 +34,7 @@
       block: "nearest",
     });
   const s = (e, n) => {
-    VeNhanh.sample(e.csv, n, e.type, e.v);
+    SPCApp.sample(e.csv, n, e.type, e.v);
   };
   const p = {
     pe: ["Process", "Quy trình"],
@@ -477,7 +477,7 @@
       cgk: "",
       done: {},
     },
-    r("veNhanhDuAn", {}),
+    r("spc-tracker-project", {}),
   );
   if (!m.done || typeof m.done != "object") {
     m.done = {};
@@ -485,8 +485,8 @@
   if (!l.some((e) => e[0] === m.at)) {
     m.at = "idea";
   }
-  const u = () => c("veNhanhDuAn", m);
-  const g = byId("duan");
+  const u = () => c("spc-tracker-project", m);
+  const g = byId("project");
   const d = (e) => (String(e || "").trim() ? Number(String(e).trim().replace(",", ".")) : NaN);
   const y = () => {
     const e = d(m.usl) - d(m.lsl);
@@ -508,7 +508,7 @@
     charreport: ["cgk"],
   };
   const k = (e) =>
-    VeNhanh.fillInputs(
+    SPCApp.fillInputs(
       Object.fromEntries(
         [
           ["mc", m.mc],
@@ -600,7 +600,7 @@
       className: "task",
     });
     const f = h("select", "", {
-      id: "duanRole",
+      id: "projectRole",
     });
     f.setAttribute("aria-label", i(a("Role", "Vai trò")));
     f.append(
@@ -669,7 +669,7 @@
       });
       p.dataset.open = e;
       p.onclick = () => {
-        VeNhanh.open(e);
+        SPCApp.open(e);
         k(e);
         o();
       };
@@ -682,10 +682,10 @@
             a("Load sample data (replaces the table loaded now)", "Nạp dữ liệu mẫu (thay bảng đang mở)"),
           ),
         });
-        e.dataset.mau = r;
+        e.dataset.example = r;
         e.onclick = () => {
           s(
-            VeNhanhMau.duan[r],
+            SPCExamples.project[r],
             i(
               a(
                 "Sample: grinding machine project (assumed numbers)",
@@ -708,11 +708,11 @@
         type: "button",
       },
     );
-    S.id = "duanTon";
+    S.id = "projectOpenItems";
     S.disabled = !C.length;
     S.onclick = () => {
       const e = a("en", "vi") !== "en";
-      VeNhanh.sample(
+      SPCApp.sample(
         [
           (e
             ? ["Nội dung", "Mức", "Phụ trách", "Hạn", "Trạng thái"]
@@ -744,18 +744,18 @@
     );
     g.append(w);
   }
-  const w = byId("mau");
-  let C = r("veNhanhNganh", "");
+  const w = byId("examples");
+  let C = r("spc-tracker-industry", "");
   function S() {
     const r = w.open;
-    const p = [...new Map(VeNhanhMau.cases.map((e) => [e.g[0], e.g])).values()];
+    const p = [...new Map(SPCExamples.cases.map((e) => [e.g[0], e.g])).values()];
     if (!p.some((e) => e[0] === C)) {
       C = "";
     }
     w.replaceChildren(h("summary", a("Examples by industry", "Ví dụ theo ngành")));
     w.open = r;
     const l = h("select", "", {
-      id: "nganh",
+      id: "industry",
     });
     l.setAttribute("aria-label", i(a("Industry", "Ngành")));
     l.append(
@@ -765,7 +765,7 @@
     l.value = C;
     l.onchange = () => {
       C = l.value;
-      c("veNhanhNganh", C);
+      c("spc-tracker-industry", C);
       S();
     };
     w.append(l);
@@ -782,7 +782,7 @@
           },
         ),
       );
-      VeNhanhMau.cases
+      SPCExamples.cases
         .filter((e) => e.g[0] === C)
         .forEach((n) => {
           const r = h("div", "", {
@@ -806,7 +806,7 @@
                 type: "button",
               });
               n.onclick = () => {
-                VeNhanh.open(e);
+                SPCApp.open(e);
                 o();
               };
               r.append(n);
@@ -833,7 +833,7 @@
     S();
   };
   T();
-  window.VeNhanhDuAn = l;
+  window.SPCProject = l;
   new MutationObserver(T).observe(byId("lang"), {
     childList: true,
     characterData: true,

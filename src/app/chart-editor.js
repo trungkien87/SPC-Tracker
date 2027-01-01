@@ -274,7 +274,7 @@
     }
     return j;
   };
-  const m = () => window.VeNhanh.draw();
+  const m = () => window.SPCApp.draw();
   const h = (t, o) => {
     const a = Number(byId("edSeries").value);
     if (r[a]) {

@@ -1,4 +1,4 @@
-/* Application core: data loading, settings, drawing, results, image export. Exposes VeNhanh. */
+/* Application core: data loading, settings, drawing, results, image export. Exposes SPCApp. */
 (function () {
   "use strict";
 
@@ -998,7 +998,7 @@
         }
       }
     })();
-    document.dispatchEvent(new Event("venhanh:stats"));
+    document.dispatchEvent(new Event("spc:stats"));
   }
   function X(t) {
     x = null;
@@ -3128,8 +3128,8 @@
     }
   }
   function Le(e) {
-    const t = window.VeNhanhMauLoai && window.VeNhanhMauLoai(e);
-    return !!t && (window.VeNhanh.sample(t.csv, r("sampleName"), e, t.v), (k = "type"), Ae(), true);
+    const t = window.SPCExampleFor && window.SPCExampleFor(e);
+    return !!t && (window.SPCApp.sample(t.csv, r("sampleName"), e, t.v), (k = "type"), Ae(), true);
   }
   const Oe = (e) => e !== "func" && (!te(e) || !te(e).noData);
   const Me = (e) => {
@@ -3150,11 +3150,11 @@
     t.className = "";
     t.hidden = true;
     if (k && f) {
-      const e = k === "type" && window.VeNhanhMauLoai(n);
+      const e = k === "type" && window.SPCExampleFor(n);
       const a = document.createElement("span");
       a.textContent =
         pair("Sample data (made up)", "Dữ liệu mẫu (giả định)") +
-        (e && e.viec ? ": " + flat(pair(...e.viec)) : "");
+        (e && e.caption ? ": " + flat(pair(...e.caption)) : "");
       t.append(a);
       if (C) {
         t.append(je("Back to my data", "Quay lại dữ liệu của tôi", Ee));
@@ -3177,7 +3177,7 @@
     }
   }
   byId("headRow").onchange = () => w && N(...w, true);
-  const Ie = "veNhanhMau";
+  const Ie = "spc-tracker-template";
   const ze = ["type", "color", "fit", "agg", "lsl", "usl", "title", "xLabel", "yLabel", ...J];
   const Te = (t) => (byId("tplInfo").textContent = r(t));
   byId("tplSave").onclick = () => {
@@ -3354,7 +3354,7 @@
       draw();
     }
   };
-  window.VeNhanh = {
+  window.SPCApp = {
     sample: (n, a, l, o) => {
       if (n) {
         Ne();

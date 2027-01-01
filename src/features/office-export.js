@@ -560,9 +560,9 @@
     return (e.options[e.selectedIndex] || {}).text || "Chart";
   };
   const G = async () => {
-    const t = e.VeNhanhReport ? e.VeNhanhReport() : [];
+    const t = e.SPCReport ? e.SPCReport() : [];
     if (!t.length) {
-      const t = await e.VeNhanh.inReportLanguage(async (lang) => {
+      const t = await e.SPCApp.inReportLanguage(async (lang) => {
         const r = await (async () => {
           const t = byId("chart");
           if (!t.data || !t.data.length) {
@@ -577,7 +577,7 @@
               width: 900,
               height,
             },
-            N(e.VeNhanhNguon.attach(byId("stats").cloneNode(true))),
+            N(e.SPCSources.attach(byId("stats").cloneNode(true))),
           );
           const a = await e.Plotly.toImage(t, {
             format: "png",
@@ -650,7 +650,7 @@
             ? {
                 sets: [...new Set(t.map((e) => e.table))],
               }
-            : e.VeNhanh.table(),
+            : e.SPCApp.table(),
           B(),
         ),
         "spc-tracker.xlsx",

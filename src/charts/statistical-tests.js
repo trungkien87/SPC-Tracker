@@ -2220,7 +2220,7 @@
         t.tr("Std order", "Thứ tự chuẩn"),
         ...e.map((t) => t[0]),
         t.tr("Response", "Kết quả đo"),
-      ].map((t) => window.VeNhanh.flat(t));
+      ].map((t) => window.SPCApp.flat(t));
       const m = i.map((t, e) => [e + 1, ...t, ""]);
       t.stat("Runs", "Số lần chạy", String(m.length));
       t.note(
@@ -2981,7 +2981,7 @@
         t.tr("Std order", "Thứ tự chuẩn"),
         ...e.map((t) => t[0]),
         t.tr("Response", "Kết quả đo"),
-      ].map((t) => window.VeNhanh.flat(t));
+      ].map((t) => window.SPCApp.flat(t));
       const h = l.map((t, e) => [e + 1, ...t, ""]);
       t.stat("Runs / alpha", "Số lần chạy / alpha", `${h.length} / ${t.fmt(o)}`);
       t.note(

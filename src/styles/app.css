@@ -679,7 +679,7 @@ details[open] > summary::after {
   margin-bottom: 12px;
 }
 #help button,
-#duan button {
+#project button {
   font-size: 13px;
   text-align: left;
   margin: 0 4px 4px 0;
@@ -723,42 +723,42 @@ details[open] > summary::after {
 .task p {
   margin: 4px 0 8px;
 }
-#duan .row {
+#project .row {
   margin-bottom: 8px;
 }
-#duan .row label {
+#project .row label {
   flex: 1 1 42%;
 }
-#duan .stages {
+#project .stages {
   display: flex;
   flex-wrap: wrap;
 }
-#duan .stages .on {
+#project .stages .on {
   background: var(--sel);
   border-color: var(--act);
   color: var(--act2);
   font-weight: 600;
 }
-#duan .stages .full:not(.on) {
+#project .stages .full:not(.on) {
   color: var(--okInk);
   border-color: var(--okInk);
 }
-#duan .todo {
+#project .todo {
   margin: 8px 0;
 }
-#duan .todo em {
+#project .todo em {
   font-style: normal;
   font-weight: 600;
 }
-#duan .gate {
+#project .gate {
   color: var(--okInk);
   font-weight: 600;
 }
-#duan .tool {
+#project .tool {
   display: flex;
   align-items: flex-start;
 }
-#duan .tool .mini {
+#project .tool .mini {
   flex: none;
 }
 #cvSend {
@@ -969,25 +969,25 @@ details[open] > summary::after {
 #edReset {
   margin-top: 12px;
 }
-#nguon ul {
+#sources ul {
   margin: 8px 0;
   padding-left: 20px;
 }
-#nguon li {
+#sources li {
   margin: 4px 0;
   overflow-wrap: anywhere;
 }
-#nguon small {
+#sources small {
   color: var(--ink2);
   font-size: 12px;
 }
-#nguon .formula {
+#sources .formula {
   margin: 8px 0;
   padding: 8px 12px;
   background: var(--sub);
   border-radius: 4px;
 }
-#nguon details {
+#sources details {
   margin: 8px 0;
 }
 #code {
@@ -1056,26 +1056,6 @@ details[open] > summary::after {
 }
 
 /* Footer, dialogs, expiry */
-.foot {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 32px;
-  padding: 0 16px;
-  font-size: 12px;
-  color: var(--ink2);
-  background: var(--card);
-  border-top: 1px solid var(--line);
-}
-.foot .linkBtn {
-  font-size: 12px;
-}
-#trial.soon {
-  color: var(--warnInk);
-  font-weight: 600;
-}
 .dlg {
   width: min(800px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
@@ -1124,32 +1104,6 @@ details[open] > summary::after {
 .dlgBody section p {
   font-size: 13px;
   margin-top: 4px;
-}
-#expired {
-  width: min(640px, calc(100% - 32px));
-  margin: 32px auto;
-  padding: 24px;
-  display: grid;
-  gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-#expired h2 {
-  font-size: 18px;
-  font-weight: 600;
-}
-#trialKey {
-  width: 240px;
-  margin: 0;
-}
-#trialMsg {
-  color: var(--err);
-  min-height: 1.5em;
-}
-#expired .hint {
-  font-size: 13px;
-  color: var(--ink2);
 }
 
 .onDark {
@@ -1382,7 +1336,7 @@ details[open] > summary::after {
   opacity: 1;
 }
 
-/* Desktop: header, menu and footer stay; the two panels scroll on their own */
+/* Desktop: header and menu stay; the two panels scroll on their own */
 @media screen and (min-width: 1001px) and (min-height: 560px) {
   body {
     height: 100vh;
@@ -1397,9 +1351,6 @@ details[open] > summary::after {
   .side,
   .stage {
     overflow: auto;
-  }
-  #expired {
-    margin-bottom: auto;
   }
 }
 @media (min-width: 1001px) and (max-width: 1500px) {
@@ -1617,19 +1568,7 @@ details[open] > summary::after {
 }
 /* Presentation */
 .presenting
-  :is(
-    header.app,
-    .picker,
-    .side,
-    .foot,
-    #sampleBar,
-    #nguon,
-    #code,
-    .bar .menu,
-    #present,
-    #chartHelp,
-    #sideOpen
-  ) {
+  :is(header.app, .picker, .side, #sampleBar, #sources, #code, .bar .menu, #present, #chartHelp, #sideOpen) {
   display: none !important;
 }
 .presenting main {
@@ -1657,9 +1596,8 @@ details[open] > summary::after {
   .picker,
   .side,
   .bar,
-  .foot,
   #sampleBar,
-  #nguon,
+  #sources,
   #toast {
     display: none !important;
   }

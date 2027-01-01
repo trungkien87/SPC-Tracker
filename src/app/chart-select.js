@@ -3,7 +3,7 @@
   "use strict";
 
   const byId = (e) => document.getElementById(e);
-  const t = "veNhanhMore";
+  const t = "spc-tracker-more-charts";
   const n = byId("type");
   const o = byId("findType");
   const a = byId("fnList");
@@ -92,7 +92,7 @@
   const v = (e) => {
     const t = document.createElement("optgroup");
     t.dataset.menu = e;
-    t.label = window.VeNhanh.flat(window.VeNhanh.tr(e));
+    t.label = window.SPCApp.flat(window.SPCApp.tr(e));
     return t;
   };
   let E = null;
@@ -176,7 +176,7 @@
     }
     if (!a) {
       if (e && t) {
-        s.textContent = window.VeNhanh.flat(window.VeNhanh.tr("noFn"));
+        s.textContent = window.SPCApp.flat(window.SPCApp.tr("noFn"));
       }
       return;
     }
@@ -200,7 +200,7 @@
       );
     }
   }
-  window.VeNhanh.setCore = (e) => {
+  window.SPCApp.setCore = (e) => {
     h = e && e.length ? e : l;
     y();
   };

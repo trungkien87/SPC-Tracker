@@ -18,11 +18,11 @@
     if (!r && t.data && t.data.length && !(c.length >= 30)) {
       r = true;
       try {
-        await window.VeNhanh.inReportLanguage(async (lang) => {
-          const a = window.VeNhanhNguon.attach(byId("stats").cloneNode(true));
+        await window.SPCApp.inReportLanguage(async (lang) => {
+          const a = window.SPCSources.attach(byId("stats").cloneNode(true));
           const source = byId("dataInfo").textContent;
           const title = (byId("type").selectedOptions[0] || {}).text || "Chart";
-          let l = window.VeNhanh.table();
+          let l = window.SPCApp.table();
           const i = c.find((e) => JSON.stringify(e.table) === JSON.stringify(l));
           if (i) {
             l = i.table;
@@ -93,12 +93,12 @@
     o.click();
     setTimeout(() => URL.revokeObjectURL(o.href), 1000);
   };
-  window.VeNhanhReport = () => c.slice();
-  window.VeNhanhReport.drop = (e) => {
+  window.SPCReport = () => c.slice();
+  window.SPCReport.drop = (e) => {
     c.splice(e, 1);
     l();
   };
-  window.VeNhanhReport.move = (e, t) => {
+  window.SPCReport.move = (e, t) => {
     const n = e + t;
     if (n >= 0 && n < c.length) {
       c.splice(n, 0, c.splice(e, 1)[0]);

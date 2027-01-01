@@ -1871,9 +1871,9 @@
       "s",
     ],
   ];
-  const a = (t, e) => window.VeNhanh.pair(t, e);
+  const a = (t, e) => window.SPCApp.pair(t, e);
   const byId = (t) => document.getElementById(t);
-  const o = byId("nguon");
+  const o = byId("sources");
   const s = (t, e, n, a) => {
     const i = Object.assign(document.createElement(e), a || {});
     if (n) {
@@ -1979,7 +1979,7 @@
       return "";
     }
   };
-  window.VeNhanhNguon = {
+  window.SPCSources = {
     SRC,
     REF,
     NATION,
@@ -1993,6 +1993,6 @@
       return t;
     },
   };
-  document.addEventListener("venhanh:stats", show);
+  document.addEventListener("spc:stats", show);
   show();
 })();

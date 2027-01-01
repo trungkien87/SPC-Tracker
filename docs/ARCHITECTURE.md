@@ -19,7 +19,7 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 ## Luồng xử lý
 
 1. `app/main.js` đọc file hoặc bảng dán, xác định dấu thập phân, áp dụng ghép, cột tính và bộ lọc.
-2. Người dùng chọn đồ thị ở `app/menu.js`. Menu gọi `VeNhanh.open(id)`.
+2. Người dùng chọn đồ thị ở `app/menu.js`. Menu gọi `SPCApp.open(id)`.
 3. `app/main.js` tạo các ô nhập theo `controls` rồi gọi `draw(t)` của đồ thị.
 4. Kết quả được vẽ bằng Plotly; bảng kết quả và ghi chú hiện bên cạnh.
 5. `features/sources.js` hiện phương pháp và nguồn theo mã đồ thị.
@@ -30,17 +30,17 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `index.html`.
 
-| Tên                                       | Tạo ở                              | Dùng để                                                                           |
-| ----------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
-| `Core`, `Spc`, `Dist`                     | `core/`                            | Phép tính                                                                         |
-| `Extra`                                   | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
-| `Extra.sheetKit`                          | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
-| `I18N`                                    | `app/i18n.js`                      | Chữ giao diện                                                                     |
-| `VeNhanh`                                 | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
-| `SPCUI`                                   | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
-| `SPCMenu`                                 | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
-| `VeNhanhReport`                           | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
-| `VeNhanhMau`, `MauLoai`, `VeNhanhMauLoai` | `data/`                            | Dữ liệu mẫu theo ngành và theo đồ thị                                             |
+| Tên                                                | Tạo ở                              | Dùng để                                                                           |
+| -------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| `Core`, `Spc`, `Dist`                              | `core/`                            | Phép tính                                                                         |
+| `Extra`                                            | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
+| `Extra.sheetKit`                                   | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
+| `I18N`                                             | `app/i18n.js`                      | Chữ giao diện                                                                     |
+| `SPCApp`                                           | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
+| `SPCUI`                                            | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
+| `SPCMenu`                                          | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
+| `SPCReport`                                        | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
+| `SPCExamples`, `SPCChartExamples`, `SPCExampleFor` | `data/`                            | Dữ liệu mẫu theo ngành và theo đồ thị                                             |
 
 ## Đối tượng `t` trong `draw(t)`
 

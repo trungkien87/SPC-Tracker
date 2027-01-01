@@ -36,14 +36,14 @@
 <li><b>Thiết lập.</b> Chọn cột dữ liệu, nhập LSL/USL nếu có. Kết quả cập nhật ngay.</li>
 <li><b>Đọc kết quả.</b> Kết luận và điểm bất thường nằm đầu bảng kết quả.</li>
 <li><b>Lưu lại.</b> Thêm vào Báo cáo hoặc Xuất sang ảnh, Excel, Word, PowerPoint.</li></ol>
-<p>Chưa có dữ liệu: chọn một đồ thị để xem ví dụ, hoặc mở <button type="button" class="linkBtn" data-tool="mau">Ví dụ theo ngành</button>.</p>`,
+<p>Chưa có dữ liệu: chọn một đồ thị để xem ví dụ, hoặc mở <button type="button" class="linkBtn" data-tool="examples">Ví dụ theo ngành</button>.</p>`,
       `
 <ol><li><b>Load data.</b> Data tab: open an Excel/CSV file or paste a table from Excel. The first row holds column names.</li>
 <li><b>Choose a chart.</b> Pick a tab by purpose in the menu, or type a name in the search box.</li>
 <li><b>Set up.</b> Choose the data columns and enter LSL/USL if you have them. Results update at once.</li>
 <li><b>Read the result.</b> The conclusion and abnormal points come first.</li>
 <li><b>Keep it.</b> Add to the Report, or Export to an image, Excel, Word or PowerPoint.</li></ol>
-<p>No data yet: choose any chart to see an example, or open <button type="button" class="linkBtn" data-tool="mau">Examples by industry</button>.</p>`,
+<p>No data yet: choose any chart to see an example, or open <button type="button" class="linkBtn" data-tool="examples">Examples by industry</button>.</p>`,
     ],
     [
       "data",
@@ -71,7 +71,7 @@
 <tr><td>Lỗi nào cần xử lý trước?</td><td><a data-go="pareto">Pareto</a></td></tr>
 <tr><td>Yếu tố nào ảnh hưởng đến kết quả?</td><td><a data-go="regress">Hồi quy</a>, <a data-go="doe">DOE</a></td></tr>
 <tr><td>Sản phẩm bền bao lâu?</td><td><a data-go="weibullan">Weibull</a></td></tr></table>
-<p>Cần gợi ý thêm: <button type="button" class="linkBtn" data-tool="viec">Chọn theo công việc</button> · <button type="button" class="linkBtn" data-tool="profile">Gợi ý theo CV</button></p>`,
+<p>Cần gợi ý thêm: <button type="button" class="linkBtn" data-tool="tasks">Chọn theo công việc</button> · <button type="button" class="linkBtn" data-tool="profile">Gợi ý theo CV</button></p>`,
       `
 <table><tr><th>Question</th><th>Use</th></tr>
 <tr><td>Is the process stable?</td><td><a data-go="imr">I-MR</a>, <a data-go="xbar">Xbar-R / Xbar-S</a></td></tr>
@@ -81,7 +81,7 @@
 <tr><td>Which defect comes first?</td><td><a data-go="pareto">Pareto</a></td></tr>
 <tr><td>Which factors affect the result?</td><td><a data-go="regress">Regression</a>, <a data-go="doe">DOE</a></td></tr>
 <tr><td>How long does the product last?</td><td><a data-go="weibullan">Weibull</a></td></tr></table>
-<p>More guidance: <button type="button" class="linkBtn" data-tool="viec">Choose by task</button> · <button type="button" class="linkBtn" data-tool="profile">Suggestions from a CV</button></p>`,
+<p>More guidance: <button type="button" class="linkBtn" data-tool="tasks">Choose by task</button> · <button type="button" class="linkBtn" data-tool="profile">Suggestions from a CV</button></p>`,
     ],
     [
       "setup",
@@ -151,10 +151,10 @@
       "project",
       ["Dự án máy mới", "New machine project"],
       `
-<p>Dành cho nhóm quy trình, chất lượng, bảo trì và sản phẩm khi mua máy mới. Mở ở <button type="button" class="linkBtn" data-tool="duan">Chất lượng, dự án → Dự án</button>.</p>
+<p>Dành cho nhóm quy trình, chất lượng, bảo trì và sản phẩm khi mua máy mới. Mở ở <button type="button" class="linkBtn" data-tool="project">Chất lượng, dự án → Dự án</button>.</p>
 <ol><li>Nhập một lần thông tin máy, chi tiết, LSL/USL. Thông tin tự điền vào các báo cáo mở từ đây.</li><li>Chọn chặng, từ ý tưởng đến SOP, và đánh dấu việc đã xong. Dấu ● là bắt buộc.</li><li>Mở công cụ của chặng với dữ liệu của bạn hoặc dữ liệu mẫu.</li><li>Chuyển việc chưa xong thành danh sách việc tồn để giao người và hạn.</li></ol><p>Tiến độ chỉ lưu trong trình duyệt này.</p>`,
       `
-<p>For process, quality, maintenance and product engineers buying a new machine. Open it from <button type="button" class="linkBtn" data-tool="duan">Quality, projects → Project</button>.</p>
+<p>For process, quality, maintenance and product engineers buying a new machine. Open it from <button type="button" class="linkBtn" data-tool="project">Quality, projects → Project</button>.</p>
 <ol><li>Enter the machine, part and LSL/USL once. They fill the reports opened from there.</li><li>Choose a stage, from idea to SOP, and tick finished work. ● marks mandatory items.</li><li>Open the tools of that stage with your own or sample data.</li><li>Turn unfinished items into a punch list with owners and due dates.</li></ol><p>Progress is stored only in this browser.</p>`,
     ],
     [
@@ -321,7 +321,7 @@
     if (see) {
       b.append(ex);
     }
-    const n = byId("nguon");
+    const n = byId("sources");
     if (!n.hidden && n.children.length) {
       const c = n.cloneNode(true);
       c.querySelector("summary")?.remove();
@@ -584,9 +584,6 @@
     subtree: true,
   });
   SPCUI.help = (i) => {
-    if (SPCUI.blocked()) {
-      return;
-    }
     byId("helpFind").value = "";
     if (!byId("helpDlg").open) {
       byId("helpDlg").showModal();

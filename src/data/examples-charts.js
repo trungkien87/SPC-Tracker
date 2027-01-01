@@ -2438,13 +2438,13 @@
     ],
   };
   const i = {};
-  for (const [a, [h, e, viec, doc]] of Object.entries(n)) {
+  for (const [a, [h, e, caption, doc]] of Object.entries(n)) {
     i[a] = {
       csv: h === null ? "" : t[h] || "",
       v: e || {},
-      viec,
+      caption,
       doc,
     };
   }
-  window.MauLoai = i;
+  window.SPCChartExamples = i;
 })();

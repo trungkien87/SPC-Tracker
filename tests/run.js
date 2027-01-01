@@ -13,7 +13,7 @@ const norm = (s) =>
   s
     .replace(/số liệu/g, "dữ liệu")
     .replace(/Số liệu/g, "Dữ liệu")
-    .replace("Xem Cp/Cpk ở mục Phân bố.", "Xem Cp/Cpk ở tab Năng lực."); // đổi chữ có chủ ý: khai báo tại đây
+    .replace("Xem Cp/Cpk ở mục Phân bố.", "Xem Cp/Cpk ở tab Năng lực."); // declare intended wording changes here
 const CSV = {
   name: "do.csv",
   mimeType: "text/csv",
@@ -47,15 +47,15 @@ const errs = [],
     try {
       await f();
     } catch (e) {
-      ok(id, "Kịch bản dừng giữa chừng", false, e.message.split("\n")[0]);
+      ok(id, "Scenario stopped before the end", false, e.message.split("\n")[0]);
     }
   };
   const see = (p, id) =>
     p.evaluate((id) => {
-      VeNhanh.open(id);
+      SPCApp.open(id);
       document.querySelector("#sampleBar button.see")?.click();
     }, id);
-  // ---- A: tính toán, chia 3 luồng
+  // ---- A: calculations, split into 3 parallel runs
   const base = !MAKE && fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE)) : {},
     out = {},
     helpBad = [];
@@ -79,7 +79,7 @@ const errs = [],
           title: c.layout?.title?.text || "",
           ov: document.documentElement.scrollWidth - innerWidth,
           data: JSON.stringify([c.data || [], c.layout?.shapes || []]),
-          src: document.getElementById("nguon").textContent,
+          src: document.getElementById("sources").textContent,
         };
       });
       await p.evaluate(() => {
@@ -138,11 +138,11 @@ const errs = [],
       const near = (v) => L.some((y) => Math.abs(y - v) < 1e-3 * Math.abs(v || 1));
       ok(
         "A3",
-        "I-MR khớp công thức tính độc lập (x̄ ± 3·MR̄/1,128; UCL MR = 3,267·MR̄)",
+        "I-MR matches an independent calculation (x̄ ± 3·MR̄/1.128; UCL MR = 3.267·MR̄)",
         near(m) && near(m + (3 * r) / 1.128) && near(m - (3 * r) / 1.128) && near(3.267 * r),
         `UCL ${(m + (3 * r) / 1.128).toFixed(5)}`,
       );
-      await p.evaluate(() => VeNhanh.open("hist"));
+      await p.evaluate(() => SPCApp.open("hist"));
       await p.fill("#lsl", "9.7");
       await p.fill("#usl", "10.4");
       await p.waitForTimeout(400);
@@ -152,7 +152,7 @@ const errs = [],
       const g = [...t.matchAll(/\d+[.,]\d+/g)].map((z) => +z[0].replace(",", "."));
       ok(
         "A4",
-        "Cpk khớp công thức tính độc lập",
+        "Cpk matches an independent calculation",
         g.some((v) => Math.abs(v - cpk) < 2e-3),
         cpk.toFixed(4),
       );
@@ -166,7 +166,7 @@ const errs = [],
       await p.waitForTimeout(600);
       ok(
         "B1",
-        "Mở CSV: vẽ được, thu gọn ô nhập, sang tab Thiết lập",
+        "Open CSV: chart drawn, input folded, Setup tab shown",
         (await p.isVisible("#pSet")) &&
           /40/.test(await p.textContent("#dataInfo")) &&
           (await p.evaluate(() => dataInput.hidden)),
@@ -177,7 +177,7 @@ const errs = [],
       await p.fill("#calcExpr", "c2*2");
       await p.click("#calcAdd");
       await p.waitForTimeout(300);
-      ok("B5", "Tạo cột bằng công thức", (await p.evaluate(() => VeNhanh.table()[1][2])) === 20);
+      ok("B5", "Add a column by formula", (await p.evaluate(() => SPCApp.table()[1][2])) === 20);
       await p.selectOption("#fCol", { index: 0 });
       await p.selectOption("#fOp", { index: 0 });
       await p.fill("#fVal", "20");
@@ -185,7 +185,7 @@ const errs = [],
       await p.waitForTimeout(400);
       ok(
         "B6",
-        "Lọc dữ liệu",
+        "Filter data",
         /20\/40/.test(await p.textContent("#prepInfo")),
         await p.textContent("#prepInfo"),
       );
@@ -199,12 +199,12 @@ const errs = [],
       await p.waitForTimeout(300);
       ok(
         "D1",
-        "Thiết lập áp dụng ngay (giới hạn từ 20 điểm đầu)",
+        "Settings apply at once (limits from the first 20 points)",
         /20 điểm đầu/.test(await p.textContent("#stats")),
       );
       ok(
         "D2",
-        "Thứ tự ô thiết lập: cột → giới hạn → quy tắc",
+        "Order of settings: columns → limits → rules",
         await p.evaluate(() => {
           const y = (i) => document.getElementById(i).getBoundingClientRect().top;
           return y("yWrap") < y("specWrap") && y("specWrap") < y("rulesWrap");
@@ -219,14 +219,14 @@ const errs = [],
       await p.waitForTimeout(300);
       ok(
         "D3",
-        "Đổi tiêu đề và lưới",
+        "Change title and grid",
         await p.evaluate(
           () =>
             document.querySelector(".gtitle").textContent === "ABC" && chart.layout.xaxis.showgrid === false,
         ),
       );
       const sc = await p.evaluate(() => chart.layout.shapes.map((s) => s.line.color).join());
-      ok("D4", "UCL/LCL/CL màu trung tính", !/cf272d|red/i.test(sc), sc);
+      ok("D4", "UCL/LCL/CL use a neutral colour", !/cf272d|red/i.test(sc), sc);
       const dl = async (menu, s) => {
         await p.click(`[aria-controls=${menu}]`);
         const [d] = await Promise.all([p.waitForEvent("download"), p.click(s)]);
@@ -235,7 +235,7 @@ const errs = [],
       await p.click("[aria-controls=repMenu]");
       await p.click("#repAdd");
       await p.waitForFunction(() => repCount.textContent === "1");
-      await p.evaluate(() => VeNhanh.open("hist"));
+      await p.evaluate(() => SPCApp.open("hist"));
       await p.waitForTimeout(400);
       await p.click("[aria-controls=repMenu]");
       await p.click("#repAdd");
@@ -249,30 +249,30 @@ const errs = [],
       const t0 = await T();
       await p.click("#repItems li:nth-child(1) button:nth-of-type(2)");
       const t1 = await T();
-      ok("F1", "Báo cáo: thêm, đổi thứ tự", t0.length === 2 && t0[0] === t1[1], t0.join(" | "));
+      ok("F1", "Report: add, reorder", t0.length === 2 && t0[0] === t1[1], t0.join(" | "));
       await p.click("#repItems li:nth-child(1) button:nth-of-type(3)");
       ok(
         "F2",
-        "Báo cáo: xoá một mục",
+        "Report: remove one item",
         (await T()).length === 1 && (await p.textContent("#repCount")) === "1",
       );
       await p.keyboard.press("Escape");
       const rp = await dl("repMenu", "#repSave");
       ok(
         "F3",
-        "Tải báo cáo HTML có ảnh và bảng",
+        "Download HTML report with images and tables",
         /<img[^>]+data:image\/png/.test(rp.b.toString()) && /<table/.test(rp.b.toString()),
         rp.b.length + " byte",
       );
       const png = await dl("outMenu", "#png");
       ok(
         "F4",
-        "Xuất PNG đúng kích thước",
+        "Export PNG at the right size",
         png.b.readUInt32BE(0) === 0x89504e47,
         png.b.readUInt32BE(16) + "×" + png.b.readUInt32BE(20) + " px",
       );
       const svg = await dl("outMenu", "#svg");
-      ok("F5", "Xuất SVG", /<svg/.test(svg.b.toString()));
+      ok("F5", "Export SVG", /<svg/.test(svg.b.toString()));
       for (const [i, s, k] of [
         ["F6", "#xlsOut", "xl/workbook.xml"],
         ["F7", "#docOut", "word/document.xml"],
@@ -281,7 +281,7 @@ const errs = [],
         const f = await dl("outMenu", s);
         ok(
           i,
-          "Xuất " + f.n + " đúng cấu trúc file",
+          "Export " + f.n + " with a valid file structure",
           f.b.slice(0, 2).toString() === "PK" && f.b.includes(k) && f.b.includes(".png"),
           f.b.length + " byte",
         );
@@ -289,11 +289,11 @@ const errs = [],
       await p.click("[aria-controls=outMenu]");
       await p.click("#py");
       await p.waitForTimeout(200);
-      ok("F9", "Mã Python hiện ra", /matplotlib/.test(await p.textContent("#code")));
+      ok("F9", "Python code is shown", /matplotlib/.test(await p.textContent("#code")));
       await p.click("[aria-controls=repMenu]");
       await p.click("#repClear");
-      ok("F10", "Xoá toàn bộ báo cáo", (await p.textContent("#repCount")) === "");
-      // E: ngôn ngữ
+      ok("F10", "Clear the whole report", (await p.textContent("#repCount")) === "");
+      // E: languages
       for (const [l, w] of [
         ["en", "I-MR control chart"],
         ["both", "I-MR"],
@@ -312,7 +312,7 @@ const errs = [],
         );
         ok(
           "E1-" + l,
-          "Ngôn ngữ " + l + " áp dụng cho menu, khung, tiêu đề",
+          "Language " + l + " applies to menu, panels and title",
           t.includes(w) &&
             (l !== "en" ||
               !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(
@@ -334,18 +334,18 @@ const errs = [],
             .filter((x) => x[1] > 1)
             .concat(
               ribbonTabs.scrollWidth - ribbonTabs.clientWidth > 1
-                ? [["hàng tab", ribbonTabs.scrollWidth - ribbonTabs.clientWidth]]
+                ? [["tab row", ribbonTabs.scrollWidth - ribbonTabs.clientWidth]]
                 : [],
             ),
         );
-        ok("E3-" + l, "Menu không bị cắt ở 1366 px, ngôn ngữ " + l, !o.length, o.join(" "));
+        ok("E3-" + l, "Menu is not cut off at 1366 px, language " + l, !o.length, o.join(" "));
       }
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.click("[aria-controls=langMenu]");
       await p.click("[data-lang=en]");
       await p.reload();
       await p.waitForTimeout(400);
-      ok("E2", "Nhớ ngôn ngữ khi mở lại", (await p.textContent("#langNow")) === "EN");
+      ok("E2", "Language is remembered after reopening", (await p.textContent("#langNow")) === "EN");
       await p.context().close();
     });
   const data = () =>
@@ -378,7 +378,7 @@ const errs = [],
       await p.waitForTimeout(400);
       ok(
         "B2",
-        "Excel nhiều sheet: chọn được sheet",
+        "Excel with several sheets: a sheet can be chosen",
         v && /B/.test(await p.evaluate(() => chart.layout.title.text)),
       );
       await p.context().close();
@@ -394,7 +394,7 @@ const errs = [],
         t.dispatchEvent(new Event("input", { bubbles: true }));
       });
       await p.waitForTimeout(700);
-      ok("B3", "Dán bảng từ Excel", await p.evaluate(() => chart.data?.[0]?.y?.length === 3));
+      ok("B3", "Paste a table from Excel", await p.evaluate(() => chart.data?.[0]?.y?.length === 3));
       await p.click("#tabData");
       await p.setInputFiles("#file2", []).catch(() => {});
       await p
@@ -417,7 +417,7 @@ const errs = [],
       await p.waitForTimeout(400);
       ok(
         "B4",
-        "Dấu thập phân mơ hồ: hỏi lại, chọn xong thì vẽ",
+        "Ambiguous decimal mark: ask, then draw once chosen",
         q[0] && q[1] && (await p.evaluate(() => Math.abs(+chart.data[0].y[0] - 10.123) < 1e-9)),
         q,
       );
@@ -442,7 +442,7 @@ const errs = [],
       });
       ok(
         "C1",
-        "Mỗi đồ thị nằm đúng một tab, không thiếu, không trùng",
+        "Each chart is in exactly one tab, none missing or repeated",
         m.n === m.o && m.u === m.o && !m.miss.length && !m.bad.length,
         JSON.stringify(m),
       );
@@ -456,7 +456,7 @@ const errs = [],
         );
         if (c) n++;
       }
-      ok("C2", "Mọi tab có nhãn và biểu tượng", n === 11, n + "/11");
+      ok("C2", "Every tab has labels and icons", n === 11, n + "/11");
       await p.click("#ribbonTabs [data-tab=c2]");
       await p.locator("#ribbon [data-more]").first().click();
       const k = await p.locator("#ribbonPop button").count();
@@ -464,7 +464,7 @@ const errs = [],
       await p.waitForTimeout(400);
       ok(
         "C3",
-        "Menu Thêm mở và chọn được",
+        "The More menu opens and a chart can be chosen",
         k > 1 && !(await p.isVisible("#ribbonPop")) && (await p.evaluate(() => !!chart.data?.length)),
       );
       await p.fill("#chartFind", "kiem soat");
@@ -474,24 +474,28 @@ const errs = [],
       await p.waitForTimeout(500);
       ok(
         "C4",
-        "Tìm không dấu, Enter để mở, menu chuyển đúng tab",
+        "Search without accents, Enter opens, menu moves to the right tab",
         f > 0 &&
           /three-way/.test(await p.textContent("#stageTitle")) &&
           (await p.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
-        `${f} kết quả, tab ` +
+        `${f} results, tab ` +
           (await p.evaluate(() =>
             [...ribbonTabs.querySelectorAll("[aria-selected=true]")].map((b) => b.dataset.tab),
           )),
       );
       await p.fill("#chartFind", "zzzz");
-      ok("C5", "Tìm không thấy: có thông báo", /Không tìm thấy/.test(await p.textContent("#chartHits")));
+      ok(
+        "C5",
+        "Search without a match shows a message",
+        /Không tìm thấy/.test(await p.textContent("#chartHits")),
+      );
       await p.press("#chartFind", "Escape");
       await p.click("#ribbonTabs [data-tab=home]");
       await p.focus("#ribbonTabs [data-tab=home]");
       await p.keyboard.press("ArrowRight");
       ok(
         "C6",
-        "Đổi tab bằng phím mũi tên",
+        "Change tab with the arrow keys",
         (await p.getAttribute("#ribbonTabs [data-tab=spc]", "aria-selected")) === "true",
       );
       // Help
@@ -506,7 +510,7 @@ const errs = [],
         }
         await p.keyboard.press("Escape");
       }
-      ok("G1", "Trợ giúp: 14 mục có nội dung ở 3 ngôn ngữ", !bad.length, bad);
+      ok("G1", "Help: 14 topics have content in 3 languages", !bad.length, bad);
       await p.click("[aria-controls=langMenu]");
       await p.click("[data-lang=vi]");
       const at = async (s, h) => {
@@ -525,12 +529,12 @@ const errs = [],
         await p.click(a);
         g.push(await at(s, h));
       }
-      ok("G2", "Nút ? mở đúng mục", g.every(Boolean), g);
+      ok("G2", "The ? buttons open the right topic", g.every(Boolean), g);
       await p.click("#helpOpen");
       await p.fill("#helpFind", "thap phan");
       ok(
         "G4",
-        "Tìm trong Trợ giúp",
+        "Search in Help",
         (await p.textContent("#helpText h3")) === "Nạp dữ liệu",
         await p.textContent("#helpText h3"),
       );
@@ -541,7 +545,7 @@ const errs = [],
       const lic = await p.textContent("#licDlg pre");
       ok(
         "G5",
-        "Giới thiệu: thư viện, phiên bản, toàn văn giấy phép",
+        "About: libraries, version, full licence texts",
         a.includes(require("../package.json").version) &&
           /Plotly/.test(a) &&
           /SheetJS/.test(a) &&
@@ -557,27 +561,27 @@ const errs = [],
       await p.click("#toolHelp");
       tl.push((await p.textContent("#helpText h3")) === "Trợ lý AI và riêng tư");
       await p.keyboard.press("Escape");
-      await p.click("[data-tool=viec]");
-      await p.selectOption("#viec select", { index: 1 });
-      tl.push(await p.isVisible("#viec .task"));
-      await p.locator("#viec .task button").first().click();
+      await p.click("[data-tool=tasks]");
+      await p.selectOption("#tasks select", { index: 1 });
+      tl.push(await p.isVisible("#tasks .task"));
+      await p.locator("#tasks .task button").first().click();
       await p.waitForTimeout(300);
       tl.push(!(await p.isVisible("#toolDlg")));
       await p.click("#ribbonTabs [data-tab=qual]");
-      await p.click("[data-tool=duan]");
-      tl.push(await p.isVisible("#duan .stages"));
+      await p.click("[data-tool=project]");
+      tl.push(await p.isVisible("#project .stages"));
       await p.keyboard.press("Escape");
       await p.click("#tabData");
       await p.click("#caseOpen");
-      await p.selectOption("#nganh", { index: 1 });
+      await p.selectOption("#industry", { index: 1 });
       await p.waitForTimeout(100);
-      await p.locator("#mau .task button").first().click();
+      await p.locator("#examples .task button").first().click();
       await p.waitForTimeout(500);
       tl.push(!(await p.isVisible("#toolDlg")) && (await p.evaluate(() => !!chart.data?.length)));
-      ok("G6", "AI, Công việc, Dự án, Ví dụ theo ngành mở và dùng được", tl.every(Boolean), tl);
+      ok("G6", "AI, Tasks, Project and Examples by industry open and work", tl.every(Boolean), tl);
       await p.context().close();
     });
-  // ---- H: màn hình
+  // ---- H: screens
   const screens = async (list) => {
     for (const [n, w, h, touch] of list)
       await suite("H-" + n, async () => {
@@ -633,11 +637,11 @@ const errs = [],
         }
         ok(
           "H1-" + n,
-          `${w}×${h}: không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm`,
+          `${w}×${h}: no sideways overflow, chart fits, hover hits the point`,
           m.ov <= 0 && m.fit && m.ch >= 370 && hv === 13,
-          `đồ thị ${Math.round(m.cw)}×${Math.round(m.ch)} px, hover ${hv}, tràn ${m.ov}`,
+          `chart ${Math.round(m.cw)}×${Math.round(m.ch)} px, hover ${hv}, overflow ${m.ov}`,
         );
-        if (touch) ok("H2-" + n, `${w}×${h}: vùng chạm từ 44 px`, !m.small.length, m.small);
+        if (touch) ok("H2-" + n, `${w}×${h}: touch targets of at least 44 px`, !m.small.length, m.small);
         if (w <= 1000) {
           await p.evaluate(() => scrollTo(0, 0));
           const st = (x) =>
@@ -650,7 +654,7 @@ const errs = [],
           await p.waitForTimeout(250);
           await p.click("#sideClose");
           const z = await st("hidden");
-          ok("H3-" + n, "Khung thiết lập dạng ngăn kéo mở và đóng được", v && z, `mở ${v}, đóng ${z}`);
+          ok("H3-" + n, "The settings drawer opens and closes", v && z, `open ${v}, close ${z}`);
         }
         if (n === "tv" || n === "4k") {
           await p.click("#present");
@@ -668,9 +672,9 @@ const errs = [],
           await p.waitForTimeout(400);
           ok(
             "H4-" + n,
-            "Trình chiếu: chỉ còn đồ thị và kết quả, chữ lớn, thoát được",
+            "Presentation: chart and result only, large text, can be closed",
             v.side === "none" && v.h > 0.7 && v.f >= 20 && (await p.isVisible("#ribbon")),
-            `chữ ${v.f} px, đồ thị cao ${Math.round(v.h * 100)}%`,
+            `text ${v.f} px, chart height ${Math.round(v.h * 100)}%`,
           );
         }
         await p.context().close();
@@ -682,7 +686,7 @@ const errs = [],
       const s = fs.readFileSync(path.resolve(process.argv[2]), "utf8");
       ok(
         "I1",
-        "Một file duy nhất, không gọi file ngoài",
+        "A single file, no external files",
         !/<script[^>]+src=|<link[^>]+stylesheet/.test(s),
         (s.length / 1e6).toFixed(1) + " MB",
       );
@@ -701,22 +705,44 @@ const errs = [],
         ) || [];
       ok(
         "I2",
-        "Không còn thông tin liên hệ, link GitHub (trừ tên tác giả trong giấy phép thư viện)",
+        "No contact details or GitHub links (except authors named in library licences)",
         !ct.length && own.length > 5e5,
-        ct.length ? ct : `đã quét ${(own.length / 1e6).toFixed(1)} MB mã của phần mềm`,
+        ct.length ? ct : `scanned ${(own.length / 1e6).toFixed(1)} MB of app code`,
       );
       await p.context().close();
-      p = await mk(1440, 900, { time: "2027-04-10T10:00:00" });
-      const e = await p.isVisible("#expired");
+      p = await mk(1440, 900, { time: "2040-01-01T10:00:00" });
+      await see(p, "imr");
+      const drawn = await p.evaluate(() => !!chart.data?.length);
+      const shown = await p.evaluate(() => document.body.innerText);
       await p.click("#helpOpen");
       ok(
         "I3",
-        "Hết hạn: hiện thông báo, không mở được chức năng",
-        e && !(await p.isVisible("main")) && !(await p.isVisible("#helpDlg")),
+        "No time limit: every function works in 2040, no trial notice",
+        drawn &&
+          (await p.isVisible("main")) &&
+          (await p.isVisible("#helpDlg")) &&
+          !/dùng thử|bản thử|hết hạn|gia hạn|\btrial\b|expired/i.test(shown),
       );
-      await p.context().close();
-      p = await mk(1440, 900, { time: "2027-04-01T10:00:00" });
-      ok("I4", "Còn 14 ngày trở xuống: có nhắc", /8 ngày/.test(await p.textContent("#footTrial")));
+      await p.evaluate(() => {
+        localStorage.clear();
+        localStorage.setItem("veNhanhDuAn", '{"at":"sat"}');
+        localStorage.setItem("veNhanhMau", "old");
+        localStorage.setItem("spc-tracker-template", "new");
+      });
+      await p.reload();
+      await p.waitForTimeout(400);
+      const kept = await p.evaluate(() => [
+        localStorage.getItem("spc-tracker-project"),
+        localStorage.getItem("spc-tracker-template"),
+        localStorage.getItem("veNhanhDuAn"),
+        localStorage.getItem("veNhanhMau"),
+      ]);
+      ok(
+        "I4",
+        "Settings saved by 0.0.1 are kept under the new names",
+        kept[0]?.includes("sat") && kept[1] === "new" && kept[2] === null && kept[3] === null,
+        kept,
+      );
       await p.context().close();
     });
   await Promise.all([
@@ -737,9 +763,9 @@ const errs = [],
       await screens([
         ["2k", 2560, 1440],
         ["4k", 3840, 2160],
-        ["tab-ngang", 1280, 800, 1],
-        ["tab-doc", 800, 1280, 1],
-        ["dien-thoai", 390, 844, 1],
+        ["tablet-landscape", 1280, 800, 1],
+        ["tablet-portrait", 800, 1280, 1],
+        ["phone", 390, 844, 1],
       ]);
       await misc();
     })(),
@@ -752,20 +778,20 @@ const errs = [],
     });
   ok(
     "A1",
-    "Mọi loại đồ thị mở được với dữ liệu mẫu",
+    "Every chart type opens with sample data",
     ids.length === Object.keys(base).length &&
       ids.every((i) => out[i].n > 0 || (base[i].n === 0 && out[i].stats)),
-    ids.length + " loại",
+    ids.length + " types",
   );
-  ok("A2", "Kết quả trùng baseline", !diff.length, diff.join(" "));
-  ok("G3", "Hướng dẫn theo đồ thị có nội dung cho mọi loại", !helpBad.length, helpBad.join(" "));
+  ok("A2", "Results match the baseline", !diff.length, diff.join(" "));
+  ok("G3", "Chart help has content for every type", !helpBad.length, helpBad.join(" "));
   ok(
     "H5",
-    "Không loại nào làm trang tràn ngang (1440 px)",
+    "No type makes the page overflow sideways (1440 px)",
     ids.every((i) => out[i].ov <= 0),
   );
-  ok("I5", "Không có lỗi JavaScript", !errs.length, [...new Set(errs)].slice(0, 4).join(" | "));
-  ok("I6", "Không gọi mạng khi dùng thường", !net.length, net.slice(0, 3));
+  ok("I5", "No JavaScript errors", !errs.length, [...new Set(errs)].slice(0, 4).join(" | "));
+  ok("I6", "No network calls in normal use", !net.length, net.slice(0, 3));
   if (process.env.DIFF)
     for (const i of diff.slice(0, +process.env.DIFF))
       for (const f of FIELDS)
@@ -786,9 +812,11 @@ const errs = [],
         }
   R.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
   for (const r of R)
-    console.log((r.pass ? "ĐẠT " : "LỖI ") + r.id.padEnd(14) + r.name + (r.note ? "  [" + r.note + "]" : ""));
+    console.log(
+      (r.pass ? "PASS " : "FAIL ") + r.id.padEnd(22) + r.name + (r.note ? "  [" + r.note + "]" : ""),
+    );
   const f = R.filter((r) => !r.pass).length;
-  console.log(`\nTổng: ${R.length} mục, đạt ${R.length - f}, lỗi ${f}`);
+  console.log(`\nTotal: ${R.length} checks, passed ${R.length - f}, failed ${f}`);
   await b.close();
   process.exitCode = f ? 1 : 0;
 })();

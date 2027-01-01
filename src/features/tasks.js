@@ -3,9 +3,9 @@
   "use strict";
 
   const byId = (t) => document.getElementById(t);
-  const e = byId("viec");
-  const n = (t, e) => window.VeNhanh.pair(t, e);
-  const a = "veNhanhViec";
+  const e = byId("tasks");
+  const n = (t, e) => window.SPCApp.pair(t, e);
+  const a = "spc-tracker-task-role";
   const i = {
     customer: [
       "Customer quality",
@@ -306,8 +306,8 @@
       id: "job",
     });
     s.append(
-      new Option(window.VeNhanh.flat(n("Choose your job…", "Chọn vai trò…")), ""),
-      ...Object.entries(i).map(([t, e]) => new Option(window.VeNhanh.flat(n(e[0], e[1])), t)),
+      new Option(window.SPCApp.flat(n("Choose your job…", "Chọn vai trò…")), ""),
+      ...Object.entries(i).map(([t, e]) => new Option(window.SPCApp.flat(n(e[0], e[1])), t)),
     );
     s.value = h;
     s.onchange = () => {
@@ -356,7 +356,7 @@
           );
           a.dataset.open = e;
           a.onclick = () => {
-            window.VeNhanh.open(e);
+            window.SPCApp.open(e);
             byId("type").scrollIntoView({
               block: "nearest",
             });
@@ -368,7 +368,7 @@
     }
     e.open = c;
   }
-  window.VeNhanhViec = i;
+  window.SPCTasks = i;
   r();
   new MutationObserver(r).observe(byId("lang"), {
     childList: true,

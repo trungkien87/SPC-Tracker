@@ -2,7 +2,7 @@
 
 ## 1. Cách dùng
 
-1. Chạy test tự động. Kết quả mong đợi: dòng cuối ghi `lỗi 0`.
+1. Chạy test tự động. Kết quả mong đợi: dòng cuối ghi `failed 0`.
 
 ```bash
 npm test
@@ -77,7 +77,8 @@ npm run baseline
 | **I**  | **Phát hành**                                                                     |                                                                       |
 | I1     | Cấu trúc file                                                                     | Một file HTML, không gọi file ngoài                                   |
 | I2     | Thông tin liên hệ, link GitHub cá nhân                                            | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)    |
-| I3–I4  | Hạn dùng thử                                                                      | Quá hạn thì khoá, gần hạn thì nhắc                                    |
+| I3     | Đặt ngày máy là năm 2040                                                          | Dùng được mọi chức năng, không có thông báo dùng thử                  |
+| I4     | Thiết lập đã lưu từ bản 0.0.1                                                     | Giữ nguyên sau khi đổi tên khoá lưu                                   |
 | I5     | Lỗi JavaScript                                                                    | 0 trong toàn bộ lần chạy                                              |
 | I6     | Kết nối mạng                                                                      | Không gọi mạng khi dùng thường                                        |
 
@@ -116,6 +117,7 @@ Test tự động luôn chạy toàn bộ.
 | Phiên bản | Ngày       | Người kiểm | Tự động (đạt/tổng) | Mục thủ công đã làm | Mục lỗi | Kết luận          |
 | --------- | ---------- | ---------- | ------------------ | ------------------- | ------- | ----------------- |
 | 0.0.1     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.0.2     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

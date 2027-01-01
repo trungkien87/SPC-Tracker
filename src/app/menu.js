@@ -4,7 +4,7 @@
 
   const byId = (i) => document.getElementById(i);
   const SPCUI = window.SPCUI;
-  const VeNhanh = window.VeNhanh;
+  const SPCApp = window.SPCApp;
   const c = '<path class="k" d="M4 3v22h27"/>';
   const e = '<path class="r" d="M6 7h24M6 21h24"/>';
   const s = {
@@ -274,7 +274,7 @@
           "Suggestions",
           "Gợi ý",
           [
-            ["@viec", "By task", "Công việc", "task"],
+            ["@tasks", "By task", "Công việc", "task"],
             ["@ai", "AI", "AI", "ai"],
           ],
           [],
@@ -653,7 +653,7 @@
           "Machine planning",
           "Lập kế hoạch máy",
           [
-            ["@duan", "Project", "Dự án", "task"],
+            ["@project", "Project", "Dự án", "task"],
             ["machneed", "Capacity", "Số máy", "cap"],
             ["vendorscore", "Suppliers", "Nhà thầu", "score"],
             ["fmeasheet", "FMEA", "FMEA", "risk"],
@@ -829,11 +829,8 @@
   const inHome = new Set(TABS[0][3].flatMap((g) => g[2].map((x) => x[0])));
   const nameOf = (i) => byId("type").querySelector(`option[value="${i}"]`)?.textContent || i;
   function go(i) {
-    if (SPCUI.blocked()) {
-      return;
-    }
-    VeNhanh.open(i);
-    if (!VeNhanh.hasData()) {
+    SPCApp.open(i);
+    if (!SPCApp.hasData()) {
       document.querySelector("#sampleBar button.see")?.click();
     }
     setTimeout(SPCUI.toSetup, 30);

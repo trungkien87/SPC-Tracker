@@ -46,9 +46,9 @@
     present: ["Trình chiếu toàn màn hình", "Full-screen presentation"],
   };
   const TOOL = {
-    viec: ["Chọn theo công việc", "Choose by task", "choose"],
-    duan: ["Dự án máy mới", "New machine project", "project"],
-    mau: ["Ví dụ theo ngành", "Examples by industry", "start"],
+    tasks: ["Chọn theo công việc", "Choose by task", "choose"],
+    project: ["Dự án máy mới", "New machine project", "project"],
+    examples: ["Ví dụ theo ngành", "Examples by industry", "start"],
     profile: ["Gợi ý đồ thị theo CV", "Chart suggestions from a CV", "choose"],
     ai: ["Trợ lý AI", "AI assistant", "ai"],
   };
@@ -130,7 +130,7 @@
   let rz = 0;
   const KEYROW =
     /kết luận|conclusion|verdict|xếp hạng|grade|trạng thái|status|ngoài giới hạn \(|điểm ngoài giới hạn|out of limits|tín hiệu|signal|cùng một phía|on one side|điều kiện tốt nhất|best setting/i;
-  document.addEventListener("venhanh:stats", () =>
+  document.addEventListener("spc:stats", () =>
     document
       .querySelectorAll("#stats > table tr")
       .forEach((r) => r.classList.toggle("key", r.cells.length === 2 && KEYROW.test(r.cells[0].textContent))),
@@ -205,7 +205,7 @@
       size();
     }, 40);
   };
-  document.addEventListener("venhanh:stats", later);
+  document.addEventListener("spc:stats", later);
   byId("type").addEventListener("change", later);
   new MutationObserver(later).observe(document.querySelector(".stage"), {
     childList: true,
@@ -241,7 +241,7 @@
   }
   /* report list */
   function repItems() {
-    const r = window.VeNhanhReport();
+    const r = window.SPCReport();
     const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
     if (!r.length) {
       byId("repDlg").close();
@@ -260,17 +260,12 @@
         t.append(n);
         li.append(im, t);
         [
-          ["m6 15 6-6 6 6", ["Đưa lên", "Move up"], () => window.VeNhanhReport.move(i, -1), i === 0],
-          [
-            "m6 9 6 6 6-6",
-            ["Đưa xuống", "Move down"],
-            () => window.VeNhanhReport.move(i, 1),
-            i === r.length - 1,
-          ],
+          ["m6 15 6-6 6 6", ["Đưa lên", "Move up"], () => window.SPCReport.move(i, -1), i === 0],
+          ["m6 9 6 6 6-6", ["Đưa xuống", "Move down"], () => window.SPCReport.move(i, 1), i === r.length - 1],
           [
             "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
             ["Xoá khỏi báo cáo", "Remove from report"],
-            () => window.VeNhanhReport.drop(i),
+            () => window.SPCReport.drop(i),
             false,
           ],
         ].forEach(([d, l, f, off], k) => {
@@ -395,7 +390,7 @@
   });
   tab(tabs[0]);
   const toSetup = () => {
-    if (window.VeNhanh.hasData() && !panel(tabs[0]).hidden) {
+    if (window.SPCApp.hasData() && !panel(tabs[0]).hidden) {
       tab(tabs[1]);
     }
   };
@@ -421,7 +416,7 @@
       return;
     }
     setTimeout(() => {
-      if (!own || !window.VeNhanh.hasData()) {
+      if (!own || !window.SPCApp.hasData()) {
         return;
       }
       own = false;
@@ -554,7 +549,6 @@
     childList: true,
   });
   /* dialogs */
-  const blocked = () => document.querySelector("main").hidden;
   document.querySelectorAll("dialog").forEach((d) => {
     d.addEventListener("click", (e) => {
       if (e.target === d || e.target.closest("[data-close]")) {
@@ -563,9 +557,6 @@
     });
   });
   function tool(id) {
-    if (blocked()) {
-      return;
-    }
     openTool = id;
     document.querySelectorAll("#help > details").forEach((d) => {
       d.hidden = d.id !== id;
@@ -589,7 +580,7 @@
     attributes: true,
     attributeFilter: ["open"],
   });
-  byId("caseOpen").onclick = () => tool("mau");
+  byId("caseOpen").onclick = () => tool("examples");
   byId("toolHelp").onclick = () => {
     const t = TOOL[openTool][2];
     byId("toolDlg").close();
@@ -597,8 +588,8 @@
   };
   /* opening a chart or an example from a dialog returns to the workspace */
   for (const k of ["open", "sample"]) {
-    const f = window.VeNhanh[k];
-    window.VeNhanh[k] = function (...a) {
+    const f = window.SPCApp[k];
+    window.SPCApp[k] = function (...a) {
       for (const d of ["toolDlg", "helpDlg"]) {
         if (byId(d).open) {
           byId(d).close();
@@ -618,7 +609,6 @@
     say,
     onPaint,
     toSetup,
-    blocked,
     tool,
     help: () => {},
     currentTab: () =>

@@ -226,16 +226,16 @@
     <div id="sampleBar" hidden></div>
     <div class="result"><div class="plot"><div id="chart"></div></div><div id="stats"></div></div>
     
-    <details id="nguon" hidden></details>
+    <details id="sources" hidden></details>
     <pre id="code" hidden tabindex="0"></pre>
   </section>
 </main>
 <div id="sideBack"></div>
 <dialog id="helpDlg" class="dlg wide" aria-labelledby="helpTitle"><div class="dlgHead"><h2 id="helpTitle" data-ui="help">Trợ giúp</h2><input id="helpFind" type="search" autocomplete="off"><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="helpBody"><nav id="helpNav"></nav><div id="helpText" tabindex="-1"></div></div></dialog>
 <dialog id="toolDlg" class="dlg" aria-labelledby="toolTitle"><div class="dlgHead"><h2 id="toolTitle"></h2><button type="button" class="iconBtn" id="toolHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody" id="help">
-<details id="viec"></details>
-<details id="duan"></details>
-<details id="mau"></details>
+<details id="tasks"></details>
+<details id="project"></details>
+<details id="examples"></details>
 <details id="profile"></details>
 <details id="ai">
       <summary data-i18n="ai">Hỏi AI (dùng key của bạn)</summary>
@@ -256,7 +256,6 @@
 <dialog id="repDlg" class="dlg" aria-labelledby="repTitle"><div class="dlgHead"><h2 id="repTitle" data-ui="repT">Đồ thị trong báo cáo</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><ol id="repItems"></ol></div></dialog>
 <dialog id="licDlg" class="dlg" aria-labelledby="licTitle"><div class="dlgHead"><h2 id="licTitle" data-ui="lic">Giấy phép thư viện</h2><button type="button" data-close class="iconBtn" aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><pre tabindex="0">@@LICENSES@@</pre></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<footer class="foot"><span id="footTrial"></span></footer>
 
 <script src="../vendor/plotly-2.35.2.min.js"></script>
 <script src="../vendor/xlsx-0.20.3.full.min.js"></script>
@@ -282,6 +281,7 @@
 <script src="charts/report-gauge-stability-tco.js"></script>
 <script src="charts/report-three-way.js"></script>
 <script src="charts/regression-and-mixture.js"></script>
+<script src="app/storage-migration.js"></script>
 <script src="app/i18n.js"></script>
 <script src="app/chart-editor.js"></script>
 <script src="app/theme.js"></script>
@@ -297,7 +297,6 @@
 <script src="features/cv-suggestions.js"></script>
 <script src="features/report.js"></script>
 <script src="features/office-export.js"></script>
-<script src="app/trial.js"></script>
 <script src="app/shell.js"></script>
 <script src="app/menu.js"></script>
 <script src="app/help.js"></script>

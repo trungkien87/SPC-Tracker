@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const VeNhanhMau = window.VeNhanhMau;
+  const SPCExamples = window.SPCExamples;
   const t = (n) => {
     let t = n;
     const i = () => (t = (t * 16807) % 2147483647) / 2147483647;
@@ -22,7 +22,7 @@
     );
   const e = {};
   const a = (n, t) => () => (e[n] ||= t());
-  const o = a("luoi", () => {
+  const o = a("grid", () => {
     const n = [];
     for (let t = 780; t <= 880; t += 10) {
       for (let i = 10; i <= 60; i += 5) {
@@ -35,7 +35,7 @@
     }
     return i(["Nhiệt độ tôi (°C)", "Thời gian giữ (phút)", "Độ cứng (HRC)"], n);
   });
-  const s = a("giaThua", () => {
+  const s = a("factorial", () => {
     const n = t(11);
     const c = [];
     for (const t of [180, 200]) {
@@ -63,7 +63,7 @@
     }
     return i(["Nhiệt độ (°C)", "Áp lực (bar)", "Thời gian (giây)", "Lần lặp", "Lực bóc mối hàn (N)"], c);
   });
-  const r = a("longNhau", () => {
+  const r = a("nested", () => {
     const n = t(23);
     const c = [];
     ["Lan", "Minh", "Tuấn"].forEach((t, i) => {
@@ -77,14 +77,14 @@
     return i(["Người đo", "Chi tiết", "Lần đo", "Lực phá huỷ (N)"], c);
   });
   const m = (t, i, h) => {
-    const c = VeNhanhMau.cases.find((n) => n.id === t);
+    const c = SPCExamples.cases.find((n) => n.id === t);
     return {
       csv: c.csv,
       v: i,
-      viec: h || c.name,
+      caption: h || c.name,
     };
   };
-  const viec = [
+  const caption = [
     "Hardness against quenching temperature and holding time",
     "Độ cứng theo nhiệt độ tôi và thời gian giữ",
   ];
@@ -95,12 +95,12 @@
       y: "@Thời gian giữ (phút)",
       z: "@Độ cứng (HRC)",
     },
-    viec,
+    caption,
   });
   const l = (n) => () => ({
     csv: s(),
     v: n,
-    viec: [
+    caption: [
       "Seal strength: temperature, pressure and time at two levels",
       "Lực bóc mối hàn: nhiệt độ, áp lực, thời gian, mỗi yếu tố hai mức",
     ],
@@ -122,7 +122,7 @@
       y: "@Số lỗi",
       agg: "sum",
     },
-    viec: ["Defects found in one week", "Lỗi phát hiện trong một tuần"],
+    caption: ["Defects found in one week", "Lỗi phát hiện trong một tuần"],
   });
   const p = a("ep", () => {
     const n = t(211);
@@ -150,12 +150,12 @@
   const y = (n) => () => ({
     csv: p(),
     v: n,
-    viec: [
+    caption: [
       "Injection moulding: settings against weight and shrinkage",
       "Ép nhựa: thông số máy với khối lượng và độ co ngót",
     ],
   });
-  const d = a("nhom", () => {
+  const d = a("groups", () => {
     const n = t(223);
     const e = [];
     [
@@ -170,7 +170,7 @@
   const f = (n) => () => ({
     csv: d(),
     v: n,
-    viec: ["Surface roughness of three machines", "Độ nhám bề mặt của ba máy"],
+    caption: ["Surface roughness of three machines", "Độ nhám bề mặt của ba máy"],
   });
   const donut = () => ({
     csv: pareto().csv,
@@ -178,7 +178,7 @@
       l: "@Loại lỗi",
       val: "@Số lỗi",
     },
-    viec: pareto().viec,
+    caption: pareto().caption,
   });
   const barstack = () => ({
     csv: i(
@@ -195,7 +195,7 @@
       y: "@Hàng đạt",
       y2: "@Hàng lỗi",
     },
-    viec: ["Good and bad parts of four lines", "Hàng đạt và hàng lỗi của bốn chuyền"],
+    caption: ["Good and bad parts of four lines", "Hàng đạt và hàng lỗi của bốn chuyền"],
   });
   const C = (n) => () => {
     const e = t(227);
@@ -205,7 +205,7 @@
         c(20, (n) => [n + 1, h(620 + n * 9 + e.z() * 22, 0), h(95 - n * 2.6 + e.z() * 9, 0)]),
       ),
       v: n,
-      viec: [
+      caption: [
         "Output of twenty days: good parts rise, defects fall",
         "Sản lượng hai mươi ngày: hàng đạt tăng, hàng lỗi giảm",
       ],
@@ -221,7 +221,7 @@
       y: "@Y (mm)",
       z: "@Z (mm)",
     },
-    viec: ["Tool path when milling a round pocket", "Đường chạy dao khi phay hốc tròn"],
+    caption: ["Tool path when milling a round pocket", "Đường chạy dao khi phay hốc tròn"],
   });
   const k = (n) => () => {
     const e = t(229);
@@ -243,7 +243,7 @@
         unit: "deg",
         ...n,
       },
-      viec: [
+      caption: [
         "Roundness of a ring: three lobes from a three-jaw chuck",
         "Độ tròn của vòng: ba múi do mâm cặp ba chấu",
       ],
@@ -275,7 +275,7 @@
         v: "@Gió Y (m/s)",
         w: "@Gió Z (m/s)",
       },
-      viec: ["Air flow inside a drying room", "Luồng gió trong buồng sấy"],
+      caption: ["Air flow inside a drying room", "Luồng gió trong buồng sấy"],
     };
   };
   const N = {
@@ -375,7 +375,7 @@
           g: "@Cách đào tạo",
           x: "@Điểm trước",
         },
-        viec: [
+        caption: [
           "Compare two training methods, allowing for the starting score",
           "So hai cách đào tạo, có tính điểm xuất phát",
         ],
@@ -397,7 +397,7 @@
           b: "@Điểm sau",
           need: "70",
         },
-        viec: ["Operator training: test before and after", "Đào tạo công nhân: kiểm tra trước và sau"],
+        caption: ["Operator training: test before and after", "Đào tạo công nhân: kiểm tra trước và sau"],
       };
     },
     wilcoxon: () =>
@@ -426,7 +426,7 @@
           g: "@Thiết kế",
           need: "700",
         },
-        viec: [
+        caption: [
           "Life test of two designs, stopped at 3000 hours",
           "Thử tuổi thọ hai thiết kế, dừng ở 3000 giờ",
         ],
@@ -449,7 +449,7 @@
         cl: "90",
         at: "500",
       },
-      viec: ["Twenty units tested, no failure", "Thử hai mươi mẫu, chưa mẫu nào hỏng"],
+      caption: ["Twenty units tested, no failure", "Thử hai mươi mẫu, chưa mẫu nào hỏng"],
     }),
     chisq: () => ({
       csv: i(
@@ -471,7 +471,7 @@
         b: "@Loại lỗi",
         n: "@Số lỗi",
       },
-      viec: ["Does the kind of defect depend on the shift?", "Loại lỗi có phụ thuộc vào ca không?"],
+      caption: ["Does the kind of defect depend on the shift?", "Loại lỗi có phụ thuộc vào ca không?"],
     }),
     gof: () => ({
       csv: i(
@@ -486,7 +486,10 @@
       v: {
         o: "@Số lỗi",
       },
-      viec: ["Are defects shared equally by four cavities?", "Lỗi có chia đều cho bốn khoang khuôn không?"],
+      caption: [
+        "Are defects shared equally by four cavities?",
+        "Lỗi có chia đều cho bốn khoang khuôn không?",
+      ],
     }),
     fishbone: () => ({
       csv: i(
@@ -509,7 +512,7 @@
         c: "@Nguyên nhân",
         effect: "Đường kính trục bị lớn",
       },
-      viec: ["Causes of an oversize shaft", "Tìm nguyên nhân đường kính trục bị lớn"],
+      caption: ["Causes of an oversize shaft", "Tìm nguyên nhân đường kính trục bị lớn"],
     }),
     gagetype3: () => {
       const n = t(167);
@@ -528,7 +531,7 @@
           tol: "0.04",
           layout: "wide",
         },
-        viec: ["Automatic gauge: 25 parts measured three times", "Máy đo tự động: 25 chi tiết đo ba lần"],
+        caption: ["Automatic gauge: 25 parts measured three times", "Máy đo tự động: 25 chi tiết đo ba lần"],
       };
     },
     linearity: () => {
@@ -543,7 +546,7 @@
           r: "@Giá trị chuẩn (mm)",
           y: "@Số đo (mm)",
         },
-        viec: [
+        caption: [
           "Bias grows with size: the gauge needs adjustment",
           "Độ lệch tăng theo kích thước: thiết bị cần chỉnh lại",
         ],
@@ -563,7 +566,7 @@
           res: "0.001",
           mpe: "0.002",
         },
-        viec: ["Uncertainty of a micrometer at 25 mm", "Độ không đảm bảo đo của panme tại 25 mm"],
+        caption: ["Uncertainty of a micrometer at 25 mm", "Độ không đảm bảo đo của panme tại 25 mm"],
       };
     },
     zscore: () => ({
@@ -588,7 +591,7 @@
         xa: "58.2",
         sp: "0.5",
       },
-      viec: ["Ten laboratories test the same sample", "Mười phòng thử cùng đo một mẫu"],
+      caption: ["Ten laboratories test the same sample", "Mười phòng thử cùng đo một mẫu"],
     }),
     calib: () => {
       const n = t(181);
@@ -603,7 +606,7 @@
           y0: "3.15",
           m: "1",
         },
-        viec: [
+        caption: [
           "Load cell calibration: read back an unknown force",
           "Hiệu chuẩn cảm biến lực: suy ra lực chưa biết",
         ],
@@ -628,7 +631,7 @@
         mode: "abs",
         k: "two",
       },
-      viec: ["Which source gives the largest uncertainty?", "Nguồn nào gây sai số lớn nhất?"],
+      caption: ["Which source gives the largest uncertainty?", "Nguồn nào gây sai số lớn nhất?"],
     }),
     refcurve: () => {
       const n = t(191);
@@ -645,7 +648,7 @@
           y: "@Lưu lượng đo (l/phút)",
           f: "x",
         },
-        viec: ["Measured flow against the ideal line y = x", "Lưu lượng đo so với đường lý tưởng y = x"],
+        caption: ["Measured flow against the ideal line y = x", "Lưu lượng đo so với đường lý tưởng y = x"],
       };
     },
     maineffects: l({
@@ -692,7 +695,7 @@
         x: "@Giờ",
         y: "@Số lần dừng máy",
       },
-      viec: ["Machine stops in each hour", "Số lần dừng máy theo giờ"],
+      caption: ["Machine stops in each hour", "Số lần dừng máy theo giờ"],
     }),
     stairs: () => ({
       csv: i(
@@ -703,7 +706,7 @@
         x: "@Giờ",
         y: "@Tồn kho giữa chuyền",
       },
-      viec: ["Stock between two stations through the shift", "Tồn giữa hai trạm trong ca"],
+      caption: ["Stock between two stations through the shift", "Tồn giữa hai trạm trong ca"],
     }),
     comet: C({
       x: "@Ngày",
@@ -723,7 +726,7 @@
         y: "@Y (mm)",
         z: "@Độ võng (μm)",
       },
-      viec: ["Plate deflection at 25 points", "Độ võng của tấm tại 25 điểm"],
+      caption: ["Plate deflection at 25 points", "Độ võng của tấm tại 25 điểm"],
     }),
     plot3,
     comet3: plot3,
@@ -742,7 +745,7 @@
           b: "@Ca",
           val: "@Phút dừng",
         },
-        viec: ["Downtime by machine and shift", "Phút dừng theo máy và ca"],
+        caption: ["Downtime by machine and shift", "Phút dừng theo máy và ca"],
       };
     },
     imagesc: () => ({
@@ -753,7 +756,7 @@
       v: {
         max: "10",
       },
-      viec: ["Surface temperature of a mould, 10 × 10 points", "Nhiệt độ mặt khuôn, 10 × 10 điểm"],
+      caption: ["Surface temperature of a mould, 10 × 10 points", "Nhiệt độ mặt khuôn, 10 × 10 điểm"],
     }),
     spy: () => {
       const n = t(197);
@@ -765,7 +768,7 @@
         v: {
           max: "10",
         },
-        viec: ["Where alarms appear: 20 lots, 10 stations", "Báo lỗi nằm ở đâu: 20 lô, 10 trạm"],
+        caption: ["Where alarms appear: 20 lots, 10 stations", "Báo lỗi nằm ở đâu: 20 lô, 10 trạm"],
       };
     },
     glyph: () => ({
@@ -783,7 +786,7 @@
       v: {
         max: "5",
       },
-      viec: ["Six suppliers scored on five points", "Sáu nhà cung cấp chấm theo năm tiêu chí"],
+      caption: ["Six suppliers scored on five points", "Sáu nhà cung cấp chấm theo năm tiêu chí"],
     }),
     polarplot: k({
       r: "@Bán kính đo (mm)",
@@ -814,7 +817,7 @@
         r: "@Độ lệch tâm (μm)",
         unit: "deg",
       },
-      viec: ["Direction and size of assembly offset", "Hướng và độ lớn lệch tâm khi lắp"],
+      caption: ["Direction and size of assembly offset", "Hướng và độ lớn lệch tâm khi lắp"],
     }),
     polarhist: () => {
       const n = t(199);
@@ -828,7 +831,7 @@
           unit: "deg",
           bins: "12",
         },
-        viec: ["Where cracks appear around a ring", "Vết nứt nằm ở góc nào quanh vòng"],
+        caption: ["Where cracks appear around a ring", "Vết nứt nằm ở góc nào quanh vòng"],
       };
     },
     feather: () => ({
@@ -840,7 +843,7 @@
         u: "@Lệch X (μm)",
         v: "@Lệch Y (μm)",
       },
-      viec: [
+      caption: [
         "Placement offset of sixteen parts in order",
         "Độ lệch đặt linh kiện của mười sáu chi tiết theo thứ tự",
       ],
@@ -884,7 +887,7 @@
           u: "@Tốc độ gió ngang (m/s)",
           v: "@Tốc độ gió dọc (m/s)",
         },
-        viec: ["Air flow above a cooling belt", "Dòng gió làm mát phía trên băng tải"],
+        caption: ["Air flow above a cooling belt", "Dòng gió làm mát phía trên băng tải"],
       };
     },
     slice: () => {
@@ -909,7 +912,7 @@
           z: "@Cao (cm)",
           v: "@Nhiệt độ lò (°C)",
         },
-        viec: ["Temperature uniformity inside a furnace", "Độ đồng đều nhiệt độ trong buồng lò"],
+        caption: ["Temperature uniformity inside a furnace", "Độ đồng đều nhiệt độ trong buồng lò"],
       };
     },
     doe: l({
@@ -953,7 +956,7 @@
           a: "@Ca",
           b: "@Vị trí đo",
         },
-        viec: [
+        caption: [
           "Shaft diameter: position on the shaft against shift",
           "Đường kính trục: khác nhau do vị trí đo hay do ca",
         ],
@@ -978,7 +981,7 @@
           a: "@Nhiệt độ lò (°C)",
           b: "@Loại keo",
         },
-        viec: [
+        caption: [
           "Oven temperature is hard to change, glue is easy to change",
           "Nhiệt độ lò khó đổi, loại keo dễ đổi",
         ],
@@ -1001,7 +1004,7 @@
           a: "@Mẻ",
           b: "@Mẫu trong mẻ",
         },
-        viec: [
+        caption: [
           "Does the spread come from the batch, the sample or the test?",
           "Dao động đến từ mẻ, từ mẫu hay từ phép thử?",
         ],
@@ -1015,7 +1018,7 @@
         p: "@Chi tiết",
         tol: "30",
       },
-      viec: [
+      caption: [
         "Destructive test: each operator breaks different parts",
         "Phép thử phá huỷ: mỗi người thử những chi tiết khác nhau",
       ],
@@ -1037,7 +1040,7 @@
           t: "@Thời điểm trong ca",
           y: "@Thời gian thao tác (giây)",
         },
-        viec: [
+        caption: [
           "Is the same worker slower at the end of the shift?",
           "Cùng một người, cuối ca có chậm hơn đầu ca không?",
         ],
@@ -1058,7 +1061,7 @@
           a: "@Nhiệt độ hàn (°C)",
           event: "NG",
         },
-        viec: [
+        caption: [
           "Chance of a bad joint against soldering temperature",
           "Khả năng mối hàn hỏng theo nhiệt độ hàn",
         ],
@@ -1079,7 +1082,7 @@
         m: "@Trung bình (g)",
         s: "@Độ lệch chuẩn (g)",
       },
-      viec: [
+      caption: [
         "Only the summary is known: n, mean, standard deviation",
         "Chỉ có số tóm tắt: cỡ mẫu, trung bình, độ lệch chuẩn",
       ],
@@ -1101,7 +1104,7 @@
         x: "@Máy",
         y: "@Sản lượng (chi tiết)",
       },
-      viec: ["Output of five machines in one shift", "Sản lượng năm máy trong một ca"],
+      caption: ["Output of five machines in one shift", "Sản lượng năm máy trong một ca"],
     }),
     box: () =>
       m("11", {
@@ -1127,7 +1130,7 @@
           y: "@Độ rung (mm/s)",
           fs: "512",
         },
-        viec: [
+        caption: [
           "Spindle vibration: 25 Hz is the rotation, 120 Hz a bearing",
           "Rung trục chính: 25 Hz do quay, 120 Hz nghi do ổ bi",
         ],
@@ -1147,7 +1150,7 @@
           y: "@Độ dày lớp mạ (μm)",
           g: "@Máy",
         },
-        viec: ["Is the new machine different from the old one?", "Máy mới có khác máy cũ không?"],
+        caption: ["Is the new machine different from the old one?", "Máy mới có khác máy cũ không?"],
       };
     },
     prop: () => ({
@@ -1164,7 +1167,7 @@
         k2: "21",
         n2: "1150",
       },
-      viec: ["Defect rate before and after an improvement", "Tỉ lệ lỗi trước và sau cải tiến"],
+      caption: ["Defect rate before and after an improvement", "Tỉ lệ lỗi trước và sau cải tiến"],
     }),
     var1: () =>
       m("10", {
@@ -1229,7 +1232,7 @@
           x: "@Kích thước đo (mm)",
           target: "@Danh định (mm)",
         },
-        viec: ["Small lots of three part numbers on one machine", "Lô nhỏ, ba mã hàng chạy chung một máy"],
+        caption: ["Small lots of three part numbers on one machine", "Lô nhỏ, ba mã hàng chạy chung một máy"],
       };
     },
     shiftreport: () => {
@@ -1255,7 +1258,7 @@
           d: "@Ngày",
           s: "@Ca",
         },
-        viec: ["Three characteristics measured in three shifts", "Ba đặc tính đo ở ba ca"],
+        caption: ["Three characteristics measured in three shifts", "Ba đặc tính đo ở ba ca"],
       };
     },
     threeway: () => {
@@ -1276,7 +1279,7 @@
           lsl: "3.12",
           usl: "3.28",
         },
-        viec: [
+        caption: [
           "One shot gives five cavities: within and between shots",
           "Mỗi lần ép ra năm khoang: tách dao động trong và giữa các lần",
         ],
@@ -1299,7 +1302,7 @@
           model: "arr",
           dist: "wbl",
         },
-        viec: [
+        caption: [
           "Accelerated life at three temperatures, real use at 55 °C",
           "Thử nhanh ở ba nhiệt độ, dùng thật ở 55 °C",
         ],
@@ -1323,7 +1326,7 @@
         r: "@Giá trị chuẩn (mm)",
         ur: "@U chuẩn",
       },
-      viec: ["Six laboratories measure the same gauge block", "Sáu phòng đo cùng đo một căn mẫu"],
+      caption: ["Six laboratories measure the same gauge block", "Sáu phòng đo cùng đo một căn mẫu"],
     }),
     mixture: () => {
       const n = t(127);
@@ -1359,37 +1362,37 @@
           b: "@Nhựa B",
           c: "@Phụ gia",
         },
-        viec: ["Blend of two resins and an additive", "Pha trộn hai loại nhựa và phụ gia"],
+        caption: ["Blend of two resins and an additive", "Pha trộn hai loại nhựa và phụ gia"],
       };
     },
   };
   const x = ["line", "scatter", "hist", "imr"];
-  window.VeNhanhMauLoai = (t) => {
+  window.SPCExampleFor = (t) => {
     if (Object.prototype.hasOwnProperty.call(N, t)) {
       return N[t]();
     }
-    const i = VeNhanhMau.duan[t] || Object.values(VeNhanhMau.duan).find((n) => n.type === t);
-    const h = VeNhanhMau.cases.find((n) => n.type === t);
+    const i = SPCExamples.project[t] || Object.values(SPCExamples.project).find((n) => n.type === t);
+    const h = SPCExamples.cases.find((n) => n.type === t);
     if (i && i.csv) {
       return {
         csv: i.csv,
         v: i.v,
-        viec: ["New machine project", "Dự án máy mới"],
+        caption: ["New machine project", "Dự án máy mới"],
       };
     }
     if (h) {
       return {
         csv: h.csv,
         v: h.v,
-        viec: h.name,
+        caption: h.name,
       };
     }
-    const c = window.MauLoai && window.MauLoai[t];
+    const c = window.SPCChartExamples && window.SPCChartExamples[t];
     if (c && c.csv && !x.includes(t)) {
       return {
         csv: c.csv,
         v: c.v || {},
-        viec: /^Illustrative/.test(c.viec[0]) ? null : c.viec,
+        caption: /^Illustrative/.test(c.caption[0]) ? null : c.caption,
       };
     } else {
       return null;

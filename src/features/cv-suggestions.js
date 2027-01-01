@@ -4,7 +4,7 @@
 
   const byId = (t) => document.getElementById(t);
   const e = (t, e) => (document.documentElement.lang === "en" ? e : t);
-  const n = "veNhanhCore";
+  const n = "spc-tracker-core-charts";
   const i = byId("profile");
   const o = [
     ["", "Không nói", "Not stated"],
@@ -267,7 +267,7 @@
       i.onclick = () => {
         const t = h.picks.filter((t) => t.on).map((t) => t.id);
         if (t.length) {
-          window.VeNhanh.setCore(t);
+          window.SPCApp.setCore(t);
           try {
             localStorage.setItem(n, JSON.stringify(t));
           } catch (t) {}
@@ -286,7 +286,7 @@
       textContent: e("Về danh sách mặc định", "Back to the default list"),
     });
     v.onclick = () => {
-      window.VeNhanh.setCore(null);
+      window.SPCApp.setCore(null);
       try {
         localStorage.removeItem(n);
       } catch (t) {}
@@ -359,7 +359,7 @@
   try {
     const t = JSON.parse(localStorage.getItem(n) || "null");
     if (Array.isArray(t) && t.length) {
-      window.VeNhanh.setCore(t.filter((t) => typeof t == "string"));
+      window.SPCApp.setCore(t.filter((t) => typeof t == "string"));
     }
   } catch (t) {}
   y();
