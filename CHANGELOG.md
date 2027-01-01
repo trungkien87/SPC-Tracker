@@ -2,6 +2,10 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.3.1 – 2027-01-01
+
+- Sửa lỗi: trên máy chậm, chữ đang gõ cho chuỗi dữ liệu ở tab Định dạng bị xoá khi đồ thị vẽ lại.
+
 ## 0.3.0 – 2027-01-01
 
 - **Sửa lỗi mất ghi chú:** đang gõ ghi chú mà bấm Lưu, Ctrl + S hoặc bấm ra ngoài thì nội dung bị bỏ. Nay được giữ. Ghi chú trên trục là tên nhóm (ví dụ Chiều, Đêm) cũng được nhận; bàn phím ảo không còn làm đóng hộp ghi chú.

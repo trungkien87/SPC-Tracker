@@ -1317,6 +1317,19 @@ const pageErrors = [],
         names,
       );
       await page.click("#saveChart");
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "series:0");
+      await page.fill("#edName", "Tên đang gõ");
+      await page.evaluate(() => document.dispatchEvent(new Event("spc:stats")));
+      await wait(200);
+      check(
+        "U5",
+        "A late drawing keeps the text that is being typed in the Format tab",
+        (await page.inputValue("#edName")) === "Tên đang gõ",
+      );
+      await page.press("#edName", "Tab");
+      await wait();
+      await page.click("#saveChart");
       const text = "Lỗi;Số\nĐứt mạch;5\nNgắn mạch;7\n";
       const columns = [];
       for (const [name, buffer] of [

@@ -1458,8 +1458,16 @@
     byId("fmtPick").textContent = words("Phần cần định dạng", "Part to format");
     byId("fmtPlace").textContent = words("Vị trí", "Position");
     if (kind === "series") {
-      byId("edSeries").value = part.value.split(":")[1];
-      byId("edSeries").onchange();
+      const number = part.value.split(":")[1];
+      const isTyping =
+        byId("edSeries").value === number &&
+        document.activeElement?.matches('.fmt[data-part="series"] input') &&
+        document.activeElement.dataset.peek === undefined;
+      /* a late drawing must not wipe out what is being typed */
+      if (!isTyping) {
+        byId("edSeries").value = number;
+        byId("edSeries").onchange();
+      }
     }
     paintValues();
   }
