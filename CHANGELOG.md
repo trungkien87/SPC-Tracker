@@ -2,6 +2,16 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.2.0 – 2027-01-01
+
+- **Lưu thay đổi:** nút Lưu và Ctrl + S giữ thiết lập, trục, tên, màu, đường tham chiếu, ghi chú và bảng ví dụ đã sửa, riêng cho từng đồ thị với từng bảng dữ liệu. Mở đồ thị hoặc file khác khi chưa lưu thì hỏi Lưu, Loại bỏ hay Huỷ.
+- **Giao diện gọn hơn:** biểu tượng về Trang chủ, tìm kiếm giãn ngang trên hàng tab (Ctrl + K), dải lệnh thu gọn được (Ctrl + F1), tab Đồ thị có màu riêng.
+- **Mỗi tuỳ chọn một nơi:** bỏ thanh công cụ nổi trên đồ thị; tab Trình bày thành tab Định dạng, hiện giá trị đang dùng; menu chuột phải và menu Xuất có hai lớp.
+- **Ví dụ sửa được:** bảng mẫu hiện ở tab Dữ liệu, các ô đã điền sẵn.
+- **Trợ giúp** theo giao diện mới, thêm bài Lưu thay đổi; F1 mở bài của khung đang dùng.
+- Sửa lỗi: giới hạn trục, tên trục, màu chuỗi mất khi đổi đồ thị; ghi chú hiện sang đồ thị khác; không thêm được ghi chú từ chuột phải; chỉ nhập Min hoặc Max thì trục không đổi.
+- Công thức và kết quả tính không đổi (baseline trùng 181/181).
+
 ## 0.1.0 – 2027-01-01
 
 - **Trợ giúp viết lại:** 6 phần theo trình tự học, 20 bài phương pháp cùng cấu trúc 9 mục (câu hỏi, khi nào dùng, lý thuyết, điều kiện, ví dụ, các bước, đọc kết quả, sai lầm, nguồn), tiếng Việt và English.

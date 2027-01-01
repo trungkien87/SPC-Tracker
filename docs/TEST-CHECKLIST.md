@@ -53,6 +53,10 @@ npm run baseline
 | C5     | Tìm từ không có                                                                   | Báo không tìm thấy                                                                                      |
 | C6     | Phím mũi tên                                                                      | Chuyển tab                                                                                              |
 | C8     | Vị trí nút mở rộng                                                                | Nhóm nào cũng mở thư viện bằng nút ở góc phải                                                           |
+| C9     | Căn lề                                                                            | Logo, lệnh đầu tiên và khung trái thẳng một đường; tên nhóm cùng hàng                                   |
+| C10    | Bấm biểu tượng SPC Tracker                                                        | Về Trang chủ                                                                                            |
+| C11    | Mở tìm kiếm                                                                       | Giãn trên hàng tab, không che dải lệnh; Esc đóng                                                        |
+| C12    | Bấm nút thư viện lần hai                                                          | Thư viện đóng                                                                                           |
 | **D**  | **Thiết lập, trình bày**                                                          |                                                                                                         |
 | D1     | Đổi số điểm tính giới hạn                                                         | Kết quả cập nhật ngay                                                                                   |
 | D2     | Thứ tự các ô                                                                      | Cột → giới hạn → quy tắc                                                                                |
@@ -70,13 +74,14 @@ npm run baseline
 | F9–F10 | Mã Python; xoá toàn bộ báo cáo                                                    | Mã hiện ra; số đếm về trống                                                                             |
 | **G**  | **Trợ giúp**                                                                      |                                                                                                         |
 | G1     | Mọi mục × 3 ngôn ngữ                                                              | Mục nào cũng có nội dung                                                                                |
-| G2     | Nút ? ở 3 tab và ở đồ thị                                                         | Mở đúng mục                                                                                             |
+| G2     | F1 ở 3 tab và nút ? của đồ thị                                                    | Mở đúng mục                                                                                             |
 | G3     | Hướng dẫn theo đồ thị                                                             | Có nội dung cho 181 loại                                                                                |
 | G4     | Tìm trong Trợ giúp                                                                | Ra đúng mục                                                                                             |
 | G5     | Giới thiệu                                                                        | Phiên bản khớp `package.json`; có bảng thư viện và toàn văn giấy phép                                   |
 | G6     | AI, Công việc, Dự án, Ví dụ theo công đoạn                                        | Mở được, chọn xong về màn chính                                                                         |
 | G7     | Mục lục, liên kết, nguồn, hai ngôn ngữ của bài                                    | Không có liên kết hỏng; bản English cùng cấu trúc, không còn chữ Việt                                   |
 | G8     | Nút Tải ví dụ trong từng bài phương pháp                                          | Mở đúng đồ thị; số trong bài khớp số trên màn hình                                                      |
+| G9     | Tên nút, tên ô viết trong Trợ giúp (Việt, English)                                | Đều có trên màn hình                                                                                    |
 | **H**  | **Màn hình**                                                                      |                                                                                                         |
 | H1     | 1280×720, 1366×768, 1920×1080, 2560×1440, 3840×2160, 1280×800, 800×1280, 390×844  | Không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm                                                  |
 | H2     | Màn hình cảm ứng                                                                  | Vùng chạm ≥ 44 px                                                                                       |
@@ -98,11 +103,27 @@ npm run baseline
 | K2–K3  | Loại điểm, khôi phục                                                              | Bắt buộc có lý do, tính lại, điểm vẫn hiện, báo cáo có ghi; khôi phục thì về kết quả đầu                |
 | K4–K5  | Đường tham chiếu, khoảng trục                                                     | Từ chối số sai, lưu một chỗ, xoá được                                                                   |
 | K6     | Bàn phím                                                                          | Mũi tên chọn điểm, Shift+F10 mở menu, Esc quay lại                                                      |
-| K7     | Tab Đồ thị                                                                        | Ghi vào đúng ô ở khung trái                                                                             |
+| K7     | Tab Đồ thị                                                                        | Nút ghi vào đúng ô ở khung trái; Định dạng mở đúng phần; bật tắt từng quy tắc                           |
 | K8     | Menu của 181 loại                                                                 | ≤ 12 lệnh, ≤ 28 ký tự, chỉ lệnh dùng được                                                               |
 | K9     | Đồ thị 3D                                                                         | Kéo xoay không mở menu, bấm thì mở                                                                      |
+| K10    | Thêm ghi chú từ chuột phải                                                        | Chỉ cần gõ nội dung; vị trí là chỗ đã bấm                                                               |
+| K11    | Tab Định dạng                                                                     | Hiện đúng giá trị đồ thị đang dùng                                                                      |
+| K12    | Chỉ nhập Max của trục                                                             | Max áp dụng, Min vẫn tự động                                                                            |
+| K13    | Menu nền đồ thị, menu Xuất                                                        | Hai lớp, lớp đầu ít lệnh                                                                                |
 | **L**  | **Ví dụ sản xuất mạch in**                                                        |                                                                                                         |
 | L1     | Ví dụ của từng đồ thị, Việt và English                                            | Vẽ được, tiêu đề ≤ 50 ký tự, số trong lời giải khớp kết quả                                             |
+| **S**  | **Lưu thay đổi**                                                                  |                                                                                                         |
+| S1     | 181 loại với ví dụ, chưa sửa gì                                                   | Không loại nào bị coi là đã thay đổi                                                                    |
+| S2     | Đổi đồ thị khi chưa lưu, chọn Huỷ                                                 | Hỏi, nêu đúng phần đã đổi; ở lại, giữ nguyên                                                            |
+| S3     | Lưu, sang đồ thị khác, quay lại                                                   | Trục, tên, ghi chú, chuỗi còn đủ; không lan sang đồ thị khác                                            |
+| S4     | Loại bỏ                                                                           | Về đúng lần lưu gần nhất                                                                                |
+| S5     | Đóng rồi mở lại trang                                                             | Còn thay đổi đã lưu                                                                                     |
+| S6     | Kéo ghi chú, Ctrl + S                                                             | Giữ vị trí mới                                                                                          |
+| S7     | Phóng to rồi Lưu                                                                  | Giữ khoảng đang xem; chỉ phóng to thì không hỏi                                                         |
+| S8     | Sửa bảng ví dụ                                                                    | Giữ cách trình bày; bảng đã sửa được lưu                                                                |
+| S9     | Mở file khi chưa lưu                                                              | Hỏi trước; dữ liệu mới bắt đầu sạch                                                                     |
+| S10    | Đóng trang khi chưa lưu                                                           | Trình duyệt cảnh báo                                                                                    |
+| S11    | Áp dụng mẫu sang đồ thị khác                                                      | Được tính là thay đổi chưa lưu                                                                          |
 
 ## 3. Kiểm tra thủ công
 
@@ -120,6 +141,7 @@ npm run baseline
 | M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định | Trùng trong phạm vi làm tròn                                |
 | M11 | File thật lớn nhất đang dùng                                    | Vẽ được, thao tác không bị treo                             |
 | M12 | Chuột phải, nhấn giữ trên máy tính bảng, mở từng lệnh           | Menu đúng phần đã bấm, không che điểm                       |
+| M13 | Lưu, đóng hẳn trình duyệt, mở lại file HTML từ ổ đĩa            | Thay đổi đã lưu còn nguyên (Edge, Chrome trên máy công ty)  |
 
 ## 4. Phạm vi kiểm tra theo loại sửa
 
@@ -128,7 +150,7 @@ Test tự động luôn chạy toàn bộ.
 | Sửa phần                   | Mục thủ công                                |
 | -------------------------- | ------------------------------------------- |
 | Công thức, thêm đồ thị     | M8, M10, M11                                |
-| Giao diện, CSS             | M1, M4, M5, M6, M9, M12                     |
+| Giao diện, CSS             | M1, M4, M5, M6, M9, M12, M13                |
 | Chữ, bản dịch, Trợ giúp    | M8                                          |
 | Xuất, báo cáo              | M1, M2, M3                                  |
 | Trợ lý AI                  | M7                                          |
@@ -142,6 +164,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.0.1     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.0.2     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.1.0     | 2027-01-01 | Claude     | 80/80              | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.2.0     | 2027-01-01 | Claude     | 100/100            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

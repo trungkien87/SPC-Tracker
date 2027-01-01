@@ -43,6 +43,7 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 | `SPCDatasets`, `SPCExamples`, `SPCExampleFor` | `data/`                            | Bảng số liệu, ví dụ theo công đoạn, ví dụ của một đồ thị theo ngôn ngữ            |
 | `SPCChartTools`                               | `app/chart-tools.js`               | Tab Đồ thị, menu chuột phải, hộp sửa nhỏ                                          |
 | `SPCEditor`                                   | `app/chart-editor.js`              | Sửa màu, đường, chữ của đồ thị                                                    |
+| `SPCSave`                                     | `app/chart-save.js`                | Lưu thay đổi, hỏi trước khi rời đồ thị                                            |
 | `SPCChartInfo`                                | `app/chart-info.js`                | Câu hỏi mà mỗi đồ thị trả lời                                                     |
 | `SPCHelp`                                     | `app/help-articles.js`             | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
 
@@ -64,7 +65,17 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 
 `app/chart-tools.js` không giữ trạng thái riêng. Mỗi lệnh ghi vào ô đã có ở khung trái rồi vẽ lại, nên tab Đồ thị, menu chuột phải và khung trái luôn cùng giá trị. Điểm bị loại được lưu theo dòng dữ liệu kèm lý do.
 
+## Lưu thay đổi
+
+`app/chart-save.js` so trạng thái hiện tại (các ô ở tab Thiết lập và Định dạng, sửa đổi trên đồ thị, bảng ví dụ) với trạng thái lúc mở hoặc lúc lưu gần nhất. Khoá lưu là mã đồ thị và dấu vân tay của bảng dữ liệu; nội dung nằm ở `localStorage "spc-saved"`, không chứa số đo của người dùng.
+
+- Lệnh nào thay đồ thị hoặc dữ liệu phải đi qua `SPCSave.guard(action)`.
+- Giá trị do phần mềm tự điền đặt trong `SPCSave.preset(action)` để không bị coi là thay đổi.
+- Thay đổi theo sau một lệnh mở đồ thị đặt trong `SPCSave.then(change)`.
+
 ## Trợ giúp
+
+Tên nút và tên ô viết trong dấu ‹ ›; test G9 kiểm tra tên đó có trên màn hình.
 
 Mỗi bài phương pháp có 9 mục cố định. Các đồ thị trong `types` dùng chung bài đó; nút ? của đồ thị hiện ô nhập của đồ thị, rồi đến bài. Số trong `rows` phải khớp kết quả của ví dụ: test G8 kiểm tra.
 
