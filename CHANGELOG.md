@@ -5,6 +5,7 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiê
 ## 0.3.1 – 2027-01-01
 
 - Sửa lỗi: trên máy chậm, chữ đang gõ cho chuỗi dữ liệu ở tab Định dạng bị xoá khi đồ thị vẽ lại.
+- Sửa lỗi: ô tìm kiếm tự đóng khi đang gõ nếu đồ thị vừa vẽ xong hoặc bàn phím ảo mở ra.
 
 ## 0.3.0 – 2027-01-01
 

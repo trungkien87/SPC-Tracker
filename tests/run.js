@@ -1590,6 +1590,16 @@ const pageErrors = [],
         if (!expected.test(title)) titles.push(type + ": " + title);
       }
       await page.click("#findOpen");
+      await page.fill("#chartFind", "cpk");
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("resize", { detail: "chart" })));
+      await page.setViewportSize({ width: 1366, height: 500 });
+      await page.waitForTimeout(200);
+      check(
+        "U6",
+        "The search stays open while typing when a chart is drawn or a screen keyboard opens",
+        (await page.isVisible("#chartFind")) && (await page.locator("#chartHits button").count()) > 0,
+      );
+      await page.setViewportSize({ width: 1366, height: 768 });
       const missed = [];
       for (const [word, type] of [
         ["mann-whitney", "nonpar"],

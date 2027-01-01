@@ -130,6 +130,7 @@ npm run baseline
 | U3     | Ghi chú trên trục Y là tên nhóm                                                   | Được nhận                                                                                               |
 | U4     | File UTF-8, UTF-16; chữ dựng sẵn và tổ hợp                                        | Cùng tên là một nhóm                                                                                    |
 | U5     | Đồ thị vẽ lại trong lúc đang gõ ở tab Định dạng                                   | Chữ đang gõ không bị xoá                                                                                |
+| U6     | Đang gõ tìm kiếm thì đồ thị vẽ xong hoặc bàn phím ảo mở                           | Ô tìm kiếm không đóng                                                                                   |
 | **V**  | **Xem, hoàn tác, thành phần**                                                     |                                                                                                         |
 | V1     | Kéo khi chưa chọn công cụ; Esc khi đang kéo                                       | Đồ thị không đổi; thoát công cụ                                                                         |
 | V2     | Phóng vùng, Esc, khung nhìn sau, phóng to, khung nhìn trước, xem toàn bộ          | Đúng từng khung nhìn                                                                                    |
@@ -183,8 +184,8 @@ Test tự động luôn chạy toàn bộ.
 | 0.0.2     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.1.0     | 2027-01-01 | Claude     | 80/80              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.2.0     | 2027-01-01 | Claude     | 100/100            | Chưa làm            | Không   | Chờ kiểm thủ công |
-| 0.3.0     | 2027-01-01 | Claude     | 113/113            | Chưa làm            | U5      | Đã sửa ở 0.3.1    |
-| 0.3.1     | 2027-01-01 | Claude     | 114/114            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.3.0     | 2027-01-01 | Claude     | 113/113            | Chưa làm            | U5, U6  | Đã sửa ở 0.3.1    |
+| 0.3.1     | 2027-01-01 | Claude     | 115/115            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

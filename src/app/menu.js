@@ -1509,17 +1509,24 @@
     }
   };
   let fittedWidth = innerWidth;
-  window.addEventListener("resize", () => {
+  window.addEventListener("resize", (event) => {
     if (innerWidth !== fittedWidth) {
       fittedWidth = innerWidth;
       pick(cur);
     }
-    if (pop.matches(":popover-open")) {
+    if (event.detail !== "chart" && pop.matches(":popover-open")) {
       pop.hidePopover();
     }
   });
   byId("brand").onclick = () => pressTab("home");
-  window.addEventListener("resize", () => closeFinder());
+  window.addEventListener("resize", (event) => {
+    /* a drawn chart and the keyboard of a tablet also send this event: typing goes on */
+    if (!finder.hidden && finder.contains(document.activeElement)) {
+      placeHits();
+    } else if (event.detail !== "chart") {
+      closeFinder();
+    }
+  });
   window.SPCMenu = {
     TABS,
     place,
