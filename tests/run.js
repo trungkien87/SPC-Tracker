@@ -1822,6 +1822,9 @@ const pageErrors = [],
         return expectedLimits.every((limit) => shown.some((value) => Math.abs(value - limit) < 0.0051));
       };
       const shownText = await page.innerText("#stats");
+      const ticks = await page.evaluate(() =>
+        [...document.querySelectorAll("#chart .ytick text")].map((tick) => tick.textContent),
+      );
       const savedFile = page.waitForEvent("download");
       await page.evaluate(() => document.getElementById("xlsOut").click());
       const book = fs.readFileSync(await (await savedFile).path());
@@ -1833,8 +1836,13 @@ const pageErrors = [],
       check(
         "R3",
         "Limits keep enough digits when the data hardly vary around a large mean, on the screen and in Excel",
-        showsLimits(shownText) && showsLimits(sheetText) && typed[0] === "1234567" && typed[1] === "0.12346",
-        [shownText.slice(0, 120), sheetText.slice(0, 160), typed].join(" | "),
+        showsLimits(shownText) &&
+          showsLimits(sheetText) &&
+          ticks.some((tick) => /^125000\.\d$/.test(tick)) &&
+          !ticks.some((tick) => /[k,]/.test(tick)) &&
+          typed[0] === "1234567" &&
+          typed[1] === "0.12346",
+        [shownText.slice(0, 120), sheetText.slice(0, 160), ticks, typed].join(" | "),
       );
       await page.context().close();
     });

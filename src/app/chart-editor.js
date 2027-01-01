@@ -341,6 +341,13 @@
     }
     dropLostNotes(result, mapped);
     hideParts(result);
+    // 125000.5 on an axis, not 125.0005k and not 125,000.5: a comma is the decimal mark in Vietnamese
+    if (window.SPCApp.needsManyDigits()) {
+      result.separators ??= ".";
+      for (const key of Object.keys(result).filter((name) => /^[xy]axis\d*$/.test(name))) {
+        result[key] = Object.assign({ exponentformat: "none" }, result[key]);
+      }
+    }
     const size = Number(byId("edFont").value);
     if (size >= 8 && size <= 40) {
       result.font = Object.assign({}, result.font, {

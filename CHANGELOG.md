@@ -4,7 +4,7 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiê
 
 ## 0.4.2 – 2027-01-01
 
-- **Sửa lỗi số liệu:** kết quả bị cắt còn 5 chữ số có nghĩa, nên khi số đo lớn mà dao động ít (ví dụ 125000,00 tới 125000,44) thì trung bình, UCL và LCL hiện cùng một số, cả trên màn hình lẫn trong file xuất. Nay app thêm chữ số theo độ phân tán của dữ liệu. Số nguyên và giới hạn bạn nhập được giữ nguyên.
+- **Sửa lỗi số liệu:** kết quả bị cắt còn 5 chữ số có nghĩa, nên khi số đo lớn mà dao động ít (ví dụ 125000,00 tới 125000,44) thì trung bình, UCL và LCL hiện cùng một số, cả trên màn hình lẫn trong file xuất. Nay app thêm chữ số theo độ phân tán của dữ liệu. Số nguyên và giới hạn bạn nhập được giữ nguyên. Trục đồ thị ghi 125000.5 thay vì 125.0005k.
 - ANOVA một yếu tố nhanh hơn khoảng 5 lần; kết quả so sánh Tukey khớp SciPy.
 - Trợ năng: nút Trợ giúp, ô chọn vai trò và đồ thị có tên cho trình đọc màn hình; cuộn bài Trợ giúp bằng bàn phím; ô tìm kiếm khi mở không còn đè lên tab bên dưới.
 

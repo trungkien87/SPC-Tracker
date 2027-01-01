@@ -156,6 +156,7 @@
         .map((input) => Core.parseLimit(input.value, "dot"))
         .filter(Number.isFinite),
     );
+  const needsManyDigits = () => (columnLevels ??= readColumnLevels()).length > 0;
   const fmt = (value) => {
     if (value == null || !Number.isFinite(value)) return "—";
     if (Number.isInteger(value) && Math.abs(value) < 1e15) return String(value);
@@ -4196,6 +4197,7 @@
     hasData: () => !!dataset,
     draw,
     number: fmt,
+    needsManyDigits,
     flat,
     tr: translate,
     pair,

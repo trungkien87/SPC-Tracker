@@ -149,7 +149,7 @@ pip install scipy statsmodels && python scripts/reference.py
 | **R**  | **Đối chiếu phần mềm độc lập**                                                    |                                                                                                         |
 | R1     | 391 giá trị của các hàm phân bố so với SciPy                                      | Trùng 10 chữ số (ước lượng Weibull: lệch < 10⁻⁵)                                                        |
 | R2     | 13 màn phân tích so với SciPy, statsmodels, dữ liệu Longley của NIST              | Trùng tới chữ số hiển thị cuối                                                                          |
-| R3     | I-MR với số đo quanh 125000, dao động 0,44                                        | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel                                         |
+| R3     | I-MR với số đo quanh 125000, dao động 0,44                                        | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel; trục ghi đủ số                         |
 | **Y**  | **Trợ năng**                                                                      |                                                                                                         |
 | Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English       | Không có lỗi                                                                                            |
 | **Q**  | **Tìm kiếm**                                                                      |                                                                                                         |
