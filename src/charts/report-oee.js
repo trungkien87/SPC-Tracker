@@ -24,10 +24,7 @@
   };
   Extra.add("acceptchart", {
     group: "spc",
-    name: [
-      "Acceptance control chart (tool wear, batch shifts)",
-      "Biểu đồ kiểm soát chấp nhận (dao mòn, đổi lô)",
-    ],
+    name: ["Acceptance control chart", "Biểu đồ kiểm soát chấp nhận"],
     fn: "acceptance modified control chart tool wear drift",
     controls: [
       col("c", "Measurement column (in time order)", "Cột số đo (theo thời gian)", {
@@ -524,7 +521,7 @@
   });
   Extra.add("oee", {
     group: "spc",
-    name: ["OEE report: time loss breakdown", "Báo cáo OEE: phân tích tổn thất thời gian"],
+    name: ["OEE report", "Báo cáo OEE"],
     fn: "oee overall equipment effectiveness availability performance quality loss",
     controls: [
       col("g", "Machine / line column, optional", "Cột máy / dây chuyền, tuỳ chọn", {

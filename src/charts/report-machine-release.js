@@ -770,7 +770,7 @@
   };
   Extra.add("relreport", {
     group: "spc",
-    name: ["Machine release report: Cm, Cmk by run", "Báo cáo release máy: Cm, Cmk theo lần chạy"],
+    name: ["Machine release report (Cm/Cmk)", "Báo cáo release máy (Cm/Cmk)"],
     fn: "machine release acceptance cmk",
     controls: [
       col("c", "Measurement column (parts in order)", "Cột số đo (theo thứ tự làm)", {

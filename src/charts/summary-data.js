@@ -132,10 +132,7 @@
   ];
   Extra.add("gumbudget", {
     group: "spc",
-    name: [
-      "Uncertainty budget from a table (GUM, sensitivity coefficients)",
-      "Ngân sách độ không đảm bảo đo dạng bảng (GUM, có hệ số nhạy)",
-    ],
+    name: ["Uncertainty budget table (GUM)", "Bảng độ không đảm bảo đo (GUM)"],
     fn: "gum welch satterthwaite sensitivity",
     controls: [
       col("name", "Component name column", "Cột tên thành phần", {
@@ -350,7 +347,7 @@
   });
   Extra.add("weibayes", {
     group: "spc",
-    name: ["Weibayes (few or no failures, known β)", "Weibayes (ít hoặc không có mẫu hỏng, biết trước β)"],
+    name: ["Weibayes analysis", "Phân tích Weibayes"],
     fn: "weibayes zero failure",
     controls: [
       col(
@@ -507,8 +504,8 @@
   });
   add(
     "sumtest",
-    "Compare means from summary data (n, mean, SD)",
-    "So sánh trung bình từ dữ liệu tóm tắt (n, trung bình, SD)",
+    "Means from summary data",
+    "So sánh trung bình từ số tóm tắt",
     "t-test / anova summary welch games-howell",
     [
       col("g", "Group name column", "Cột tên nhóm", {
@@ -737,8 +734,8 @@
   );
   add(
     "nestedanova",
-    "Nested ANOVA (B inside A) with variance components",
-    "ANOVA lồng nhau (B nằm trong A), kèm thành phần phương sai",
+    "Nested ANOVA",
+    "ANOVA lồng nhau",
     "nested",
     [
       col("y", "Response column", "Cột đáp ứng", {

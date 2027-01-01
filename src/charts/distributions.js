@@ -137,7 +137,7 @@
     Dist.D[distribution].params.map((param, index) => `${param} = ${fmt(values[index])}`).join(", ");
   Extra.add("distfit", {
     group: "dist",
-    name: ["Fit a distribution to data", "Khớp phân bố vào dữ liệu"],
+    name: ["Distribution fit", "Khớp phân bố"],
     fn: "distribution / probability",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -309,7 +309,7 @@
   });
   Extra.add("distrank", {
     group: "dist",
-    name: ["Compare all distributions (best fit)", "So sánh mọi phân bố (khớp nhất)"],
+    name: ["Distribution comparison", "So sánh phân bố"],
     fn: "fitting",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -389,7 +389,7 @@
   });
   Extra.add("distplot", {
     group: "dist",
-    name: ["Distribution curve (no data)", "Đường phân bố (không cần dữ liệu)"],
+    name: ["Distribution curve", "Đường phân bố"],
     fn: "pdf / cdf",
     noData: true,
     controls: [
@@ -455,7 +455,7 @@
   });
   Extra.add("kde", {
     group: "dist",
-    name: ["Kernel density (ksdensity)", "Mật độ hạt nhân (ksdensity)"],
+    name: ["Kernel density", "Mật độ hạt nhân"],
     fn: "density / kde",
     controls: [col("c", "Data column", "Cột dữ liệu")],
     draw(context) {
@@ -503,7 +503,7 @@
   });
   Extra.add("gmm", {
     group: "dist",
-    name: ["Gaussian mixture (1 variable)", "Hỗn hợp Gauss (1 biến)"],
+    name: ["Gaussian mixture", "Hỗn hợp Gauss"],
     fn: "mixture / gmm",
     controls: [col("c", "Data column", "Cột dữ liệu"), num("k", "Number of components", "Số thành phần", 2)],
     draw(context) {
@@ -556,7 +556,7 @@
   ];
   Extra.add("bivar", {
     group: "dist",
-    name: ["Bivariate normal / t", "Chuẩn / t hai biến"],
+    name: ["Bivariate distribution", "Phân bố hai biến"],
     fn: "bivariate",
     controls: [
       col("a", "Column X", "Cột X"),

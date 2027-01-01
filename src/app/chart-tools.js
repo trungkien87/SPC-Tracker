@@ -33,9 +33,8 @@
     line: '<path d="M4 12h3M10.5 12h3M17 12h3M4 20V4M4 20h16"/>',
     note: '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>',
     name: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
-    zoom: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M10 7.500v5M7.500 10h5"/>',
-    pan: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
-    home: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    elements:
+      '<path d="m4 6 1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11 6.500h9M11 12.500h9M11 18.500h9"/>',
     format:
       '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     template: '<path d="M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z"/>',
@@ -115,52 +114,23 @@
     return window.SPCMenu.groupBox(name, large, small);
   }
   const openFormat = (part) => window.SPCFormat.open(part);
-  const setView = (mode) => {
-    window.SPCView = mode;
-    window.Plotly.relayout(
-      chart(),
-      has3d()
-        ? { "scene.dragmode": mode === "pan" ? "pan" : "turntable" }
-        : { dragmode: mode === "pan" ? "pan" : "zoom" },
-    );
-    document.dispatchEvent(new Event("spc:view"));
-  };
   function ribbonGroups() {
     if (isSheet()) {
       return [];
     }
     const groups = [];
-    const view = window.SPCView || (has3d() ? "turn" : "zoom");
-    groups.push(
-      group(
-        short("Xem", "View"),
-        [
-          toolButton(
-            "zoom",
-            "zoom",
-            has3d() ? short("Xoay", "Turn") : short("Phóng vùng", "Zoom"),
-            view !== "pan",
-            () => setView(has3d() ? "" : "zoom"),
-          ),
-          toolButton("pan", "pan", short("Di chuyển", "Pan"), view === "pan", () => setView("pan")),
-        ],
-        [],
-      ),
+    const elements = toolButton("elements", "elements", short("Thành phần", "Elements"), null, (button) =>
+      toggleEditor(button, () => openElements(...under(button))),
     );
-    groups
-      .at(-1)
-      .querySelector(".rr")
-      .append(
-        toolButton("home", "home", short("Xem toàn bộ", "Full view"), null, () =>
-          window.SPCFormat.fullView(),
-        ),
-      );
+    elements.setAttribute("aria-haspopup", "menu");
+    elements.setAttribute("aria-expanded", "false");
     const logs = ["logx", "logy"].filter((name) => canSetAxes() && input(name));
     groups.push(
       group(
         short("Hiển thị", "Show"),
-        [toolButton("legend", "legend", short("Chú giải", "Legend"), legendShown(), toggleLegend)],
+        [elements],
         [
+          toolButton("legend", "legend", short("Chú giải", "Legend"), legendShown(), toggleLegend),
           ...(hasAxes() ? [toolButton("grid", "grid", short("Lưới", "Grid"), gridShown(), toggleGrid)] : []),
           ...(canLabel()
             ? [
@@ -240,7 +210,10 @@
   const menu = element("div", { id: "chartMenu", className: "ctxMenu" });
   const submenu = element("div", { id: "chartSubmenu", className: "ctxMenu" });
   const editor = element("form", { id: "chartEdit", className: "edit", noValidate: true });
-  for (const popup of [menu, submenu, editor]) {
+  /* the short row of commands beside an element that was clicked */
+  const quick = element("div", { id: "chartQuick", className: "quick" });
+  quick.setAttribute("role", "toolbar");
+  for (const popup of [menu, submenu, editor, quick]) {
     popup.hidden = true;
     document.body.append(popup);
   }
@@ -249,6 +222,8 @@
   editor.setAttribute("role", "dialog");
   editor.setAttribute("aria-labelledby", "chartEditTitle");
   let returnTo = null;
+  let quickTimer = 0;
+  let quickItems = [];
   let menuItems = [];
   let submenuItems = [];
   let spot = [0, 0];
@@ -258,7 +233,8 @@
     return [bounds.left, bounds.bottom + 6];
   };
   function hidePopups() {
-    menu.hidden = submenu.hidden = editor.hidden = true;
+    menu.hidden = submenu.hidden = editor.hidden = quick.hidden = true;
+    clearTimeout(quickTimer);
     document
       .querySelectorAll('#ribbon .ticon[aria-expanded="true"]')
       .forEach((button) => button.setAttribute("aria-expanded", "false"));
@@ -273,7 +249,7 @@
     button.setAttribute("aria-expanded", "true");
   }
   function closePopups() {
-    const wasOpen = !menu.hidden || !editor.hidden;
+    const wasOpen = !menu.hidden || !editor.hidden || !quick.hidden;
     hidePopups();
     if (wasOpen && returnTo && returnTo.isConnected) {
       returnTo.focus({ preventScroll: true });
@@ -337,6 +313,21 @@
     if (item.items) {
       return openSubmenu(item, button, focus);
     }
+    if (item.stay) {
+      /* a list of switches stays open: several can be set in one go */
+      item.run();
+      const index = button.dataset.index;
+      const bounds = popup.getBoundingClientRect();
+      setTimeout(() => {
+        if (!popup.hidden) {
+          menuItems = elementItems();
+          fillMenu(menu, menu.querySelector("p").textContent, menuItems);
+          put(menu, bounds.left, bounds.top);
+          menu.querySelector(`[data-index="${index}"]`)?.focus({ preventScroll: true });
+        }
+      }, 120);
+      return;
+    }
     hidePopups();
     item.run();
     if (editor.hidden && returnTo && returnTo.isConnected && document.activeElement === document.body) {
@@ -392,8 +383,11 @@
   document.addEventListener(
     "pointerdown",
     (event) => {
-      if (![menu, submenu, editor].some((popup) => popup.contains(event.target))) {
-        hidePopups();
+      if (![menu, submenu, editor, quick].some((popup) => popup.contains(event.target))) {
+        /* what was typed is kept: a press elsewhere, also on Save, ends the editor like Enter */
+        if (commitEditor() !== false) {
+          hidePopups();
+        }
       }
     },
     true,
@@ -404,7 +398,28 @@
       event.stopImmediatePropagation();
     }
   });
-  window.addEventListener("resize", (event) => event.detail !== "chart" && hidePopups());
+  window.addEventListener("resize", (event) => {
+    if (event.detail === "chart") {
+      return;
+    }
+    /* the keyboard of a tablet makes the window smaller while a note is typed */
+    if (!editor.hidden && editor.contains(document.activeElement)) {
+      const bounds = editor.getBoundingClientRect();
+      put(editor, bounds.left, bounds.top);
+    } else {
+      hidePopups();
+    }
+  });
+  /* an input method (Vietnamese, Chinese, Japanese) uses Enter, Esc and the arrows for itself */
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.isComposing || event.keyCode === 229) {
+        event.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
 
   /* ---- values at a place on the main panel; without a place: its middle */
   const tidy = (value, axis) => {
@@ -449,6 +464,20 @@
 
   /* ---- small editors */
   let save = null;
+  let startText = "";
+  const editorText = () => JSON.stringify([...new FormData(editor)]);
+  function commitEditor() {
+    if (editor.hidden || !save || !save.keeps || editorText() === startText) {
+      return true;
+    }
+    if (save(Object.fromEntries(new FormData(editor))) === false) {
+      return false;
+    }
+    hidePopups();
+    return true;
+  }
+  /* an editor whose text is kept when the user presses elsewhere */
+  const keeps = (action) => Object.assign(action, { keeps: true });
   const numberIn = (text) => {
     const cleaned = String(text).trim();
     return cleaned === ""
@@ -467,6 +496,7 @@
         ? `<button type="submit" class="primary">${escapeHtml(button || words("Lưu", "Save"))}</button>`
         : "") +
       "</div>";
+    startText = editorText();
     put(editor, ...(position || spot));
     (editor.querySelector("input, textarea, select") || editor.querySelector("button")).focus({
       preventScroll: true,
@@ -514,7 +544,7 @@
         : `<label>${words("Hướng", "Direction")}<select name="id"><option value="href">${words("Ngang", "Horizontal")}</option><option value="vref" ${direction === "vref" ? "selected" : ""}>${words("Dọc", "Vertical")}</option></select></label>`) +
         textField("name", words("Tên", "Name"), current.name, false, 24) +
         textField("value", words("Giá trị", "Value"), current.value, true),
-      (values) => {
+      keeps((values) => {
         const value = numberIn(values.value);
         const name = values.name.replace(/[;=]/g, " ").trim();
         if (!name) {
@@ -527,7 +557,7 @@
         const lines = linesOf(id);
         lines[line ? line.index : lines.length] = `${name} = ${values.value.trim()}`;
         setValue(byId(id), lines.join("; "));
-      },
+      }),
       position,
     );
   }
@@ -559,19 +589,98 @@
         (point
           ? ""
           : `<div class="two2">${textField("x", words("Tại X", "At X"), spotValue.x)}${textField("y", words("Tại Y", "At Y"), spotValue.y, true)}</div>`),
-      (values) => {
+      keeps((values) => {
         if (!values.text.trim()) {
           return refuse(words("Nhập nội dung ghi chú.", "Enter the note."));
         }
-        if (!point && (!values.x.trim() || !Number.isFinite(numberIn(values.y) ?? NaN))) {
+        const names = axisNames("y");
+        const goodY = names
+          ? names.includes(values.y?.trim())
+          : Number.isFinite(numberIn(values.y ?? "") ?? NaN);
+        if (!point && (!values.x.trim() || !goodY)) {
           return refuse(words("Nhập vị trí X và Y.", "Enter the X and Y position."));
         }
         const start = point ? head : `${values.x.trim()}; ${values.y.trim()}; `;
         rows[existing >= 0 ? existing : rows.length] = start + values.text.trim();
         setValue(byId("annot"), rows.join("\n"));
-      },
+      }),
       position,
     );
+  }
+  /* the names along an axis of names, null for an axis of numbers */
+  function axisNames(letter) {
+    const axis = (chart()._fullLayout || {})[letter + "axis"];
+    return axis && axis.type === "category" ? axis._categories.map((name) => String(name).trim()) : null;
+  }
+  /* notes drawn on the chart stand in the order of their lines in the input */
+  const noteRows = () =>
+    byId("annot")
+      .value.split("\n")
+      .filter((row) => row.trim());
+  const noteNumber = (index) =>
+    chart()
+      .layout.annotations.slice(0, index)
+      .filter((note) => note.name === "spc-note").length;
+  function rewriteNote(index) {
+    const rows = noteRows();
+    const number = noteNumber(index);
+    const [x, y, ...text] = (rows[number] || "").split(";");
+    openEditor(
+      words("Sửa ghi chú", "Edit the note"),
+      textField("text", words("Nội dung", "Text"), text.join(";").trim(), false, 120),
+      keeps((values) => {
+        if (!values.text.trim()) {
+          return refuse(words("Nhập nội dung ghi chú.", "Enter the note."));
+        }
+        rows[number] = `${x.trim()}; ${y.trim()}; ${values.text.trim()}`;
+        setValue(byId("annot"), rows.join("\n"));
+      }),
+    );
+  }
+  function removeNote(index) {
+    const number = noteNumber(index);
+    setValue(
+      byId("annot"),
+      noteRows()
+        .filter((row, position) => position !== number)
+        .join("\n"),
+    );
+    SPCUI.toast(words("Đã xoá ghi chú", "Note removed"));
+  }
+  /* title and axis names: one small editor, also used from the keyboard and on a tablet */
+  const TEXTS = {
+    title: {
+      id: "title",
+      name: () => words("Tiêu đề", "Title"),
+      text: () => chart()._fullLayout.title?.text,
+    },
+    x: {
+      id: "xLabel",
+      name: () => words("Tên trục X", "Name of the X axis"),
+      text: () => nameOfAxis("x"),
+    },
+    y: {
+      id: "yLabel",
+      name: () => words("Tên trục Y", "Name of the Y axis"),
+      text: () => nameOfAxis("y"),
+    },
+  };
+  const nameOfAxis = (letter) => chart()._fullLayout[letter + "axis"]?.title?.text;
+  const isPlaceholder = (text) => /^Click to enter/.test(text || "");
+  const textShown = (key) => {
+    const text = TEXTS[key].text();
+    return isPlaceholder(text) ? "" : plainText(text);
+  };
+  function editText(key) {
+    openEditor(
+      TEXTS[key].name(),
+      textField("text", words("Nội dung", "Text"), textShown(key), false, 160),
+      keeps((values) => setValue(byId(TEXTS[key].id), values.text.trim().normalize("NFC"))),
+    );
+  }
+  function resetText(key) {
+    setValue(byId(TEXTS[key].id), "");
+    SPCUI.toast(words("Đã trở về tên ban đầu", "Back to the first name"));
   }
   function showRow(details) {
     openEditor(
@@ -701,7 +810,31 @@
     }
     return { ...best, name: words("Đường tính từ dữ liệu", "Calculated line") };
   }
+  function textTarget(source) {
+    const label = source.closest("#chart .annotation");
+    if (label) {
+      const index = Number(label.dataset.index);
+      const name = (chart().layout.annotations || [])[index]?.name;
+      if (name === "spc-line") {
+        const note = chart().layout.annotations[index];
+        const number = chart()
+          .layout.annotations.slice(0, index)
+          .filter((item) => item.name === name && item.xref === note.xref).length;
+        const id = note.xref === "paper" ? "href" : "vref";
+        const line = linesOf(id)[number];
+        return line && { kind: "line", own: { id, index: number }, name: splitLine(line).name };
+      }
+      return { kind: name === "spc-note" ? "note" : "label", index };
+    }
+    const text = source.closest("#chart .infolayer text");
+    const match = text && /(?:^| )(?:(g)title|([xy])\d*title)(?: |$)/.exec(text.getAttribute("class") || "");
+    return match && { kind: "text", key: match[1] ? "title" : match[2] };
+  }
   function targetAt(clientX, clientY, source) {
+    const text = source && source.closest && !isSheet() && textTarget(source);
+    if (text) {
+      return text;
+    }
     if (source && source.closest && source.closest("#chart .legend")) {
       return { kind: "legend" };
     }
@@ -744,12 +877,19 @@
 
   /* ---- commands for each target: what to do there; how it looks is set in the Format tab */
   const formatItem = (vietnamese, english, part) => ({
+    brief: words("Định dạng", "Format"),
     text: words(`Định dạng ${vietnamese}…`, `Format ${english}…`),
     run: () => openFormat(part),
   });
   const addLine = (direction, at) => ({
     text: words("Thêm đường tham chiếu…", "Add a reference line…"),
     run: () => editLine(null, null, direction, at),
+  });
+  const hideItem = (name, vietnamese, english) => ({
+    text: words(vietnamese, english),
+    brief: words("Ẩn", "Hide"),
+    remove: true,
+    run: () => SPCEditor.hide(name, true),
   });
   const legendPlace = (value) => () => setValue(byId("edLegend"), value);
   function commandsFor(target) {
@@ -763,12 +903,19 @@
           : name,
         [
           ...(details
-            ? [{ text: words("Xem dòng dữ liệu", "View the data row"), run: () => showRow(details) }]
+            ? [
+                {
+                  text: words("Xem dòng dữ liệu", "View the data row"),
+                  brief: words("Xem dòng", "View row"),
+                  run: () => showRow(details),
+                },
+              ]
             : []),
           ...(canSetAxes() && (axisOf(chart()._fullData[target.trace], "y") || {})._name === "yaxis"
             ? [
                 {
                   text: words("Ghi chú điểm…", "Note on this point…"),
+                  brief: words("Ghi chú", "Note"),
                   run: () => editNote({ x: target.x, y: target.y }),
                 },
               ]
@@ -779,6 +926,7 @@
                 row.excluded
                   ? {
                       text: words("Khôi phục điểm", "Restore this point"),
+                      brief: words("Khôi phục", "Restore"),
                       run: () => {
                         SPCApp.putBack(row);
                         SPCUI.toast(
@@ -788,6 +936,7 @@
                     }
                   : {
                       text: words("Loại khỏi tính toán…", "Leave out of calculation…"),
+                      brief: words("Loại điểm", "Leave out"),
                       run: () => leaveOut(row, details),
                     },
               ]
@@ -805,6 +954,8 @@
             ? [
                 {
                   text: words("Ẩn chuỗi này", "Hide this series"),
+                  brief: words("Ẩn", "Hide"),
+                  remove: true,
                   run: () => SPCEditor.set(target.trace, "hidden", true),
                 },
                 "-",
@@ -833,6 +984,15 @@
                 },
               ]
             : []),
+          ...(canSetAxes() && !category && input("log" + axis)
+            ? [
+                {
+                  text: words("Thang log", "Log scale"),
+                  on: input("log" + axis).checked,
+                  run: () => setValue(input("log" + axis), !input("log" + axis).checked),
+                },
+              ]
+            : []),
           ...(canSetAxes() && !category ? [addLine(axis === "y" ? "href" : "vref", target.at)] : []),
           "-",
           formatItem("trục " + axis.toUpperCase(), axis.toUpperCase() + " axis", axis),
@@ -844,7 +1004,17 @@
         return [
           target.name || words("Đường tham chiếu", "Reference line"),
           [
-            { text: words("Xoá đường", "Remove the line"), run: () => removeLine(target.own) },
+            {
+              text: words("Sửa đường…", "Edit the line…"),
+              brief: words("Sửa", "Edit"),
+              run: () => editLine(target.own),
+            },
+            {
+              text: words("Xoá đường", "Remove the line"),
+              brief: words("Xoá", "Delete"),
+              remove: true,
+              run: () => removeLine(target.own),
+            },
             "-",
             formatItem("đường tham chiếu", "reference lines", "lines"),
           ],
@@ -856,8 +1026,10 @@
           [
             {
               text: words("Sửa trong Thiết lập", "Edit in Setup"),
+              brief: words("Sửa giá trị", "Edit the value"),
               run: () => SPCUI.showOption("limits"),
             },
+            hideItem("limits", "Ẩn các đường giới hạn", "Hide the limit lines"),
           ],
         ];
       }
@@ -868,6 +1040,7 @@
             ? [
                 {
                   text: words("Cách tính giới hạn", "How limits are set"),
+                  brief: words("Cách tính", "Method"),
                   run: () => SPCUI.showOption("rules"),
                 },
               ]
@@ -875,8 +1048,10 @@
           ...(input("rules")
             ? [{ text: words("Chọn quy tắc", "Choose rules"), run: () => SPCUI.showOption("rules") }]
             : []),
+          hideItem("limits", "Ẩn các đường giới hạn", "Hide the limit lines"),
           {
             text: words("Hướng dẫn đồ thị này", "Help for this chart"),
+            brief: words("Trợ giúp", "Help"),
             run: () => byId("chartHelp").click(),
           },
         ],
@@ -886,14 +1061,156 @@
       return [
         words("Chú giải", "Legend"),
         [
+          {
+            text: words("Phía dưới", "Below"),
+            on: chart()._fullLayout.legend?.orientation === "h",
+            run: legendPlace("bottom"),
+          },
+          {
+            text: words("Bên phải", "On the right"),
+            on: chart()._fullLayout.legend?.orientation !== "h",
+            run: legendPlace("right"),
+          },
           { text: words("Ẩn chú giải", "Hide the legend"), run: legendPlace("off") },
           "-",
           formatItem("chú giải", "legend", "legend"),
         ],
       ];
     }
+    if (target.kind === "text") {
+      const { key } = target;
+      return [
+        TEXTS[key].name(),
+        [
+          { text: words("Sửa chữ…", "Edit the text…"), run: () => editText(key) },
+          {
+            text: words("Trở về tên ban đầu", "Back to the first name"),
+            off: !byId(TEXTS[key].id).value.trim(),
+            run: () => resetText(key),
+          },
+          hideItem(key, "Ẩn", "Hide"),
+          "-",
+          ...(key === "title"
+            ? [formatItem("tiêu đề", "title", "title")]
+            : commandsFor({ kind: "axis", axis: key, at: target.at })[1]),
+        ],
+      ];
+    }
+    if (target.kind === "note") {
+      return [
+        words("Ghi chú", "Note"),
+        [
+          {
+            text: words("Sửa ghi chú…", "Edit the note…"),
+            brief: words("Sửa", "Edit"),
+            run: () => rewriteNote(target.index),
+          },
+          {
+            text: words("Xoá ghi chú", "Delete the note"),
+            brief: words("Xoá", "Delete"),
+            remove: true,
+            run: () => removeNote(target.index),
+          },
+          "-",
+          formatItem("ghi chú", "notes", "notes"),
+        ],
+      ];
+    }
+    if (target.kind === "label") {
+      return [
+        plainText(chart().layout.annotations[target.index].text).slice(0, 40),
+        [
+          {
+            text: words("Ẩn nhãn này", "Hide this label"),
+            brief: words("Ẩn", "Hide"),
+            remove: true,
+            run: () => SPCEditor.hideLabel(target.index),
+          },
+        ],
+      ];
+    }
     return [byId("stageTitle").textContent, backgroundItems(target.at)];
   }
+  /* every part of the chart with a switch: what was hidden is found again here */
+  const acrossLines = () =>
+    (chart().layout.shapes || []).filter(
+      (shape) =>
+        shape.type === "line" &&
+        shape.name !== "spc-line" &&
+        ((shape.xref === "paper" && shape.y0 === shape.y1) ||
+          (shape.yref === "paper" && shape.x0 === shape.x1)),
+    );
+  function elementItems() {
+    const own = (name, vietnamese, english) => ({
+      text: words(vietnamese, english),
+      on: !SPCEditor.isHidden(name),
+      stay: true,
+      run: () => SPCEditor.hide(name, !SPCEditor.isHidden(name)),
+    });
+    const isThere = (key) => SPCEditor.isHidden(key) || !!textShown(key);
+    const series = (chart().data || []).slice(0, 12);
+    return [
+      ...(isThere("title") ? [own("title", "Tiêu đề", "Title")] : []),
+      ...(hasAxes() && isThere("x") ? [own("x", "Tên trục X", "X axis name")] : []),
+      ...(hasAxes() && isThere("y") ? [own("y", "Tên trục Y", "Y axis name")] : []),
+      { text: words("Chú giải", "Legend"), on: legendShown(), stay: true, run: toggleLegend },
+      ...(hasAxes() ? [{ text: words("Lưới", "Grid"), on: gridShown(), stay: true, run: toggleGrid }] : []),
+      ...(canLabel()
+        ? [{ text: words("Nhãn số", "Values"), on: byId("edLabels").checked, stay: true, run: toggleLabels }]
+        : []),
+      ...(acrossLines().length ? [own("limits", "Đường giới hạn", "Limit lines")] : []),
+      ...(byId("href").value.trim() || byId("vref").value.trim()
+        ? [own("lines", "Đường tham chiếu", "Reference lines")]
+        : []),
+      ...(noteRows().length ? [own("notes", "Ghi chú", "Notes")] : []),
+      ...(series.length > 1
+        ? [
+            "-",
+            ...series.map((trace, index) => ({
+              text: plainText(trace.name) || words("Chuỗi ", "Series ") + (index + 1),
+              on: trace.visible !== "legendonly" && trace.visible !== false,
+              stay: true,
+              run: () => SPCEditor.set(index, "hidden", trace.visible !== "legendonly"),
+            })),
+          ]
+        : []),
+    ];
+  }
+  function openElements(left, top) {
+    openMenu(words("Thành phần trên đồ thị", "Elements of the chart"), elementItems(), left, top);
+  }
+  /* ---- a click on an element shows its commands beside it */
+  function openQuick(target, left, top) {
+    const [title, items] = commandsFor(target);
+    quickItems = items.filter((item) => item !== "-" && !item.off && !item.items).slice(0, 4);
+    if (!quickItems.length) {
+      return;
+    }
+    quick.setAttribute("aria-label", title);
+    quick.replaceChildren(
+      element("b", { textContent: title }),
+      ...quickItems.map((item) => {
+        const button = element("button", { type: "button", textContent: item.brief || item.text });
+        button.title = item.text;
+        button.onclick = () => {
+          spot = [left, top];
+          hidePopups();
+          item.run();
+        };
+        return button;
+      }),
+    );
+    put(quick, left, top);
+  }
+  document.addEventListener("keydown", (event) => {
+    const isText = event.target.closest?.("input, textarea, select, [contenteditable]");
+    const item = quickItems.find((entry) => entry.remove);
+    if (event.key === "Delete" && !quick.hidden && !isText && item) {
+      event.preventDefault();
+      hidePopups();
+      item.run();
+    }
+  });
   function backgroundItems(at) {
     const series = (chart().data || []).slice(0, 6);
     const look = (vietnamese, english, name) => ({
@@ -937,7 +1254,7 @@
             },
           ]),
       ...(SPCEditor.anyHidden()
-        ? [{ text: words("Hiện lại mọi chuỗi", "Show all series"), run: SPCEditor.showAll }]
+        ? [{ text: words("Hiện lại phần đã ẩn", "Show what was hidden"), run: SPCEditor.showAll }]
         : []),
       "-",
       { text: words("Sao chép ảnh", "Copy the image"), run: () => byId("copy").click() },
@@ -982,6 +1299,28 @@
     true,
   );
   const moved = (event) => Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 8;
+  let pressedOn = null;
+  plot.addEventListener(
+    "pointerdown",
+    (event) => (pressedOn = event.button === 0 && !window.SPCView ? event.target : null),
+    true,
+  );
+  window.addEventListener(
+    "pointerup",
+    (event) => {
+      const source = pressedOn;
+      pressedOn = null;
+      if (!source || moved(event) || !hasChart() || !menu.hidden || !editor.hidden) {
+        return;
+      }
+      const target = targetAt(event.clientX, event.clientY, source);
+      /* a click on a text edits it in place, a click in the legend shows or hides the series */
+      if (/^(point|series|line|note|label)$/.test(target.kind)) {
+        quickTimer = setTimeout(() => openQuick(target, event.clientX + 12, event.clientY + 12), 60);
+      }
+    },
+    true,
+  );
   window.addEventListener("pointermove", (event) => moved(event) && clearTimeout(pressTimer), true);
   for (const name of ["pointerup", "pointercancel"]) {
     window.addEventListener(name, () => clearTimeout(pressTimer), true);
@@ -1015,6 +1354,7 @@
         return;
       }
       const target = targetAt(event.clientX, event.clientY, event.target);
+      hidePopups();
       returnTo = plot;
       spot = [event.clientX, event.clientY];
       if (target.kind === "axis") {
@@ -1025,7 +1365,9 @@
       } else if (target.kind === "series") {
         openFormat("series:" + target.trace);
       } else if (target.kind === "line" && target.own) {
-        openFormat("lines");
+        editLine(target.own);
+      } else if (target.kind === "note") {
+        rewriteNote(target.index);
       } else if (target.kind === "line" && target.limit) {
         SPCUI.showOption("limits");
       }
@@ -1297,6 +1639,10 @@
   window.SPCChartTools = {
     hasChart,
     canSetAxes,
+    has3d,
+    isSheet,
+    commitEditor,
+    resetText,
     ribbonGroups,
     commandsFor,
     openAt,

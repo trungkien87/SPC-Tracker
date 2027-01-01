@@ -29,10 +29,7 @@
   };
   Extra.add("guardband", {
     group: "spc",
-    name: [
-      "Conformity decision with measurement uncertainty (guard band)",
-      "Kết luận đạt / không đạt theo độ không đảm bảo đo (vùng bảo vệ)",
-    ],
+    name: ["Conformity decision with guard band", "Kết luận phù hợp với vùng bảo vệ"],
     fn: "guard band conformity uncertainty decision rule",
     controls: [
       col("c", "Measurement column", "Cột số đo", {
@@ -421,10 +418,7 @@
   });
   Extra.add("tolstack", {
     group: "spc",
-    name: [
-      "Tolerance stack-up: worst case and statistical (RSS)",
-      "Chuỗi dung sai: trường hợp xấu nhất và thống kê (RSS)",
-    ],
+    name: ["Tolerance stack-up", "Phân tích chuỗi dung sai"],
     fn: "tolerance stack-up assembly gap rss worst case",
     controls: [
       col("n", "Dimension name column", "Cột tên kích thước", {

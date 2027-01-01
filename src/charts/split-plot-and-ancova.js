@@ -456,8 +456,8 @@
   ];
   add(
     "splitplot",
-    "Split-plot ANOVA (hard-to-change factor)",
-    "ANOVA kiểu chia ô, ô chính – ô phụ (split-plot)",
+    "Split-plot ANOVA",
+    "ANOVA split-plot",
     "split-plot",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -623,8 +623,8 @@
   );
   add(
     "rmanova",
-    "Repeated measures ANOVA (same subjects measured several times)",
-    "ANOVA đo lặp (cùng đối tượng đo nhiều lần)",
+    "Repeated measures ANOVA",
+    "ANOVA đo lặp",
     "repeated",
     [
       sel("shape", "Table layout", "Dạng bảng", [
@@ -912,8 +912,8 @@
   );
   add(
     "ancova",
-    "ANCOVA (compare groups, adjusted for a covariate)",
-    "Phân tích hiệp phương sai, ANCOVA (so nhóm, đã hiệu chỉnh theo hiệp biến)",
+    "ANCOVA",
+    "Phân tích hiệp phương sai (ANCOVA)",
     "ancova",
     [
       col("y", "Response column", "Cột đáp ứng", {

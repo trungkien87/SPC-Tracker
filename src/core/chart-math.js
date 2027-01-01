@@ -694,7 +694,7 @@ function quartileBox(trace) {
       if (typeof cell == "number" && /%\s*$/.test(format)) {
         return Number((cell * 100).toPrecision(12));
       } else {
-        return cell;
+        return typeof cell == "string" ? cell.normalize("NFC") : cell;
       }
     },
     pythonCode: function (spec) {
@@ -1189,7 +1189,9 @@ function quartileBox(trace) {
     },
     toNumber,
     detectDecimal,
-    parseDelimited: function (source) {
+    parseDelimited: function (rawSource) {
+      /* one code for each letter: a name typed as base letter and accent equals the same name from Excel */
+      const source = String(rawSource).normalize("NFC");
       const normalizeExpressionResult = normalizeExpression(source);
       const mapped = normalizeExpressionResult
         .split(/\r?\n/)

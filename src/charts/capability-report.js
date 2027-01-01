@@ -42,10 +42,7 @@
   };
   Extra.add("capreport", {
     group: "spc",
-    name: [
-      "Process capability report (Cp, Cpk, Pp, Ppk, PPM)",
-      "Báo cáo năng lực quá trình (Cp, Cpk, Pp, Ppk, PPM)",
-    ],
+    name: ["Process capability report", "Báo cáo năng lực quá trình"],
     fn: "capability cpk ppk monthly report normal",
     controls: [
       col("c", "Measurement column (in time order)", "Cột số đo (theo thứ tự thời gian)"),

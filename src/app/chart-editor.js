@@ -7,6 +7,8 @@
   let seriesEdits = {};
   let layoutEdits = {};
   let seriesIndexes = [];
+  let startVisible = [];
+  let sourceTitle = "";
   function resetEdits() {
     seriesEdits = {};
     layoutEdits = {};
@@ -51,6 +53,68 @@
   };
   /* texts that have their own input are kept there, so each option lives in one place */
   const TEXT_INPUTS = { "title.text": "title", "xaxis.title.text": "xLabel", "yaxis.title.text": "yLabel" };
+  /* what is hidden is kept with the edits under "#name" */
+  const HIDE = "#";
+  const isHidden = (name) => layoutEdits[HIDE + name] === true;
+  const isAcross = (shape) =>
+    shape.type === "line" &&
+    ((shape.xref === "paper" && shape.y0 === shape.y1) || (shape.yref === "paper" && shape.x0 === shape.x1));
+  function hideParts(result) {
+    const without = (key) =>
+      (result[key] = Object.assign({}, result[key], {
+        title: Object.assign({}, result[key] && result[key].title, { text: "" }),
+      }));
+    if (isHidden("title")) {
+      result.title = Object.assign({}, result.title, { text: "" });
+    }
+    for (const letter of ["x", "y"]) {
+      if (isHidden(letter)) {
+        Object.keys(result)
+          .filter((key) => new RegExp(`^${letter}axis\\d*$`).test(key))
+          .forEach(without);
+      }
+    }
+    const hide = (item) => Object.assign({}, item, { visible: false });
+    const shapes = result.shapes || [];
+    /* the text beside a line goes with the line */
+    const limits = shapes.filter((shape) => isAcross(shape) && shape.name !== "spc-line");
+    const isBeside = (note) =>
+      !note.showarrow &&
+      !note.name &&
+      limits.some(
+        (shape) =>
+          (note.yref === "paper" && shape.yref === "paper" && note.x === shape.x0) ||
+          (note.xref === "paper" && shape.xref === "paper" && note.y === shape.y0),
+      );
+    if (isHidden("limits") || isHidden("lines")) {
+      result.shapes = shapes.map((shape) =>
+        (shape.name === "spc-line" ? isHidden("lines") : isHidden("limits") && isAcross(shape))
+          ? hide(shape)
+          : shape,
+      );
+    }
+    if (result.annotations) {
+      result.annotations = result.annotations.map((note) =>
+        (note.name === "spc-note" && isHidden("notes")) ||
+        (note.name === "spc-line" && isHidden("lines")) ||
+        (isHidden("limits") && isBeside(note))
+          ? hide(note)
+          : note,
+      );
+    }
+  }
+  /* a note at a name that the Y axis does not have has no place on the chart */
+  function dropLostNotes(result, traces) {
+    const isLost = (note) =>
+      note.name === "spc-note" &&
+      typeof note.y === "string" &&
+      !traces.some((trace) => Array.isArray(trace.y) && trace.y.some((item) => String(item) === note.y));
+    if ((result.annotations || []).some(isLost)) {
+      result.annotations = result.annotations.map((note) =>
+        isLost(note) ? { text: note.text, name: note.name, visible: false } : note,
+      );
+    }
+  }
   const announce = (changes) => document.dispatchEvent(new CustomEvent("spc:plot", { detail: changes }));
   function rememberLayoutEdits(value) {
     announce(byId("chart").quiet ? undefined : value);
@@ -61,7 +125,9 @@
       if (TEXT_INPUTS[key]) {
         byId(TEXT_INPUTS[key]).value = String(entry || "")
           .replace(/<[^>]*>/g, " ")
-          .trim();
+          .trim()
+          .normalize("NFC");
+        delete layoutEdits[HIDE + { title: "title", xLabel: "x", yLabel: "y" }[TEXT_INPUTS[key]]];
         continue;
       }
       if (/(^|\.)title(\.text)?$|^legend\.[xy]$|^annotations\[\d+\]\./.test(key)) {
@@ -76,6 +142,22 @@
         (seriesEdits[entry] = seriesEdits[entry] || {}).name = Array.isArray(item.name)
           ? item.name[index]
           : item.name;
+      });
+      announce();
+    }
+    /* a press on the legend hides or shows a series: kept like the same command of the menu */
+    if (item && item.visible !== undefined) {
+      (part || []).forEach((entry, index) => {
+        const visible = Array.isArray(item.visible)
+          ? item.visible[index % item.visible.length]
+          : item.visible;
+        const hidden = visible === "legendonly" || visible === false;
+        const edits = (seriesEdits[entry] = seriesEdits[entry] || {});
+        if (hidden === (startVisible[entry] === "legendonly")) {
+          delete edits.hidden;
+        } else {
+          edits.hidden = hidden;
+        }
       });
       announce();
     }
@@ -101,6 +183,7 @@
   }
   window.Plotly.react = (value, values, amount, value2) => {
     let flag = false;
+    startVisible = values.map((trace) => trace.visible);
     let mapped = values.map((amount) => {
       const value = byId("edSmooth").checked
         ? (function (value) {
@@ -208,8 +291,8 @@
                 symbol: seriesEdit.symbol,
               });
             }
-            if (seriesEdit.hidden) {
-              result.visible = "legendonly";
+            if (seriesEdit.hidden !== undefined) {
+              result.visible = seriesEdit.hidden ? "legendonly" : true;
             }
             if (seriesEdit.size !== undefined) {
               result.marker = Object.assign({}, result.marker, {
@@ -221,9 +304,21 @@
         : item,
     );
     const result = Object.assign({}, amount);
-    for (const [key, entry] of Object.entries(layoutEdits)) {
-      setPath(result, key, entry);
+    sourceTitle =
+      (result.title && result.title.text) || (typeof result.title == "string" ? result.title : "");
+    if (sourceTitle && !byId("title").value.trim()) {
+      result.title = Object.assign({}, typeof result.title == "string" ? {} : result.title, {
+        text: window.SPCChartInfo.title(byId("type").value, sourceTitle),
+      });
     }
+    for (const [key, entry] of Object.entries(layoutEdits)) {
+      const place = /^annotations\[(\d+)\]/.exec(key);
+      if (!key.startsWith(HIDE) && !(place && !(result.annotations || [])[place[1]])) {
+        setPath(result, key, entry);
+      }
+    }
+    dropLostNotes(result, mapped);
+    hideParts(result);
     const size = Number(byId("edFont").value);
     if (size >= 8 && size <= 40) {
       result.font = Object.assign({}, result.font, {
@@ -313,8 +408,9 @@
       result.scene = Object.assign({}, result.scene, {
         dragmode: window.SPCView === "pan" ? "pan" : "turntable",
       });
-    } else if (window.SPCView) {
-      result.dragmode = window.SPCView;
+    } else if (!result.scene) {
+      /* dragging does nothing until a tool is chosen: no zoom by mistake */
+      result.dragmode = window.SPCView || false;
     }
     const result2 = Object.assign({}, value2, {
       displayModeBar: false,
@@ -405,15 +501,38 @@
     get: (index, key) => (seriesEdits[index] || {})[key],
     set: (index, key, value) => {
       byId("edSeries").value = String(index);
-      (seriesEdits[index] = seriesEdits[index] || {})[key] = value;
+      const edits = (seriesEdits[index] = seriesEdits[index] || {});
+      edits[key] = value;
+      if (key === "hidden" && !!value === (startVisible[index] === "legendonly")) {
+        delete edits.hidden;
+      }
       showSeries();
       redraw();
     },
-    anyHidden: () => Object.values(seriesEdits).some((item) => item.hidden),
+    anyHidden: () =>
+      Object.values(seriesEdits).some((item) => item.hidden) ||
+      Object.keys(layoutEdits).some((key) => key.startsWith(HIDE) || key.endsWith("].visible")),
     showAll: () => {
       Object.values(seriesEdits).forEach((item) => delete item.hidden);
+      Object.keys(layoutEdits)
+        .filter((key) => key.startsWith(HIDE) || key.endsWith("].visible"))
+        .forEach((key) => delete layoutEdits[key]);
       redraw();
     },
+    isHidden,
+    hide: (name, value) => {
+      if (value) {
+        layoutEdits[HIDE + name] = true;
+      } else {
+        delete layoutEdits[HIDE + name];
+      }
+      redraw();
+    },
+    hideLabel: (index) => {
+      layoutEdits[`annotations[${index}].visible`] = false;
+      redraw();
+    },
+    sourceTitle: () => sourceTitle,
     reset: () => byId("edReset").click(),
     clear: clearEdits,
     /* without empty entries, so that going back to automatic equals never having changed it */
@@ -440,6 +559,9 @@
       }
     },
   };
+  for (const [id, name] of Object.entries({ title: "title", xLabel: "x", yLabel: "y" })) {
+    byId(id).addEventListener("input", () => delete layoutEdits[HIDE + name], true);
+  }
   for (const item of ["edFont", "edGrid", "edLegend", "edLabels", "edSmooth"]) {
     byId(item).onchange = redraw;
   }

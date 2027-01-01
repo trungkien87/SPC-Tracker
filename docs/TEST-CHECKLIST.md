@@ -124,24 +124,41 @@ npm run baseline
 | S9     | Mở file khi chưa lưu                                                              | Hỏi trước; dữ liệu mới bắt đầu sạch                                                                     |
 | S10    | Đóng trang khi chưa lưu                                                           | Trình duyệt cảnh báo                                                                                    |
 | S11    | Áp dụng mẫu sang đồ thị khác                                                      | Được tính là thay đổi chưa lưu                                                                          |
+| **U**  | **Unicode**                                                                       |                                                                                                         |
+| U1     | Gõ ghi chú tiếng Việt bằng bộ gõ; kết thúc bằng Enter, nút Lưu, Ctrl + S          | Cả ba cách đều giữ nội dung, mở lại vẫn còn                                                             |
+| U2     | Đang gõ ghi chú thì cửa sổ thấp lại (bàn phím ảo)                                 | Hộp ghi chú không đóng                                                                                  |
+| U3     | Ghi chú trên trục Y là tên nhóm                                                   | Được nhận                                                                                               |
+| U4     | File UTF-8, UTF-16; chữ dựng sẵn và tổ hợp                                        | Cùng tên là một nhóm                                                                                    |
+| **V**  | **Xem, hoàn tác, thành phần**                                                     |                                                                                                         |
+| V1     | Kéo khi chưa chọn công cụ; Esc khi đang kéo                                       | Đồ thị không đổi; thoát công cụ                                                                         |
+| V2     | Phóng vùng, Esc, khung nhìn sau, phóng to, khung nhìn trước, xem toàn bộ          | Đúng từng khung nhìn                                                                                    |
+| V3     | Đổi tiêu đề; hoàn tác, làm lại, nút trả về                                        | Đúng chữ ở từng bước                                                                                    |
+| V4     | Ctrl + Z hai lần                                                                  | Bỏ ghi chú rồi tới giới hạn trục                                                                        |
+| V5     | Bấm vào điểm, vào ghi chú; phím Delete                                            | Hiện lệnh; sửa và xoá được ghi chú                                                                      |
+| V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                    | Đúng trạng thái; kết quả tính không đổi                                                                 |
+| V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                | Chuỗi vẫn ẩn                                                                                            |
+| **N**  | **Tên**                                                                           |                                                                                                         |
+| N1     | Tên tab, nhóm, đồ thị                                                             | Không dấu phẩy, dấu hai chấm; tối đa 42 ký tự                                                           |
+| N2     | Tiêu đề trên đồ thị; tìm bằng từ của tên cũ                                       | Theo ngôn ngữ giao diện; vẫn tìm được                                                                   |
 
 ## 3. Kiểm tra thủ công
 
-| ID  | Thao tác                                                        | Kết quả mong đợi                                            |
-| --- | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| M1  | Mở bằng Firefox và Safari: nạp file, vẽ I-MR, xuất PNG          | Giống Chrome/Edge                                           |
-| M2  | Tải báo cáo 3 đồ thị, in ra PDF khổ A4                          | Không cắt đồ thị hoặc bảng, đọc được khi in đen trắng       |
-| M3  | Mở file Excel, Word, PowerPoint bằng Microsoft Office           | Không báo lỗi; ảnh, bảng, tiếng Việt đúng                   |
-| M4  | Máy tính bảng thật, xoay ngang và dọc                           | Chạm chính xác, không phải phóng to                         |
-| M5  | TV thật, bấm Trình chiếu                                        | Đọc được từ vị trí người xem                                |
-| M6  | Windows đặt Scale 125% và 150%                                  | Không cắt chữ, không che nút                                |
-| M7  | Trợ lý AI với API key của bạn                                   | Đề xuất được áp dụng; nội dung gửi đúng như khung xem trước |
-| M8  | Đọc lại chữ đã sửa ở 3 ngôn ngữ                                 | Đúng thuật ngữ, ngắn gọn, không viết tắt lạ                 |
-| M9  | Dùng toàn bộ bằng bàn phím (Tab, Enter, Esc)                    | Luôn thấy vị trí con trỏ, thoát được mọi cửa sổ             |
-| M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định | Trùng trong phạm vi làm tròn                                |
-| M11 | File thật lớn nhất đang dùng                                    | Vẽ được, thao tác không bị treo                             |
-| M12 | Chuột phải, nhấn giữ trên máy tính bảng, mở từng lệnh           | Menu đúng phần đã bấm, không che điểm                       |
-| M13 | Lưu, đóng hẳn trình duyệt, mở lại file HTML từ ổ đĩa            | Thay đổi đã lưu còn nguyên (Edge, Chrome trên máy công ty)  |
+| ID  | Thao tác                                                         | Kết quả mong đợi                                            |
+| --- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| M1  | Mở bằng Firefox và Safari: nạp file, vẽ I-MR, xuất PNG           | Giống Chrome/Edge                                           |
+| M2  | Tải báo cáo 3 đồ thị, in ra PDF khổ A4                           | Không cắt đồ thị hoặc bảng, đọc được khi in đen trắng       |
+| M3  | Mở file Excel, Word, PowerPoint bằng Microsoft Office            | Không báo lỗi; ảnh, bảng, tiếng Việt đúng                   |
+| M4  | Máy tính bảng thật, xoay ngang và dọc                            | Chạm chính xác, không phải phóng to                         |
+| M5  | TV thật, bấm Trình chiếu                                         | Đọc được từ vị trí người xem                                |
+| M6  | Windows đặt Scale 125% và 150%                                   | Không cắt chữ, không che nút                                |
+| M7  | Trợ lý AI với API key của bạn                                    | Đề xuất được áp dụng; nội dung gửi đúng như khung xem trước |
+| M8  | Đọc lại chữ đã sửa ở 3 ngôn ngữ                                  | Đúng thuật ngữ, ngắn gọn, không viết tắt lạ                 |
+| M9  | Dùng toàn bộ bằng bàn phím (Tab, Enter, Esc)                     | Luôn thấy vị trí con trỏ, thoát được mọi cửa sổ             |
+| M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định  | Trùng trong phạm vi làm tròn                                |
+| M11 | File thật lớn nhất đang dùng                                     | Vẽ được, thao tác không bị treo                             |
+| M12 | Chuột phải, nhấn giữ trên máy tính bảng, mở từng lệnh            | Menu đúng phần đã bấm, không che điểm                       |
+| M13 | Lưu, đóng hẳn trình duyệt, mở lại file HTML từ ổ đĩa             | Thay đổi đã lưu còn nguyên (Edge, Chrome trên máy công ty)  |
+| M14 | Gõ ghi chú bằng UniKey, EVKey hoặc bộ gõ của Windows, kiểu Telex | Chữ đúng dấu, lưu và mở lại được                            |
 
 ## 4. Phạm vi kiểm tra theo loại sửa
 
@@ -150,7 +167,7 @@ Test tự động luôn chạy toàn bộ.
 | Sửa phần                   | Mục thủ công                                |
 | -------------------------- | ------------------------------------------- |
 | Công thức, thêm đồ thị     | M8, M10, M11                                |
-| Giao diện, CSS             | M1, M4, M5, M6, M9, M12, M13                |
+| Giao diện, CSS             | M1, M4, M5, M6, M9, M12, M13, M14           |
 | Chữ, bản dịch, Trợ giúp    | M8                                          |
 | Xuất, báo cáo              | M1, M2, M3                                  |
 | Trợ lý AI                  | M7                                          |
@@ -165,6 +182,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.0.2     | 2027-01-01 | Claude     | 65/65              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.1.0     | 2027-01-01 | Claude     | 80/80              | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.2.0     | 2027-01-01 | Claude     | 100/100            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.3.0     | 2027-01-01 | Claude     | 113/113            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

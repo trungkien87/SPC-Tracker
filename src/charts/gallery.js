@@ -162,8 +162,8 @@
   addChart(
     "area",
     "line",
-    "Area (stacked)",
-    "Miền (xếp chồng)",
+    "Stacked area",
+    "Miền xếp chồng",
     "area",
     [
       ...XY_COLUMNS,
@@ -436,39 +436,31 @@
       },
     );
   });
-  addChart(
-    "binscatter",
-    "scatter",
-    "Binned scatter",
-    "Mật độ điểm theo ô (binned scatter)",
-    "binned",
-    XY_COLUMNS,
-    (value) => {
-      const [xValues, yValues] = readColumns(value, "x", "y");
-      const [xTitle, yTitle] = columnNames(value, "x", "y");
-      return figure(
-        0,
-        `${yTitle} / ${xTitle}`,
-        [
-          {
-            type: "histogram2d",
-            x: xValues,
-            y: yValues,
-            colorscale: window.HEATSCALE,
-          },
-        ],
-        [
-          PYTHON_2D,
-          `im = ax.hist2d(${callback(xValues)}, ${callback(yValues)}, bins=30, cmin=1)`,
-          "fig.colorbar(im[3])",
-        ],
+  addChart("binscatter", "scatter", "Binned scatter", "Phân tán theo ô", "binned", XY_COLUMNS, (value) => {
+    const [xValues, yValues] = readColumns(value, "x", "y");
+    const [xTitle, yTitle] = columnNames(value, "x", "y");
+    return figure(
+      0,
+      `${yTitle} / ${xTitle}`,
+      [
         {
-          xTitle,
-          yTitle,
+          type: "histogram2d",
+          x: xValues,
+          y: yValues,
+          colorscale: window.HEATSCALE,
         },
-      );
-    },
-  );
+      ],
+      [
+        PYTHON_2D,
+        `im = ax.hist2d(${callback(xValues)}, ${callback(yValues)}, bins=30, cmin=1)`,
+        "fig.colorbar(im[3])",
+      ],
+      {
+        xTitle,
+        yTitle,
+      },
+    );
+  });
   const matrixInputs = [
     num("max", "Columns used (numeric, from the left)", "Số cột dùng (cột số, từ trái sang)", 10),
   ];
@@ -498,7 +490,7 @@
     "spy",
     "scatter",
     "Sparsity pattern",
-    "Mẫu ô khác 0 (spy)",
+    "Mẫu phần tử khác 0",
     "sparsity",
     matrixInputs,
     (context) => {
@@ -1280,7 +1272,7 @@
       },
     );
   });
-  addChart("glyph", "data", "Star glyphs", "Hình sao (glyph)", "glyph / star", matrixInputs, (context) => {
+  addChart("glyph", "data", "Star glyphs", "Biểu đồ hình sao", "glyph / star", matrixInputs, (context) => {
     const matrix = readMatrix(context);
     limitPoints(context, matrix.rows, 100);
     const mapped = matrix.cols.map((col) => {
@@ -1336,7 +1328,7 @@
       },
     );
   });
-  addChart("biplot", "data", "PCA biplot", "Biplot (PCA)", "pca + biplot", matrixInputs, (context) => {
+  addChart("biplot", "data", "PCA biplot", "PCA biplot", "pca + biplot", matrixInputs, (context) => {
     const matrix = readMatrix(context);
     const mapped = matrix.cols.map((col) => {
       const ratio = col.reduce((total, value) => total + value, 0) / col.length;
@@ -2088,8 +2080,8 @@
   addChart(
     "fpolar",
     "polar",
-    "Polar function r(t)",
-    "Hàm cực r(t)",
+    "Polar function",
+    "Hàm toạ độ cực",
     "polar",
     [
       text("f", "r(t) =", "r(t) =", "1 + cos(t)"),
@@ -2234,7 +2226,7 @@
     const [value, value2] = heightRange(surface);
     return value - (value2 - value) * 0.3;
   };
-  addSurfaceChart("surfc", "Surface with contour below", "Mặt kèm đường mức đáy", "surface", (value) => ({
+  addSurfaceChart("surfc", "Surface with contour", "Mặt kèm đường mức", "surface", (value) => ({
     traces: [
       surfaceTrace(value, {
         contours: {
@@ -2280,38 +2272,32 @@
       py: ["ax.plot_wireframe(X, Y, Z)"],
     };
   });
-  addSurfaceChart(
-    "meshc",
-    "Mesh with contour below",
-    "Lưới kèm đường mức đáy",
-    "wireframe",
-    (item, entry) => {
-      limitPoints(entry, [...item.x, ...item.y], 160);
-      return {
-        traces: [
-          ...gridLines3d(item, entry.color),
-          surfaceTrace(item, {
-            opacity: 0.05,
-            showscale: false,
-            contours: {
-              z: {
-                show: true,
-                usecolormap: true,
-                project: {
-                  z: true,
-                },
+  addSurfaceChart("meshc", "Mesh with contour", "Lưới kèm đường mức", "wireframe", (item, entry) => {
+    limitPoints(entry, [...item.x, ...item.y], 160);
+    return {
+      traces: [
+        ...gridLines3d(item, entry.color),
+        surfaceTrace(item, {
+          opacity: 0.05,
+          showscale: false,
+          contours: {
+            z: {
+              show: true,
+              usecolormap: true,
+              project: {
+                z: true,
               },
             },
-          }),
-        ],
-        py: [
-          "ax.plot_wireframe(X, Y, Z)",
-          `ax.contour(X, Y, Z, zdir="z", offset=${floorLevel(item)})`,
-          `ax.set_zlim(${floorLevel(item)}, None)`,
-        ],
-      };
-    },
-  );
+          },
+        }),
+      ],
+      py: [
+        "ax.plot_wireframe(X, Y, Z)",
+        `ax.contour(X, Y, Z, zdir="z", offset=${floorLevel(item)})`,
+        `ax.set_zlim(${floorLevel(item)}, None)`,
+      ],
+    };
+  });
   addSurfaceChart("meshz", "Mesh with curtain", "Lưới có rèm", "curtain", (item, entry) => {
     limitPoints(entry, [...item.x, ...item.y], 160);
     const firstHeightRangeResult = heightRange(item)[0];
@@ -2406,7 +2392,7 @@
       py: ["ax.contour(X, Y, Z, levels=12)"],
     };
   });
-  addChart("pcolor", "surface", "Pseudocolor", "Màu giả (pcolor)", "pseudocolor", XYZ_COLUMNS, (value) => {
+  addChart("pcolor", "surface", "Pseudocolor", "Bản đồ màu", "pseudocolor", XYZ_COLUMNS, (value) => {
     const surface = readSurface(value);
     return figure(
       0,
@@ -2427,42 +2413,34 @@
       },
     );
   });
-  addChart(
-    "contourline",
-    "contour",
-    "Contour lines",
-    "Đường mức (chỉ đường)",
-    "isoline",
-    XYZ_COLUMNS,
-    (value) => {
-      const surface = readSurface(value);
-      return figure(
-        0,
-        surface.n[2],
-        [
-          {
-            type: "contour",
-            x: surface.x,
-            y: surface.y,
-            z: surface.z,
-            contours: {
-              coloring: "lines",
-              showlabels: true,
-            },
-            line: {
-              width: 2,
-            },
-            connectgaps: true,
-          },
-        ],
-        [PYTHON_2D, ...meshgridPython(surface), "ax.clabel(ax.contour(X, Y, Z, levels=12))"],
+  addChart("contourline", "contour", "Contour lines", "Đường đồng mức", "isoline", XYZ_COLUMNS, (value) => {
+    const surface = readSurface(value);
+    return figure(
+      0,
+      surface.n[2],
+      [
         {
-          xTitle: surface.n[0],
-          yTitle: surface.n[1],
+          type: "contour",
+          x: surface.x,
+          y: surface.y,
+          z: surface.z,
+          contours: {
+            coloring: "lines",
+            showlabels: true,
+          },
+          line: {
+            width: 2,
+          },
+          connectgaps: true,
         },
-      );
-    },
-  );
+      ],
+      [PYTHON_2D, ...meshgridPython(surface), "ax.clabel(ax.contour(X, Y, Z, levels=12))"],
+      {
+        xTitle: surface.n[0],
+        yTitle: surface.n[1],
+      },
+    );
+  });
   const surfaceInputs = [
     text("f", "f(x, y) =", "f(x, y) =", "sin(x) + cos(y)"),
     num("a", "x, y from", "x, y từ", -5),
@@ -2560,46 +2538,38 @@
       py: ["ax.clabel(ax.contour(x, y, Z, levels=12))"],
     }),
   );
-  addFunctionSurface(
-    "fimplicit",
-    "line",
-    "Implicit curve f(x,y) = 0",
-    "Đường ẩn f(x,y) = 0",
-    "implicit",
-    200,
-    (item, entry) => ({
-      traces: [
-        {
-          type: "contour",
-          x: item.x,
-          y: item.y,
-          z: item.z,
-          contours: {
-            coloring: "lines",
-            start: 0,
-            end: 0,
-            size: 1,
-          },
-          line: {
-            color: entry.color,
-            width: 2,
-          },
-          colorscale: [
-            [0, entry.color],
-            [1, entry.color],
-          ],
-          showscale: false,
+  addFunctionSurface("fimplicit", "line", "Implicit curve", "Đường ẩn", "implicit", 200, (item, entry) => ({
+    traces: [
+      {
+        type: "contour",
+        x: item.x,
+        y: item.y,
+        z: item.z,
+        contours: {
+          coloring: "lines",
+          start: 0,
+          end: 0,
+          size: 1,
         },
-      ],
-      fig: [PYTHON_2D],
-      py: ["ax.contour(x, y, Z, levels=[0])", 'ax.set_aspect("equal")'],
-    }),
-  );
+        line: {
+          color: entry.color,
+          width: 2,
+        },
+        colorscale: [
+          [0, entry.color],
+          [1, entry.color],
+        ],
+        showscale: false,
+      },
+    ],
+    fig: [PYTHON_2D],
+    py: ["ax.contour(x, y, Z, levels=[0])", 'ax.set_aspect("equal")'],
+  }));
   addChart(
     "fimplicit3",
     "surface",
-    "Implicit surface f(x,y,z) = 0",
-    "Mặt ẩn f(x,y,z) = 0",
+    "Implicit surface",
+    "Mặt ẩn",
     "implicit3d",
     [
       text("f", "f(x, y, z) =", "f(x, y, z) =", "x^2 + y^2 - z^2 - 1"),
@@ -2711,8 +2681,8 @@
   addChart(
     "quiver",
     "vector",
-    "Quiver (arrows)",
-    "Trường mũi tên",
+    "Vector field",
+    "Trường vectơ",
     "arrows / vector",
     VECTOR_2D_COLUMNS,
     (context) => {
@@ -2894,8 +2864,8 @@
   addChart(
     "streamline",
     "volume",
-    "Streamlines (2-D field)",
-    "Đường dòng (trường 2D)",
+    "Streamlines",
+    "Đường dòng",
     "streamlines",
     VECTOR_2D_COLUMNS,
     (context) => {
@@ -3222,6 +3192,6 @@
         },
       );
     });
-  addComet("comet", "Comet / animated line", "Sao chổi / đường động", "animated", false);
-  addComet("comet3", "3D comet", "Sao chổi 3D", "animated3d", true);
+  addComet("comet", "Animated line", "Đường động", "animated", false);
+  addComet("comet3", "Animated 3D line", "Đường động 3D", "animated3d", true);
 })();

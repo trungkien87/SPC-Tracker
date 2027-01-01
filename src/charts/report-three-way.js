@@ -29,10 +29,7 @@
   const unique = (values) => [...new Set(values)];
   Extra.add("threeway", {
     group: "spc",
-    name: [
-      "Three-way control chart (several positions per sample)",
-      "Biểu đồ kiểm soát three-way (nhiều vị trí mỗi lần lấy mẫu)",
-    ],
+    name: ["Three-way control chart", "Biểu đồ kiểm soát three-way"],
     fn: "three-way between within i-mr-s control chart cavity position khoang khuon vi tri",
     controls: [
       col("c", "Measurement column (in time order)", "Cột số đo (theo thời gian)", {

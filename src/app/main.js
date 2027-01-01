@@ -1336,8 +1336,9 @@
         const [part, part2, ...parts] = validPart.split(";");
         const limit = Core.parseLimit(part || "", value);
         const limitInput = limit === null && part.trim() ? part.trim() : limit;
-        const partLimitInput = parseLimitInput(part2 || "");
-        const text = parts.join(";").trim().slice(0, 120);
+        /* an axis of names takes a name; a wrong one is left out when the chart is drawn */
+        const partLimitInput = parseLimitInput(part2 || "") ?? ((part2 || "").trim() || null);
+        const text = [...parts.join(";").trim().normalize("NFC")].slice(0, 120).join("");
         if (limitInput !== null && partLimitInput !== null && text) {
           settings.notes.push({
             x: limitInput,
@@ -1440,6 +1441,7 @@
         x: toAxisScale(settings.xaxis, note.x),
         y: toAxisScale(settings.yaxis, note.y),
         text: safe(note.text),
+        name: "spc-note",
         showarrow: true,
         arrowhead: 2,
         ax: 30,
@@ -1457,6 +1459,7 @@
               yanchor: "bottom",
               showarrow: false,
               bgcolor: "rgba(255,255,255,0.8)",
+              name: "spc-line",
               text: label(item.hrefNames[index], value),
             })),
             ...item.vref.map((value, index) => ({
@@ -1468,6 +1471,7 @@
               xanchor: "left",
               showarrow: false,
               bgcolor: "rgba(255,255,255,0.8)",
+              name: "spc-line",
               text: label(item.vrefNames[index], value),
             })),
           ]),
@@ -1503,6 +1507,7 @@
       ...(settings.shapes || []),
       ...item.href.map((item) => ({
         type: "line",
+        name: "spc-line",
         xref: "paper",
         x0: 0,
         x1: 1,
@@ -1513,6 +1518,7 @@
       })),
       ...item.vref.map((item) => ({
         type: "line",
+        name: "spc-line",
         yref: "paper",
         y0: 0,
         y1: 1,

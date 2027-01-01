@@ -47,7 +47,7 @@
   });
   Extra.add("gagetype3", {
     group: "spc",
-    name: ["Gage study Type 3 (no operator)", "Nghiên cứu thiết bị đo Type 3 (không có người đo)"],
+    name: ["Gage study Type 3", "Đánh giá thiết bị đo Type 3"],
     fn: "gage type 3",
     controls: [
       col("a", "1st reading (one row per part)", "Lần đo 1 (mỗi dòng một mẫu)"),
@@ -320,7 +320,7 @@
   });
   Extra.add("var1", {
     group: "tests",
-    name: ["One-sample variance test (chi-square)", "Kiểm định phương sai một mẫu (khi bình phương)"],
+    name: ["One-sample variance test", "Kiểm định phương sai một mẫu"],
     fn: "variance",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -393,7 +393,7 @@
   });
   Extra.add("gof", {
     group: "tests",
-    name: ["Chi-square goodness-of-fit", "Kiểm định khi bình phương độ phù hợp"],
+    name: ["Goodness-of-fit test", "Kiểm định độ phù hợp"],
     fn: "goodness",
     controls: [
       col("o", "Observed counts column", "Cột số đếm quan sát"),
@@ -503,7 +503,7 @@
     });
   Extra.add("corr", {
     group: "tests",
-    name: ["Correlation matrix (Pearson / Spearman)", "Ma trận tương quan (Pearson / Spearman)"],
+    name: ["Correlation matrix", "Ma trận tương quan"],
     fn: "correlation",
     controls: [
       col("a", "Column 1", "Cột 1"),
@@ -823,10 +823,7 @@
               : "D";
   Extra.add("capsigma", {
     group: "spc",
-    name: [
-      "Capability by sigma level (3σ–6σ), choose distribution",
-      "Năng lực theo mức sigma (3σ–6σ), chọn phân bố",
-    ],
+    name: ["Capability by sigma level", "Năng lực theo mức sigma"],
     fn: "sigma level percentile capability",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -1039,7 +1036,7 @@
   });
   Extra.add("cpkmonth", {
     group: "spc",
-    name: ["Capability by month / period (Cpk, Ppk, Cmk)", "Năng lực theo tháng / kỳ (Cpk, Ppk, Cmk)"],
+    name: ["Capability by period", "Năng lực theo kỳ"],
     fn: "capability by group",
     controls: [
       col("c", "Measurement column", "Cột số đo"),
@@ -1205,7 +1202,7 @@
   });
   Extra.add("capbatch", {
     group: "spc",
-    name: ["Capability across batches (between / within)", "Năng lực nhiều lô (giữa lô / trong lô)"],
+    name: ["Capability across batches", "Năng lực nhiều lô"],
     fn: "between within capability batch",
     controls: [
       col("c", "Measurement column", "Cột số đo"),

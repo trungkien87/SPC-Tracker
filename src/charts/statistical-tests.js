@@ -1612,7 +1612,7 @@
   add(
     "chisq",
     "Chi-square test of association",
-    "Kiểm định khi bình phương (mối liên hệ)",
+    "Kiểm định khi bình phương",
     "chi-square / crosstable",
     [
       col("a", "Row category column", "Cột phân loại theo hàng", {
@@ -1722,8 +1722,8 @@
   );
   add(
     "prop",
-    "1 or 2 proportions test",
-    "Kiểm định 1 hoặc 2 tỉ lệ",
+    "Proportion test",
+    "Kiểm định tỉ lệ",
     "proportions",
     [
       text("k1", "Events in sample 1 (e.g. defective units)", "Số sự kiện mẫu 1 (ví dụ số sản phẩm lỗi)", ""),
@@ -2000,8 +2000,8 @@
   Extra.types.prop.noData = true;
   add(
     "anova2",
-    "Two-way ANOVA (with interaction)",
-    "ANOVA hai yếu tố (có tương tác)",
+    "Two-way ANOVA",
+    "ANOVA hai yếu tố",
     "two-way",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -2134,8 +2134,8 @@
     );
   add(
     "doe",
-    "DOE: analyse 2-level factorial",
-    "DOE: phân tích giai thừa 2 mức",
+    "Two-level factorial analysis",
+    "Phân tích giai thừa hai mức",
     "factorial",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -2370,8 +2370,8 @@
   );
   add(
     "doeplan",
-    "DOE: create 2-level design",
-    "DOE: tạo bảng thí nghiệm 2 mức",
+    "Two-level factorial design",
+    "Thiết kế giai thừa hai mức",
     "factorial",
     [
       text(
@@ -2768,8 +2768,8 @@
   );
   add(
     "nonpar",
-    "Nonparametric group tests (Mann-Whitney / Kruskal-Wallis)",
-    "So sánh nhóm phi tham số (Mann-Whitney / Kruskal-Wallis)",
+    "Nonparametric group comparison",
+    "So sánh nhóm phi tham số",
     "nonparametric",
     [measurementInput, groupInput, CONF],
     (context) => {
@@ -2847,8 +2847,8 @@
   );
   add(
     "wilcoxon",
-    "Wilcoxon signed-rank (1 sample or paired)",
-    "Wilcoxon hạng có dấu (một mẫu hoặc ghép cặp)",
+    "Wilcoxon signed-rank test",
+    "Kiểm định Wilcoxon",
     "wilcoxon",
     [
       col("a", "Measurement column", "Cột số đo", {
@@ -2931,7 +2931,7 @@
   add(
     "power",
     "Power and sample size",
-    "Lực kiểm định (power) và cỡ mẫu",
+    "Lực kiểm định và cỡ mẫu",
     "power",
     [
       sel("kind", "Test", "Kiểm định", [
@@ -3043,8 +3043,8 @@
   Extra.types.power.noData = true;
   add(
     "rsm",
-    "DOE: response surface (quadratic)",
-    "DOE: mặt đáp ứng (bậc hai)",
+    "Response surface analysis",
+    "Phân tích mặt đáp ứng",
     "rsm",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -3240,8 +3240,8 @@
   );
   add(
     "rsmplan",
-    "DOE: create response surface design (CCD / Box-Behnken)",
-    "DOE: tạo bảng mặt đáp ứng (CCD / Box-Behnken)",
+    "Response surface design",
+    "Thiết kế mặt đáp ứng",
     "ccd",
     [
       text("f", "Factors: name:low:high ; …", "Yếu tố: tên:thấp:cao ; …", "Temp:820:850 ; Time:30:60"),
@@ -3374,8 +3374,8 @@
   Extra.types.rsmplan.noData = true;
   add(
     "johnson",
-    "Johnson transformation capability",
-    "Năng lực quá trình với biến đổi Johnson",
+    "Johnson capability",
+    "Năng lực quá trình Johnson",
     "johnson",
     [
       col("c", "Measurement column", "Cột số đo", {
@@ -3556,8 +3556,8 @@
   );
   add(
     "capsummary",
-    "Process capability summary report",
-    "Báo cáo tổng hợp năng lực quá trình",
+    "Process capability summary",
+    "Tổng hợp năng lực quá trình",
     "capability summary",
     [
       col("c", "Measurement column (in time order)", "Cột đo (theo thứ tự thời gian)"),

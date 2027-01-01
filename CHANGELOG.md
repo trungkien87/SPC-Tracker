@@ -2,6 +2,17 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.3.0 – 2027-01-01
+
+- **Sửa lỗi mất ghi chú:** đang gõ ghi chú mà bấm Lưu, Ctrl + S hoặc bấm ra ngoài thì nội dung bị bỏ. Nay được giữ. Ghi chú trên trục là tên nhóm (ví dụ Chiều, Đêm) cũng được nhận; bàn phím ảo không còn làm đóng hộp ghi chú.
+- **Unicode:** chữ tiếng Việt dựng sẵn và tổ hợp được coi là một tên khi nhóm dữ liệu; phím Enter, Esc của bộ gõ không kích hoạt lệnh của phần mềm.
+- **Xem đồ thị:** hàng nút Phóng vùng, Di chuyển, Phóng to, Thu nhỏ, khung nhìn trước và sau, Xem toàn bộ. Kéo chuột chỉ phóng khi đã chọn công cụ; Esc huỷ thao tác đang kéo, thoát công cụ, về khung nhìn trước.
+- **Hoàn tác, làm lại** (Ctrl + Z, Ctrl + Y); nút trả tiêu đề và tên trục về ban đầu ngay cạnh chữ.
+- **Bấm thẳng vào thành phần** để xem, sửa, ẩn, xoá; danh sách Thành phần bật tắt từng phần. Ẩn chuỗi bằng chú giải nay được giữ và lưu.
+- Menu chuột phải có lại: thang log, vị trí chú giải, sửa đường tham chiếu.
+- **Tên ngắn gọn** cho tab, nhóm và đồ thị (Việt, Anh), không dấu phẩy và phần giải thích dài; từ của tên cũ vẫn tìm được. Tiêu đề trên đồ thị theo ngôn ngữ giao diện.
+- Công thức và kết quả tính không đổi (baseline trùng 181/181).
+
 ## 0.2.0 – 2027-01-01
 
 - **Lưu thay đổi:** nút Lưu và Ctrl + S giữ thiết lập, trục, tên, màu, đường tham chiếu, ghi chú và bảng ví dụ đã sửa, riêng cho từng đồ thị với từng bảng dữ liệu. Mở đồ thị hoặc file khác khi chưa lưu thì hỏi Lưu, Loại bỏ hay Huỷ.

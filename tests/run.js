@@ -15,6 +15,7 @@ const norm = (text) =>
   text
     .replace(/số liệu/g, "dữ liệu")
     .replace(/Số liệu/g, "Dữ liệu")
+    .replace("Năng lực theo mức sigma (3σ–6σ), chọn phân bố", "Năng lực theo mức sigma")
     .replace("Xem Cp/Cpk ở mục Phân bố.", "Xem Cp/Cpk ở tab Năng lực."); // declare intended wording changes here
 const CSV = {
   name: "do.csv",
@@ -183,7 +184,7 @@ const pageErrors = [],
             .map((item) => item.text)
             .join("|")
             .replace(/<[^>]*>/g, ""),
-          title: chartElement.layout?.title?.text || "",
+          title: SPCEditor.sourceTitle() || "", // the text before it is put into the words of the screen: see N2
           ov: document.documentElement.scrollWidth - innerWidth,
           data: JSON.stringify(
             window.plainFigure([chartElement.data || [], chartElement.layout?.shapes || []]),
@@ -1199,7 +1200,7 @@ const pageErrors = [],
           (await page.evaluate(() => chart.layout.annotations.some((item) => /Đổi cuộn/.test(item.text)))),
         place,
       );
-      await page.mouse.click(...empty, { button: "right" });
+      await page.mouse.click(empty[0] + 260, empty[1], { button: "right" });
       await page.click('#chartMenu button:has-text("Định dạng")');
       await page.click('#chartSubmenu button:has-text("Trục Y")');
       await wait(200);
@@ -1232,6 +1233,370 @@ const pageErrors = [],
         "Menus have two layers with few commands in the first",
         top <= 4 && first <= 5 && (await page.isVisible("#svg")),
         [top, first],
+      );
+      await page.context().close();
+    });
+  // ---- U: Unicode text, view tools, undo, elements on the chart
+  const direct = () =>
+    suite("U", async () => {
+      const page = await openPage(1366, 768);
+      const keyboard = await page.context().newCDPSession(page);
+      const wait = (time = 350) => page.waitForTimeout(time);
+      const notes = () =>
+        page.evaluate(() =>
+          (chart.layout.annotations || [])
+            .filter((item) => item.showarrow && item.visible !== false)
+            .map((item) => item.text),
+        );
+      // an input method builds the word step by step, then hands it over
+      const compose = async (word) => {
+        for (let length = 1; length <= word.length; length++) {
+          await keyboard.send("Input.imeSetComposition", {
+            text: word.slice(0, length),
+            selectionStart: length,
+            selectionEnd: length,
+          });
+        }
+        await keyboard.send("Input.insertText", { text: word });
+      };
+      const openNote = async () => {
+        await page.click("#ribbonTabs [data-tab=chart]");
+        await page.click("#ribbon [data-command=note]");
+      };
+      await see(page, "imr");
+      await wait(500);
+      await openNote();
+      await compose("Đổi cuộn đồng");
+      await page.keyboard.press("Enter");
+      await wait();
+      await openNote();
+      await page.fill("#chartEdit [name=text]", "Nhiệt độ ≥ 50 °C; 日本語 🔧");
+      await page.click("#saveChart");
+      await wait();
+      await openNote();
+      await compose("Ổn định");
+      await page.keyboard.press("Control+s");
+      await wait();
+      const written = ["Đổi cuộn đồng", "Nhiệt độ ≥ 50 °C; 日本語 🔧", "Ổn định"];
+      const typed = await notes();
+      await page.reload();
+      await wait(600);
+      await see(page, "imr");
+      await wait(500);
+      const kept = await notes();
+      check(
+        "U1",
+        "Notes in Unicode, also by input method: Enter, the Save button and Ctrl+S all keep them",
+        typed.join("|") === written.join("|") && kept.join("|") === written.join("|"),
+        [typed, "–", kept],
+      );
+      await openNote();
+      await page.fill("#chartEdit [name=text]", "Gõ dở");
+      await page.setViewportSize({ width: 1366, height: 440 });
+      await wait();
+      const stays = (await page.isVisible("#chartEdit")) && (await page.inputValue("#chartEdit [name=text]"));
+      await page.keyboard.press("Escape");
+      await page.setViewportSize({ width: 1366, height: 768 });
+      check(
+        "U2",
+        "The note editor stays open when a screen keyboard makes the window smaller",
+        stays === "Gõ dở",
+      );
+      await see(page, "heatmap");
+      await wait(500);
+      await openNote();
+      const names = await page.evaluate(() => chart._fullLayout.yaxis._categories);
+      await page.fill("#chartEdit [name=text]", "Cần kiểm tra");
+      await page.keyboard.press("Enter");
+      await wait();
+      const onNames = await notes();
+      check(
+        "U3",
+        "A note on an axis of names is accepted",
+        names.length > 1 && onNames.join() === "Cần kiểm tra",
+        names,
+      );
+      await page.click("#saveChart");
+      const text = "Lỗi;Số\nĐứt mạch;5\nNgắn mạch;7\n";
+      const columns = [];
+      for (const [name, buffer] of [
+        ["utf8", Buffer.from(text + "Đứt mạch;6".normalize("NFD"))],
+        ["utf16", Buffer.from("\ufeff" + text + "Đứt mạch;6", "utf16le")],
+      ]) {
+        await page.setInputFiles("#file", { name: "Dữ liệu " + name + ".csv", mimeType: "text/csv", buffer });
+        await wait(500);
+        await page.evaluate(() => SPCMenu.go("bar"));
+        await wait();
+        columns.push(await page.evaluate(() => [...chart.data[0].x].join()));
+      }
+      check(
+        "U4",
+        "The same Vietnamese name in composed and decomposed form is one group, in UTF-8 and UTF-16",
+        columns.every((item) => item.split(",").sort().join() === "Ngắn mạch,Đứt mạch"),
+        columns,
+      );
+
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await wait(600);
+      await see(page, "imr");
+      await wait(600);
+      const range = () =>
+        page.evaluate(() => chart._fullLayout.yaxis.range.map((value) => value.toFixed(3)).join());
+      const area = await page.locator("#chart .nsewdrag").first().boundingBox();
+      const drag = async (isCancelled) => {
+        await page.mouse.move(area.x + 60, area.y + 30);
+        await page.mouse.down();
+        await page.mouse.move(area.x + 260, area.y + 100, { steps: 6 });
+        if (isCancelled) await page.keyboard.press("Escape");
+        await page.mouse.up();
+        await wait();
+      };
+      const full = await range();
+      await drag();
+      const untouched = await range();
+      await page.click("[data-view=zoom]");
+      await drag(true);
+      const cancelled = [await range(), await page.getAttribute("[data-view=zoom]", "aria-pressed")];
+      await page.click("[data-view=zoom]");
+      await page.keyboard.press("Escape");
+      const left = await page.getAttribute("[data-view=zoom]", "aria-pressed");
+      check(
+        "V1",
+        "Dragging without a tool changes nothing; Esc ends the drag and the zoom tool",
+        untouched === full && cancelled[0] === full && cancelled[1] === "false" && left === "false",
+        [full, untouched, cancelled],
+      );
+      await page.click("[data-view=zoom]");
+      await drag();
+      const zoomed = await range();
+      await page.keyboard.press("Escape");
+      await wait();
+      const back = await range();
+      await page.click("[data-view=forward]");
+      await wait();
+      const forward = await range();
+      await page.click("[data-view=larger]");
+      await wait();
+      const larger = await range();
+      await page.click("[data-view=back]");
+      await wait();
+      const again = await range();
+      await page.click("[data-view=home]");
+      await wait();
+      check(
+        "V2",
+        "Zoom, Esc, next, zoom in, previous and full view go through the views",
+        zoomed !== full &&
+          back === full &&
+          forward === zoomed &&
+          larger !== zoomed &&
+          again === zoomed &&
+          (await range()) === full,
+        [full, zoomed, larger],
+      );
+
+      const title = () => page.textContent("#chart .gtitle");
+      const first = await title();
+      const place = await page.locator("#chart .gtitle").boundingBox();
+      await page.mouse.click(place.x + 30, place.y + 8);
+      await wait();
+      await page.keyboard.press("Control+a");
+      await compose("Tên đồ thị mới");
+      await page.keyboard.press("Enter");
+      await wait(700);
+      const renamed = await title();
+      await page.click("#undo");
+      await wait();
+      const undone = await title();
+      await page.click("#redo");
+      await wait();
+      const redone = await title();
+      await page.click("[data-reset=title]");
+      await wait(600);
+      check(
+        "V3",
+        "A new title can be undone, done again and reset with the button beside it",
+        renamed === "Tên đồ thị mới" &&
+          undone === first &&
+          redone === renamed &&
+          (await title()) === first &&
+          !(await page.isVisible("[data-reset=title]")),
+        [first, renamed, undone, redone],
+      );
+      await page.click("#tabLook");
+      await page.selectOption("#fmtPart", "y");
+      await page.fill("#ymax", "70");
+      await page.press("#ymax", "Tab");
+      await wait(700);
+      await openNote();
+      await page.fill("#chartEdit [name=text]", "A");
+      await page.keyboard.press("Enter");
+      await wait(700);
+      await page.focus(".plot");
+      await page.keyboard.press("Control+z");
+      await wait();
+      const oneBack = [(await notes()).length, await page.inputValue("#ymax")];
+      await page.keyboard.press("Control+z");
+      await wait();
+      check(
+        "V4",
+        "Ctrl+Z takes back a note, then an axis limit, one at a time",
+        oneBack.join() === "0,70" && (await page.inputValue("#ymax")) === "",
+        oneBack,
+      );
+
+      const at = await page.evaluate(() => {
+        const bounds = chart.getBoundingClientRect();
+        const { xaxis, yaxis } = chart._fullLayout;
+        return [
+          bounds.left + xaxis._offset + xaxis.d2p(chart.data[0].x[13]),
+          bounds.top + yaxis._offset + yaxis.d2p(chart.data[0].y[13]),
+        ];
+      });
+      await page.mouse.click(...at);
+      await wait();
+      const quick = await page.locator("#chartQuick button").allTextContents();
+      await page.click('#chartQuick button:has-text("Ghi chú")');
+      await page.fill("#chartEdit [name=text]", "Sự cố");
+      await page.keyboard.press("Enter");
+      await wait();
+      const label = await page.locator("#chart .annotation-text").first().boundingBox();
+      const press = () => page.mouse.click(label.x + label.width / 2, label.y + label.height / 2);
+      await press();
+      await wait();
+      await page.click('#chartQuick button:has-text("Sửa")');
+      await page.fill("#chartEdit [name=text]", "Sự cố nguồn");
+      await page.keyboard.press("Enter");
+      await wait();
+      const rewritten = await notes();
+      await press();
+      await wait();
+      await page.keyboard.press("Delete");
+      await wait();
+      check(
+        "V5",
+        "A click on a point or a note shows its commands; a note is edited and deleted there",
+        quick.length === 4 && rewritten.join() === "Sự cố nguồn" && !(await notes()).length,
+        [quick, rewritten],
+      );
+      await page.click("#ribbonTabs [data-tab=chart]");
+      await page.click("#ribbon [data-command=elements]");
+      const results = await page.textContent("#stats");
+      for (const name of ["Tiêu đề", "Tên trục Y", "Đường giới hạn", "MR"]) {
+        await page.click(`#chartMenu button:has-text("${name}")`);
+        await wait(250);
+      }
+      const shown = () =>
+        page.evaluate(() => [
+          !!chart.layout.title?.text,
+          !!chart.layout.yaxis.title?.text,
+          chart.layout.shapes.some((shape) => shape.visible !== false),
+          chart.data[1].visible !== "legendonly",
+        ]);
+      const hidden = await shown();
+      const isOpen = await page.isVisible("#chartMenu");
+      await page.keyboard.press("Escape");
+      await page.click("#saveChart");
+      await page.evaluate(() => SPCMenu.go("box"));
+      await wait();
+      await page.evaluate(() => SPCMenu.go("imr"));
+      await wait(500);
+      const hiddenKept = await shown();
+      await page.click("#chartMore");
+      await page.click('#chartMenu button:has-text("Hiện lại phần đã ẩn")');
+      await wait();
+      check(
+        "V6",
+        "Elements: each part is hidden and shown, is saved, and the results stay the same",
+        hidden.join() === "false,false,false,false" &&
+          isOpen &&
+          hiddenKept.join() === hidden.join() &&
+          (await shown()).join() === "true,true,true,true" &&
+          (await page.textContent("#stats")) === results,
+        [hidden, hiddenKept],
+      );
+      const sign = await page.locator("#chart .legend .legendtoggle").first().boundingBox();
+      await page.mouse.click(sign.x + 8, sign.y + sign.height / 2);
+      await wait(800);
+      await page.click("#ribbon [data-command=grid]");
+      await wait();
+      check(
+        "V7",
+        "A series hidden by its legend symbol stays hidden after the next drawing",
+        await page.evaluate(
+          () =>
+            chart.data.filter((trace) => trace.visible === "legendonly").length === 1 && SPCSave.isDirty(),
+        ),
+        await page.evaluate(
+          ([x, y]) => [
+            JSON.stringify(SPCEditor.state()),
+            document.elementFromPoint(x, y)?.className?.baseVal,
+          ],
+          [sign.x + 8, sign.y + sign.height / 2],
+        ),
+      );
+      await page.context().close();
+    });
+  // ---- N: names
+  const naming = () =>
+    suite("N", async () => {
+      const page = await openPage(1366, 768);
+      const bad = await page.evaluate(() => {
+        const names = [...document.querySelectorAll("#type option")].flatMap((option) =>
+          [Extra.types[option.value]?.name || option.textContent].flat(),
+        );
+        const places = SPCMenu.TABS.flatMap((tab) => [
+          tab[1],
+          tab[2],
+          ...tab[3].flatMap((group) => [
+            group[0],
+            group[1],
+            ...group[2].flatMap((item) => [item[1], item[2]]),
+          ]),
+        ]);
+        const groups = Object.values(Extra.GROUPS).flat();
+        return [...names, ...places, ...groups].filter((name) => /[,;:]/.test(name) || name.length > 42);
+      });
+      check(
+        "N1",
+        "Names of tabs, groups and charts: no comma or colon, 42 characters at most",
+        !bad.length,
+        bad,
+      );
+      const titles = [];
+      for (const [type, expected] of [
+        ["capsigma", /^Năng lực theo mức sigma: /],
+        ["ttest2", /^Kiểm định t hai mẫu: /],
+        ["uncert", /^Ngân sách độ không đảm bảo đo$/],
+        ["regress", /^Hồi quy: /],
+      ]) {
+        await see(page, type);
+        await page.waitForTimeout(400);
+        const title = await page.evaluate(() => chart.layout.title.text);
+        if (!expected.test(title)) titles.push(type + ": " + title);
+      }
+      await page.click("#findOpen");
+      const missed = [];
+      for (const [word, type] of [
+        ["mann-whitney", "nonpar"],
+        ["box-behnken", "rsmplan"],
+        ["arrhenius", "accfactor"],
+        ["nang luc theo muc sigma", "capsigma"],
+      ]) {
+        await page.fill("#chartFind", word);
+        await page.waitForTimeout(200);
+        const name = await page.evaluate(
+          (type) => document.querySelector(`#type [value=${type}]`).textContent,
+          type,
+        );
+        if (!(await page.textContent("#chartHits")).includes(name)) missed.push(word);
+      }
+      check(
+        "N2",
+        "Titles name the chart in the language of the screen; words of the old names are still found",
+        !titles.length && !missed.length,
+        [...titles, ...missed],
       );
       await page.context().close();
     });
@@ -1336,6 +1701,7 @@ const pageErrors = [],
         [moved.noteX, movedKept.noteX],
       );
       const area = await page.locator("#chart .nsewdrag").first().boundingBox();
+      await page.click("[data-view=zoom]");
       await page.mouse.move(area.x + 40, area.y + 20);
       await page.mouse.down();
       await page.mouse.move(area.x + 240, area.y + 90, { steps: 5 });
@@ -1620,10 +1986,12 @@ const pageErrors = [],
       await commands();
       await layout();
       await saving();
+      await naming();
     })(),
     (async () => {
       await group2();
       await articles();
+      await direct();
       await work();
       await examples("en", 1, 3);
     })(),

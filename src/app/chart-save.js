@@ -168,9 +168,89 @@
     }
     if (reloaded || corrected || chartKey() !== current) {
       enterChart();
+      past = [];
+      future = [];
+      shown = readState();
     }
     paintButton();
   }
+
+  /* ---- undo and redo: each step is the state of the chart before and after a change */
+  const MAX_STEPS = 60;
+  let past = [];
+  let future = [];
+  let shown = null;
+  let waitingStep = 0;
+  function record() {
+    clearTimeout(waitingStep);
+    if (!clean || busy || !shown || !isTracked() || chartKey() !== current) {
+      return;
+    }
+    const now = readState();
+    if (!same(now, shown)) {
+      past = [...past, shown].slice(-MAX_STEPS);
+      future = [];
+      shown = now;
+    }
+    paintSteps();
+  }
+  /* typing a name is one step, not one for each letter */
+  function recordLater() {
+    clearTimeout(waitingStep);
+    waitingStep = setTimeout(record, 400);
+  }
+  function step(from, to) {
+    commitInput();
+    record();
+    if (!from().length) {
+      return;
+    }
+    to().push(shown);
+    applyState(from().pop());
+    shown = readState();
+    clearTimeout(waitingStep);
+    paintButton();
+  }
+  const undo = () =>
+    step(
+      () => past,
+      () => future,
+    );
+  const redo = () =>
+    step(
+      () => future,
+      () => past,
+    );
+  function paintSteps() {
+    for (const [id, steps, text] of [
+      ["undo", past, say("Hoàn tác (Ctrl+Z)", "Undo (Ctrl+Z)")],
+      ["redo", future, say("Làm lại (Ctrl+Y)", "Redo (Ctrl+Y)")],
+    ]) {
+      byId(id).disabled = !steps.length;
+      byId(id).title = text;
+      byId(id).setAttribute("aria-label", text);
+    }
+  }
+  byId("undo").onclick = undo;
+  byId("redo").onclick = redo;
+  for (const name of ["spc:drawn", "spc:plot", "input", "change"]) {
+    document.addEventListener(name, recordLater);
+  }
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !/^[zy]$/.test(key)) {
+      return;
+    }
+    /* inside an input the browser undoes the typing */
+    if (
+      document.querySelector("dialog[open]") ||
+      event.target.closest?.("input:not([type=checkbox]), textarea, [contenteditable]")
+    ) {
+      return;
+    }
+    event.preventDefault();
+    (key === "y" || event.shiftKey ? redo : undo)();
+  });
   document.addEventListener("spc:loaded", () => (reloaded = true));
   document.addEventListener("spc:edited", () => (corrected = true));
   document.addEventListener("spc:drawn", settle);
@@ -216,9 +296,11 @@
       : store.charts[current]
         ? say("Đã lưu", "Saved")
         : say("Chưa có thay đổi", "No changes");
+    paintSteps();
   }
   /* an input keeps its last text until it loses the focus */
   function commitInput() {
+    window.SPCChartTools.commitEditor();
     const active = document.activeElement;
     if (active && active.closest("#pSet, #pLook") && /^(INPUT|TEXTAREA)$/.test(active.tagName)) {
       active.blur();
@@ -290,7 +372,7 @@
       names.add(english ? "series" : "chuỗi dữ liệu");
     }
     if (!same(clean.edits.layout, now.edits.layout)) {
-      names.add(english ? "position of texts" : "vị trí chữ");
+      names.add(english ? "position of texts and hidden parts" : "vị trí chữ và phần ẩn");
     }
     if (clean.table !== now.table) {
       names.add(english ? "sample table" : "bảng dữ liệu mẫu");
@@ -379,5 +461,5 @@
     paintButton();
   }
   SPCUI.onPaint.push(paintButton);
-  window.SPCSave = { guard, then, preset, isDirty, changedParts, save };
+  window.SPCSave = { undo, redo, guard, then, preset, isDirty, changedParts, save };
 })();

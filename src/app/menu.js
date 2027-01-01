@@ -319,7 +319,7 @@
           ],
           [],
         ],
-        ["Defects", "Lỗi, tỉ lệ lỗi", [["attr", "p / np / c / u", "p / np / c / u", "attr"]], []],
+        ["Defects", "Dữ liệu lỗi", [["attr", "p / np / c / u", "p / np / c / u", "attr"]], []],
         [
           "Special cases",
           "Trường hợp riêng",
@@ -360,8 +360,8 @@
           [],
         ],
         [
-          "By period, sigma",
-          "Theo kỳ, mức sigma",
+          "Period & sigma",
+          "Kỳ & mức sigma",
           [
             ["cpkmonth", "By period", "Theo kỳ", "month"],
             ["capsigma", "Sigma level", "Mức sigma", "sigma"],
@@ -438,8 +438,8 @@
           [],
         ],
         [
-          "Calibration, labs",
-          "Hiệu chuẩn, liên phòng",
+          "Calibration & labs",
+          "Hiệu chuẩn & liên phòng",
           [
             ["calib", "Calibration", "Hiệu chuẩn", "calib"],
             ["enscore", "En score", "Số En", "labs"],
@@ -453,8 +453,8 @@
     ],
     [
       "test",
-      "Tests, DOE",
-      "Kiểm định, DOE",
+      "Tests & DOE",
+      "Kiểm định & DOE",
       [
         [
           "Means",
@@ -476,8 +476,8 @@
           ["nestedanova", "rmanova", "ancova", "glm"],
         ],
         [
-          "Variance, proportion",
-          "Phương sai, tỉ lệ",
+          "Variance & proportion",
+          "Phương sai & tỉ lệ",
           [
             ["vartest", "Variances", "Phương sai", "vari"],
             ["prop", "Proportions", "Tỉ lệ", "prop"],
@@ -514,8 +514,8 @@
           [],
         ],
         [
-          "DOE: create design",
-          "DOE: tạo thiết kế",
+          "DOE design",
+          "Thiết kế DOE",
           [
             ["doeplan", "2-level", "2 mức", "plan"],
             ["rsmplan", "CCD / BBD", "CCD / BBD", "ccd"],
@@ -524,8 +524,8 @@
           [],
         ],
         [
-          "DOE: analyse",
-          "DOE: phân tích",
+          "DOE analysis",
+          "Phân tích DOE",
           [
             ["doe", "2-level", "2 mức", "doe"],
             ["rsm", "Response surface", "Mặt đáp ứng", "rsm"],
@@ -535,8 +535,8 @@
           [],
         ],
         [
-          "DOE: effects",
-          "DOE: hiệu ứng",
+          "DOE effects",
+          "Hiệu ứng DOE",
           [
             ["maineffects", "Main effects", "Hiệu ứng chính", "main"],
             ["interaction", "Interaction", "Tương tác", "cross"],
@@ -544,15 +544,15 @@
           ],
           [],
         ],
-        ["DOE: optimise", "DOE: tối ưu", [["optimizer", "Multi-response", "Nhiều đáp ứng", "target"]], []],
+        ["DOE optimisation", "Tối ưu DOE", [["optimizer", "Multi-response", "Nhiều đáp ứng", "target"]], []],
       ],
       "Check whether a difference is real, and plan experiments to find the best settings.",
       "Kiểm tra khác biệt có thật hay không và lập thí nghiệm tìm điều kiện tốt nhất.",
     ],
     [
       "life",
-      "Life, distributions",
-      "Tuổi thọ, phân bố",
+      "Life & distributions",
+      "Tuổi thọ & phân bố",
       [
         [
           "Life data",
@@ -620,8 +620,8 @@
     ],
     [
       "qual",
-      "Quality, projects",
-      "Chất lượng, dự án",
+      "Quality & projects",
+      "Chất lượng & dự án",
       [
         [
           "Problem solving",
@@ -654,8 +654,8 @@
           ["tco", "linesim"],
         ],
         [
-          "Acceptance, release",
-          "Nghiệm thu, release",
+          "Acceptance & release",
+          "Nghiệm thu & release",
           [
             ["runtest", "FAT / SAT", "FAT / SAT", "play"],
             ["gatereport", "Gates", "Theo chặng", "gate"],
@@ -670,12 +670,12 @@
     ],
     [
       "plots",
-      "2D, 3D charts",
-      "Đồ thị 2D, 3D",
+      "2D & 3D charts",
+      "Đồ thị 2D & 3D",
       [
         [
-          "Line, point",
-          "Đường, điểm",
+          "Line & point",
+          "Đường & điểm",
           [
             ["line", "Line", "Đường", "line"],
             ["scatter", "Scatter", "Điểm", "scatter"],
@@ -684,8 +684,8 @@
           ["stairs", "area", "stem", "gscatter", "swarm", "binscatter", "comet"],
         ],
         [
-          "Bar, share",
-          "Cột, tỉ lệ",
+          "Bar & share",
+          "Cột & tỉ trọng",
           [
             ["bar", "Bar", "Cột", "bar"],
             ["barh", "Bar (h)", "Cột ngang", "barh"],
@@ -715,8 +715,8 @@
           ["andrews", "glyph", "biplot", "wordcloud", "bubblecloud"],
         ],
         [
-          "Contour, field",
-          "Đường mức, trường",
+          "Contour & image",
+          "Đường mức & ảnh",
           [
             ["contour", "Contour", "Đường mức", "rsm"],
             ["imagesc", "Image", "Ảnh", "image"],
@@ -724,8 +724,8 @@
           ["contourline", "fcontour", "pcolor", "spy", "quiver", "feather", "streamline"],
         ],
         [
-          "Polar, function",
-          "Toạ độ cực, hàm số",
+          "Polar & function",
+          "Toạ độ cực & hàm số",
           [
             ["polarplot", "Polar", "Cực", "polar"],
             ["func", "y = f(x)", "y = f(x)", "func"],
@@ -734,8 +734,8 @@
           ["polarscatter", "polarbubble", "polarhist", "compass", "fpolar", "fimplicit"],
         ],
         [
-          "3D surface, mesh",
-          "3D: mặt, lưới",
+          "3D surface & mesh",
+          "Mặt & lưới 3D",
           [
             ["surf", "Surface", "Mặt", "surf"],
             ["mesh", "Mesh", "Lưới", "mesh"],
@@ -744,8 +744,8 @@
           ["surfl", "fsurf", "fimplicit3", "waterfall", "ribbon", "contour3", "meshc", "meshz", "fmesh"],
         ],
         [
-          "3D point, bar, flow",
-          "3D: điểm, cột, dòng",
+          "3D points & volume",
+          "Điểm & khối 3D",
           [
             ["scatter3", "Scatter", "Phân tán", "scatter3"],
             ["plot3", "Line", "Đường", "plot3"],
@@ -1248,6 +1248,7 @@
         type,
         nameOf(type),
         type2 ? type2.fn + " " + type2.name.join(" ") : "",
+        SPCInfo.words(type),
         placeEntry
           ? placeEntry[0][1] + " " + placeEntry[0][2] + " " + placeEntry[1][0] + " " + placeEntry[1][1]
           : "",

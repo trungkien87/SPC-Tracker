@@ -37,10 +37,7 @@
   Extra.poisUp = failureUpperLimit;
   Extra.add("runtest", {
     group: "spc",
-    name: [
-      "Acceptance run (FAT / SAT): stops, MTBF, MTTR, output",
-      "Chạy thử nghiệm thu (FAT / SAT): dừng máy, MTBF, MTTR, sản lượng",
-    ],
+    name: ["Acceptance run (FAT/SAT)", "Chạy thử nghiệm thu (FAT/SAT)"],
     fn: "acceptance run fat sat mtbf mttr availability run at rate endurance dry run",
     controls: [
       col("t", "Length of each stop (min)", "Cột thời gian mỗi lần dừng (phút)", {
@@ -479,10 +476,7 @@
   const ACTION_SLOTS = [1, 2, 3, 4, 5, 6];
   Extra.add("gatereport", {
     group: "spc",
-    name: [
-      "Requirement tracking: specification → FAT → SAT → release",
-      "Theo dõi yêu cầu theo chặng: spec → FAT → SAT → release",
-    ],
+    name: ["Requirement tracking by gate", "Theo dõi yêu cầu theo chặng"],
     fn: "gate requirement tracking specification fat sat object release line release traceability",
     controls: [
       col("k", "Requirement column", "Cột yêu cầu", {
@@ -865,7 +859,7 @@
   }
   Extra.add("punchlist", {
     group: "spc",
-    name: ["Open items before release (punch list)", "Danh sách việc tồn trước khi release (punch list)"],
+    name: ["Open items before release", "Việc tồn trước release"],
     fn: "punch list open items action list release gate overdue",
     controls: [
       col("k", "Item column", "Cột nội dung", {
@@ -1211,7 +1205,7 @@
   Extra.costRate = maintenanceCosts;
   Extra.add("pminterval", {
     group: "spc",
-    name: ["Preventive replacement interval (PM)", "Chu kỳ thay phụ tùng phòng ngừa (PM)"],
+    name: ["Preventive maintenance interval", "Chu kỳ bảo trì phòng ngừa"],
     fn: "preventive maintenance interval age replacement weibull spare part cost",
     noData: true,
     controls: [

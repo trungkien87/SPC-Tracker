@@ -79,7 +79,7 @@
   Extra.projectKit.distinct = requireDistinct;
   Extra.add("machneed", {
     group: "spc",
-    name: ["Machine capacity and takt time", "Số máy cần theo tải và nhịp takt"],
+    name: ["Machine capacity and takt time", "Năng lực máy và nhịp takt"],
     fn: "capacity takt demand number of machines investment",
     controls: [
       col("p", "Product column", "Cột sản phẩm", {
@@ -401,7 +401,7 @@
   const SCENARIO_SLOTS = [1, 2, 3, 4, 5];
   Extra.add("vendorscore", {
     group: "spc",
-    name: ["Supplier evaluation with weighted criteria", "Đánh giá nhà thầu theo tiêu chí có trọng số"],
+    name: ["Supplier evaluation", "Đánh giá nhà thầu"],
     fn: "supplier vendor selection weighted scoring decision matrix chọn nhà thầu đánh giá nhà thầu so sánh nhà cung cấp bảng điểm nhà thầu",
     controls: [
       col("k", "Criterion column", "Cột tiêu chí", {
@@ -731,7 +731,7 @@
   });
   Extra.add("fmeasheet", {
     group: "spc",
-    name: ["FMEA: design risk priorities", "FMEA: thứ tự ưu tiên rủi ro thiết kế"],
+    name: ["FMEA risk priority", "Ưu tiên rủi ro FMEA"],
     fn: "fmea risk severity occurrence detection rpn design process review đánh giá rủi ro phân tích rủi ro",
     controls: [
       col("f", "Failure mode column", "Cột kiểu lỗi", {
@@ -1158,10 +1158,7 @@
   Extra.lineSim = simulateLine;
   Extra.add("linesim", {
     group: "spc",
-    name: [
-      "Production line simulation: bottleneck, buffers, breakdowns",
-      "Mô phỏng dây chuyền: điểm nghẽn, bộ đệm, sự cố máy",
-    ],
+    name: ["Production line simulation", "Mô phỏng dây chuyền"],
     fn: "simulation line balance bottleneck buffer throughput mtbf mttr",
     controls: [
       col("s", "Station column", "Cột trạm", {

@@ -378,5 +378,156 @@
     }
     return [english.join(", "), vietnamese.join(", ")];
   }
-  window.SPCChartInfo = { question: (id) => QUESTIONS[id] || null, needs };
+  /* words of the longer names used before: still found by the search */
+  const WORDS = {
+    scatter: "và",
+    box: "hộp",
+    capsummary: "report báo cáo",
+    chisq: "mối liên hệ",
+    relreport: "by run theo lần chạy",
+    procreport: "process quá trình",
+    charreport: "overview of several characteristics tổng hợp",
+    grrsheet: "panels hình",
+    agreesheet: "ok ng",
+    lifesheet: "weibull design comparison so sánh thiết kế",
+    trainsheet: "before after trước sau",
+    guardband: "measurement uncertainty đạt không theo độ đảm đo",
+    tolstack: "worst case and statistical rss trường hợp xấu nhất và thống kê",
+    acceptchart: "tool wear batch shifts dao mòn đổi lô",
+    oee: "time loss breakdown phân tích tổn thất thời gian",
+    gaugestable: "over time theo thời gian",
+    threeway: "several positions per sample nhiều vị trí mỗi lần lấy mẫu",
+    machneed: "số cần theo tải",
+    vendorscore: "with weighted criteria theo tiêu chí có trọng số",
+    fmeasheet: "design priorities thứ tự thiết kế",
+    linesim: "bottleneck buffers breakdowns điểm nghẽn bộ đệm sự cố máy",
+    runtest: "stops mtbf mttr output dừng máy sản lượng",
+    gatereport: "specification fat sat release spec",
+    punchlist: "punch list danh sách khi",
+    pminterval: "replacement pm thay phụ tùng",
+    tco: "supplier comparison so sánh nhà thầu",
+    ma: "ma",
+    attr: "charts",
+    shortrun: "z-mr dnom",
+    cusum: "tổng tích luỹ",
+    aql: "rql oc curve đường",
+    runchart: "randomness tests kiểm tra tính ngẫu nhiên",
+    fishbone: "cause and effect nhân quả",
+    boxcox: "for non-normal data cho dữ liệu không chuẩn",
+    qq: "anderson-darling",
+    johnson: "transformation với biến đổi",
+    capsigma: "3σ 6σ choose distribution chọn phân bố",
+    cpkmonth: "month cpk ppk cmk tháng",
+    capbatch: "between within giữa trong",
+    concession: "form khi chưa đạt",
+    capreport: "cp cpk pp ppk ppm",
+    gagetype1: "nghiên cứu",
+    gage: "anova",
+    gagetype3: "no operator nghiên cứu không có người",
+    gagenested: "destructive đo phá huỷ",
+    linearity: "của",
+    uncert: "gum",
+    enscore: "laboratory against reference phòng đo so với chuẩn",
+    zscore: "proficiency testing thử nghiệm liên phòng",
+    calib: "and inverse prediction và suy ngược giá trị đo",
+    gumbudget: "from sensitivity coefficients ngân sách dạng có hệ số nhạy",
+    prop: "or proportions hoặc",
+    anova2: "with interaction có tương tác",
+    nonpar: "tests mann-whitney kruskal-wallis",
+    wilcoxon: "sample or paired hạng có dấu một mẫu hoặc ghép cặp",
+    var1: "chi-square khi bình",
+    gof: "chi-square khi bình phương",
+    corr: "pearson spearman",
+    tolint: "normal data phân bố chuẩn",
+    rmanova: "same subjects measured several times cùng đối tượng nhiều lần",
+    ancova: "compare groups adjusted for covariate so nhóm đã hiệu chỉnh theo biến",
+    sumtest: "compare mean sd dữ liệu",
+    nestedanova: "inside with variance components nằm trong kèm thành phần phương sai",
+    glm: "unbalanced allowed cho phép không cân bằng",
+    refcurve: "user-defined tự nhập",
+    maineffects: "doe",
+    interaction: "doe",
+    doe: "doe analyse 2-level",
+    doeplan: "doe create 2-level tạo bảng thí nghiệm",
+    rsm: "doe quadratic bậc hai",
+    rsmplan: "doe create ccd box-behnken tạo bảng",
+    splitplot: "hard-to-change factor kiểu chia chính phụ",
+    optimizer: "doe",
+    mixplan: "create simplex lattice tạo bảng mạng",
+    mixture: "analyse scheffé quadratic bậc hai",
+    weibullan: "life reliability tuổi thọ độ tin cậy",
+    demoplan: "pass fail up to failures đạt hỏng cho phép tối đa mẫu",
+    accfactor: "calculator arrhenius peck coffin-manson power law tính luỹ thừa",
+    altplan: "arrhenius inverse power law luỹ thừa nghịch",
+    sprtplan: "probability ratio pass fail theo tỉ số xác suất đạt hỏng",
+    weibayes: "few or no failures known ít hoặc không có mẫu hỏng biết trước",
+    distfit: "to data vào dữ liệu",
+    distrank: "compare all distributions best fit mọi khớp nhất",
+    distplot: "no data không cần dữ liệu",
+    kde: "ksdensity",
+    gmm: "variable biến",
+    bivar: "normal chuẩn",
+    binscatter: "mật độ điểm",
+    spy: "spy",
+    glyph: "glyph",
+    contourline: "chỉ",
+    quiver: "quiver arrows mũi tên",
+    surfc: "below đáy",
+    meshc: "below đáy",
+    pcolor: "giả pcolor",
+    streamline: "2-d field trường 2d",
+    comet: "comet sao chổi",
+    comet3: "comet sao chổi",
+  };
+  /* a chart whose own title is a result shows its name; the result stands beside the chart */
+  const NAMED = new Set(
+    (
+      "capsigma concession enscore zscore uncert gumbudget calib var1 tolint gof grubbs agreement prop power " +
+      "optimizer gagetype3 glyph andrews quiver3 coneplot streamtube feather parallel weibayes distrank"
+    ).split(" "),
+  );
+  const STARTS = [
+    [/^2-sample t: /, "Kiểm định t hai mẫu: "],
+    [/^1-sample t: /, "Kiểm định t một mẫu: "],
+    [/^Paired t: /, "Kiểm định t ghép cặp: "],
+    [/^Regression: /, "Hồi quy: "],
+    [/^Logistic regression: /, "Hồi quy logistic: "],
+    [/^One-way ANOVA: /, "ANOVA một yếu tố: "],
+    [/^Two-way ANOVA: /, "ANOVA hai yếu tố: "],
+    [/^Nested ANOVA: /, "ANOVA lồng nhau: "],
+    [/^Repeated measures: /, "ANOVA đo lặp: "],
+    [/^Equal variances: /, "So sánh phương sai: "],
+    [/^Gage R&R \(nested\): /, "Gage R&R lồng: "],
+    [/^Gage linearity and bias: /, "Độ tuyến tính và độ chệch: "],
+    [/^Main effects: /, "Hiệu ứng chính: "],
+    [/^Interaction: /, "Tương tác: "],
+    [/^Pareto of effects: /, "Pareto hiệu ứng: "],
+    [/^Response surface: /, "Mặt đáp ứng: "],
+    [/^Mixture surface: /, "Mặt hỗn hợp: "],
+    [/^Pareto tails: /, "Đuôi Pareto: "],
+    [/^ksdensity: /, "Mật độ hạt nhân: "],
+  ];
+  const nameNow = (type) => document.querySelector(`#type option[value="${type}"]`)?.textContent || type;
+  function title(type, text) {
+    const vietnamese = window.SPCUI?.now() !== "en";
+    if (NAMED.has(type)) {
+      const column = type === "capsigma" ? text.split(/: Ppk/)[0] : "";
+      return nameNow(type) + (column ? ": " + column : "");
+    }
+    const probability = /^(.*): normal probability plot$/.exec(text);
+    if (probability) {
+      return (vietnamese ? "Xác suất chuẩn: " : "Normal probability: ") + probability[1];
+    }
+    if (!vietnamese) {
+      return text.replace(/^ksdensity: /, "Kernel density: ");
+    }
+    const start = STARTS.find(([pattern]) => pattern.test(text));
+    return start ? text.replace(start[0], start[1]) : text;
+  }
+  window.SPCChartInfo = {
+    title,
+    words: (id) => WORDS[id] || "",
+    question: (id) => QUESTIONS[id] || null,
+    needs,
+  };
 })();

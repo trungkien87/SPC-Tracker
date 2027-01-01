@@ -83,7 +83,7 @@
   };
   Extra.add("uncert", {
     group: "spc",
-    name: ["Measurement uncertainty budget (GUM)", "Ngân sách độ không đảm bảo đo (GUM)"],
+    name: ["Measurement uncertainty budget", "Ngân sách độ không đảm bảo đo"],
     fn: "uncertainty gum type a type b",
     controls: [
       col("c", "Repeated readings", "Các lần đo lặp"),
@@ -178,7 +178,7 @@
   });
   Extra.add("enscore", {
     group: "spc",
-    name: ["En score (laboratory against reference)", "Số En (phòng đo so với chuẩn)"],
+    name: ["En score", "Số En"],
     fn: "en number interlaboratory",
     controls: [
       col("x", "Lab value", "Giá trị phòng đo"),
@@ -242,7 +242,7 @@
   });
   Extra.add("zscore", {
     group: "spc",
-    name: ["z-score (proficiency testing)", "Điểm z (thử nghiệm liên phòng)"],
+    name: ["z-score", "Điểm z"],
     fn: "z score proficiency",
     controls: [
       col("c", "Results column", "Cột kết quả"),
@@ -327,7 +327,7 @@
   });
   Extra.add("calib", {
     group: "spc",
-    name: ["Calibration curve and inverse prediction", "Đường cong hiệu chuẩn và suy ngược giá trị đo"],
+    name: ["Calibration curve", "Đường cong hiệu chuẩn"],
     fn: "calibration curve lod loq",
     controls: [
       col("x", "Standard (known) values", "Giá trị chuẩn đã biết"),
@@ -465,10 +465,7 @@
   });
   Extra.add("aql", {
     group: "spc",
-    name: [
-      "Acceptance sampling plan (AQL / RQL, OC curve)",
-      "Phương án lấy mẫu chấp nhận (AQL / RQL, đường OC)",
-    ],
+    name: ["Acceptance sampling plan (AQL)", "Phương án lấy mẫu chấp nhận (AQL)"],
     fn: "aql acceptance sampling oc",
     noData: true,
     controls: [
@@ -706,7 +703,7 @@
   });
   Extra.add("runchart", {
     group: "spc",
-    name: ["Run chart (randomness tests)", "Run chart (kiểm tra tính ngẫu nhiên)"],
+    name: ["Run chart", "Run chart"],
     fn: "run chart",
     controls: [col("c", "Data column (in time order)", "Cột dữ liệu (theo thứ tự thời gian)")],
     draw(context) {
@@ -823,7 +820,7 @@
   });
   Extra.add("tolint", {
     group: "tests",
-    name: ["Statistical tolerance interval (normal data)", "Khoảng dung sai thống kê (phân bố chuẩn)"],
+    name: ["Statistical tolerance interval", "Khoảng dung sai thống kê"],
     fn: "tolerance interval",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -955,7 +952,7 @@
   });
   Extra.add("grubbs", {
     group: "tests",
-    name: ["Outlier test (Grubbs)", "Kiểm định ngoại lai (Grubbs)"],
+    name: ["Grubbs outlier test", "Kiểm định ngoại lai Grubbs"],
     fn: "grubbs outlier",
     controls: [
       col("c", "Data column", "Cột dữ liệu"),
@@ -1040,7 +1037,7 @@
   });
   Extra.add("fishbone", {
     group: "spc",
-    name: ["Fishbone (cause and effect) diagram", "Biểu đồ xương cá (nhân quả)"],
+    name: ["Fishbone diagram", "Biểu đồ xương cá"],
     fn: "ishikawa fishbone",
     controls: [
       col("g", "Category column (Man, Machine…)", "Cột nhóm (Người, Máy…)", {
@@ -1182,7 +1179,7 @@
   });
   Extra.add("concession", {
     group: "spc",
-    name: ["Cpk concession request form", "Phiếu đề nghị nhân nhượng (concession) khi Cpk chưa đạt"],
+    name: ["Cpk concession request", "Phiếu đề nghị nhân nhượng Cpk"],
     fn: "concession deviation waiver",
     controls: [
       col("c", "Measurement column", "Cột số đo"),

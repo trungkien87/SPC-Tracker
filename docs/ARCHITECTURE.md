@@ -44,6 +44,7 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 | `SPCChartTools`                               | `app/chart-tools.js`               | Tab Đồ thị, menu chuột phải, hộp sửa nhỏ                                          |
 | `SPCEditor`                                   | `app/chart-editor.js`              | Sửa màu, đường, chữ của đồ thị                                                    |
 | `SPCSave`                                     | `app/chart-save.js`                | Lưu thay đổi, hỏi trước khi rời đồ thị                                            |
+| `SPCViews`, `SPCView`                         | `app/chart-view.js`                | Hàng nút xem đồ thị, Esc, nút trả tên ban đầu; công cụ đang chọn                  |
 | `SPCChartInfo`                                | `app/chart-info.js`                | Câu hỏi mà mỗi đồ thị trả lời                                                     |
 | `SPCHelp`                                     | `app/help-articles.js`             | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
 
@@ -72,6 +73,12 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 - Lệnh nào thay đồ thị hoặc dữ liệu phải đi qua `SPCSave.guard(action)`.
 - Giá trị do phần mềm tự điền đặt trong `SPCSave.preset(action)` để không bị coi là thay đổi.
 - Thay đổi theo sau một lệnh mở đồ thị đặt trong `SPCSave.then(change)`.
+
+## Hoàn tác và phần đã ẩn
+
+- `app/chart-save.js` giữ danh sách trạng thái của đồ thị đang mở cho Hoàn tác, Làm lại. Mở đồ thị hoặc dữ liệu khác thì danh sách bắt đầu lại.
+- Phần đã ẩn nằm trong `SPCEditor` với khoá `#title`, `#x`, `#y`, `#limits`, `#lines`, `#notes`. Kết quả tính không phụ thuộc phần này.
+- `SPCChartInfo.title(type, text)` đổi tiêu đề tính sẵn sang chữ hiển thị; `SPCEditor.sourceTitle()` là chữ gốc, dùng để so baseline.
 
 ## Trợ giúp
 

@@ -345,7 +345,7 @@
   });
   Extra.add("ma", {
     group: "spc",
-    name: ["Moving average chart (MA)", "Biểu đồ trung bình trượt (MA)"],
+    name: ["Moving average chart", "Biểu đồ trung bình trượt"],
     fn: "moving average",
     controls: [
       col("c", "Measurement column", "Cột đo"),
@@ -414,10 +414,7 @@
   });
   Extra.add("boxcox", {
     group: "spc",
-    name: [
-      "Capability for non-normal data (Box-Cox)",
-      "Năng lực quá trình cho dữ liệu không chuẩn (Box-Cox)",
-    ],
+    name: ["Box-Cox capability", "Năng lực quá trình Box-Cox"],
     fn: "boxcox",
     controls: [
       col("c", "Measurement column (positive values)", "Cột đo (giá trị dương)"),
@@ -589,7 +586,7 @@
   });
   Extra.add("attr", {
     group: "spc",
-    name: ["Attribute control charts p / np / c / u", "Biểu đồ kiểm soát thuộc tính p / np / c / u"],
+    name: ["Attribute control chart (p/np/c/u)", "Biểu đồ kiểm soát thuộc tính (p/np/c/u)"],
     fn: "attribute",
     controls: [
       sel("kind", "Which chart (p, np, c, u)", "Chọn biểu đồ p, np, c hay u", [
@@ -772,7 +769,7 @@
   });
   Extra.add("shortrun", {
     group: "spc",
-    name: ["Short-run control chart (Z-MR / DNOM)", "Biểu đồ kiểm soát loạt ngắn (Z-MR / DNOM)"],
+    name: ["Short-run control chart", "Biểu đồ kiểm soát loạt ngắn"],
     fn: "short-run SPC",
     controls: [
       col("part", "Part number column", "Cột mã hàng", {
@@ -1018,7 +1015,7 @@
   });
   Extra.add("cusum", {
     group: "spc",
-    name: ["CUSUM chart", "Biểu đồ tổng tích luỹ (CUSUM)"],
+    name: ["CUSUM chart", "Biểu đồ CUSUM"],
     fn: "cusum",
     controls: [
       col("c", "Measurement column", "Cột đo"),
@@ -1154,7 +1151,7 @@
   });
   Extra.add("qq", {
     group: "spc",
-    name: ["Normal probability (Q-Q) + Anderson-Darling", "Đồ thị xác suất chuẩn (Q-Q) + Anderson-Darling"],
+    name: ["Normal probability plot (Q-Q)", "Đồ thị xác suất chuẩn (Q-Q)"],
     fn: "normal / qq",
     controls: [col("c", "Column", "Cột")],
     draw(context) {
@@ -1225,7 +1222,7 @@
   });
   Extra.add("weibullan", {
     group: "spc",
-    name: ["Weibull analysis (life / reliability)", "Phân tích Weibull (tuổi thọ, độ tin cậy)"],
+    name: ["Weibull analysis", "Phân tích Weibull"],
     fn: "weibull",
     controls: [
       col("c", "Life column (hours, cycles…)", "Cột tuổi thọ (giờ, chu kỳ…)"),
@@ -1428,10 +1425,7 @@
   });
   Extra.add("demoplan", {
     group: "spc",
-    name: [
-      "Reliability test plan (pass/fail, up to k failures)",
-      "Kế hoạch thử độ tin cậy (đạt/hỏng, cho phép tối đa k mẫu hỏng)",
-    ],
+    name: ["Reliability test plan", "Kế hoạch thử độ tin cậy"],
     fn: "success run",
     noData: true,
     controls: [
@@ -1609,10 +1603,7 @@
   });
   Extra.add("accfactor", {
     group: "spc",
-    name: [
-      "Acceleration factor calculator (Arrhenius / Peck / Coffin-Manson / power law)",
-      "Tính hệ số gia tốc (Arrhenius / Peck / Coffin-Manson / luỹ thừa)",
-    ],
+    name: ["Acceleration factor", "Hệ số gia tốc"],
     fn: "exp(Ea/k·(1/Tu − 1/Ts))",
     noData: true,
     controls: [
@@ -1787,10 +1778,7 @@
   });
   Extra.add("altplan", {
     group: "spc",
-    name: [
-      "Accelerated life test (Arrhenius / inverse power law)",
-      "Thử tuổi thọ gia tốc (Arrhenius / luỹ thừa nghịch)",
-    ],
+    name: ["Accelerated life test", "Thử tuổi thọ gia tốc"],
     fn: "accelerated",
     controls: [
       col("c", "Life column (hours, cycles…)", "Cột tuổi thọ (giờ, chu kỳ…)"),
@@ -2098,10 +2086,7 @@
   });
   Extra.add("sprtplan", {
     group: "spc",
-    name: [
-      "Sequential probability ratio test, SPRT (pass/fail)",
-      "Kiểm định tuần tự theo tỉ số xác suất, SPRT (đạt/hỏng)",
-    ],
+    name: ["Sequential test (SPRT)", "Kiểm định tuần tự (SPRT)"],
     fn: "sequential probability ratio test",
     noData: true,
     controls: [
@@ -2277,7 +2262,7 @@
   };
   Extra.add("cmk", {
     group: "spc",
-    name: ["Machine capability (Cm / Cmk)", "Năng lực máy (Cm / Cmk)"],
+    name: ["Machine capability (Cm/Cmk)", "Năng lực máy (Cm/Cmk)"],
     fn: "cm cmk",
     controls: [
       col("c", "Measurement column (consecutive parts)", "Cột số đo (chi tiết làm liên tiếp)"),
@@ -2466,7 +2451,7 @@
   });
   Extra.add("gagetype1", {
     group: "spc",
-    name: ["Gage study Type 1 (Cg / Cgk)", "Nghiên cứu thiết bị đo Type 1 (Cg / Cgk)"],
+    name: ["Gage study Type 1 (Cg/Cgk)", "Đánh giá thiết bị đo Type 1 (Cg/Cgk)"],
     fn: "cg cgk bias",
     controls: [
       col("c", "Repeated readings of one reference part", "Cột số đo lặp trên 1 mẫu chuẩn"),
@@ -2749,7 +2734,7 @@
   }
   Extra.add("maineffects", {
     group: "spc",
-    name: ["Main effects plot (DOE)", "Biểu đồ hiệu ứng chính (DOE)"],
+    name: ["Main effects plot", "Biểu đồ hiệu ứng chính"],
     fn: "main",
     controls: [
       col("y", "Response column", "Cột đáp ứng", {
@@ -2836,7 +2821,7 @@
   });
   Extra.add("interaction", {
     group: "spc",
-    name: ["Interaction plot (DOE)", "Biểu đồ tương tác (DOE)"],
+    name: ["Interaction plot", "Biểu đồ tương tác"],
     fn: "interaction",
     controls: [
       col("y", "Response column", "Cột đáp ứng", {
@@ -2891,7 +2876,7 @@
   Extra.gage = twoWayGauge;
   Extra.add("gage", {
     group: "spc",
-    name: ["Gage R&R (crossed, ANOVA)", "Gage R&R (chéo, ANOVA)"],
+    name: ["Gage R&R (crossed)", "Gage R&R chéo"],
     fn: "gage / grr",
     controls: [
       col("part", "Part column", "Cột chi tiết", {

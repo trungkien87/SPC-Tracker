@@ -128,7 +128,7 @@
   }
   Extra.add("procreport", {
     group: "spc",
-    name: ["Monthly process capability report: Cpk, Ppk", "Báo cáo năng lực quá trình theo tháng: Cpk, Ppk"],
+    name: ["Monthly capability report (Cpk/Ppk)", "Báo cáo năng lực theo tháng (Cpk/Ppk)"],
     fn: "monthly capability report cpk ppk",
     controls: [
       col("c", "Measurement column (in time order)", "Cột số đo (theo thời gian)", {
@@ -1032,8 +1032,8 @@
       if (lastMapped.skew) {
         list.push(
           say(
-            'Not normal: Cpk, ppm and the shift or spread figures below are only approximate. First check for mixed batches or a natural limit such as zero, then use "Capability by sigma level (3σ–6σ), choose distribution" before adjusting the machine.',
-            'Không chuẩn: Cpk, ppm và các con số dời tâm, giảm phân tán bên dưới chỉ là gần đúng. Xem có trộn lô hoặc có giới hạn tự nhiên (như số 0) không, rồi dùng công cụ "Năng lực theo mức sigma (3σ–6σ), chọn phân bố" trước khi chỉnh máy.',
+            'Not normal: Cpk, ppm and the shift or spread figures below are only approximate. First check for mixed batches or a natural limit such as zero, then use "Capability by sigma level" before adjusting the machine.',
+            'Không chuẩn: Cpk, ppm và các con số dời tâm, giảm phân tán bên dưới chỉ là gần đúng. Xem có trộn lô hoặc có giới hạn tự nhiên (như số 0) không, rồi dùng công cụ "Năng lực theo mức sigma" trước khi chỉnh máy.',
           ),
         );
       }
@@ -1149,7 +1149,7 @@
   const ACTION_SLOTS = [1, 2, 3, 4, 5, 6];
   Extra.add("charreport", {
     group: "spc",
-    name: ["Capability overview of several characteristics", "Tổng hợp năng lực nhiều đặc tính"],
+    name: ["Multi-characteristic capability", "Năng lực nhiều đặc tính"],
     fn: "overview summary characteristics cmk cpk",
     controls: [
       ...ACTION_SLOTS.flatMap((actionSlot) => [
@@ -1883,7 +1883,7 @@
   });
   Extra.add("gaugesheet", {
     group: "spc",
-    name: ["Gauge capability report: Cg, Cgk", "Báo cáo năng lực thiết bị đo: Cg, Cgk"],
+    name: ["Gauge capability report (Cg/Cgk)", "Báo cáo năng lực thiết bị đo (Cg/Cgk)"],
     fn: "gauge type 1 report cg cgk",
     controls: [
       col("c", "Repeated readings of one reference part", "Cột số đo lặp trên 1 mẫu chuẩn", {
@@ -2257,7 +2257,7 @@
   });
   Extra.add("grrsheet", {
     group: "spc",
-    name: ["Gage R&R report (6 panels)", "Báo cáo Gage R&R (6 hình)"],
+    name: ["Gage R&R report", "Báo cáo Gage R&R"],
     fn: "gage r&r report msa",
     controls: [
       col("part", "Part column", "Cột chi tiết", {
@@ -2957,7 +2957,7 @@
   });
   Extra.add("agreesheet", {
     group: "spc",
-    name: ["Inspector assessment report (OK / NG)", "Báo cáo đánh giá người kiểm (OK / NG)"],
+    name: ["Inspector assessment report", "Báo cáo đánh giá người kiểm"],
     fn: "attribute msa kappa inspector training report",
     controls: [
       col("s", "Sample column", "Cột mẫu", {
@@ -3513,10 +3513,7 @@
   });
   Extra.add("lifesheet", {
     group: "spc",
-    name: [
-      "Life test report (Weibull, design comparison)",
-      "Báo cáo thử tuổi thọ (Weibull, so sánh thiết kế)",
-    ],
+    name: ["Life test report", "Báo cáo thử tuổi thọ"],
     fn: "weibull reliability life report b10",
     controls: [
       col("c", "Life column (hours, cycles…)", "Cột tuổi thọ (giờ, chu kỳ…)"),
@@ -3911,7 +3908,7 @@
   });
   Extra.add("trainsheet", {
     group: "tests",
-    name: ["Training result report (before / after)", "Báo cáo hiệu quả đào tạo (trước / sau)"],
+    name: ["Training result report", "Báo cáo hiệu quả đào tạo"],
     fn: "training before after paired report",
     controls: [
       col("n", "Name / code column", "Cột tên / mã học viên", {

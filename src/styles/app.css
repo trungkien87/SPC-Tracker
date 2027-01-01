@@ -2476,3 +2476,122 @@ main:has(#empty:not([hidden])) #paste {
     min-height: 44px;
   }
 }
+
+/* Looking at the chart: one row of tools above it, at the right */
+#viewRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#viewRow > #sampleBar {
+  flex: 1;
+  min-width: 0;
+}
+#viewBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+#viewBar[hidden] {
+  display: none;
+}
+#viewHint {
+  margin-right: 8px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+#viewBar .iconBtn[aria-pressed="true"] {
+  background: var(--sel, var(--hover));
+  color: var(--act);
+}
+#viewBar .iconBtn:disabled,
+.bar .iconBtn:disabled {
+  opacity: 0.4;
+}
+.presenting #viewBar,
+.presenting .nameReset,
+.presenting #undo,
+.presenting #redo {
+  display: none;
+}
+.plot {
+  position: relative;
+}
+.nameReset {
+  position: absolute;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  color: var(--act);
+  background: var(--card);
+}
+#chart .gtitle,
+#chart .infolayer [class*="title"] text,
+#chart .annotation,
+#chart .legendtext {
+  cursor: pointer;
+}
+#chart .infolayer text:hover,
+#chart .annotation:hover text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* Commands of the element that was clicked */
+.quick {
+  position: fixed;
+  z-index: 54;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  background: var(--card);
+  border-radius: 8px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--line2);
+}
+.quick[hidden] {
+  display: none;
+}
+.quick b {
+  max-width: 160px;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick button {
+  flex: none;
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--act);
+}
+.quick button:hover,
+.quick button:focus-visible {
+  background: var(--hover);
+}
+#viewRow {
+  margin-bottom: 8px;
+}
+@container (max-width: 560px) {
+  #viewRow {
+    flex-wrap: wrap;
+  }
+  #viewRow > #sampleBar:not([hidden]) {
+    flex: 1 0 100%;
+  }
+}
+@container (max-width: 420px) {
+  #present {
+    display: none;
+  }
+}

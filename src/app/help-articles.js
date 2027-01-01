@@ -33,9 +33,11 @@ With your own data: ‹Data› tab → ‹Open file›, or paste a table from Ex
 | Biểu tượng SPC Tracker | Về Trang chủ |
 | Kính lúp, hoặc Ctrl + K | Tìm đồ thị, lệnh, bài trợ giúp. Gõ không dấu cũng được |
 | Dải lệnh phía trên | Chọn đồ thị theo mục đích. Mũi tên ở góc nhóm mở mọi đồ thị của nhóm; bấm lần nữa để đóng |
-| Tab ‹Đồ thị›, màu xanh cổ vịt | Hiện khi đã có đồ thị: xem, ẩn hiện, thêm ghi chú, trình bày |
+| Tab ‹Đồ thị›, màu xanh cổ vịt | Hiện khi đã có đồ thị: ẩn hiện thành phần, thêm ghi chú, trình bày |
+| Hàng nút trên đồ thị | Phóng vùng, di chuyển, phóng to, thu nhỏ, khung nhìn trước và sau, xem toàn bộ |
 | Khung bên trái | ‹Dữ liệu›, ‹Thiết lập›, ‹Định dạng› |
 | Khung đồ thị | Đồ thị, kết luận, bảng kết quả, công thức và nguồn |
+| ‹Hoàn tác (Ctrl+Z)›, ‹Làm lại (Ctrl+Y)› | Bỏ hoặc lấy lại từng thay đổi của đồ thị |
 | Nút ‹Lưu› | Sáng lên khi có thay đổi chưa lưu |
 **Cần thêm chỗ**
 - Thu gọn dải lệnh: bấm đúp vào một tab, hoặc Ctrl + F1. Làm lại để mở ra.
@@ -50,9 +52,11 @@ With your own data: ‹Data› tab → ‹Open file›, or paste a table from Ex
 | SPC Tracker icon | Back to Home |
 | Magnifier, or Ctrl + K | Find a chart, a command or a help article |
 | Ribbon | Choose a chart by purpose. The arrow in the corner of a group opens all its charts; press again to close |
-| ‹Chart› tab, teal | Shown once there is a chart: view, show and hide, add notes, appearance |
+| ‹Chart› tab, teal | Shown once there is a chart: show and hide elements, add notes, appearance |
+| Buttons above the chart | Zoom to a region, pan, zoom in, zoom out, previous and next view, full view |
 | Left panel | ‹Data›, ‹Setup›, ‹Format› |
 | Chart panel | Chart, conclusion, results, formula and sources |
+| ‹Undo (Ctrl+Z)›, ‹Redo (Ctrl+Y)› | Take back or repeat each change of the chart |
 | ‹Save› button | Lights up when there are unsaved changes |
 **More room**
 - Fold the ribbon: double-click a tab, or Ctrl + F1. Repeat to open it.
@@ -246,17 +250,32 @@ Results update after every change.
     [
       "look",
       ["Tùy chỉnh đồ thị", "Customising a chart"],
-      `**Ba nơi, mỗi nơi một việc**
+      `**Chọn thẳng trên đồ thị**
+| Thao tác | Kết quả |
+| Bấm vào điểm, đường, cột, ghi chú | Hiện lệnh ngay cạnh: xem, sửa, ẩn, định dạng. Phím Delete để ẩn hoặc xoá |
+| Bấm vào tiêu đề, tên trục, chữ trong chú giải | Sửa chữ tại chỗ |
+| Bấm vào ký hiệu trong chú giải | Ẩn, hiện chuỗi |
+| Tab ‹Đồ thị› → ‹Thành phần› | Bật tắt từng phần: tiêu đề, tên trục, lưới, đường giới hạn, từng chuỗi |
+Phần đã ẩn luôn lấy lại được ở ‹Thành phần›. Ẩn không làm đổi kết quả tính.
+**Đổi tên rồi muốn quay lại**
+- Nút mũi tên vòng cạnh tiêu đề hoặc tên trục đưa chữ về ban đầu.
+- ‹Hoàn tác (Ctrl+Z)› bỏ từng bước, kể cả trục, màu, ghi chú. Loại điểm khỏi tính toán không nằm trong hoàn tác: dùng lệnh Khôi phục điểm.
+**Phóng to một vùng**
+1. Bấm ‹Phóng vùng› trên đồ thị, kéo chọn vùng. Mỗi lần bấm phóng một vùng.
+2. Đang kéo mà đổi ý: bấm Esc. Đã phóng xong: Esc đưa về khung nhìn trước.
+3. ‹Xem toàn bộ› đưa về ban đầu. Khi chưa chọn công cụ, kéo chuột không làm đổi đồ thị.
+**Các nơi khác, mỗi nơi một việc**
 | Nơi | Dùng để |
 | Chuột phải trên đồ thị | Làm việc với đúng phần đã bấm. Nhấn giữ trên màn hình chạm; Shift + F10 trên bàn phím |
-| Tab ‹Đồ thị› | Xem, bật tắt nhanh, thêm đường và ghi chú |
+| Tab ‹Đồ thị› | Bật tắt nhanh, thêm đường và ghi chú |
 | Tab ‹Định dạng› | Nhập số, tên, màu chính xác |
 | Nơi bấm chuột phải | Lệnh |
 | Điểm dữ liệu | Xem dòng, ghi chú, loại khỏi tính toán, khôi phục |
 | Đường nối | Ẩn chuỗi, định dạng chuỗi |
-| Trục | Khoảng tự động, thêm đường tham chiếu, định dạng trục |
-| Đường giới hạn | Mở ô tương ứng ở tab Thiết lập |
-| Chú giải | Ẩn, định dạng |
+| Trục | Khoảng tự động, thang log, thêm đường tham chiếu, định dạng trục |
+| Tiêu đề, tên trục | Sửa chữ, trở về tên ban đầu, ẩn |
+| Đường giới hạn | Mở ô tương ứng ở tab Thiết lập, ẩn |
+| Chú giải | Vị trí, ẩn, định dạng |
 | Nền đồ thị | ‹Thêm›, ‹Định dạng›, ‹Sao chép ảnh› |
 **Sửa trục, màu, tên cho chính xác**
 1. Mở tab ‹Định dạng›, chọn phần cần sửa ở ô ‹Phần cần định dạng›.
@@ -266,7 +285,8 @@ Results update after every change.
 **Thêm ghi chú**
 1. Bấm chuột phải vào chỗ cần ghi → ‹Thêm› → ‹Ghi chú…›.
 2. Gõ nội dung, Enter. Vị trí đã điền sẵn theo chỗ vừa bấm.
-3. Kéo mũi tên hoặc chữ để dời. Xoá: tab ‹Định dạng› → ‹Ghi chú›, xoá dòng đó.
+3. Kéo mũi tên hoặc chữ để dời. Sửa, xoá: bấm vào ghi chú.
+Bấm ra ngoài hoặc bấm ‹Lưu› khi đang gõ vẫn giữ nội dung; Esc là bỏ.
 **Loại điểm khỏi tính toán**
 1. Bấm chuột phải vào điểm → Loại khỏi tính toán.
 2. Nhập lý do, ví dụ: đo nhầm tấm, đã đo lại. Bắt buộc có lý do.
@@ -274,19 +294,33 @@ Results update after every change.
 ! Chỉ loại khi đã xác minh nguyên nhân. Loại điểm xấu để tăng Cpk là làm sai kết quả.
 **Dùng lại kiểu trình bày**
 - Tab ‹Đồ thị› → ‹Mẫu› lưu một kiểu để áp dụng cho dữ liệu khác. ‹Đặt lại› trả định dạng về ban đầu.
-- Bấm vào tiêu đề hoặc tên trục ngay trên đồ thị để sửa chữ.
 Chỉnh sửa trên đồ thị không đi kèm mã Python.`,
-      `**Three places, one job each**
+      `**Click on the chart itself**
+| Action | Result |
+| Click a point, line, bar or note | Its commands appear beside it: view, edit, hide, format. Delete hides or removes it |
+| Click the title, an axis name, a text in the legend | Edit the text in place |
+| Click a symbol in the legend | Hide or show the series |
+| ‹Chart› tab → ‹Elements› | Switch each part: title, axis names, grid, limit lines, each series |
+What is hidden can always be found again under ‹Elements›. Hiding does not change the results.
+**Going back after a new name**
+- The round arrow beside the title or an axis name brings the first text back.
+- ‹Undo (Ctrl+Z)› takes back one step at a time, also axes, colours and notes. Leaving a point out is not part of undo: use Restore this point.
+**Zooming to a region**
+1. Press ‹Zoom to a region› above the chart and drag. One press zooms one region.
+2. Changed your mind while dragging: press Esc. After zooming, Esc goes to the previous view.
+3. ‹Full view› shows everything. Without a tool, dragging does not change the chart.
+**Other places, one job each**
 | Place | Use |
 | Right-click on the chart | Work with the part you clicked. Press and hold on a touch screen; Shift + F10 on the keyboard |
-| ‹Chart› tab | View, quick switches, add lines and notes |
+| ‹Chart› tab | Quick switches, add lines and notes |
 | ‹Format› tab | Exact numbers, names and colours |
 | Right-click on | Commands |
 | Data point | View the row, note, leave out of calculation, restore |
 | Line | Hide the series, format the series |
-| Axis | Automatic range, add a reference line, format the axis |
-| Limit line | Opens its input on the Setup tab |
-| Legend | Hide, format |
+| Axis | Automatic range, log scale, add a reference line, format the axis |
+| Title, axis name | Edit the text, back to the first name, hide |
+| Limit line | Opens its input on the Setup tab, hide |
+| Legend | Position, hide, format |
 | Chart background | ‹Add›, ‹Format›, ‹Copy the image› |
 **Exact axes, colours and names**
 1. Open the ‹Format› tab and choose the part under ‹Part to format›.
@@ -296,7 +330,8 @@ Chỉnh sửa trên đồ thị không đi kèm mã Python.`,
 **Adding a note**
 1. Right-click the place → ‹Add› → ‹Note…›.
 2. Type the text and press Enter. The position is already the place you clicked.
-3. Drag the arrow or the text to move it. To delete: ‹Format› tab → ‹Notes›, remove its line.
+3. Drag the arrow or the text to move it. To edit or delete: click the note.
+Pressing elsewhere or ‹Save› while typing keeps the text; Esc drops it.
 **Leaving a point out of the calculation**
 1. Right-click the point → Leave out of calculation.
 2. Enter a reason, for example: wrong panel measured, measured again. A reason is required.
@@ -304,7 +339,6 @@ Chỉnh sửa trên đồ thị không đi kèm mã Python.`,
 ! Leave a point out only when the cause is verified. Removing bad points to raise Cpk falsifies the result.
 **Using a style again**
 - ‹Chart› tab → ‹Style› saves a style to apply to other data. ‹Reset› puts the format back to the start.
-- Click the title or an axis name on the chart to edit the text.
 Edits made on the chart are not included in the Python code.`,
     ],
     [
@@ -376,7 +410,7 @@ Charts in Office files are images.`,
     [
       "project",
       ["Dự án máy mới", "New machine project"],
-      `Dành cho nhóm quy trình, chất lượng, bảo trì và sản phẩm khi mua máy mới. Mở ở {{project|Chất lượng, dự án → Dự án}}.
+      `Dành cho nhóm quy trình, chất lượng, bảo trì và sản phẩm khi mua máy mới. Mở ở {{project|Chất lượng & dự án → Dự án}}.
 1. Nhập một lần thông tin máy, chi tiết, LSL, USL. Thông tin tự điền vào các báo cáo mở từ đây.
 2. Chọn chặng, từ ý tưởng đến SOP, và đánh dấu việc đã xong. Dấu ● là bắt buộc.
 3. Mở công cụ của chặng với dữ liệu của bạn hoặc dữ liệu mẫu.
@@ -388,7 +422,7 @@ Charts in Office files are images.`,
 | Release | Còn mục nào chưa đóng? | [[gatereport|Qua các chặng]], [[punchlist|Việc tồn]] |
 | Sản xuất | Máy làm được bao nhiêu? | [[oee|OEE]], [[pminterval|Chu kỳ bảo trì]] |
 Tiến độ chỉ lưu trong trình duyệt này.`,
-      `For process, quality, maintenance and product engineers buying a new machine. Open it from {{project|Quality, projects → Project}}.
+      `For process, quality, maintenance and product engineers buying a new machine. Open it from {{project|Quality & projects → Project}}.
 1. Enter the machine, part, LSL and USL once. They fill the reports opened from there.
 2. Choose a stage, from idea to SOP, and tick finished work. ● marks mandatory items.
 3. Open the tools of that stage with your own or sample data.
@@ -508,11 +542,16 @@ These are common practice. Customer or company requirements always take priority
     [
       "moved",
       ["Vị trí mới của các lệnh", "New places of the commands"],
-      `**Thay đổi ở bản 0.2.0**
+      `**Thay đổi ở bản 0.3.0**
+| Trước | Bây giờ |
+| Kéo chuột là phóng to ngay | Bấm ‹Phóng vùng› rồi mới kéo |
+| ‹Xem toàn bộ› ở tab Đồ thị | Hàng nút phía trên đồ thị |
+| Tên tab và đồ thị có dấu phẩy, ngoặc dài | Tên ngắn. Gõ tên cũ vào ô tìm kiếm vẫn ra |
+**Thay đổi ở bản 0.2.0**
 | Trước | Bây giờ |
 | Ô Tìm đồ thị luôn hiện | Kính lúp trên hàng tab, hoặc Ctrl + K |
 | Tab Trình bày | Tab ‹Định dạng›, chọn từng phần |
-| Thanh công cụ nổi trên đồ thị | Tab ‹Đồ thị›, nhóm ‹Xem› |
+| Thanh công cụ nổi trên đồ thị | Hàng nút phía trên đồ thị |
 | LSL, USL, quy tắc ở tab Đồ thị | Chỉ còn ở tab ‹Thiết lập› |
 | Đặt min, max ở menu chuột phải | Tab ‹Định dạng› → ‹Trục X›, ‹Trục Y› |
 | Kích thước ảnh ở tab Trình bày | ‹Xuất› → ‹Ảnh khác, kích thước› |
@@ -521,18 +560,23 @@ These are common practice. Customer or company requirements always take priority
 **Thay đổi ở bản 0.1.0**
 10 tab phân tích gộp còn 7. Tên đồ thị không đổi.
 | Trước | Bây giờ |
-| Kiểm định, hồi quy | Kiểm định, DOE |
-| DOE | Kiểm định, DOE: các nhóm có chữ DOE ở đầu |
-| Độ tin cậy | Tuổi thọ, phân bố |
-| Phân bố | Tuổi thọ, phân bố |
-| Đồ thị 2D | Đồ thị 2D, 3D |
-| Đồ thị 3D | Đồ thị 2D, 3D: các nhóm có chữ 3D ở đầu |
+| Kiểm định, hồi quy | Kiểm định & DOE |
+| DOE | Kiểm định & DOE: các nhóm có chữ DOE |
+| Độ tin cậy | Tuổi thọ & phân bố |
+| Phân bố | Tuổi thọ & phân bố |
+| Đồ thị 2D | Đồ thị 2D & 3D |
+| Đồ thị 3D | Đồ thị 2D & 3D: các nhóm có chữ 3D |
 Đồ thị ít dùng nằm trong mũi tên ở góc nhóm.`,
-      `**Changed in 0.2.0**
+      `**Changed in 0.3.0**
+| Before | Now |
+| Dragging zoomed at once | Press ‹Zoom to a region› first, then drag |
+| ‹Full view› on the Chart tab | Row of buttons above the chart |
+| Long names with commas and brackets | Short names. The old words still work in the search |
+**Changed in 0.2.0**
 | Before | Now |
 | Search box always shown | Magnifier in the tab row, or Ctrl + K |
 | Appearance tab | ‹Format› tab, one part at a time |
-| Floating toolbar on the chart | ‹Chart› tab, group ‹View› |
+| Floating toolbar on the chart | Row of buttons above the chart |
 | LSL, USL, rules on the Chart tab | Only on the ‹Setup› tab |
 | Min, max in the right-click menu | ‹Format› tab → ‹X axis›, ‹Y axis› |
 | Image size on the Appearance tab | ‹Export› → ‹Other images, size› |
@@ -541,12 +585,12 @@ These are common practice. Customer or company requirements always take priority
 **Changed in 0.1.0**
 The 10 analysis tabs are now 7. Chart names are unchanged.
 | Before | Now |
-| Tests, regression | Tests, DOE |
-| DOE | Tests, DOE: groups that start with DOE |
-| Reliability | Life, distributions |
-| Distributions | Life, distributions |
-| 2D charts | 2D, 3D charts |
-| 3D charts | 2D, 3D charts: groups that start with 3D |
+| Tests, regression | Tests & DOE |
+| DOE | Tests & DOE: groups with DOE in the name |
+| Reliability | Life & distributions |
+| Distributions | Life & distributions |
+| 2D charts | 2D & 3D charts |
+| 3D charts | 2D & 3D charts: groups with 3D in the name |
 Less used charts are behind the arrow in the corner of a group.`,
     ],
     [
@@ -554,6 +598,8 @@ Less used charts are behind the arrow in the corner of a group.`,
       ["Phím tắt", "Keyboard"],
       `| Phím | Tác dụng |
 | Ctrl + S | Lưu thay đổi của đồ thị |
+| Ctrl + Z, Ctrl + Y | Hoàn tác, làm lại |
+| Delete | Ẩn hoặc xoá phần đang chọn trên đồ thị |
 | Ctrl + K | Tìm đồ thị, lệnh, bài trợ giúp |
 | Ctrl + F1 | Thu gọn, mở dải lệnh |
 | F1 | Trợ giúp cho khung hoặc đồ thị đang dùng |
@@ -563,10 +609,12 @@ Less used charts are behind the arrow in the corner of a group.`,
 | → ← | Mở, đóng menu con |
 | Home, End | Lệnh đầu, lệnh cuối trong menu |
 | Enter | Chọn |
-| Esc | Đóng menu, cửa sổ, chế độ trình chiếu |
+| Esc | Đóng menu, cửa sổ, chế độ trình chiếu; thoát phóng vùng; về khung nhìn trước |
 | Ctrl và + hoặc − | Phóng to, thu nhỏ toàn bộ màn hình |`,
       `| Key | Action |
 | Ctrl + S | Save the changes of the chart |
+| Ctrl + Z, Ctrl + Y | Undo, redo |
+| Delete | Hide or remove the element chosen on the chart |
 | Ctrl + K | Find a chart, a command or a help article |
 | Ctrl + F1 | Fold or open the ribbon |
 | F1 | Help for the panel or chart in use |
@@ -576,7 +624,7 @@ Less used charts are behind the arrow in the corner of a group.`,
 | → ← | Open or close a submenu |
 | Home, End | First or last command in a menu |
 | Enter | Choose |
-| Esc | Close a menu, a window or the presentation |
+| Esc | Close a menu, a window or the presentation; leave the zoom tool; previous view |
 | Ctrl and + or − | Zoom the whole screen |`,
     ],
     [
@@ -1180,11 +1228,11 @@ The transformation applies to the values and to the limits; Cpk is then calculat
         "After the transformation the data is close to normal (p 0.197), so Cpk 1.196 can be trusted, and it does not reach 1.33.",
       ],
       steps: [
-        `1. Tab Tuổi thọ, phân bố → Khớp phân bố → Q-Q để xem hình dạng.
+        `1. Tab Tuổi thọ & phân bố → Khớp phân bố → Q-Q để xem hình dạng.
 2. Tab Năng lực → Dữ liệu đặc biệt → Box-Cox.
 3. Chọn cột, nhập LSL, USL trên thang gốc. Phần mềm tự biến đổi giới hạn.
 4. Kiểm tra p sau biến đổi. Vẫn dưới 0.05: thử Johnson hoặc Khớp nhất.`,
-        `1. Life, distributions tab → Fit → Q-Q to see the shape.
+        `1. Life & distributions tab → Fit → Q-Q to see the shape.
 2. Capability tab → Special data → Box-Cox.
 3. Choose the column and enter LSL and USL on the original scale. The software transforms the limits.
 4. Check p after the transformation. Still below 0.05: try Johnson or Best fit.`,
@@ -1668,11 +1716,11 @@ ANOVA compares variation between groups with variation inside them: F = MS betwe
       ],
       steps: [
         `1. Lập bảng hai cột: nhóm và số đo.
-2. Tab Kiểm định, DOE → chọn theo bảng ở mục 2.
+2. Tab Kiểm định & DOE → chọn theo bảng ở mục 2.
 3. Xem đồ thị hộp trước để thấy điểm lạ.
 4. Đọc khoảng tin cậy, rồi mới đọc p.`,
         `1. Make a table with group and measurement.
-2. Tests, DOE tab → choose from the table in section 2.
+2. Tests & DOE tab → choose from the table in section 2.
 3. Look at the box plot first to see odd points.
 4. Read the confidence interval before p.`,
       ],
@@ -1748,11 +1796,11 @@ Each b is the change of y when x rises by 1 unit and the other x stay the same.`
       ],
       steps: [
         `1. Mỗi dòng một mẻ, mỗi thông số một cột.
-2. Tab Kiểm định, DOE → Hồi quy. Chọn Y và các X.
+2. Tab Kiểm định & DOE → Hồi quy. Chọn Y và các X.
 3. Xem đồ thị phần dư trước khi đọc p.
 4. Bỏ dần biến có p lớn, kiểm tra R² hiệu chỉnh.`,
         `1. One row per batch, one column per setting.
-2. Tests, DOE tab → Regression. Choose Y and the X columns.
+2. Tests & DOE tab → Regression. Choose Y and the X columns.
 3. Look at the residuals before reading p.
 4. Remove variables with a large p step by step and watch adjusted R².`,
       ],
@@ -1832,13 +1880,13 @@ Three factors at two levels give 2³ = 8 combinations; three replicates make 24 
         "Temperature and pressure decide. AB is positive: raising both together brings more than each alone. Time adds only 0.38 N/cm for 30 more minutes, so 60 min can stay to keep the output.",
       ],
       steps: [
-        `1. Tab Kiểm định, DOE → DOE: tạo thiết kế. Nhập tên và hai mức của từng yếu tố.
+        `1. Tab Kiểm định & DOE → Thiết kế DOE. Nhập tên và hai mức của từng yếu tố.
 2. Xuất bảng, chạy đúng thứ tự ngẫu nhiên, điền kết quả.
-3. Nạp bảng vào DOE: phân tích. Chọn kết quả và các yếu tố.
+3. Nạp bảng vào Phân tích DOE. Chọn kết quả và các yếu tố.
 4. Xem [[maineffects|Hiệu ứng chính]], [[interaction|Tương tác]], rồi chạy 3–5 mẫu xác nhận.`,
-        `1. Tests, DOE tab → DOE: create design. Enter the name and two levels of each factor.
+        `1. Tests & DOE tab → DOE design. Enter the name and two levels of each factor.
 2. Export the table, run it in the random order, fill in the results.
-3. Load it in DOE: analyse. Choose the result and the factors.
+3. Load it in DOE analysis. Choose the result and the factors.
 4. See [[maineffects|Main effects]] and [[interaction|Interaction]], then run 3–5 confirmation parts.`,
       ],
       read: [
@@ -1921,11 +1969,11 @@ Three factors at two levels give 2³ = 8 combinations; three replicates make 24 
       ],
       steps: [
         `1. Lập hai cột: số chu kỳ và trạng thái (1 hỏng, 0 chưa hỏng).
-2. Tab Tuổi thọ, phân bố → Weibull.
+2. Tab Tuổi thọ & phân bố → Weibull.
 3. Chọn hai cột; nhập thời điểm cần tính độ tin cậy.
 4. Xem điểm có nằm gần đường thẳng không, rồi đọc β, B10.`,
         `1. Make two columns: cycles and state (1 failed, 0 not failed).
-2. Life, distributions tab → Weibull.
+2. Life & distributions tab → Weibull.
 3. Choose both columns; enter the time for the reliability.
 4. Check that points follow the line, then read β and B10.`,
       ],
@@ -1991,11 +2039,11 @@ Testing L times longer than the required life needs fewer samples: divide n by L
         "22 samples are needed and all must pass. Ten samples without failure prove only about 79% reliability at the same confidence.",
       ],
       steps: [
-        `1. Tab Tuổi thọ, phân bố → Kế hoạch thử → Đạt / hỏng.
+        `1. Tab Tuổi thọ & phân bố → Kế hoạch thử → Đạt / hỏng.
 2. Nhập độ tin cậy, mức tin cậy, số mẫu được phép hỏng.
 3. Ít mẫu: nhập tỉ số thời gian thử và β.
 4. Thử xong, nhập số mẫu đã thử và số hỏng để đọc kết luận.`,
-        `1. Life, distributions tab → Test plan → Pass / fail.
+        `1. Life & distributions tab → Test plan → Pass / fail.
 2. Enter reliability, confidence and allowed failures.
 3. Few samples: enter the time ratio and β.
 4. After the test, enter the tested and failed numbers to read the conclusion.`,
@@ -2061,10 +2109,10 @@ The 80% mark is experience, not a law.`,
       ],
       steps: [
         `1. Lập hai cột: loại lỗi và số lỗi. Dữ liệu chưa cộng cũng được.
-2. Tab Chất lượng, dự án → Pareto.
+2. Tab Chất lượng & dự án → Pareto.
 3. Xử lý xong, vẽ lại cùng cách kiểm để so trước và sau.`,
         `1. Make two columns: defect and count. Raw rows work too.
-2. Quality, projects tab → Pareto.
+2. Quality & projects tab → Pareto.
 3. After the action, draw it again with the same inspection to compare.`,
       ],
       read: [
@@ -2132,10 +2180,10 @@ A larger n makes the curve steeper and separates good from bad lots better.`,
         "Inspect 81 samples and accept with at most 2 defects. A lot with 6.5% defects still passes about 1 time in 10: sampling does not guarantee a defect-free lot.",
       ],
       steps: [
-        `1. Tab Chất lượng, dự án → Sản xuất → AQL.
+        `1. Tab Chất lượng & dự án → Sản xuất → AQL.
 2. Nhập AQL, RQL và hai mức rủi ro.
 3. Đọc n, c; xem đường OC ở các tỉ lệ lỗi khác.`,
-        `1. Quality, projects tab → Production → AQL.
+        `1. Quality & projects tab → Production → AQL.
 2. Enter AQL, RQL and both risks.
 3. Read n and c; see the OC curve at other shares of defects.`,
       ],
@@ -2214,10 +2262,10 @@ The mean is sensitive to odd points; the median is not.`,
         "Mean and median are close and the skew is small: the distribution is symmetric, so methods based on the normal distribution can be used.",
       ],
       steps: [
-        `1. Tab Đồ thị 2D, 3D → chọn theo bảng ở mục 2.
+        `1. Tab Đồ thị 2D & 3D → chọn theo bảng ở mục 2.
 2. Chọn cột, thêm cột nhóm nếu có.
 3. Chuột phải để đổi trục, nhãn, màu.`,
-        `1. 2D, 3D charts tab → choose from the table in section 2.
+        `1. 2D & 3D charts tab → choose from the table in section 2.
 2. Choose the columns; add a group column if there is one.
 3. Right-click to change axes, labels and colours.`,
       ],

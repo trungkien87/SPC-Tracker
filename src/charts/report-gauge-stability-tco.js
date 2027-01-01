@@ -23,7 +23,7 @@
   };
   Extra.add("gaugestable", {
     group: "spc",
-    name: ["Gauge stability over time", "Độ ổn định thiết bị đo theo thời gian"],
+    name: ["Gauge stability", "Độ ổn định thiết bị đo"],
     fn: "gauge stability drift calibration interval msa reference master",
     controls: [
       col("c", "Reading column", "Cột số đo mẫu chuẩn", {
@@ -438,10 +438,7 @@
   const SCENARIO_SLOTS = [1, 2, 3, 4, 5];
   Extra.add("tco", {
     group: "spc",
-    name: [
-      "Total cost of ownership (TCO): supplier comparison",
-      "Tổng chi phí sở hữu (TCO): so sánh nhà thầu",
-    ],
+    name: ["Total cost of ownership (TCO)", "Tổng chi phí sở hữu (TCO)"],
     fn: "tco life cycle cost lcc net present value supplier purchase break even",
     controls: [
       col("k", "Cost item column", "Cột khoản chi", {

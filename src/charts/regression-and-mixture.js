@@ -605,8 +605,8 @@
   );
   add(
     "glm",
-    "General ANOVA (unbalanced allowed)",
-    "ANOVA tổng quát (cho phép không cân bằng)",
+    "General linear ANOVA",
+    "ANOVA tổng quát",
     "glm",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -704,8 +704,8 @@
   );
   add(
     "gagenested",
-    "Gage R&R nested (destructive)",
-    "Gage R&R lồng (đo phá huỷ)",
+    "Gage R&R (nested)",
+    "Gage R&R lồng",
     "gage",
     [
       col("y", "Measurement column", "Cột số đo", {
@@ -823,7 +823,7 @@
   add(
     "linearity",
     "Gage linearity and bias",
-    "Độ tuyến tính và độ chệch của thiết bị đo",
+    "Độ tuyến tính và độ chệch thiết bị đo",
     "linearity / bias",
     [
       col("r", "Reference (true) value column", "Cột giá trị chuẩn", {
@@ -1144,8 +1144,8 @@
     text("l" + value, `Y${value} limits: low ; high ; target`, `Giới hạn Y${value}: thấp ; cao ; đích`, "");
   add(
     "optimizer",
-    "DOE: multi-response optimiser",
-    "DOE: tối ưu nhiều đáp ứng",
+    "Multi-response optimiser",
+    "Tối ưu nhiều đáp ứng",
     "desirability",
     [
       col("a", "Factor X1", "Yếu tố X1", {
@@ -1330,8 +1330,8 @@
   );
   add(
     "mixplan",
-    "Mixture: create simplex lattice design",
-    "Hỗn hợp: tạo bảng thiết kế mạng simplex (simplex lattice)",
+    "Mixture design",
+    "Thiết kế hỗn hợp",
     "simplex lattice",
     [
       text("n", "Components, separated by ;", "Thành phần, cách nhau bằng ;", "A ; B ; C"),
@@ -1381,8 +1381,8 @@
   Extra.types.mixplan.noData = true;
   add(
     "mixture",
-    "Mixture: analyse (Scheffé quadratic)",
-    "Hỗn hợp: phân tích (Scheffé bậc hai)",
+    "Mixture analysis",
+    "Phân tích hỗn hợp",
     "mixture",
     [
       col("y", "Response column", "Cột đáp ứng", {
@@ -1652,8 +1652,8 @@
   );
   add(
     "refcurve",
-    "Data with a user-defined curve",
-    "Dữ liệu và đường cong tự nhập",
+    "Data with reference curve",
+    "Dữ liệu và đường cong tham chiếu",
     "reference",
     [
       col("x", "X column", "Cột X", {
@@ -1893,8 +1893,8 @@
     ],
     [
       "st_new",
-      "New machine project (idea → SOP)",
-      "Dự án máy mới (ý tưởng → SOP)",
+      "New machine project",
+      "Dự án máy mới",
       [
         "machneed",
         "vendorscore",
@@ -1915,8 +1915,8 @@
     ],
     [
       "st_cap",
-      "Process capability (Cp/Cpk, Pp/Ppk)",
-      "Năng lực quá trình (Cp/Cpk, Pp/Ppk)",
+      "Process capability",
+      "Năng lực quá trình",
       [
         "capreport",
         "capsummary",
@@ -1932,8 +1932,8 @@
     ],
     [
       "st_msa",
-      "Measurement systems (MSA, Gage R&R)",
-      "Phân tích hệ thống đo (MSA, Gage R&R)",
+      "Measurement systems (MSA)",
+      "Phân tích hệ thống đo (MSA)",
       ["gagetype1", "gage", "gagetype3", "gagenested", "linearity", "agreement", "multivari"],
     ],
     [
@@ -1942,11 +1942,11 @@
       "Đo lường & hiệu chuẩn",
       ["uncert", "gumbudget", "enscore", "zscore", "calib"],
     ],
-    ["st_test", "Hypothesis tests, ANOVA & regression", "Kiểm định giả thuyết, ANOVA & hồi quy", []],
+    ["st_test", "Statistical tests & regression", "Kiểm định thống kê & hồi quy", []],
     [
       "st_doe",
       "Design of experiments (DOE)",
-      "Thiết kế thực nghiệm / thí nghiệm (DOE)",
+      "Thiết kế thí nghiệm (DOE)",
       [
         "doe",
         "splitplot",
