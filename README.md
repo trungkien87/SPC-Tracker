@@ -27,7 +27,7 @@ npm test
 | Lệnh             | Tác dụng                                                                  |
 | ---------------- | ------------------------------------------------------------------------- |
 | `npm run build`  | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/`                        |
-| `npm test`       | Build rồi chạy kiểm tra tự động (khoảng 1 phút)                           |
+| `npm test`       | Build rồi chạy kiểm tra tự động (khoảng 2–3 phút)                         |
 | `npm run lint`   | Kiểm tra định dạng, cú pháp, file chưa được nạp, tên và comment tiếng Anh |
 | `npm run format` | Định dạng lại mã                                                          |
 

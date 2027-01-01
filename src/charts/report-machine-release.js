@@ -583,7 +583,7 @@
           sheet.mark(axes, 1, value, `${amount} ${part || value}`, {
             px: true,
             at: "right",
-            v: amount === "USL" ? "bottom" : "top",
+            v: "bottom",
             color: NAVY,
             dx: -3,
           });

@@ -51,7 +51,7 @@ Khi báo lỗi, hãy ghi: phiên bản (Trợ giúp → Giới thiệu), trình 
    File mới phải được thêm vào `src/index.html`, sau `charts/registry.js`.
 
 2. **Đặt vào menu:** thêm mã vào đúng một nhóm trong `TABS` ở `src/app/menu.js`.
-3. **Thêm dữ liệu mẫu** cho mã đó ở `src/data/examples-charts.js`.
+3. **Thêm ví dụ** cho mã đó ở `src/data/chart-examples.js`, dùng một bảng có sẵn trong `src/data/datasets.js` nếu được. Dữ liệu lấy từ sản xuất FPC/PCB, có đơn vị. Thêm mã vào bài tương ứng (`types`) ở `src/app/help-articles.js`.
 4. **Thêm phương pháp và nguồn** ở `src/features/sources.js`.
 5. Chạy `npm run baseline`. Trong `git diff tests/baseline.json` chỉ được có đồ thị mới.
 6. Chạy `npm test`.

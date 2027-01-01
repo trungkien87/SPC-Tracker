@@ -5,6 +5,7 @@
   const byId = (id) => document.getElementById(id);
   const SPCUI = window.SPCUI;
   const SPCMenu = window.SPCMenu;
+  const SPCApp = window.SPCApp;
   const say = (left, top) => SPCUI.say([left, top]);
   const VERSION = "@@VERSION@@";
   const LIBS = [
@@ -25,200 +26,21 @@
       ["Đọc file Excel, CSV", "Reads Excel and CSV files"],
     ],
   ];
-  /* id, [vi, en] title, vi html, en html */
-  const TOPICS = [
-    [
-      "start",
-      ["Bắt đầu nhanh", "Quick start"],
-      `
-<ol><li><b>Nạp dữ liệu.</b> Tab Dữ liệu: mở file Excel/CSV hoặc dán bảng từ Excel. Dòng đầu là tên cột.</li>
-<li><b>Chọn đồ thị.</b> Chọn tab theo mục đích ở thanh menu, hoặc gõ tên vào ô tìm.</li>
-<li><b>Thiết lập.</b> Chọn cột dữ liệu, nhập LSL/USL nếu có. Kết quả cập nhật ngay.</li>
-<li><b>Đọc kết quả.</b> Kết luận và điểm bất thường nằm đầu bảng kết quả.</li>
-<li><b>Lưu lại.</b> Thêm vào Báo cáo hoặc Xuất sang ảnh, Excel, Word, PowerPoint.</li></ol>
-<p>Chưa có dữ liệu: chọn một đồ thị để xem ví dụ, hoặc mở <button type="button" class="linkBtn" data-tool="examples">Ví dụ theo công đoạn</button>.</p>`,
-      `
-<ol><li><b>Load data.</b> Data tab: open an Excel/CSV file or paste a table from Excel. The first row holds column names.</li>
-<li><b>Choose a chart.</b> Pick a tab by purpose in the menu, or type a name in the search box.</li>
-<li><b>Set up.</b> Choose the data columns and enter LSL/USL if you have them. Results update at once.</li>
-<li><b>Read the result.</b> The conclusion and abnormal points come first.</li>
-<li><b>Keep it.</b> Add to the Report, or Export to an image, Excel, Word or PowerPoint.</li></ol>
-<p>No data yet: choose any chart to see an example, or open <button type="button" class="linkBtn" data-tool="examples">Examples by process</button>.</p>`,
-    ],
-    [
-      "data",
-      ["Nạp dữ liệu", "Loading data"],
-      `
-<h4>Định dạng hỗ trợ</h4><p>.xlsx, .xls, .csv, .txt, .tsv, hoặc bảng sao chép từ Excel. File nhiều sheet: chọn ở ô Chọn sheet.</p>
-<h4>Dấu thập phân</h4><p>Phần mềm tự nhận dấu chấm hoặc dấu phẩy. Với số như 12.005, phần mềm hỏi lại vì có thể là 12,005 hoặc 12005. Thay đổi ở mục Định dạng dữ liệu.</p>
-<h4>Bảng nên có dạng</h4><ul><li>Mỗi cột một đại lượng, mỗi dòng một lần đo.</li><li>Giữ đúng thứ tự thời gian khi dùng biểu đồ kiểm soát hoặc Cp/Cpk.</li><li>Bỏ dòng tổng, ô gộp và đơn vị trong ô số.</li></ul>
-<h4>Ghép, tính cột mới, lọc</h4><p>Ghép file thứ hai theo cột đầu tiên, tạo cột bằng công thức (<code>c2*1.8+32</code>, với c2 là cột thứ hai), hoặc lọc theo điều kiện. File gốc không bị thay đổi.</p>`,
-      `
-<h4>Supported formats</h4><p>.xlsx, .xls, .csv, .txt, .tsv, or a table copied from Excel. For a file with several sheets, choose one under Sheet.</p>
-<h4>Decimal separator</h4><p>Dots and commas are detected automatically. For values such as 12.005 the software asks, because it could mean 12.005 or 12005. Change it under Data format.</p>
-<h4>Recommended layout</h4><ul><li>One quantity per column, one measurement per row.</li><li>Keep the time order for control charts and Cp/Cpk.</li><li>Remove total rows, merged cells and units inside number cells.</li></ul>
-<h4>Join, add a column, filter</h4><p>Join a second file on the first column, create a column from a formula (<code>c2*1.8+32</code>, where c2 is the second column), or filter by a condition. The source file is never changed.</p>`,
-    ],
-    [
-      "choose",
-      ["Chọn đồ thị", "Choosing a chart"],
-      `
-<table><tr><th>Câu hỏi</th><th>Dùng</th></tr>
-<tr><td>Quá trình có ổn định không?</td><td><a data-go="imr">I-MR</a>, <a data-go="xbar">Xbar-R / Xbar-S</a></td></tr>
-<tr><td>Có đáp ứng dung sai không?</td><td><a data-go="capreport">Báo cáo Cpk</a>, <a data-go="cmk">Cmk máy</a></td></tr>
-<tr><td>Thiết bị đo có đủ tin cậy không?</td><td><a data-go="gagetype1">Cg / Cgk</a>, <a data-go="gage">Gage R&amp;R</a></td></tr>
-<tr><td>Hai nhóm có khác nhau không?</td><td><a data-go="ttest2">Kiểm định t</a>, <a data-go="anova1">ANOVA</a> (từ 3 nhóm)</td></tr>
-<tr><td>Lỗi nào cần xử lý trước?</td><td><a data-go="pareto">Pareto</a></td></tr>
-<tr><td>Yếu tố nào ảnh hưởng đến kết quả?</td><td><a data-go="regress">Hồi quy</a>, <a data-go="doe">DOE</a></td></tr>
-<tr><td>Sản phẩm bền bao lâu?</td><td><a data-go="weibullan">Weibull</a></td></tr></table>
-<p>Cần gợi ý thêm: <button type="button" class="linkBtn" data-tool="tasks">Chọn theo công việc</button> · <button type="button" class="linkBtn" data-tool="profile">Gợi ý theo CV</button></p>`,
-      `
-<table><tr><th>Question</th><th>Use</th></tr>
-<tr><td>Is the process stable?</td><td><a data-go="imr">I-MR</a>, <a data-go="xbar">Xbar-R / Xbar-S</a></td></tr>
-<tr><td>Does it meet the tolerance?</td><td><a data-go="capreport">Cpk report</a>, <a data-go="cmk">Machine Cmk</a></td></tr>
-<tr><td>Can the gauge be trusted?</td><td><a data-go="gagetype1">Cg / Cgk</a>, <a data-go="gage">Gage R&amp;R</a></td></tr>
-<tr><td>Do two groups differ?</td><td><a data-go="ttest2">t-test</a>, <a data-go="anova1">ANOVA</a> (3 groups or more)</td></tr>
-<tr><td>Which defect comes first?</td><td><a data-go="pareto">Pareto</a></td></tr>
-<tr><td>Which factors affect the result?</td><td><a data-go="regress">Regression</a>, <a data-go="doe">DOE</a></td></tr>
-<tr><td>How long does the product last?</td><td><a data-go="weibullan">Weibull</a></td></tr></table>
-<p>More guidance: <button type="button" class="linkBtn" data-tool="tasks">Choose by task</button> · <button type="button" class="linkBtn" data-tool="profile">Suggestions from a CV</button></p>`,
-    ],
-    [
-      "setup",
-      ["Thiết lập phân tích", "Setting up an analysis"],
-      `
-<p>Tab Thiết lập chỉ hiện các ô cần cho đồ thị đang mở, theo thứ tự:</p><ul>
-<li><b>Cột dữ liệu:</b> cột đo, cột nhóm, cột thời gian.</li>
-<li><b>Giới hạn và yêu cầu:</b> LSL, USL, giá trị đích, chỉ số yêu cầu. Dung sai một phía: để trống phía không có.</li>
-<li><b>Quy tắc:</b> quy tắc phát hiện bất thường, số điểm đầu dùng để tính giới hạn.</li>
-<li><b>Tuỳ chọn:</b> các thông số ít thay đổi.</li></ul>
-<p class="note"><b>UCL/LCL khác LSL/USL.</b> UCL/LCL tính từ dữ liệu, cho biết quá trình có ổn định không. LSL/USL do bản vẽ hoặc khách hàng quy định, cho biết sản phẩm có đạt không.</p>`,
-      `
-<p>The Setup tab shows only the inputs the open chart needs, in this order:</p><ul>
-<li><b>Data columns:</b> measurement, group and time columns.</li>
-<li><b>Limits and requirements:</b> LSL, USL, target, required index. For a one-sided tolerance leave the other side empty.</li>
-<li><b>Rules:</b> tests for abnormal points, number of first points used for the limits.</li>
-<li><b>Options:</b> settings that rarely change.</li></ul>
-<p class="note"><b>UCL/LCL are not LSL/USL.</b> UCL/LCL are calculated from the data and show whether the process is stable. LSL/USL come from the drawing or the customer and show whether the product conforms.</p>`,
-    ],
-    [
-      "look",
-      ["Trình bày đồ thị", "Chart appearance"],
-      `
-<ul><li><b>Sửa chữ:</b> bấm vào tiêu đề, tên trục hoặc chú giải trên đồ thị.</li><li><b>Từng chuỗi:</b> đổi màu, độ dày, kiểu nét, kiểu điểm.</li><li><b>Trục:</b> đặt khoảng hiển thị, thêm đường tham chiếu và ghi chú.</li><li><b>Ảnh xuất:</b> đặt chiều rộng, chiều cao (px) và độ phân giải PNG.</li><li><b>Mẫu trình bày:</b> lưu cách trình bày và tên cột trên trình duyệt để dùng lại. Dữ liệu không được lưu.</li></ul>
-<p>Các chỉnh sửa trên đồ thị không đi kèm mã Python.</p>`,
-      `
-<ul><li><b>Text:</b> click the title, axis names or legend on the chart.</li><li><b>Series:</b> change colour, width, line style and marker.</li><li><b>Axes:</b> set the visible range, add reference lines and notes.</li><li><b>Exported image:</b> set the width, height (px) and PNG resolution.</li><li><b>Saved style:</b> keep the style and column names in this browser for reuse. Data is not saved.</li></ul>
-<p>Edits made on the chart are not included in the Python code.</p>`,
-    ],
-    [
-      "result",
-      ["Đọc kết quả", "Reading results"],
-      `
-<table><tr><th>Chỉ số</th><th>Ý nghĩa</th><th>Mức thường gặp</th></tr>
-<tr><td>Cp, Cpk</td><td>Năng lực ngắn hạn, theo độ phân tán trong nhóm</td><td>≥ 1,33</td></tr>
-<tr><td>Pp, Ppk</td><td>Hiệu năng dài hạn, theo toàn bộ dữ liệu</td><td>Theo khách hàng</td></tr>
-<tr><td>Cm, Cmk</td><td>Năng lực máy, khoảng 50 chi tiết liên tiếp</td><td>≥ 1,67</td></tr>
-<tr><td>Cg, Cgk</td><td>Năng lực thiết bị đo trên mẫu chuẩn</td><td>≥ 1,33</td></tr>
-<tr><td>%GRR</td><td>Phần biến động do hệ thống đo</td><td>≤ 10%: tốt; 10–30%: có điều kiện</td></tr>
-<tr><td>p</td><td>Xác suất gặp kết quả như vậy (hoặc lệch hơn) khi thực tế không có khác biệt</td><td>&lt; 0,05: có ý nghĩa thống kê</td></tr></table>
-<p>Đây là thông lệ. Yêu cầu của khách hàng hoặc công ty luôn được ưu tiên.</p>
-<p class="note">Cp/Cpk chỉ có ý nghĩa khi quá trình ổn định, dữ liệu đúng thứ tự thời gian và gần phân bố chuẩn. Kiểm tra I-MR trước. Với quyết định chất lượng quan trọng, hãy đối chiếu bằng phần mềm đã được thẩm định.</p>
-<p>Mục Công thức và nguồn dưới đồ thị ghi phương pháp tính và tài liệu tham khảo.</p>`,
-      `
-<table><tr><th>Index</th><th>Meaning</th><th>Common level</th></tr>
-<tr><td>Cp, Cpk</td><td>Short-term capability from the within-subgroup spread</td><td>≥ 1.33</td></tr>
-<tr><td>Pp, Ppk</td><td>Long-term performance from all data</td><td>Set by the customer</td></tr>
-<tr><td>Cm, Cmk</td><td>Machine capability, about 50 consecutive parts</td><td>≥ 1.67</td></tr>
-<tr><td>Cg, Cgk</td><td>Gauge capability on a reference part</td><td>≥ 1.33</td></tr>
-<tr><td>%GRR</td><td>Share of variation caused by the measurement system</td><td>≤ 10%: good; 10–30%: conditional</td></tr>
-<tr><td>p</td><td>Probability of a result at least this extreme when there is no real difference</td><td>&lt; 0.05: statistically significant</td></tr></table>
-<p>These are common practice. Customer or company requirements always take priority.</p>
-<p class="note">Cp/Cpk are meaningful only when the process is stable, the data is in time order and roughly normal. Check I-MR first. For important quality decisions, confirm with validated software.</p>
-<p>Formula &amp; sources below the chart lists the method and references.</p>`,
-    ],
-    [
-      "export",
-      ["Báo cáo và xuất", "Report and export"],
-      `
-<h4>Báo cáo</h4><p>Gom nhiều đồ thị (tối đa 30) vào một file HTML, mở bằng trình duyệt và in ra PDF. Mục Xem và sắp xếp dùng để đổi thứ tự hoặc xoá. Danh sách mất khi đóng trang.</p>
-<h4>Xuất</h4><ul><li><b>Hình ảnh:</b> PNG cho văn bản, SVG khi cần phóng to.</li><li><b>Tài liệu:</b> Excel, Word, PowerPoint. Nếu báo cáo có đồ thị, file gồm toàn bộ báo cáo; nếu không, chỉ gồm đồ thị đang mở. Đồ thị trong file là ảnh.</li><li><b>Dữ liệu và mã:</b> sao chép bảng kết quả để dán vào Word, hoặc lấy mã Python (matplotlib, numpy).</li></ul>`,
-      `
-<h4>Report</h4><p>Collects up to 30 charts in one HTML file that opens in a browser and prints to PDF. Use View and reorder to change the order or remove items. The list is lost when the page closes.</p>
-<h4>Export</h4><ul><li><b>Images:</b> PNG for documents, SVG when the image will be enlarged.</li><li><b>Documents:</b> Excel, Word, PowerPoint. If the report has charts, the file contains the whole report; otherwise only the open chart. Charts in the file are images.</li><li><b>Data and code:</b> copy the result table for Word, or get Python code (matplotlib, numpy).</li></ul>`,
-    ],
-    [
-      "project",
-      ["Dự án máy mới", "New machine project"],
-      `
-<p>Dành cho nhóm quy trình, chất lượng, bảo trì và sản phẩm khi mua máy mới. Mở ở <button type="button" class="linkBtn" data-tool="project">Chất lượng, dự án → Dự án</button>.</p>
-<ol><li>Nhập một lần thông tin máy, chi tiết, LSL/USL. Thông tin tự điền vào các báo cáo mở từ đây.</li><li>Chọn chặng, từ ý tưởng đến SOP, và đánh dấu việc đã xong. Dấu ● là bắt buộc.</li><li>Mở công cụ của chặng với dữ liệu của bạn hoặc dữ liệu mẫu.</li><li>Chuyển việc chưa xong thành danh sách việc tồn để giao người và hạn.</li></ol><p>Tiến độ chỉ lưu trong trình duyệt này.</p>`,
-      `
-<p>For process, quality, maintenance and product engineers buying a new machine. Open it from <button type="button" class="linkBtn" data-tool="project">Quality, projects → Project</button>.</p>
-<ol><li>Enter the machine, part and LSL/USL once. They fill the reports opened from there.</li><li>Choose a stage, from idea to SOP, and tick finished work. ● marks mandatory items.</li><li>Open the tools of that stage with your own or sample data.</li><li>Turn unfinished items into a punch list with owners and due dates.</li></ol><p>Progress is stored only in this browser.</p>`,
-    ],
-    [
-      "screen",
-      ["Màn hình, trình chiếu", "Screens, presentation"],
-      `
-<ul><li><b>Máy tính:</b> chữ, khung và đồ thị tự tăng theo màn hình lớn (2K, 4K). Chỉnh thêm bằng Ctrl và phím + hoặc −.</li><li><b>Máy tính bảng, điện thoại:</b> trên màn hình hẹp, khung thiết lập mở bằng nút Dữ liệu và thiết lập.</li><li><b>TV, máy chiếu:</b> bấm nút Trình chiếu cạnh nút Xuất. Màn hình chỉ còn đồ thị và kết quả, cỡ chữ lớn. Bấm Esc để thoát.</li></ul>`,
-      `
-<ul><li><b>Computer:</b> text, panels and charts grow on large screens (2K, 4K). Fine-tune with Ctrl and + or −.</li><li><b>Tablet, phone:</b> on narrow screens the panel opens with the Data and setup button.</li><li><b>TV, projector:</b> press Presentation next to Export. Only the chart and result stay, in large type. Press Esc to leave.</li></ul>`,
-    ],
-    [
-      "ai",
-      ["Trợ lý AI và riêng tư", "AI assistant and privacy"],
-      `
-<p>Dữ liệu được xử lý trong trình duyệt, không gửi đến máy chủ nào. Trợ lý AI là tuỳ chọn, cần mạng và API key của bạn.</p>
-<ol><li>Nạp dữ liệu, mở <button type="button" class="linkBtn" data-tool="ai">Trợ lý AI</button>.</li><li>Chọn nhà cung cấp, dán API key. Key không được lưu.</li><li>Nhập yêu cầu, xem khung nội dung sẽ gửi, rồi bấm Gửi.</li></ol>
-<p class="note">Chỉ tên cột, kiểu dữ liệu, số dòng và yêu cầu được gửi; số đo không được gửi. Không đặt tên khách hàng hoặc thông tin mật trong tên cột. Với gói miễn phí của Google Gemini, Google có thể dùng nội dung gửi và người duyệt có thể đọc.</p>`,
-      `
-<p>Data is processed in the browser and is not sent to any server. The AI assistant is optional and needs an internet connection and your own API key.</p>
-<ol><li>Load data and open the <button type="button" class="linkBtn" data-tool="ai">AI assistant</button>.</li><li>Choose a provider and paste an API key. The key is not saved.</li><li>Enter a request, check the content to be sent, then press Send.</li></ol>
-<p class="note">Only column names, data types, the row count and your request are sent; measured values are not. Do not put customer names or confidential information in column names. On the free Google Gemini plan, Google may use the content and reviewers may read it.</p>`,
-    ],
-    [
-      "faq",
-      ["Câu hỏi thường gặp", "Questions"],
-      `
-<h4>Không thấy đồ thị?</h4><p>Đọc thông báo ở vùng đồ thị. Nguyên nhân thường gặp: chọn cột chữ thay vì cột số, sai dấu thập phân, thiếu dữ liệu.</p>
-<h4>Vì sao có nhiều giá trị Cpk?</h4><p>Độ phân tán ngắn hạn có nhiều cách ước lượng. Dùng cách khách hàng hoặc công ty quy định và ghi tên cách tính cạnh con số.</p>
-<h4>Vì sao kết quả khác phần mềm khác?</h4><p>Thường do quy ước tứ phân vị, cách ước lượng sigma hoặc quy tắc bỏ ô trống. So sánh theo mục Công thức và nguồn.</p>
-<h4>Dùng khi không có mạng được không?</h4><p>Được, trừ Trợ lý AI và các liên kết tài liệu.</p>`,
-      `
-<h4>No chart?</h4><p>Read the message in the chart area. Common causes: a text column instead of a numeric one, a wrong decimal separator, too little data.</p>
-<h4>Why are there several Cpk values?</h4><p>Short-term spread can be estimated in several ways. Use the method your customer or company requires and name it next to the number.</p>
-<h4>Why do results differ from other software?</h4><p>Usually because of quartile conventions, the sigma estimate or the handling of empty cells. Compare using Formula &amp; sources.</p>
-<h4>Does it work offline?</h4><p>Yes, except for the AI assistant and links to references.</p>`,
-    ],
-  ];
+  const { PAGES, METHODS, GROUPS, articleOfType } = window.SPCHelp;
   const TITLES = {
     chart: ["Đồ thị đang mở", "This chart"],
     catalog: ["Danh mục đồ thị", "Chart catalogue"],
     about: ["Giới thiệu", "About"],
   };
-  const ORDER = [
-    "start",
-    "data",
-    "choose",
-    "setup",
-    "look",
-    "result",
-    "export",
-    "chart",
-    "catalog",
-    "project",
-    "screen",
-    "ai",
-    "faq",
-    "about",
-  ];
+  const ORDER = GROUPS.flatMap((group) => group[1]);
   const createElement = (tag, properties, ...children) => {
     const element = Object.assign(document.createElement(tag), properties);
     element.append(...children);
     return element;
   };
-  const title = (topic) => SPCUI.say(TITLES[topic] || TOPICS.find((topic2) => topic2[0] === topic)[1]);
+  const pageOf = (topic) => PAGES.find((page) => page[0] === topic);
+  const methodOf = (topic) => METHODS.find((method) => method.id === topic);
+  const title = (topic) => SPCUI.say(TITLES[topic] || methodOf(topic)?.title || pageOf(topic)[1]);
   const plain = (text) =>
     String(text)
       .toLowerCase()
@@ -248,7 +70,131 @@
     }
     return container;
   };
+  /* ---- the small markup of help-articles.js */
+  const escapeHtml = (text) =>
+    text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  /* Vietnamese text writes 1,5; text between two marks ’ is shown exactly as typed */
+  const inline = (text, comma) =>
+    escapeHtml(text)
+      .split("’")
+      .map((part, index) =>
+        index % 2
+          ? `<code>${part}</code>`
+          : (comma ? part.replace(/(\d)\.(?=\d)/g, "$1,") : part)
+              .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, '<a data-go="$1">$2</a>')
+              .replace(
+                /\{\{(\w+)\|([^}]+)\}\}/g,
+                '<button type="button" class="linkBtn" data-tool="$1">$2</button>',
+              )
+              .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"),
+      )
+      .join("");
+  const cellsOf = (line) => {
+    // a bar inside [[type|text]] or {{tool|text}} does not end a cell
+    const cells = line
+      .replace(/(\[\[|\{\{)(\w+)\|/g, "$1$2\u0001")
+      .split("|")
+      .slice(1, -1);
+    return cells.map((cell) => cell.replace(/\u0001/g, "|").trim());
+  };
+  const KINDS = [
+    ["table", /^\|/],
+    ["ul", /^- /],
+    ["ol", /^\d+\. /],
+    ["formula", /^= /],
+    ["note", /^! /],
+    ["heading", /^\*\*[^*]+\*\*$/],
+  ];
+  function markup(text, comma, heading = "h4") {
+    const blocks = [];
+    text.split("\n").forEach((line) => {
+      const kind = (KINDS.find((entry) => entry[1].test(line)) || ["p"])[0];
+      const last = blocks[blocks.length - 1];
+      if (last && last.kind === kind && !["p", "note", "heading"].includes(kind)) {
+        last.lines.push(line);
+      } else {
+        blocks.push({ kind, lines: [line] });
+      }
+    });
+    return blocks
+      .map(({ kind, lines }) => {
+        const clean = (line) => inline(line.replace(/^(- |\d+\. |= |! )/, ""), comma);
+        if (kind === "table") {
+          const row = (line, tag) =>
+            `<tr>${cellsOf(line)
+              .map((cell) => `<${tag}>${inline(cell, comma)}</${tag}>`)
+              .join("")}</tr>`;
+          return `<table>${row(lines[0], "th")}${lines
+            .slice(1)
+            .map((line) => row(line, "td"))
+            .join("")}</table>`;
+        }
+        if (kind === "ul" || kind === "ol") {
+          return `<${kind}>${lines.map((line) => `<li>${clean(line)}</li>`).join("")}</${kind}>`;
+        }
+        if (kind === "formula") return `<div class="formula">${lines.map(clean).join("<br>")}</div>`;
+        if (kind === "note") return `<p class="note">${clean(lines[0])}</p>`;
+        if (kind === "heading") return `<${heading}>${clean(lines[0]).replace(/<\/?b>/g, "")}</${heading}>`;
+        return `<p>${clean(lines[0])}</p>`;
+      })
+      .join("");
+  }
+  const exampleButton = (type, english) =>
+    `<p><button type="button" class="try" data-example="${type}">${english ? "Load the example" : "Tải ví dụ"}</button></p>`;
+  /* references come from the same list as "Formula & sources" below the chart */
+  function referencesOf(method) {
+    const { SRC, REF } = window.SPCSources;
+    const keys = [...new Set(method.types.split(" ").flatMap((type) => (SRC[type] && SRC[type][2]) || []))];
+    return keys
+      .filter((key) => REF[key])
+      .map(
+        (key) =>
+          `<li><a href="${REF[key][1]}" target="_blank" rel="noopener noreferrer">${escapeHtml(REF[key][0])}</a></li>`,
+      )
+      .join("");
+  }
+  const SECTIONS = [
+    ["ask", "Câu hỏi trả lời được", "Question it answers"],
+    ["use", "Khi nào dùng", "When to use it"],
+    ["theory", "Lý thuyết", "Theory"],
+    ["needs", "Điều kiện áp dụng", "Conditions"],
+    ["example", "Ví dụ", "Example"],
+    ["steps", "Các bước", "Steps"],
+    ["read", "Đọc kết quả và quyết định", "Reading the result"],
+    ["traps", "Sai lầm hay gặp", "Common mistakes"],
+    ["sources", "Nguồn", "Sources"],
+  ];
+  function articleHtml(method, english) {
+    const side = english ? 1 : 0;
+    const example = () => {
+      // the numbers are written as the chart shows them, with a dot
+      const rows = method.rows
+        .map(([vietnamese, englishName, value, how]) => {
+          const calculation = Array.isArray(how) ? how[side] : how;
+          return `<tr><td>${inline([vietnamese, englishName][side])}</td><td class="num">${escapeHtml(value)}</td><td>${escapeHtml(calculation)}</td></tr>`;
+        })
+        .join("");
+      const head = english ? ["Quantity", "Result", "Calculation"] : ["Đại lượng", "Kết quả", "Cách tính"];
+      return `<p>${inline(method.story[side])} ${english ? "Data and limits are made up." : "Dữ liệu và giới hạn là giả định."}</p>
+<table class="numbers"><tr><th>${head[0]}</th><th class="num">${head[1]}</th><th>${head[2]}</th></tr>${rows}</table>
+<p>${inline(method.lesson[side])}</p>${exampleButton(method.example, english)}`;
+    };
+    return SECTIONS.map(([key, vietnamese, englishName], index) => {
+      const content =
+        key === "example"
+          ? example()
+          : key === "sources"
+            ? `<ul>${referencesOf(method)}</ul>`
+            : markup(method[key][side], !english, "h5");
+      return `<h4>${index + 1}. ${english ? englishName : vietnamese}</h4>${content}`;
+    }).join("");
+  }
+  const pageHtml = (page, english) =>
+    markup(page[english ? 3 : 2], !english) + (page[4] ? exampleButton(page[4], english) : "");
   /* help for the open chart comes from the chart itself: inputs on the Setup tab, method and sources */
+  /* plain charts share the article on exploring data; project sheets have the page on projects */
+  const articleFor = (type) =>
+    articleOfType[type] || ((SPCMenu.place[type] || [[]])[0][0] === "plots" ? "explore" : null);
   function chartHelp() {
     const typeValue = document.getElementById("type").value;
     const placeEntry = SPCMenu.place[typeValue];
@@ -308,19 +254,13 @@
         ),
       );
     }
-    const see = document.querySelector("#sampleBar button.see");
-    const button = createElement("button", {
-      type: "button",
-      textContent: say("Xem ví dụ", "View an example"),
-      onclick: () => {
-        if (see && see.isConnected) {
-          byId("helpDlg").close();
-          see.click();
-        }
-      },
-    });
-    if (see) {
-      container.append(button);
+    if (window.SPCExampleFor(typeValue)) {
+      const button = createElement("button", {
+        type: "button",
+        textContent: say("Tải ví dụ", "Load the example"),
+      });
+      button.dataset.example = typeValue;
+      container.append(createElement("p", {}, button));
     }
     const sourcesElement = byId("sources");
     if (!sourcesElement.hidden && sourcesElement.children.length) {
@@ -341,6 +281,13 @@
             "Open the chart with data to see its formula and sources.",
           ),
         }),
+      );
+    }
+    const method = methodOf(articleFor(typeValue));
+    if (method) {
+      container.append(
+        createElement("h3", { className: "family", textContent: SPCUI.say(method.title) }),
+        text(articleHtml(method), articleHtml(method, true)),
       );
     }
     return container;
@@ -505,7 +452,9 @@
         ? catalog()
         : topic === "about"
           ? about()
-          : ((match) => text(match[2], match[3]))(TOPICS.find((topic2) => topic2[0] === topic));
+          : methodOf(topic)
+            ? text(articleHtml(methodOf(topic)), articleHtml(methodOf(topic), true))
+            : text(pageHtml(pageOf(topic)), pageHtml(pageOf(topic), true));
   function show(topic, keep) {
     cur = topic;
     byId("helpText").replaceChildren(
@@ -518,28 +467,39 @@
       byId("helpText").scrollTop = 0;
     }
     nav();
+    byId("helpNav").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }
+  const textCache = {};
+  function plainBody(topic) {
+    if (topic === "chart") return plain(body(topic).textContent);
+    const key = SPCUI.now() + topic;
+    return (textCache[key] ??= plain(title(topic) + " " + body(topic).textContent));
   }
   function nav() {
     const validParts = plain(byId("helpFind").value).split(/\s+/).filter(Boolean);
-    const hit = ORDER.filter((item) => {
-      if (!validParts.length) {
-        return true;
-      }
-      const plainResult = plain(title(item) + " " + body(item).textContent);
-      return validParts.every((validPart) => plainResult.includes(validPart));
+    const inTitle = (topic) => validParts.every((part) => plain(title(topic)).includes(part));
+    const hit = ORDER.filter((topic) => {
+      const text = validParts.length ? plainBody(topic) : "";
+      return validParts.every((part) => text.includes(part));
     });
+    const topicButton = (topic) => {
+      const button = createElement("button", {
+        type: "button",
+        textContent: title(topic),
+        onclick: () => show(topic),
+      });
+      button.dataset.topic = topic;
+      if (topic === cur) {
+        button.setAttribute("aria-current", "true");
+      }
+      return button;
+    };
     byId("helpNav").replaceChildren(
-      ...hit.map((value) => {
-        const button = createElement("button", {
-          type: "button",
-          textContent: title(value),
-          onclick: () => show(value),
-        });
-        button.dataset.topic = value;
-        if (value === cur) {
-          button.setAttribute("aria-current", "true");
-        }
-        return button;
+      ...GROUPS.flatMap(([name, topics]) => {
+        const shown = topics.filter((topic) => hit.includes(topic));
+        return shown.length
+          ? [createElement("h3", { textContent: SPCUI.say(name) }), ...shown.map(topicButton)]
+          : [];
       }),
       ...(hit.length
         ? []
@@ -550,22 +510,34 @@
             }),
           ]),
     );
-    return hit;
+    // first the pages with the words in the title, then those that use the whole phrase most often
+    const phrase = validParts.join(" ");
+    const rank = (topic) =>
+      (inTitle(topic) ? 1000 : 0) + (phrase ? plainBody(topic).split(phrase).length - 1 : 0);
+    return validParts.length ? [...hit].sort((first, second) => rank(second) - rank(first)) : hit;
   }
   byId("helpFind").oninput = () => {
     const navResult = nav();
-    if (navResult.length && !navResult.includes(cur)) {
+    if (navResult.length && byId("helpFind").value.trim() && navResult[0] !== cur) {
       show(navResult[0]);
     }
   };
+  function loadExample(type) {
+    SPCMenu.go(type);
+    if (window.SPCExampleFor(type)) {
+      SPCApp.showExample(type);
+    }
+  }
   byId("helpText").addEventListener("click", (event) => {
-    const element = event.target.closest("[data-go],[data-tool]");
+    const element = event.target.closest("[data-go],[data-tool],[data-example]");
     if (!element) {
       return;
     }
     event.preventDefault();
     byId("helpDlg").close();
-    if (element.dataset.go) {
+    if (element.dataset.example) {
+      loadExample(element.dataset.example);
+    } else if (element.dataset.go) {
       SPCMenu.go(element.dataset.go);
     } else {
       SPCUI.tool(element.dataset.tool);

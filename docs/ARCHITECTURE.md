@@ -4,17 +4,17 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 ## Thư mục
 
-| Đường dẫn        | Nội dung                                                           |
-| ---------------- | ------------------------------------------------------------------ |
-| `src/index.html` | Khung trang và **thứ tự nạp script**                               |
-| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM      |
-| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`               |
-| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang            |
-| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo |
-| `src/data/`      | Dữ liệu mẫu                                                        |
-| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                  |
-| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                         |
-| `tests/`         | `run.js` và `baseline.json`                                        |
+| Đường dẫn        | Nội dung                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                         |
+| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                |
+| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                         |
+| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                      |
+| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                           |
+| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn) |
+| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                            |
+| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                   |
+| `tests/`         | `run.js`, `baseline.json`, `fixtures/data` (dữ liệu cố định để so kết quả tính)                                              |
 
 ## Luồng xử lý
 
@@ -30,17 +30,21 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `index.html`.
 
-| Tên                                                | Tạo ở                              | Dùng để                                                                           |
-| -------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
-| `Core`, `Spc`, `Dist`                              | `core/`                            | Phép tính                                                                         |
-| `Extra`                                            | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
-| `Extra.sheetKit`                                   | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
-| `I18N`                                             | `app/i18n.js`                      | Chữ giao diện                                                                     |
-| `SPCApp`                                           | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
-| `SPCUI`                                            | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
-| `SPCMenu`                                          | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
-| `SPCReport`                                        | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
-| `SPCExamples`, `SPCChartExamples`, `SPCExampleFor` | `data/`                            | Dữ liệu mẫu theo ngành và theo đồ thị                                             |
+| Tên                                           | Tạo ở                              | Dùng để                                                                           |
+| --------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| `Core`, `Spc`, `Dist`                         | `core/`                            | Phép tính                                                                         |
+| `Extra`                                       | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
+| `Extra.sheetKit`                              | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
+| `I18N`                                        | `app/i18n.js`                      | Chữ giao diện                                                                     |
+| `SPCApp`                                      | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
+| `SPCUI`                                       | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
+| `SPCMenu`                                     | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
+| `SPCReport`                                   | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
+| `SPCDatasets`, `SPCExamples`, `SPCExampleFor` | `data/`                            | Bảng số liệu, ví dụ theo công đoạn, ví dụ của một đồ thị theo ngôn ngữ            |
+| `SPCChartTools`                               | `app/chart-tools.js`               | Tab Đồ thị, menu chuột phải, hộp sửa nhỏ                                          |
+| `SPCEditor`                                   | `app/chart-editor.js`              | Sửa màu, đường, chữ của đồ thị                                                    |
+| `SPCChartInfo`                                | `app/chart-info.js`                | Câu hỏi mà mỗi đồ thị trả lời                                                     |
+| `SPCHelp`                                     | `app/help-articles.js`             | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
 
 ## Đối tượng `t` trong `draw(t)`
 
@@ -55,6 +59,14 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 | `t.fmt(x)`                | Định dạng số                                      |
 
 `draw` trả về `title`, `traces` (chuỗi dữ liệu Plotly) và `py` (các dòng mã Python tương đương).
+
+## Lệnh trên đồ thị
+
+`app/chart-tools.js` không giữ trạng thái riêng. Mỗi lệnh ghi vào ô đã có ở khung trái rồi vẽ lại, nên tab Đồ thị, menu chuột phải và khung trái luôn cùng giá trị. Điểm bị loại được lưu theo dòng dữ liệu kèm lý do.
+
+## Trợ giúp
+
+Mỗi bài phương pháp có 9 mục cố định. Các đồ thị trong `types` dùng chung bài đó; nút ? của đồ thị hiện ô nhập của đồ thị, rồi đến bài. Số trong `rows` phải khớp kết quả của ví dụ: test G8 kiểm tra.
 
 ## Kích thước màn hình
 

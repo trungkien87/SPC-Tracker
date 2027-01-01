@@ -122,6 +122,23 @@ const pageErrors = [],
         for (const shape of element.layout.shapes || [])
           if (shape.type === "line" && /^#CF272D$/i.test(shape.line?.color || "") && shape.line.dash)
             if (/dash/.test(shape.line.dash)) faults.push("red limit line");
+        // a label must not be struck through by the frame of the plot
+        const frames = Object.values(element._fullLayout._plots || {}).flatMap(({ id, xaxis }) => {
+          const area = element.querySelector(`.draglayer .${id} .nsewdrag`)?.getBoundingClientRect();
+          // only the edges that are drawn: the axis line, and its mirror on the other side
+          const edges = area && xaxis.showline ? [area.bottom, ...(xaxis.mirror ? [area.top] : [])] : [];
+          return edges.length ? [{ left: area.left, right: area.right, edges }] : [];
+        });
+        for (const text of element.querySelectorAll(".annotation text")) {
+          const box = text.getBoundingClientRect();
+          const crossed = frames.some(
+            (frame) =>
+              box.right > frame.left &&
+              box.left < frame.right &&
+              frame.edges.some((edge) => box.top + 3 < edge && box.bottom - 3 > edge),
+          );
+          if (crossed) faults.push("label on the frame: " + text.textContent.slice(0, 20));
+        }
         return [...new Set(faults)];
       };
     });
@@ -129,7 +146,9 @@ const pageErrors = [],
     await page.waitForTimeout(400);
     return page;
   };
+  // ONLY=G node tests/run.js … runs one group while working on it; the closing checks then have no meaning
   const suite = async (value, callback) => {
+    if (process.env.ONLY && !value.startsWith(process.env.ONLY)) return;
     const started = Date.now();
     try {
       await callback();
@@ -641,7 +660,7 @@ const pageErrors = [],
         }
         await page.keyboard.press("Escape");
       }
-      check("G1", "Help: 14 topics have content in 3 languages", !bad.length, bad);
+      check("G1", "Help: every topic has content in 3 languages", !bad.length, bad);
       await page.click("[aria-controls=langMenu]");
       await page.click("[data-lang=vi]");
       const opensTopic = async (value, amount) => {
@@ -652,9 +671,9 @@ const pageErrors = [],
       };
       const list2 = [];
       for (const [part, part2, part3] of [
-        ["#tabData", "#sideHelp", "Nạp dữ liệu"],
+        ["#tabData", "#sideHelp", "Nạp và làm sạch dữ liệu"],
         ["#tabSet", "#sideHelp", "Thiết lập phân tích"],
-        ["#tabLook", "#sideHelp", "Trình bày đồ thị"],
+        ["#tabLook", "#sideHelp", "Tùy chỉnh đồ thị"],
         ["#tabSet", "#chartHelp", "Đồ thị đang mở"],
       ]) {
         await page.click(part);
@@ -666,7 +685,7 @@ const pageErrors = [],
       check(
         "G4",
         "Search in Help",
-        (await page.textContent("#helpText h3")) === "Nạp dữ liệu",
+        (await page.textContent("#helpText h3")) === "Nạp và làm sạch dữ liệu",
         await page.textContent("#helpText h3"),
       );
       await page.fill("#helpFind", "");
@@ -710,6 +729,96 @@ const pageErrors = [],
       await page.waitForTimeout(500);
       list.push(!(await page.isVisible("#toolDlg")) && (await page.evaluate(() => !!chart.data?.length)));
       check("G6", "AI, Tasks, Project and Examples by industry open and work", list.every(Boolean), list);
+      await page.context().close();
+    });
+  // ---- G7…G9: the articles of the Help window against the app itself
+  const articles = () =>
+    suite("G-articles", async () => {
+      const page = await openPage();
+      const faults = await page.evaluate(() => {
+        const { PAGES, METHODS, GROUPS, articleOfType } = SPCHelp;
+        const found = [];
+        const types = [...document.querySelectorAll("#type option")].map((item) => item.value);
+        const names = [...PAGES.map((item) => item[0]), ...METHODS.map((item) => item.id)];
+        const listed = GROUPS.flatMap((group) => group[1]);
+        names.forEach((name) => listed.includes(name) || found.push(name + " is not in the contents"));
+        if (new Set(listed).size !== listed.length) found.push("a topic is listed twice");
+        Object.keys(articleOfType).forEach((type) => types.includes(type) || found.push("no chart " + type));
+        // the statistical tabs are covered by an article; project sheets have their own page
+        types.forEach((type) => {
+          const tab = SPCMenu.place[type][0][0];
+          if (!["plots", "qual"].includes(tab) && !articleOfType[type]) found.push("no article for " + type);
+        });
+        const shape = (text) =>
+          text
+            .split("\n")
+            .map((line) =>
+              (line.match(/^(\||- |\d+\. |= |! |\*\*[^*]+\*\*$)/) || ["p"])[0].replace(/\d+/, "1"),
+            )
+            .join("")
+            .replace(/\*\*.*?\*\*/g, "h");
+        const links = (text) => (text.match(/(\[\[|\{\{)\w+/g) || []).join();
+        const pair = (name, vietnamese, english) => {
+          if (shape(vietnamese) !== shape(english)) found.push(name + ": different structure in English");
+          if (links(vietnamese) !== links(english)) found.push(name + ": different links in English");
+          if (/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(english))
+            found.push(name + ": Vietnamese in the English text");
+        };
+        PAGES.forEach((item) => pair(item[0], item[2], item[3]));
+        METHODS.forEach((method) => {
+          for (const key of ["ask", "use", "theory", "needs", "story", "lesson", "steps", "read", "traps"])
+            pair(method.id + "." + key, ...method[key]);
+          if (
+            !method.types.split(" ").some((type) => SPCSources.SRC[type]?.[2]?.length) &&
+            method.id !== "pareto"
+          )
+            found.push(method.id + ": no sources");
+        });
+        const all = JSON.stringify([PAGES, METHODS]);
+        for (const [, type] of all.matchAll(/\[\[(\w+)\|/g))
+          types.includes(type) || found.push("link to " + type);
+        for (const [, tool] of all.matchAll(/\{\{(\w+)\|/g))
+          document.querySelector(`#help > #${tool}`) || found.push("link to tool " + tool);
+        return found;
+      });
+      check("G7", "Help: contents, links, sources, both languages say the same", !faults.length, faults);
+      // the numbers of each example are on the screen after its button is pressed
+      const wrong = [];
+      for (const id of await page.evaluate(() => SPCHelp.METHODS.map((method) => method.id))) {
+        await page.click("#helpOpen");
+        await page.click(`#helpNav [data-topic=${id}]`);
+        await page.click("#helpText [data-example]");
+        await page.waitForTimeout(300);
+        const missing = await page.evaluate((name) => {
+          const method = SPCHelp.METHODS.find((item) => item.id === name);
+          if (document.getElementById("helpDlg").open) return ["the window stays open"];
+          if (document.getElementById("type").value !== method.example) return ["another chart opens"];
+          const numbers = (text) => (text.replace(/−/g, "-").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+          const shown = numbers(
+            document.getElementById("stats").innerText +
+              " " +
+              JSON.stringify(chart.data || []) +
+              JSON.stringify((chart.layout.annotations || []).map((item) => item.text)),
+          );
+          const known = (text) => {
+            const digits = (text.split(".")[1] || "").length;
+            return shown.some((value) =>
+              [value, value * 100].some((size) => Math.abs(size - Number(text)) <= 0.5001 * 10 ** -digits),
+            );
+          };
+          return method.rows
+            .flatMap((row) => row[2].replace(/−/g, "-").match(/(?:^|[^\w.])-?\d+(?:\.\d+)?/g) || [])
+            .map((text) => text.replace(/^[^\d-]/, "").trim())
+            .filter((text) => !known(text));
+        }, id);
+        if (missing.length) wrong.push(id + ": " + missing.join(", "));
+      }
+      check(
+        "G8",
+        "Help: the numbers of every example match the chart its button opens",
+        !wrong.length,
+        wrong,
+      );
       await page.context().close();
     });
   // ---- L: example data of the app itself (the other suites use the fixed copies)
@@ -1130,6 +1239,7 @@ const pageErrors = [],
     })(),
     (async () => {
       await group2();
+      await articles();
       await work();
       await examples("en", 1, 3);
     })(),
@@ -1190,7 +1300,7 @@ const pageErrors = [],
   const lookBad = ids.filter((id) => out[id].look.length).map((id) => id + ": " + out[id].look.slice(0, 3));
   check(
     "J1",
-    "Every chart: one font, text of 12 px or more, colours from the palette, no red limit lines",
+    "Every chart: one font, text of 12 px or more, colours from the palette, no red limit lines, no label on the frame",
     !lookBad.length,
     lookBad.join(" | "),
   );

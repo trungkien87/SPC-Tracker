@@ -3918,6 +3918,7 @@
     }
   };
   window.SPCApp = {
+    showExample,
     sample: (csv, name, type, inputs) => {
       if (csv) {
         keepOwnData();

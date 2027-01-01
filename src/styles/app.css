@@ -1489,6 +1489,40 @@ details[open] > summary::after {
   color: var(--ink2);
   font-size: 12px;
 }
+#helpText h5 {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#helpText .family {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line2);
+}
+#helpText .formula {
+  max-width: 720px;
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+#helpText .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#helpNav h3 {
+  margin: 16px 0 4px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#helpNav h3:first-child {
+  margin-top: 4px;
+}
 #helpText .note {
   padding: 12px;
   background: var(--sub);
@@ -1781,14 +1815,9 @@ details[open] > summary::after {
     grid-template-rows: auto 1fr;
   }
   #helpNav {
-    display: flex;
+    max-height: 30vh;
     border-right: 0;
     border-bottom: 1px solid var(--line);
-  }
-  #helpNav button {
-    width: auto;
-    flex: none;
-    white-space: nowrap;
   }
   #helpText {
     padding: 16px;

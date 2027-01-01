@@ -2347,7 +2347,8 @@
                   {
                     x: factorialResult.limit,
                     yref: "paper",
-                    y: 1.03,
+                    y: 1,
+                    yanchor: "bottom",
                     text: `α = 0.05: ${context.fmt(factorialResult.limit)}`,
                     showarrow: false,
                   },
