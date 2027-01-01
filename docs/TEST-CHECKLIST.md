@@ -76,7 +76,7 @@ npm run baseline
 | H5     | 181 loại ở 1440 px                                                                | Trang không tràn ngang                                                |
 | **I**  | **Phát hành**                                                                     |                                                                       |
 | I1     | Cấu trúc file                                                                     | Một file HTML, không gọi file ngoài                                   |
-| I2     | Thông tin liên hệ                                                                 | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)    |
+| I2     | Thông tin liên hệ, link GitHub cá nhân                                            | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)    |
 | I3–I4  | Hạn dùng thử                                                                      | Quá hạn thì khoá, gần hạn thì nhắc                                    |
 | I5     | Lỗi JavaScript                                                                    | 0 trong toàn bộ lần chạy                                              |
 | I6     | Kết nối mạng                                                                      | Không gọi mạng khi dùng thường                                        |

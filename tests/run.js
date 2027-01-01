@@ -696,10 +696,12 @@ const errs = [],
         return d.outerHTML;
       });
       const ct =
-        own.match(/[\w.+-]+@[\w-]+\.(?:com|vn|net|org)\b|script\.google[\w./]*|zalo\.me/gi) || [];
+        own.match(
+          /[\w.+-]+@[\w-]+\.(?:com|vn|net|org)\b|script\.google[\w./]*|zalo\.me|(?:github\.com|github\.io)\b[\w./-]*|[\w-]+\.github\.io/gi,
+        ) || [];
       ok(
         "I2",
-        "Không còn thông tin liên hệ (trừ tên tác giả trong giấy phép thư viện)",
+        "Không còn thông tin liên hệ, link GitHub (trừ tên tác giả trong giấy phép thư viện)",
         !ct.length && own.length > 5e5,
         ct.length ? ct : `đã quét ${(own.length / 1e6).toFixed(1)} MB mã của phần mềm`,
       );
