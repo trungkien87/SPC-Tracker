@@ -25,7 +25,9 @@ function pxToRem(css) {
 }
 
 const notices = [
-  read(ROOT, "NOTICE.md"),
+  "SPC Tracker",
+  "© 2026 SPC Tracker authors. All rights reserved.",
+  "",
   "",
   "THIRD-PARTY NOTICES",
   "SPC Tracker includes the open-source components listed below. Each component remains under its own licence.",

@@ -42,6 +42,6 @@ Tài liệu:
 
 © 2026 SPC Tracker authors. All rights reserved.
 
-Mã nguồn được công bố để đọc và trao đổi. Điều kiện sử dụng: xem [NOTICE.md](NOTICE.md).
+Mã nguồn được công bố để đọc và trao đổi.
 
 Thư viện sử dụng: plotly.js 2.35.2 (MIT) và SheetJS Community Edition 0.20.3 (Apache-2.0). Xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) và thư mục `vendor/`.
