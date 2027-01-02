@@ -4,8 +4,8 @@ Mỗi thư mục có file HTML để dùng và toàn bộ source của đúng b�
 
 | Phiên bản | Ngày       | Commit    | File dùng                             | Source                                        |
 | --------- | ---------- | --------- | ------------------------------------- | --------------------------------------------- |
-| 0.7.0     | 2027-01-02 | `f5737df` | [HTML](v0.7.0/spc-tracker-0.7.0.html) | [Source](v0.7.0/spc-tracker-0.7.0-source.zip) |
 | 0.7.1     | 2027-01-02 | `f14503d` | [HTML](v0.7.1/spc-tracker-0.7.1.html) | [Source](v0.7.1/spc-tracker-0.7.1-source.zip) |
+| 0.7.0     | 2027-01-02 | `f5737df` | [HTML](v0.7.0/spc-tracker-0.7.0.html) | [Source](v0.7.0/spc-tracker-0.7.0-source.zip) |
 | 0.6.0     | 2027-01-02 | `dac228e` | [HTML](v0.6.0/spc-tracker-0.6.0.html) | [Source](v0.6.0/spc-tracker-0.6.0-source.zip) |
 | 0.5.0     | 2027-01-02 | `de2b8ac` | [HTML](v0.5.0/spc-tracker-0.5.0.html) | [Source](v0.5.0/spc-tracker-0.5.0-source.zip) |
 | 0.4.2     | 2027-01-01 | `7ca6362` | [HTML](v0.4.2/spc-tracker-0.4.2.html) | [Source](v0.4.2/spc-tracker-0.4.2-source.zip) |
