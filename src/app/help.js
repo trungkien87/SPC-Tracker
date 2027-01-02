@@ -98,6 +98,7 @@
       .replace(/(\[\[|\{\{)(\w+)\|/g, "$1$2\u0001")
       .split("|")
       .slice(1, -1);
+    // eslint-disable-next-line no-control-regex -- the mark was put there by the line above
     return cells.map((cell) => cell.replace(/\u0001/g, "|").trim());
   };
   const KINDS = [

@@ -10,7 +10,7 @@ const numbers = (line) => (line.match(NUMBER) || []).map(Number);
 function read(name) {
   const text = fs.readFileSync(path.join(FOLDER, name + ".dat"), "utf8");
   const lines = text.split("\n");
-  const [, level] = text.match(/(Lower|Average|Higher) Level of Difficulty/) || [, "Lower"];
+  const [, level] = text.match(/(Lower|Average|Higher) Level of Difficulty/) || ["", "Lower"];
   const first = Number(text.match(/Data\s*\(lines\s+(\d+)/)?.[1] || 61) - 1;
   const rows = lines
     .slice(first)

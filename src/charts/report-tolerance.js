@@ -7,7 +7,7 @@
   const { col, num, text, sel } = Extra;
   const sheetKit = Extra.sheetKit;
   const { sheet, HEAD, LANG, speak, today, limits, spec, span, places, two, rgba, sum } = sheetKit;
-  const { NAVY, BLUE, GREY, OK: ok, BAD, WARN, MUTED } = sheetKit.C;
+  const { NAVY, BLUE, OK: ok, BAD, WARN } = sheetKit.C;
   const toPython = Extra.py;
   const shortText = (text, limit) =>
     String(text).length > limit ? String(text).slice(0, limit - 1) + "…" : String(text);

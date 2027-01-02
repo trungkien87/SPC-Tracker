@@ -501,11 +501,11 @@
       }
       rowsOfResult.forEach((item) => {
         const text = item.w.toLowerCase();
-        item.t = /^(một lần|1 lần|once|one|ban đầu|initial)/.test(text)
+        item.t = /^(một lần|1 lần|once|one|ban đầu|initial|一次|初|한 번|일회|초기)/.test(text)
           ? 0
-          : /(năm|year|annual)/.test(text)
+          : /(năm|year|annual|年|년|연간)/.test(text)
             ? 1
-            : /^(cuối|end|thu hồi|residual)/.test(text)
+            : /^(cuối|end|thu hồi|residual|最終|残|期末|终|최종|잔존)/.test(text)
               ? 2
               : -1;
         if (item.t < 0) {

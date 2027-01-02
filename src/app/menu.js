@@ -569,12 +569,6 @@
     element.append(...children);
     return element;
   };
-  const plain = (text) =>
-    String(text)
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d");
   const place = {};
   TABS.slice(1).forEach((row) =>
     row[3].forEach((row2) =>
@@ -585,7 +579,6 @@
       }),
     ),
   );
-  const inHome = new Set(TABS[0][3].flatMap((row) => row[2].map((row) => row[0])));
   const nameOf = (type) => byId("type").querySelector(`option[value="${type}"]`)?.textContent || type;
   function openChart(type) {
     SPCSave.guard(

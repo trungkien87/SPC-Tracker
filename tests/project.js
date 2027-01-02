@@ -104,7 +104,7 @@ async function roundTrip(page, other) {
   if (!(await other.isHidden("#projectNote"))) found.push("note about other results");
   const again = (await saveProject(other)).text;
   const plain = (source) => {
-    const { savedAt, title, checksum, charts, report, ...rest } = JSON.parse(source);
+    const { savedAt: _1, title: _2, checksum: _3, charts, report: _4, ...rest } = JSON.parse(source);
     return JSON.stringify([rest, charts.map(({ type, inputs, edits }) => [type, inputs, edits]).sort()]);
   };
   if (plain(again) !== plain(text)) found.push("saved again: another content");
@@ -424,4 +424,16 @@ const inWorker = (page, part, parts) =>
     [part, parts],
   );
 
-module.exports = { roundTrip, badFiles, draft, oddTables, sameFile, large, inWorker };
+module.exports = {
+  pause,
+  prepare,
+  saveProject,
+  openProject,
+  roundTrip,
+  badFiles,
+  draft,
+  oddTables,
+  sameFile,
+  large,
+  inWorker,
+};

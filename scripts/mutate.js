@@ -64,7 +64,7 @@ function findFaults() {
           (node.type === "Property" && LOOK.test(node.key.name || node.key.value)) ||
           // a line of the Python code that the user can copy; A2 compares it
           (node.type === "TemplateLiteral" &&
-            /^(ax|fig|plt|np|x|y) *[.,=\[]/.test(node.quasis[0].value.raw)) ||
+            /^(ax|fig|plt|np|x|y) *[.,=[]/.test(node.quasis[0].value.raw)) ||
           // an annotation or a shape that is placed on the paper
           (node.type === "ObjectExpression" &&
             node.properties.some(

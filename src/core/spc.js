@@ -673,6 +673,7 @@
           ? value + 1 / value
           : ((value) => Math.exp((-value * value) / 2) / Math.sqrt(Math.PI * 2))(value) /
             normalSurvival(value);
+      /** @param {number[]} estimates */
       const logLikelihood = ([amount, value2, value]) => {
         const exponential = Math.exp(value);
         return sumOf(
@@ -952,6 +953,7 @@
     const root = Math.sqrt(sumOf(stresses.map((stress) => (stress - ratio) ** 2)) / timeCount);
     const ratios = stresses.map((stress) => (stress - ratio) / root);
     const differences = mapped.map((value) => value - ratio2);
+    /** @param {number[]} estimates */
     const stressLikelihood = ([value, amount, value2]) => {
       if (!(value > 0)) {
         return -Infinity;

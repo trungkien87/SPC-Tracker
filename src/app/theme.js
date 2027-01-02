@@ -64,7 +64,9 @@
   const CHART_THEME = {
     layout: {
       font: {
-        family: '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        get family() {
+          return window.SPCLanguage.sans();
+        },
         size: 13,
         color: linecolor,
       },

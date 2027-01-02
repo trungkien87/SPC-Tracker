@@ -13,7 +13,6 @@
     speak,
     today,
     spec,
-    span,
     places,
     two,
     rgba,
@@ -24,7 +23,7 @@
     trust,
     judge,
   } = sheetKit;
-  const { NAVY, BLUE, TEAL, GREY, OK: ok, BAD, WARN } = sheetKit.C;
+  const { NAVY, BLUE, TEAL, GREY, BAD } = sheetKit.C;
   const toPython = Extra.py;
   const unique = (values) => [...new Set(values)];
   Extra.add("threeway", {

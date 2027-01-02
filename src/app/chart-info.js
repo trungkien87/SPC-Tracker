@@ -508,21 +508,23 @@
     [/^ksdensity: /, "Mật độ hạt nhân: "],
   ];
   const nameNow = (type) => document.querySelector(`#type option[value="${type}"]`)?.textContent || type;
+  /* text in the words of the language now; the start of a title is a text of the dictionary */
+  const inWords = (english, vietnamese) =>
+    window.SPCUI ? SPCLanguage.one(window.SPCUI.now(), english, vietnamese) : vietnamese;
   function title(type, text) {
-    const vietnamese = window.SPCUI?.now() !== "en";
     if (NAMED.has(type)) {
       const column = type === "capsigma" ? text.split(/: Ppk/)[0] : "";
       return nameNow(type) + (column ? ": " + column : "");
     }
     const probability = /^(.*): normal probability plot$/.exec(text);
     if (probability) {
-      return (vietnamese ? "Xác suất chuẩn: " : "Normal probability: ") + probability[1];
-    }
-    if (!vietnamese) {
-      return text.replace(/^ksdensity: /, "Kernel density: ");
+      return inWords("Normal probability: ", "Xác suất chuẩn: ") + probability[1];
     }
     const start = STARTS.find(([pattern]) => pattern.test(text));
-    return start ? text.replace(start[0], start[1]) : text;
+    if (!start) return text;
+    const name = start[0].exec(text)[0];
+    const english = name === "ksdensity: " ? "Kernel density: " : name;
+    return inWords(english, start[1]) + text.slice(name.length);
   }
   window.SPCChartInfo = {
     title,

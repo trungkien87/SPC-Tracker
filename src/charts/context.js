@@ -54,9 +54,16 @@
   /* data: { num(column), cells(column), isNum(column) } */
   function build({ v, head, title, color, language, decimal, fmt, data }) {
     const pair = pairFor(language);
+    SPCLanguage.use(language);
+    const isAdded = !!SPCLanguage.ADDED[language];
+    if (isAdded) SPCLanguage.keep(head.map(String));
     const stats = [];
     const notes = [];
-    const text = (column) => (column >= 0 ? data.cells(column).map((item) => String(item).trim()) : []);
+    const text = (column) => {
+      const cells = column >= 0 ? data.cells(column).map((item) => String(item).trim()) : [];
+      if (isAdded) SPCLanguage.keep([...new Set(cells)].slice(0, 500));
+      return cells;
+    };
     return {
       stats,
       notes,
@@ -76,6 +83,7 @@
           while (last >= 0 && !cells[last]) last--;
           return data.num(column).filter((value, index) => value === null && index <= last).length;
         },
+        language,
         n: (key) => Core.parseLimit(String(v[key]), decimal),
         tr: pair,
         stat: (labelEn, labelVi, value) => stats.push([pair(labelEn, labelVi), value]),

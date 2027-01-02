@@ -381,7 +381,7 @@
     if (!isOn || isEmpty() || SPCApp.isSample()) return;
     const state = signature();
     if (state === savedState || state === keptState) return;
-    const { data, report, ...rest } = content(fileName || suggestedName(), null);
+    const { data, report: _report, ...rest } = content(fileName || suggestedName(), null);
     const mark = reportMark();
     const newReport = mark === keptReport ? null : reportContent();
     const [table] = data;
@@ -453,7 +453,7 @@
     const [table, report] = await Promise.all(
       [draft.key, draft.key + REPORT].map((name) => inStore("readonly", (_, tables) => tables.get(name))),
     );
-    const { key, at, name, ...project } = draft;
+    const { key, at: _at, name, ...project } = draft;
     project.data = project.data.map((light) => ({ ...light, ...table }));
     project.report = report;
     /* the same checks as for a file */

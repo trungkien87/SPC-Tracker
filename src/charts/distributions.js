@@ -6,7 +6,11 @@
   const Dist = window.Dist;
   const { col, num, sel, text, py: callback } = Extra;
   Extra.group("dist", "Probability distributions", "Phân bố xác suất");
-  const DISTRIBUTION_CHOICES = Object.entries(Dist.D).map(([key, entry]) => [key, entry.name, entry.name]);
+  const DISTRIBUTION_CHOICES = Object.entries(Dist.D).map(([key, entry]) => [
+    key,
+    entry.name.split(" / ")[0].replace("tham số", "parameters"),
+    entry.name,
+  ]);
   const CURVE_COLORS = ["#1C1C1C", "#15803D", "#AC6D9A"];
   const linspace = (from, to, count) =>
     Array.from(

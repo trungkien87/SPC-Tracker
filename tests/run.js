@@ -2695,6 +2695,48 @@ const pageErrors = [],
       );
       await Promise.all([page, other].map((item) => item.context().close()));
     });
+  // ---- Z: the added languages and the File page (tests/languages.js)
+  const languages = require("./languages.js");
+  const screensIn = {};
+  const inLanguage = (language, part) => () =>
+    suite("Z-" + language + part, async () => {
+      const page = await openPage();
+      const found = await languages.collect(page, language, part, 2);
+      screensIn[language] = { ...screensIn[language], ...found };
+      await page.context().close();
+    });
+  const added = () =>
+    suite("Z", async () => {
+      const [page, other] = [await openPage(), await openPage()];
+      faultList(
+        "Z3",
+        "Names of the user stay as typed in Japanese, Chinese and Korean",
+        await languages.userNames(page),
+      );
+      faultList(
+        "Z4",
+        "Words in Japanese, Chinese and Korean find charts and commands",
+        await languages.search(page),
+      );
+      await page.context().close();
+      const third = await openPage();
+      faultList(
+        "Z5",
+        "A project with a report in Japanese opens again in another browser",
+        await languages.project(third, other),
+      );
+      await Promise.all([third, other].map((item) => item.context().close()));
+    });
+  const filePage = () =>
+    suite("Z-file", async () => {
+      const page = await openPage();
+      faultList(
+        "Z6",
+        "The File page opens by button, Ctrl+O and search, and shows what is open",
+        await languages.filePage(page),
+      );
+      await page.context().close();
+    });
   const WORKER_PARTS = 2;
   const workerFaults = [];
   let workerCount = 0;
@@ -2722,6 +2764,9 @@ const pageErrors = [],
     ...[0, 1, 2].flatMap((part) => ["vi", "en"].map((language) => () => examples(language, part, 3))),
     ...Array.from({ length: 4 }, () => options),
     ...Array.from({ length: WORKER_PARTS }, (_, part) => background(part)),
+    ...["en", "ja", "zh", "ko"].flatMap((language) => [0, 1].map((part) => inLanguage(language, part))),
+    added,
+    filePage,
     largeTable,
     projects,
     drafts,
@@ -2774,6 +2819,22 @@ const pageErrors = [],
     "Every chart gives the same results and figure when it is calculated in the background",
     workerCount > 140 && !workerFaults.length,
     workerFaults.length ? workerFaults.join(", ") : workerCount + " charts",
+  );
+
+  const addedFaults = ["ja", "zh", "ko"].map((language) =>
+    [screensIn.en, screensIn[language]].every((found) => Object.keys(found || {}).length > 170)
+      ? languages.compare(language, screensIn[language], screensIn.en)
+      : { texts: [language + " did not run"], numbers: [language + " did not run"] },
+  );
+  faultList(
+    "Z1",
+    "Every chart in Japanese, Chinese and Korean: no text without a translation",
+    addedFaults.flatMap(({ texts }) => texts),
+  );
+  faultList(
+    "Z2",
+    "Every chart in Japanese, Chinese and Korean: the same numbers and figure as in English",
+    addedFaults.flatMap(({ numbers }) => numbers),
   );
 
   const sorted = (entries) =>

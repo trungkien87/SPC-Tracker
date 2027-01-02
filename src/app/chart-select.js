@@ -25,7 +25,7 @@
   const aliases = new Map();
   const registerAlias = (id, names) =>
     String(names || "")
-      .split(/[\/+,]/)
+      .split(/[/+,]/)
       .forEach((part) => {
         const match = part.trim().match(/^[A-Za-z]\w*/);
         if (match && !aliases.has(match[0].toLowerCase())) {

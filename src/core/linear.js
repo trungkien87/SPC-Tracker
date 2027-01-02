@@ -8,6 +8,7 @@
   const SPLITTER = 2 ** 27 + 1;
 
   /* response − Σ beta·column for one row, accumulated with twice the working precision */
+  /** @type {(columns: number[][], beta: number[], response: number[], row: number) => number} */
   function exactResidual(columns, beta, response, row) {
     let high = response[row];
     let low = 0;
@@ -33,6 +34,7 @@
 
   /* columns: the columns of X (add a column of ones for a constant). Returns null when the fit is not unique,
      otherwise beta, inv = (X'X)⁻¹, fitted, resid and sse. */
+  /** @type {LinearKit["solve"]} */
   function solve(columns, response) {
     const rowCount = response.length;
     const columnCount = columns.length;
@@ -105,7 +107,8 @@
       sse: resid.reduce((total, value) => total + value * value, 0),
     };
   }
-  /* length of a column without overflow */
+  /** length of a column without overflow
+   * @param {number[]} column */
   function lengthOf(column) {
     const largest = column.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
     if (!(largest > 0)) return 0;
@@ -121,6 +124,7 @@
 
   /* Mean and sum of squares about the mean. The first value is taken off first, which is exact for values that
      lie close together, and the rounding of the mean is corrected. */
+  /** @type {LinearKit["moments"]} */
   function moments(values) {
     const count = values.length;
     if (!count) return { origin: NaN, center: NaN, mean: NaN, squares: 0 };

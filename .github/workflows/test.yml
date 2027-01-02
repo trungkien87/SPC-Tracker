@@ -2,6 +2,9 @@ name: Test
 on:
   push:
   pull_request:
+  # new weaknesses of the built-in libraries become known without a change here
+  schedule:
+    - cron: "17 3 * * 1"
 permissions:
   contents: read
 jobs:
@@ -16,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run types
+      - run: npm run libraries
       - run: npx playwright install --with-deps chromium
       - run: npm test
   browsers:

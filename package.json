@@ -15,13 +15,19 @@
     "test:browsers": "npm run build && node tests/browsers.js dist/spc-tracker.html",
     "mutation": "node scripts/mutate.js",
     "format": "prettier --write .",
-    "lint": "prettier --check . && node scripts/check.js"
+    "lint": "prettier --check . && eslint . && node scripts/check.js",
+    "types": "tsc",
+    "libraries": "node scripts/libraries.js"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "acorn": "8.19.2",
     "acorn-walk": "8.3.5",
     "axe-core": "4.14.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "playwright": "1.63.0",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "^7.1.2"
   }
 }

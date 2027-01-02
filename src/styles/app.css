@@ -2499,7 +2499,7 @@ main:has(#empty:not([hidden])) #paste {
     z-index: 2;
   }
   /* the open search field covers the header: what lies under it must not take the focus */
-  body:has(#finder.over:not([hidden])) :is(#brand, #langBox, #helpOpen, #findOpen) {
+  body:has(#finder.over:not([hidden])) :is(#brand, #fileTab, #langBox, #helpOpen, #findOpen) {
     visibility: hidden;
   }
   #chartHits {
@@ -2903,6 +2903,9 @@ main:has(#empty:not([hidden])) #paste {
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
+  #fileTab {
+    padding: 0 8px;
+  }
   #filePage[open] {
     grid-template-rows: auto 1fr;
     grid-template-columns: 1fr;

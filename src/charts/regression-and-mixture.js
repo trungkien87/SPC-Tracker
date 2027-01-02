@@ -8,8 +8,7 @@
   const Core = window.Core;
   const { col, num, sel, text, py: callback } = Extra;
   const statsUtil = Extra.stats.util;
-  const { sum, mean, ssq, variance, invert, fTail, tail, tCdf, pText, number, conf, CONF, tablePy, add } =
-    statsUtil;
+  const { sum, mean, ssq, variance, invert, fTail, pText, number, tablePy, add } = statsUtil;
   const dotProduct = (left, right) => sum(left.map((value, index) => value * right[index]));
   function logistic(outcomes, columns) {
     const outcomeCount = outcomes.length;

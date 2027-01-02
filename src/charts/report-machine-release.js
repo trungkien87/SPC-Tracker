@@ -497,12 +497,16 @@
     ["en", "English", "Tiếng Anh"],
   ]);
   const speak = (context) => {
-    const condition = context.v.rl === "en" || (context.v.rl !== "vi" && context.tr("en", "vi") === "en");
-    return (value, amount) => (condition ? value : amount);
+    const language = context.v.rl === "auto" || !context.v.rl ? context.language : context.v.rl;
+    return (english, vietnamese) => SPCLanguage.one(language, english, vietnamese);
   };
   const today = () => {
     const date = new Date();
     const twoDigits = (value) => String(value).padStart(2, "0");
+    /* 02/01 is the first of February for some readers; year first is what Japan, China and Korea write */
+    if (SPCLanguage.now() in SPCLanguage.ADDED) {
+      return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+    }
     return `${twoDigits(date.getDate())}/${twoDigits(date.getMonth() + 1)}/${date.getFullYear()}`;
   };
   const limits = (context) => {
@@ -568,7 +572,7 @@
       ci: indicesResult.k === null ? null : Spc.cpkInterval(indicesResult.k, values.length),
     });
   };
-  const specLines = (sheet, axes, limits, direction, style) =>
+  const specLines = (sheet, axes, limits, direction) =>
     [
       ["LSL", limits.lsl, limits.tl],
       ["USL", limits.usl, limits.tu],

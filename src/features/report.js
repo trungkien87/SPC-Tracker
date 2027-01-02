@@ -61,13 +61,17 @@
     const htmlDocument = document.implementation.createHTMLDocument("SPC Tracker report");
     const element = htmlDocument.createElement("meta");
     element.setAttribute("charset", "utf-8");
+    /* charts all made in one of the added languages: the page is in that language too */
+    const [{ lang }] = reportItems;
+    const local = SPCLanguage.ADDED[lang] && reportItems.every((item) => item.lang === lang);
+    htmlDocument.documentElement.lang = local ? SPCLanguage.ADDED[lang].tag : lang;
+    const date = new Date().toLocaleDateString(local ? SPCLanguage.ADDED[lang].tag : "vi-VN");
     const styleElement = htmlDocument.createElement("style");
-    styleElement.textContent =
-      'body{font:14px/1.4 "Segoe UI",sans-serif;margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #CFCFCF;padding:3px 8px}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}';
+    styleElement.textContent = `body{font:14px/1.4 ${SPCLanguage.sans(lang)};margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #CFCFCF;padding:3px 8px}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}`;
     htmlDocument.head.prepend(element);
     htmlDocument.head.append(styleElement);
     const element2 = htmlDocument.createElement("h1");
-    element2.textContent = `SPC Tracker · Báo cáo phân tích / Analysis report (${new Date().toLocaleDateString("vi-VN")})`;
+    element2.textContent = `SPC Tracker · ${local ? SPCLanguage.one(lang, "Analysis report") : "Báo cáo phân tích / Analysis report"} (${date})`;
     htmlDocument.body.append(element2);
     for (const reportItem of reportItems) {
       const element = htmlDocument.createElement("section");

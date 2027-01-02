@@ -94,7 +94,8 @@
   /* the app cycles both -> vi -> en; its button text names the next step */
   byId("file").title = "Excel, CSV, TXT, TSV";
   const now = () => window.SPCApp.language();
-  const { ADDED, one } = window.SPCLanguage;
+  const SPCLanguage = window.SPCLanguage;
+  const { ADDED, one } = SPCLanguage;
   function setLang(code) {
     window.SPCApp.setLanguage(code);
     try {
@@ -178,7 +179,10 @@
     document
       .querySelectorAll("#stats > table tr")
       .forEach((value) =>
-        value.classList.toggle("key", value.cells.length === 2 && KEYROW.test(value.cells[0].textContent)),
+        value.classList.toggle(
+          "key",
+          value.cells.length === 2 && KEYROW.test(SPCLanguage.english(value.cells[0].textContent)),
+        ),
       ),
   );
   /* scale: text, controls and charts grow with large screens. The chart is drawn at its normal size and

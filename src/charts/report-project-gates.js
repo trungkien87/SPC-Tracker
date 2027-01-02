@@ -6,7 +6,7 @@
   const Spc = window.Spc;
   const { col, num, text, sel } = Extra;
   const sheetKit = Extra.sheetKit;
-  const { sheet, LANG, speak, today, rgba, sum } = sheetKit;
+  const { sheet, LANG, speak, today, sum } = sheetKit;
   const { NAVY, BLUE, GREY, OK: color, BAD, WARN, MUTED } = sheetKit.C;
   const toPython = Extra.py;
   const RIGHT = "right";
@@ -554,7 +554,9 @@
           l: limitValues[index],
           m:
             !mustHaveLabels ||
-            /^(x|có|co|yes|y|1|must|a|bắt buộc)$/i.test(String(mustHaveLabels[index] || "").trim()),
+            /^(x|có|co|yes|y|1|must|a|bắt buộc|必須|必备|必须|是|はい|필수|예)$/i.test(
+              String(mustHaveLabels[index] || "").trim(),
+            ),
           v: numbers.map((number) => number[index]),
           any:
             numbers.some((number) => number[index] !== null) ||
@@ -920,7 +922,7 @@
           w: String(fromEntriesResult.w[index] || "").trim(),
           d: parseDate(fromEntriesResult.d[index]),
           dt: String(fromEntriesResult.d[index] || "").trim(),
-          done: /^(xong|đã xong|đóng|đã đóng|hoàn thành|done|closed|close|ok|x)$/i.test(
+          done: /^(xong|đã xong|đóng|đã đóng|hoàn thành|done|closed|close|ok|x|完了|済|クローズ|完成|已完成|关闭|已关闭|완료|종료)$/i.test(
             String(fromEntriesResult.s[index] || "").trim(),
           ),
           row: index + 1,
@@ -948,7 +950,7 @@
       const kept2 = kept.filter(
         (item) =>
           item.c !== "A" &&
-          /an toàn|khoá liên động|khóa liên động|dừng khẩn|che chắn|pháp lý|kiểm định|\bsafety\b|interlock|e-?stop|emergency stop|guard|legal/i.test(
+          /an toàn|khoá liên động|khóa liên động|dừng khẩn|che chắn|pháp lý|kiểm định|\bsafety\b|interlock|e-?stop|emergency stop|guard|legal|安全|法|インターロック|非常停止|联锁|急停|안전|법적|인터록|비상/i.test(
             item.k,
           ),
       );

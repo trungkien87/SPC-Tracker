@@ -367,7 +367,7 @@ function quartileBox(trace) {
           "không có số đo: xem file gốc hoặc đo lại",
         );
       }
-      if (/^\d{1,4}[-\/]\d{1,2}([-\/]\d{1,4})?$|^\d{1,2}[- ][A-Za-z]{3}/.test(text)) {
+      if (/^\d{1,4}[-/]\d{1,2}([-/]\d{1,4})?$|^\d{1,2}[- ][A-Za-z]{3}/.test(text)) {
         return failure(
           "looks like Excel turned it into a date: check the source file",
           "có vẻ Excel đã đổi thành ngày: xem file gốc",

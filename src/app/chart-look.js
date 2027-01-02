@@ -3,9 +3,10 @@
 (function () {
   "use strict";
 
-  const SANS = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const FAMILIES = {
-    sans: SANS,
+    get sans() {
+      return window.SPCLanguage.sans();
+    },
     serif: '"Times New Roman", Times, serif',
     mono: 'Consolas, "Courier New", monospace',
   };

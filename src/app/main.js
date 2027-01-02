@@ -651,7 +651,7 @@
     }
     const BooleanValidTotals = dataset.rows
       .map((row, index) =>
-        /^(average|avg|mean|total|sum|max|min|st ?dev|sigma|cpk|tổng|trung bình)\b/i.test(
+        /^(average|avg|mean|total|sum|max|min|st ?dev|sigma|cpk|tổng|trung bình)\b|^(合計|平均|最大|最小|总计|合计|均值|합계|평균|최대|최소)$/i.test(
           String(row[0] ?? "").trim(),
         )
           ? index + 1
@@ -2173,7 +2173,9 @@
               ) {
                 return;
               }
-              const text = [...byId("stats").querySelectorAll("tr")].map((item) => item.innerText).join("\n");
+              const text = [...byId("stats").querySelectorAll("tr")]
+                .map((row) => [...row.cells].map((cell) => SPCLanguage.english(cell.innerText)).join("\t"))
+                .join("\n");
               const numbers = [...text.matchAll(/C[pm]k[^\d\n-]*(-?\d+(?:\.\d+)?)/g)].map((item) =>
                 Number(item[1]),
               );
@@ -2183,7 +2185,9 @@
               const button = document.createElement("button");
               button.type = "button";
               button.id = "askConcession";
-              button.textContent = "Xin nhân nhượng (concession) · Request a concession";
+              button.textContent = SPCLanguage.ADDED[language]
+                ? pair("Request a concession", "")
+                : "Xin nhân nhượng (concession) · Request a concession";
               button.onclick = () => {
                 const match = chartTypeResult.controls
                   .filter((control) => control.kind === "col" && fromEntriesResult[control.id] >= 0)
@@ -4230,6 +4234,7 @@
   }
   function setInterfaceLanguage(code) {
     useDictionary(code);
+    SPCLanguage.use(code);
     language = code;
     const added = SPCLanguage.ADDED[code];
     document.documentElement.lang = added ? added.tag : code === "vi" ? "vi" : "en";

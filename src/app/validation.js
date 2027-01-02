@@ -210,7 +210,7 @@
     let done = 0;
     let last = performance.now();
     const attempt = async (work) => {
-      let problem = "";
+      let problem;
       try {
         problem = work() || "";
       } catch (error) {
@@ -359,7 +359,8 @@
     page.documentElement.lang = SPCUI.locale();
     const style = page.createElement("style");
     style.textContent =
-      "body{font:14px/1.5 Segoe UI,Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1c1c1c}" +
+      `body{font:14px/1.5 ${SPCLanguage.sans()};` +
+      "max-width:1000px;margin:24px auto;padding:0 16px;color:#1c1c1c}" +
       "table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfcfcf;padding:4px 8px;text-align:left;" +
       "vertical-align:top}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px}dd{margin:0}" +
       ".sign td{height:32px;width:50%}tr{break-inside:avoid}";

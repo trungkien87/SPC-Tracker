@@ -20,10 +20,17 @@
   };
   const LETTER = /\p{L}{2}/u;
   const START = 3;
+  const SANS = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const books = {};
   const missing = new Set();
+  /* names from the table: they stay as the user wrote them, also when a word is in the dictionary */
+  const kept = new Set();
+  /* translated text -> English, for the few places that read a text back from the page */
+  const origin = new Map();
+  let current = "vi";
 
   const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const longestFirst = (first, second) => second.fixed - first.fixed;
   function makeBook(entries) {
     const byStart = new Map();
     const open = [];
@@ -45,7 +52,6 @@
         open.push(pattern);
       }
     }
-    const longestFirst = (first, second) => second.fixed - first.fixed;
     byStart.forEach((list) => list.sort(longestFirst));
     return {
       entries: new Map(Object.entries(entries)),
@@ -56,26 +62,28 @@
   }
 
   function search(book, english, depth) {
+    if (depth && kept.has(english)) return english;
     const exact = book.entries.get(english);
     if (exact !== undefined) return exact;
     /* spaces at the ends belong to the sentence around the text */
     const [, before, inner, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(english);
     if (before || after) {
       const found = search(book, inner, depth);
-      return found === undefined ? undefined : before + found + after;
+      if (found !== undefined) return before + found + after;
     }
     if (depth > 3) return undefined;
-    for (const list of [book.byStart.get(english.slice(0, START)) || [], book.open]) {
-      for (const { test, order, translated } of list) {
-        const match = test.exec(english);
-        if (!match) continue;
-        const values = {};
-        order.forEach((name, index) => {
-          const value = match[index + 1];
-          values[name] = search(book, value, depth + 1) ?? value;
-        });
-        return translated.replace(/\{(\d)\}/g, (_, name) => values[name]);
-      }
+    /* the pattern with the most fixed text fits best, whether it begins with words or with a value */
+    const first = book.byStart.get(english.slice(0, START)) || [];
+    const candidates = first.length ? [...first, ...book.open].sort(longestFirst) : book.open;
+    for (const { test, order, translated } of candidates) {
+      const match = test.exec(english);
+      if (!match) continue;
+      const values = {};
+      order.forEach((name, index) => {
+        const value = match[index + 1];
+        values[name] = search(book, value, depth + 1) ?? value;
+      });
+      return translated.replace(/\{(\d)\}/g, (_, name) => values[name]);
     }
     return undefined;
   }
@@ -92,14 +100,29 @@
       }
       if (book.known.size > 20000) book.known.clear();
       book.known.set(text, found);
+      if (origin.size > 20000) origin.clear();
+      origin.set(found, text);
     }
     return found;
+  }
+  function keep(names) {
+    const fresh = names.filter((name) => LETTER.test(name) && !kept.has(name));
+    if (!fresh.length) return;
+    if (kept.size > 20000) kept.clear();
+    fresh.forEach((name) => kept.add(name));
+    Object.values(books).forEach((book) => book.known.clear());
   }
 
   self.SPCLanguage = {
     ADDED,
     missing,
     translate,
+    keep,
+    use: (code) => (current = code),
+    now: () => current,
+    /* fonts of a chart: an exported picture has no language of its own, so the fonts are named */
+    sans: (code = current) => (ADDED[code] ? SANS.replace("Arial", ADDED[code].fonts + ", Arial") : SANS),
+    english: (text) => origin.get(text) ?? text,
     has: (code) => !!books[code],
     load: (code, entries) => (books[code] = makeBook(entries)),
     /* one language: "both" counts as Vietnamese */

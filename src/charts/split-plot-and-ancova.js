@@ -4,8 +4,8 @@
 
   const Extra = window.Extra;
   const Dist = window.Dist;
-  const { col, sel, text, py: callback } = Extra;
-  const { sum, mean, ssq, invert, fTail, tCdf, pText, conf, CONF, add } = Extra.stats.util;
+  const { col, sel, py: callback } = Extra;
+  const { sum, mean, ssq, fTail, tCdf, pText, conf, CONF, add } = Extra.stats.util;
   const dotProduct = (left, right) => sum(left.map((value, index) => value * right[index]));
   const unique = (values) => [...new Set(values)];
   const tQuantile = (alpha, degrees) => Dist.quantile("t", 1 - alpha / 2, [degrees]);

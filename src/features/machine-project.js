@@ -735,21 +735,24 @@
     button.id = "projectOpenItems";
     button.disabled = !validMatchEntry.length;
     button.onclick = () => {
-      const condition = pairText("en", "vi") !== "en";
+      const say = (english, vietnamese) =>
+        SPCLanguage.one(SPCApp.language(), english, vietnamese).replace(/[\t\n]/g, " ");
       SPCApp.sample(
         [
-          (condition
-            ? ["Nội dung", "Mức", "Phụ trách", "Hạn", "Trạng thái"]
-            : ["Item", "Class", "Owner", "Due", "Status"]
-          ).join("\t"),
+          [
+            say("Item", "Nội dung"),
+            say("Class", "Mức"),
+            say("Owner", "Phụ trách"),
+            say("Due", "Hạn"),
+            say("Status", "Trạng thái"),
+          ].join("\t"),
           ...validMatchEntry.map((row) => {
-            var rowEntry;
             return [
-              ((rowEntry = condition ? row[3] : row[2]), String(rowEntry).replace(/[\t\n]/g, " ")),
+              say(row[2], row[3]),
               row[1] ? "A" : "B",
-              ROLES[row[0]][condition ? 1 : 0],
+              say(...ROLES[row[0]]),
               "",
-              condition ? "chưa làm" : "open",
+              say("open", "chưa làm"),
             ].join("\t");
           }),
         ].join("\n"),

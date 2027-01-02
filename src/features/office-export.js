@@ -191,7 +191,7 @@
         return "Tóm tắt";
       }
       let text = `${index + 1}. ${item.title.split(" / ").pop()}`
-        .replace(/[\[\]:*?\/\\]/g, " ")
+        .replace(/[[\]:*?/\\]/g, " ")
         .slice(0, 31)
         .trim();
       while (set.has(text.toLowerCase())) {
@@ -381,8 +381,17 @@
     '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
   const positionXml = (x, y, width, height, prefix = "a") =>
     `<${prefix}:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${width}" cy="${height}"/></${prefix}:xfrm>`;
+  /* PowerPoint picks the font for Japanese, Chinese and Korean letters by the language of the text */
+  const tagOf = (text) =>
+    /[\u3040-\u30ff]/.test(text)
+      ? "ja-JP"
+      : /[\uac00-\ud7af]/.test(text)
+        ? "ko-KR"
+        : /[\u4e00-\u9fff]/.test(text)
+          ? SPCLanguage.ADDED[SPCApp.language()]?.tag.replace(/^ja$/, "ja-JP") || "zh-CN"
+          : "vi-VN";
   const textRunXml = (text, size, isBold, color = "1F2937") =>
-    `<a:r><a:rPr lang="vi-VN" sz="${size}" b="${isBold ? 1 : 0}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:rPr><a:t>${escapeXml(text)}</a:t></a:r>`;
+    `<a:r><a:rPr lang="${tagOf(text)}" sz="${size}" b="${isBold ? 1 : 0}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:rPr><a:t>${escapeXml(text)}</a:t></a:r>`;
   const textBoxXml = (id, x, y, width, height, paragraphs) =>
     `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${positionXml(x, y, width, height)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paragraphs.map((paragraph) => `<a:p>${paragraph}</a:p>`).join("")}</p:txBody></p:sp>`;
   const tableBorderXml = (side, width) =>
@@ -395,7 +404,7 @@
     const text = items
       .map(
         (item, index) =>
-          `<a:tr h="360000">${item.map((item, position) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${textRunXml(item, 1100, !index)}</a:p></a:txBody><a:tcPr marL="60000" marR="60000">${tableBorderXml("lnL", 0)}${tableBorderXml("lnR", 0)}${tableBorderXml("lnT", index === 0 ? 19050 : 0)}${tableBorderXml("lnB", index === 0 ? 9525 : index === items.length - 1 ? 19050 : 0)}<a:noFill/></a:tcPr></a:tc>`).join("")}</a:tr>`,
+          `<a:tr h="360000">${item.map((item) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${textRunXml(item, 1100, !index)}</a:p></a:txBody><a:tcPr marL="60000" marR="60000">${tableBorderXml("lnL", 0)}${tableBorderXml("lnR", 0)}${tableBorderXml("lnT", index === 0 ? 19050 : 0)}${tableBorderXml("lnB", index === 0 ? 9525 : index === items.length - 1 ? 19050 : 0)}<a:noFill/></a:tcPr></a:tc>`).join("")}</a:tr>`,
       )
       .join("");
     return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${x}" name="Table ${x}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>${positionXml(y, width, rowHeight, items.length * 360000, "p")}<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${items2.map((item) => `<a:gridCol w="${item}"/>`).join("")}</a:tblGrid>${text}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;

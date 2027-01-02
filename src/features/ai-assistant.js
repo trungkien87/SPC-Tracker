@@ -271,6 +271,7 @@
                   " (mất mạng, hoặc mạng công ty chặn).",
                   " (offline, or blocked by the company network).",
                 ),
+          { cause: error },
         );
       } finally {
         clearTimeout(timer);

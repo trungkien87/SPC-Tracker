@@ -3,10 +3,10 @@
   "use strict";
 
   const Extra = window.Extra;
-  const { col, num, text } = Extra;
+  const { col, num } = Extra;
   const sheetKit = Extra.sheetKit;
   const { sheet, HEAD, LANG, speak, today, rgba, sum, mean } = sheetKit;
-  const { NAVY, BLUE, TEAL, GREY, OK: ok, BAD, WARN, MUTED } = sheetKit.C;
+  const { NAVY, BLUE, GREY, OK: ok, BAD, WARN, MUTED } = sheetKit.C;
   const toPython = Extra.py;
   const RIGHT = "right";
   const cut = (text, limit) =>
@@ -476,7 +476,7 @@
       if (!(total > 0)) {
         context.fail("All weights are 0.", "Mọi trọng số đều bằng 0.");
       }
-      const records = mapped.map((id, index) => ({
+      const records = mapped.map((id) => ({
         id,
         n: context.head[context.v[id]],
         s: (sum(table.map((row) => row.w * row[id])) * 100) / total / highestScoreOnScale,
@@ -563,7 +563,7 @@
         }),
       );
       top += 24;
-      table.forEach((row, index) => {
+      table.forEach((row) => {
         const lowestScoreAllowedValue = lowestScoreAllowedValues
           ? lowestScoreAllowedValues[row.row - 1]
           : null;
@@ -1313,7 +1313,7 @@
           values[minimumPosition].c *= 0.9;
         },
       );
-      const ratios2 = table.map((item, index) => (item.f > 0 ? item.r / item.f : 0));
+      const ratios2 = table.map((item) => (item.f > 0 ? item.r / item.f : 0));
       const position = ratios2.indexOf(Math.max(...ratios2));
       if (ratios2[position] > 0) {
         tryScenario(

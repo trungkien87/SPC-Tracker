@@ -2619,7 +2619,7 @@
           },
         });
       }
-      [10, 30].forEach((item, index) =>
+      [10, 30].forEach((item) =>
         report.seg(panelAxisResult, 0, 1, item, item, NAVY, {
           px: true,
           dash: "dash",
@@ -2773,7 +2773,7 @@
         2,
         1,
         say("Part × operator", "Chi tiết × người đo"),
-        gageResult.O.map((item, index) => shortText(item, 10)).join(" · "),
+        gageResult.O.map((item) => shortText(item, 10)).join(" · "),
       );
       const panelAxisResult4 = panelAxis(
         2,

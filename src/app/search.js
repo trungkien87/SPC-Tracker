@@ -305,6 +305,7 @@
       ...panelEntries("pData", 0, say("Dữ liệu", "Data")),
       ...panelEntries("pSet", 1, say("Thiết lập", "Setup")),
       ...toolEntries(),
+      ...fileEntries(),
     ];
     if (!SPCChartTools.hasChart()) {
       const place = say("Cần mở đồ thị", "Needs a chart");
@@ -335,7 +336,12 @@
     plain(text)
       .split(/[^\p{L}\p{N}]+/u)
       .filter(Boolean);
-  const startsWord = (text, part) => ` ${wordsOf(text).join(" ")}`.includes(" " + part);
+  /* Japanese and Chinese put no space between words, and Korean adds endings: a part may stand anywhere */
+  const NO_SPACES = /[\u1100-\u11ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+  const startsWord = (text, part) => {
+    const words = ` ${wordsOf(text).join(" ")}`;
+    return NO_SPACES.test(part) ? words.includes(part) : words.includes(" " + part);
+  };
   function scoreOf(parts, name, others = "") {
     const phrase = parts.join(" ");
     const clean = wordsOf(name).join(" ");
