@@ -289,7 +289,7 @@ Phần đã ẩn luôn lấy lại được ở ‹Thành phần›. Ẩn không
 | ‹Đường giới hạn›, ‹Đường tâm› | Màu, độ dày, kiểu đường |
 | Từng chuỗi hoặc ‹Tất cả chuỗi› | Màu, độ dày, kiểu đường, cách nối, kiểu và cỡ điểm, màu nền, viền, độ đậm |
 | ‹Chú giải› | Vị trí, cỡ và màu chữ, nền, viền |
-Điểm vi phạm vẫn đỏ khi đổi màu chuỗi. Định dạng không làm đổi kết quả tính.
+Điểm vi phạm có màu đỏ và hình thoi lớn hơn, nên in đen trắng vẫn thấy; đổi màu chuỗi thì điểm đó vẫn đỏ. Định dạng không làm đổi kết quả tính.
 **Thêm ghi chú**
 1. Bấm chuột phải vào chỗ cần ghi → ‹Thêm› → ‹Ghi chú…›.
 2. Gõ nội dung, Enter. Vị trí đã điền sẵn theo chỗ vừa bấm.
@@ -344,7 +344,7 @@ What is hidden can always be found again under ‹Elements›. Hiding does not c
 | ‹Limit lines›, ‹Centre line› | Colour, width, style |
 | One series or ‹All series› | Colour, width, line style, connection, marker and size, fill, border, opacity |
 | ‹Legend› | Position, text size and colour, fill, border |
-Points out of limits stay red when the colour of a series changes. Formatting does not change the results.
+Points out of limits are red and larger diamonds, so they also show in black and white; they stay red when the colour of a series changes. Formatting does not change the results.
 **Adding a note**
 1. Right-click the place → ‹Add› → ‹Note…›.
 2. Type the text and press Enter. The position is already the place you clicked.
@@ -417,7 +417,9 @@ Trên Edge và Chrome, lần lưu sau ghi đè đúng file đó. Trên Firefox v
 Khi ghép hai file, dự án giữ bảng đã ghép.
 **Bản nháp**
 Phần mềm tự giữ bản nháp trong trình duyệt sau mỗi thay đổi. Lỡ đóng trang, mở lại phần mềm rồi bấm “Mở lại” ở giữa màn hình. Bản nháp cũ hơn 7 ngày tự xoá, và chỉ giữ 3 bản gần nhất. Bản nháp không thay cho file dự án.
-! File dự án chứa toàn bộ số đo: gửi file là gửi dữ liệu. Trên máy dùng chung, tắt ‹Tự lưu bản nháp trên máy này›; mọi bản nháp sẽ bị xoá.`,
+**Dữ liệu trong trình duyệt**
+Thiết lập bạn lưu bằng nút ‹Lưu› nằm trong trình duyệt của máy này, tối đa 200 đồ thị gần nhất. Mở phần mềm ở nhiều cửa sổ thì các cửa sổ dùng chung phần đã lưu; khi cùng một đồ thị được lưu ở hai nơi, phần mềm hỏi giữ bản nào.
+! File dự án chứa toàn bộ số đo: gửi file là gửi dữ liệu. Trên máy dùng chung, bấm ‹Tệp› → ‹Xoá dữ liệu trên máy này› khi làm xong: thiết lập đã lưu và bản nháp bị xoá.`,
       `A project file (.spct) keeps all of your work, to open it later or on another computer.
 **Saving and opening**
 1. Choose ‹File› at the start of the ribbon → ‹Save the project (.spct)›.
@@ -431,7 +433,9 @@ In Edge and Chrome the next save writes to the same file. In Firefox and Safari 
 After two files were merged, the project keeps the merged table.
 **Draft**
 The app keeps a draft in the browser after each change. If the page was closed by mistake, open the app again and press “Open again” in the middle of the screen. Drafts older than 7 days are deleted, and only the 3 newest are kept. A draft does not replace a project file.
-! The project file holds all measurements: sending it is sending the data. On a shared computer, switch off ‹Keep a draft on this computer›; all drafts are then deleted.`,
+**Data in the browser**
+What you save with ‹Save› stays in the browser of this computer, for the 200 most recent charts. Several windows of the app share what was saved; when the same chart was saved in two places, the app asks which version to keep.
+! The project file holds all measurements: sending it is sending the data. On a shared computer, choose ‹File› → ‹Delete the data on this computer› when you finish: the saved setups and the drafts are deleted.`,
     ],
     [
       "export",

@@ -4164,5 +4164,21 @@
   "Pareto tails:": "파레토 꼬리:",
   "Kernel density:": "커널 밀도:",
   "Normal probability:": "정규 확률:",
-  "correct by {0},": "{0}만큼 보정하고,"
+  "correct by {0},": "{0}만큼 보정하고,",
+  "its content is not a data table": "내용이 데이터 표가 아닙니다",
+  "Cannot draw this chart: {0}": "이 그래프를 그릴 수 없습니다: {0}",
+  "Data in the browser": "브라우저에 저장된 데이터",
+  "The setups, titles and notes you saved stay in the browser of this computer until you delete them.": "저장한 설정, 제목, 메모는 삭제할 때까지 이 컴퓨터의 브라우저에 남습니다.",
+  "Delete the data on this computer": "이 컴퓨터의 데이터 삭제",
+  "Delete the data on this computer?": "이 컴퓨터의 데이터를 삭제할까요?",
+  "All saved charts, the saved style, the progress of machine projects and the drafts in the browser are deleted and cannot be restored. Drafts are switched off. Project files and the open work stay.": "브라우저에 저장된 모든 그래프, 스타일, 설비 프로젝트 진행 상황, 초안이 삭제되며 복구할 수 없습니다. 초안 자동 저장은 꺼집니다. 프로젝트 파일과 열려 있는 작업은 유지됩니다.",
+  "Delete all": "모두 삭제",
+  "Chart saved in another window": "다른 창에서 저장된 그래프",
+  "Keep the other version": "다른 버전 유지",
+  "Replace with this version": "이 버전으로 바꾸기",
+  "The data on this computer was deleted": "이 컴퓨터의 데이터를 삭제했습니다",
+  "This chart was saved in another window and now shows that version": "이 그래프가 다른 창에서 저장되어 해당 버전으로 업데이트했습니다",
+  "Points out of limits or with a signal: {0}": "한계 이탈 또는 신호가 있는 점: {0}",
+  "\"{0}\" was saved in another window after you opened it here. Only one version can be kept.": "\"{0}\"은(는) 여기서 연 뒤 다른 창에서 저장되었습니다. 한 버전만 유지할 수 있습니다.",
+  "Saved. The browser keeps up to {0} charts, so the oldest one was dropped. Save the project to keep your work.": "저장했습니다. 브라우저는 그래프를 최대 {0}개까지 보관하므로 가장 오래된 그래프가 삭제되었습니다. 작업을 보관하려면 프로젝트를 저장하세요."
 }

@@ -3,6 +3,23 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
+  /* what the red points say, for those who do not see the chart */
+  function alarmsText(traces) {
+    const places = traces.flatMap(({ marker, x }) =>
+      Array.isArray(marker?.color) && Array.isArray(x)
+        ? x.filter((_, index) => marker.color[index] === "#CF272D")
+        : [],
+    );
+    const list = [...new Set(places)].slice(0, 20).join(", ");
+    return list
+      ? ". " +
+          window.SPCUI.say([
+            `Điểm ngoài giới hạn hoặc có tín hiệu: ${list}`,
+            `Points out of limits or with a signal: ${list}`,
+          ])
+      : "";
+  }
+
   const plotlyReact = window.Plotly.react.bind(window.Plotly);
   let seriesEdits = {};
   let layoutEdits = {};
@@ -331,7 +348,8 @@
     // .plot is the group that takes the keyboard focus, so it carries the name of the chart
     byId("chart").parentElement.setAttribute(
       "aria-label",
-      (result.title && result.title.text) || (byId("type").selectedOptions[0] || {}).text || "",
+      ((result.title && result.title.text) || (byId("type").selectedOptions[0] || {}).text || "") +
+        alarmsText(mapped),
     );
     for (const [key, entry] of Object.entries(layoutEdits)) {
       const place = /^annotations\[(\d+)\]/.exec(key);

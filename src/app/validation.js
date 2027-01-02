@@ -367,6 +367,10 @@
     const charset = page.createElement("meta");
     charset.setAttribute("charset", "utf-8");
     page.head.prepend(charset);
+    const policy = page.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    page.head.prepend(policy);
     page.head.append(style);
     const facts = [
       [say("Phiên bản", "Version"), VERSION],

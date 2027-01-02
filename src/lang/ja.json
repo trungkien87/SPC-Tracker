@@ -4164,5 +4164,21 @@
   "Pareto tails:": "パレートの裾：",
   "Kernel density:": "カーネル密度：",
   "Normal probability:": "正規確率：",
-  "correct by {0},": "{0} 補正し、"
+  "correct by {0},": "{0} 補正し、",
+  "its content is not a data table": "内容がデータ表ではありません",
+  "Cannot draw this chart: {0}": "このグラフを描画できません：{0}",
+  "Data in the browser": "ブラウザー内のデータ",
+  "The setups, titles and notes you saved stay in the browser of this computer until you delete them.": "保存した設定、タイトル、注記は、削除するまでこのコンピューターのブラウザーに残ります。",
+  "Delete the data on this computer": "このコンピューターのデータを削除",
+  "Delete the data on this computer?": "このコンピューターのデータを削除しますか？",
+  "All saved charts, the saved style, the progress of machine projects and the drafts in the browser are deleted and cannot be restored. Drafts are switched off. Project files and the open work stay.": "ブラウザー内の保存済みグラフ、書式、設備プロジェクトの進捗、下書きがすべて削除され、元に戻せません。下書きの自動保存はオフになります。プロジェクトファイルと作業中の内容は残ります。",
+  "Delete all": "すべて削除",
+  "Chart saved in another window": "別のウィンドウで保存されたグラフ",
+  "Keep the other version": "もう一方を残す",
+  "Replace with this version": "この内容で置き換える",
+  "The data on this computer was deleted": "このコンピューターのデータを削除しました",
+  "This chart was saved in another window and now shows that version": "このグラフは別のウィンドウで保存されたため、その内容に更新しました",
+  "Points out of limits or with a signal: {0}": "管理外または異常の点：{0}",
+  "\"{0}\" was saved in another window after you opened it here. Only one version can be kept.": "「{0}」は、ここで開いた後に別のウィンドウで保存されました。残せるのは一方だけです。",
+  "Saved. The browser keeps up to {0} charts, so the oldest one was dropped. Save the project to keep your work.": "保存しました。ブラウザーに残るのは最大 {0} 個のグラフのため、最も古いものを削除しました。作業を残すにはプロジェクトを保存してください。"
 }

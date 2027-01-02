@@ -4164,5 +4164,21 @@
   "Pareto tails:": "帕累托尾部：",
   "Kernel density:": "核密度：",
   "Normal probability:": "正态概率：",
-  "correct by {0},": "修正 {0}，"
+  "correct by {0},": "修正 {0}，",
+  "its content is not a data table": "其内容不是数据表",
+  "Cannot draw this chart: {0}": "无法绘制此图表：{0}",
+  "Data in the browser": "浏览器中的数据",
+  "The setups, titles and notes you saved stay in the browser of this computer until you delete them.": "您保存的设置、标题和注释会一直保留在本机浏览器中，直到您将其删除。",
+  "Delete the data on this computer": "删除本机上的数据",
+  "Delete the data on this computer?": "删除本机上的数据？",
+  "All saved charts, the saved style, the progress of machine projects and the drafts in the browser are deleted and cannot be restored. Drafts are switched off. Project files and the open work stay.": "浏览器中所有已保存的图表、样式、设备项目进度和草稿都将被删除，且无法恢复。草稿自动保存将关闭。项目文件和当前打开的工作会保留。",
+  "Delete all": "全部删除",
+  "Chart saved in another window": "图表已在其他窗口中保存",
+  "Keep the other version": "保留另一版本",
+  "Replace with this version": "用此版本替换",
+  "The data on this computer was deleted": "已删除本机上的数据",
+  "This chart was saved in another window and now shows that version": "此图表已在其他窗口中保存，现已更新为该版本",
+  "Points out of limits or with a signal: {0}": "超限或有信号的点：{0}",
+  "\"{0}\" was saved in another window after you opened it here. Only one version can be kept.": "“{0}”在此处打开后，又在其他窗口中保存过。只能保留一个版本。",
+  "Saved. The browser keeps up to {0} charts, so the oldest one was dropped. Save the project to keep your work.": "已保存。浏览器最多保留 {0} 个图表，因此最旧的一个已被移除。请保存项目以长期保留您的工作。"
 }

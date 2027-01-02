@@ -348,7 +348,7 @@
           const value = ++counter;
           const value2 = 5940000;
           const rounded = Math.round((value2 * item.height) / item.width);
-          paragraphXmlResult += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${value2}" cy="${rounded}"/><wp:docPr id="${value}" name="Chart ${value}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${value}" name="image${value}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${value}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${value2}" cy="${rounded}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+          paragraphXmlResult += `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${value2}" cy="${rounded}"/><wp:docPr id="${value}" name="Chart ${value}" descr="${escapeXml(item.alt || item.title)}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${value}" name="image${value}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${value}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${value2}" cy="${rounded}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
         }
         var rows;
         if (item.rows.length) {
@@ -449,7 +449,7 @@
         picture = list2.length;
         const value = condition ? 7600000 : 10000000;
         const rounded = Math.round((value * item.height) / item.width);
-        textBoxXmlResult += `<p:pic><p:nvPicPr><p:cNvPr id="3" name="Chart"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${positionXml(condition ? 180000 : 1096000, 960000, value, rounded)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+        textBoxXmlResult += `<p:pic><p:nvPicPr><p:cNvPr id="3" name="Chart" descr="${escapeXml(item.alt || item.title)}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${positionXml(condition ? 180000 : 1096000, 960000, value, rounded)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
       }
       const condition2 = pickResult.length > 12;
       if (condition && !condition2) {
@@ -626,6 +626,7 @@
           const settings = Object.assign(
             {
               title: chartTitle(),
+              alt: chartElement.parentElement.getAttribute("aria-label").replace(/<[^>]*>/g, ""),
               width: 900,
               height,
             },
@@ -661,6 +662,7 @@
       return Object.assign(
         {
           title: item.title,
+          alt: item.alt,
           lang: item.lang,
           table: item.table,
           width: 900,

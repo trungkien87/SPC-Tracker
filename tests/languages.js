@@ -161,6 +161,17 @@ async function search(page) {
 /* the File page: opened by button and key, closed by Escape, says what is open */
 async function filePage(page) {
   const found = [];
+  /* "Sample data" follows the language that is chosen later */
+  await page.evaluate(() => {
+    SPCApp.showExample("imr");
+    document.querySelector("[data-lang=ja]").click();
+  });
+  await pause(page);
+  const source = await page.textContent("#dataInfo");
+  if (/Dữ liệu|Sample/.test(source)) found.push("data named in another language: " + source);
+  await page.reload();
+  await page.evaluate(() => document.querySelector("[data-lang=vi]").click());
+  await pause(page);
   const isOpen = () => page.evaluate(() => document.getElementById("filePage").open);
   const first = await page.evaluate(() => {
     const [file, tabs] = ["fileTab", "ribbonTabs"].map((id) =>

@@ -7,7 +7,11 @@
   const SECOND_START = "\u2063";
   const SECOND_PATTERN = /\u2063([^\u2063\u2064]*)\u2064/g;
   const flat = (text) => String(text).replace(SECOND_PATTERN, " / $1");
-  const safe = (text) => String(text).replace(/</g, "‹").replace(/>/g, "›");
+  /* text of the user never becomes a tag: a "<" that could open one is replaced, "p < 0.05" stays as it is */
+  const safe = (text) =>
+    String(text)
+      .replace(/<(?=[a-z/!?])/gi, "‹")
+      .replace(/<([^<>]*)>/g, "‹$1›");
   const pairFor = (language) => (english, vietnamese) =>
     language === "en"
       ? english

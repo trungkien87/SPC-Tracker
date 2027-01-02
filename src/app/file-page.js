@@ -55,6 +55,25 @@
     .addEventListener("click", (event) => event.target.closest("button") && page.close(), {
       capture: true,
     });
+  /* for a computer that others use, too: everything this app keeps in the browser, except language and layout */
+  const KEPT = new Set(["spc-tracker-lang", "spc-ribbon"]);
+  byId("clearStored").onclick = () => {
+    byId("clearDlg").showModal();
+    byId("clearCancel").focus();
+  };
+  byId("clearCancel").onclick = () => byId("clearDlg").close();
+  byId("clearYes").onclick = async () => {
+    byId("clearDlg").close();
+    SPCSave.forget();
+    for (const key of Object.keys(localStorage)) {
+      if (/^spc-/.test(key) && !KEPT.has(key)) localStorage.removeItem(key);
+    }
+    document.dispatchEvent(new Event("spc:forget"));
+    byId("draftsOn").checked = false;
+    await byId("draftsOn").onchange();
+    paint();
+    SPCUI.toast(say("Đã xoá dữ liệu trên máy này", "The data on this computer was deleted"));
+  };
   byId("draftsOn").addEventListener("change", () => setTimeout(paint, 50));
   document.addEventListener("keydown", (event) => {
     /* without this the browser would open a file in place of the app */

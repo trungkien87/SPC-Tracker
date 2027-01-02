@@ -22,20 +22,48 @@
       return { charts: {}, tables: {} };
     }
   }
-  const store = readStore();
-  function writeStore() {
+  const store = { charts: {}, tables: {} };
+  let lastText;
+  /* what the browser refused to keep is made again on top of what is stored */
+  let refused = [];
+  /* the app can be open in several windows, which share the storage: read before each use, never write an old copy */
+  function refresh() {
+    let text = null;
+    try {
+      text = localStorage.getItem(STORE);
+    } catch (error) {
+      if (lastText !== undefined) return;
+    }
+    if (text === lastText) return;
+    lastText = text;
+    Object.assign(store, readStore());
+    refused.forEach((edit) => edit());
+  }
+  refresh();
+  /* one change of the store; false when the browser does not keep it */
+  let dropped = 0;
+  function change(edit) {
+    refresh();
+    edit();
     const keys = Object.keys(store.charts);
+    dropped = Math.max(0, keys.length - MAX_CHARTS);
     keys
       .sort((first, second) => store.charts[first].at - store.charts[second].at)
-      .slice(0, Math.max(0, keys.length - MAX_CHARTS))
+      .slice(0, dropped)
       .forEach((key) => delete store.charts[key]);
+    const text = JSON.stringify(store);
     try {
-      localStorage.setItem(STORE, JSON.stringify(store));
+      localStorage.setItem(STORE, text);
+      lastText = text;
+      refused = [];
       return true;
     } catch (error) {
+      refused.push(edit);
       return false;
     }
   }
+  /* when each chart was saved, as far as this window knows */
+  const seen = new Map();
 
   /* ---- which chart and which data: the same table opened again finds its saved changes */
   const prints = new WeakMap();
@@ -152,7 +180,9 @@
     if (!starts.has(key)) {
       starts.set(key, readState());
     }
+    refresh();
     const saved = store.charts[key];
+    seen.set(key, saved?.at);
     const table = SPCApp.isSample() ? store.tables[dataKey()] : undefined;
     if (saved || table) {
       const state = readState();
@@ -164,6 +194,26 @@
     }
     clean = readState();
   }
+  /* saved in another window: a chart without changes of its own follows */
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORE && event.key !== null) return;
+    refresh();
+    const newer = store.charts[current];
+    if (!newer || newer.at === seen.get(current) || busy || waiting || SPCApp.isLoading() || isDirty())
+      return;
+    if (!isTracked() || chartKey() !== current) return;
+    enterChart();
+    past = [];
+    future = [];
+    shown = readState();
+    paintButton();
+    SPCUI.toast(
+      say(
+        "Đồ thị này vừa được lưu ở cửa sổ khác, đã cập nhật theo bản đó",
+        "This chart was saved in another window and now shows that version",
+      ),
+    );
+  });
   function settle() {
     if (busy || SPCApp.isLoading()) {
       return;
@@ -315,17 +365,66 @@
     if (!isDirty()) {
       return SPCUI.toast(say("Không có thay đổi cần lưu", "No changes to save"));
     }
+    const before = clean;
     clean = readState();
-    store.charts[current] = { at: Date.now(), inputs: clean.inputs, edits: clean.edits };
-    if (SPCApp.isSample()) {
-      if (clean.table === null) {
-        delete store.tables[dataKey()];
-      } else {
-        store.tables[dataKey()] = clean.table;
-      }
+    const key = current;
+    const entry = { at: Date.now(), inputs: clean.inputs, edits: clean.edits };
+    const tableKey = SPCApp.isSample() ? dataKey() : null;
+    const { table } = clean;
+    const write = () => {
+      seen.set(key, entry.at);
+      return change(() => {
+        store.charts[key] = entry;
+        if (tableKey === null) return;
+        if (table === null) delete store.tables[tableKey];
+        else store.tables[tableKey] = table;
+      });
+    };
+    refresh();
+    const other = store.charts[key];
+    if (other && other.at !== seen.get(key)) {
+      return askWhichVersion(key, before, () => report(write(), quiet));
     }
-    const isStored = writeStore();
+    report(write(), quiet);
+  }
+  /* the same chart was saved in another window since it was opened here */
+  const versionDialog = byId("versionDlg");
+  function askWhichVersion(key, before, replace) {
+    byId("versionText").textContent = single(
+      `"${byId("stageTitle").textContent}" đã được lưu ở cửa sổ khác sau khi bạn mở ở đây. Chỉ giữ được một bản.`,
+      `"${byId("stageTitle").textContent}" was saved in another window after you opened it here. Only one version can be kept.`,
+    );
+    versionDialog.returnValue = "";
+    versionDialog.onclose = () => {
+      const isHere = chartKey() === key;
+      if (versionDialog.returnValue === "this") {
+        replace();
+      } else if (isHere && versionDialog.returnValue === "other") {
+        enterChart();
+        past = [];
+        future = [];
+        shown = readState();
+      } else if (isHere) {
+        clean = before;
+      }
+      paintButton();
+    };
+    versionDialog.showModal();
+    byId("versionThis").focus();
+  }
+  byId("versionThis").onclick = () => versionDialog.close("this");
+  byId("versionOther").onclick = () => versionDialog.close("other");
+  byId("versionCancel").onclick = () => versionDialog.close("");
+  function report(isStored, quiet) {
     paintButton();
+    if (isStored && dropped) {
+      return SPCUI.toast(
+        say(
+          `Đã lưu. Trình duyệt giữ tối đa ${MAX_CHARTS} đồ thị, nên bản cũ nhất đã bị bỏ. Lưu dự án để giữ lâu dài.`,
+          `Saved. The browser keeps up to ${MAX_CHARTS} charts, so the oldest one was dropped. Save the project to keep your work.`,
+        ),
+      );
+    }
     if (quiet === true || window.SPCProjectFile?.follow()) return;
     SPCUI.toast(
       isStored
@@ -479,6 +578,7 @@
   SPCUI.onPaint.push(paintButton);
   /* ---- the charts of the table on the screen, for a project file */
   function chartsOfTable() {
+    refresh();
     const end = "|" + dataKey();
     const charts = Object.entries(store.charts)
       .filter(([key]) => key.endsWith(end) && key !== chartKey())
@@ -490,17 +590,30 @@
   /* what the file says replaces what this browser has kept for the same table */
   function takeCharts(charts) {
     const end = "|" + dataKey();
-    for (const key of Object.keys(store.charts)) {
-      if (key.endsWith(end)) delete store.charts[key];
-    }
-    charts.forEach(({ type, inputs, edits }, index) => {
-      store.charts[type + end] = { at: Date.now() + index, inputs, edits };
+    const now = Date.now();
+    change(() => {
+      for (const key of Object.keys(store.charts)) {
+        if (key.endsWith(end)) delete store.charts[key];
+      }
+      charts.forEach(({ type, inputs, edits }, index) => {
+        store.charts[type + end] = { at: now + index, inputs, edits };
+      });
     });
-    writeStore();
+  }
+  /* all saved charts are deleted; the chart on the screen stays as it is */
+  function forget() {
+    refused = [];
+    lastText = null;
+    try {
+      localStorage.removeItem(STORE);
+    } catch (error) {}
+    Object.assign(store, { charts: {}, tables: {} });
+    seen.clear();
+    paintButton();
   }
 
   window.SPCSave = {
     ...{ undo, redo, guard, then, preset, isDirty, changedParts, save },
-    ...{ chartsOfTable, takeCharts, commitInput },
+    ...{ chartsOfTable, takeCharts, commitInput, forget },
   };
 })();

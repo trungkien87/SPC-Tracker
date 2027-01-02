@@ -294,8 +294,11 @@
       byId("dataOpt").open = true;
     }
     if (loadInfo) {
+      /* "Sample data" and "Pasted" follow a change of the language, the name of a file does not */
+      loadInfo.key ??= ["sampleName", "pasted"].find((key) => translate(key) === loadInfo.source) || "";
+      const source = loadInfo.key ? translate(loadInfo.key) : loadInfo.source;
       byId("dataInfo").textContent =
-        translate("loaded", loadInfo.source, dataset.rows.length, loadInfo.width) +
+        translate("loaded", source, dataset.rows.length, loadInfo.width) +
         (loadInfo.skipTitle ? " " + translate("skipTitle", loadInfo.skipTitle) : "") +
         (loadInfo.noHeader && byId("headRow").value === "auto" ? " " + translate("noHeader") : "") +
         (columnStyles.some((columnStyle) => columnStyle.ambiguous) && byId("decimal").value === "auto"
@@ -532,7 +535,7 @@
           settings.rows.length,
         );
       } catch (error) {
-        byId("prepInfo").textContent = translate("readFail", error.message);
+        byId("prepInfo").textContent = readFailure(error);
       }
     }
   };
@@ -1006,6 +1009,33 @@
     );
     return container;
   }
+  /* after an error inside Plotly the element holds half a chart, and every later chart fails on it, too:
+     clear it by hand and draw once more */
+  function clearBrokenChart() {
+    const element = byId("chart");
+    try {
+      Plotly.purge(element);
+    } catch (error) {}
+    for (const key of Object.keys(element)) {
+      if (key.startsWith("_") || /^(data|layout|calcdata|frames|emit)$/.test(key)) delete element[key];
+    }
+    element.classList.remove("js-plotly-plot");
+    element.replaceChildren();
+  }
+  async function drawOrRecover(traces, layout, config) {
+    try {
+      return await Plotly.react("chart", traces, layout, config);
+    } catch (error) {
+      clearBrokenChart();
+      try {
+        return await Plotly.react("chart", traces, layout, config);
+      } catch (error) {
+        clearBrokenChart();
+        window.SPCUI.toast(flat(translate("drawFail", error.message)), true);
+        throw error;
+      }
+    }
+  }
   function renderChart(traces, layout, config) {
     const has3dTrace = (traces) =>
       (traces || []).some((trace) =>
@@ -1038,7 +1068,11 @@
       : "";
     traces.forEach(splitTableHeader);
     byId("chart").classList.toggle("swipe", condition2);
-    Plotly.react("chart", traces, layout, config)
+    /* an object of Plotly cannot have this name */
+    traces.forEach((trace) => {
+      if (trace.name === "__proto__") trace.name += "\u200b";
+    });
+    drawOrRecover(traces, layout, config)
       .then((result) => (result.offsetWidth ? Plotly.Plots.resize(result) : result))
       .then(wrapTitle)
       .then(placeLegend);
@@ -3695,6 +3729,8 @@
     mergedCells.set(table, merged);
     return table;
   };
+  const readFailure = (error) =>
+    translate("readFail", error.message === "not a table" ? translate("notTable") : error.message);
   async function readTextFile(file) {
     const { table, commas } = await window.SPCBackground.read("text", {
       bytes: await file.arrayBuffer(),
@@ -3718,7 +3754,7 @@
       const table = await readSheet(book, sheetName);
       if (sequence === loadSequence) loadTable(table, `${book.name} (sheet "${sheetName}")`);
     } catch (error) {
-      byId("dataInfo").textContent = translate("readFail", error.message);
+      byId("dataInfo").textContent = readFailure(error);
     }
   }
   const closeWorkbook = () => {
@@ -3782,7 +3818,7 @@
       } catch (error) {
         if (value === loadSequence) {
           byId("dataInfo").textContent =
-            translate("readFail", error.message) + (dataset ? ` ${flat(translate("keptOld"))}` : "");
+            readFailure(error) + (dataset ? ` ${flat(translate("keptOld"))}` : "");
         }
       }
       if (value === loadSequence) {

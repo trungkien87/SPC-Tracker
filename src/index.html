@@ -220,6 +220,9 @@
     <h3 data-ui="fDraft">Bản nháp</h3>
     <label class="check"><input type="checkbox" id="draftsOn"> <span data-ui="pDraft">Tự lưu bản nháp trên máy này</span></label>
     <p class="info" data-ui="fDraftNote"></p>
+    <h3 data-ui="fClear">Dữ liệu trong trình duyệt</h3>
+    <p class="info" data-ui="fClearNote"></p>
+    <p><button type="button" id="clearStored" data-ui="fClearGo">Xoá dữ liệu trên máy này</button></p>
   </section>
 </dialog>
 <dialog id="helpDlg" class="dlg wide" aria-labelledby="helpTitle"><div class="dlgHead"><h2 id="helpTitle" data-ui="help">Trợ giúp</h2><input id="helpFind" type="search" autocomplete="off"><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="helpBody"><nav id="helpNav"></nav><div id="helpText" tabindex="0" role="region" aria-labelledby="helpTitle"></div></div></dialog>
@@ -246,6 +249,8 @@
 </div></dialog>
 <dialog id="repDlg" class="dlg" aria-labelledby="repTitle"><div class="dlgHead"><h2 id="repTitle" data-ui="repT">Đồ thị trong báo cáo</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><ol id="repItems"></ol></div></dialog>
 <dialog id="saveDlg" class="dlg small" aria-labelledby="saveTitle" aria-describedby="saveText"><div class="dlgHead"><h2 id="saveTitle" data-ui="saveT">Lưu thay đổi?</h2></div><div class="dlgBody"><p id="saveText"></p><div class="dlgActs"><button type="button" id="saveCancel" data-ui="cancel">Huỷ</button><button type="button" id="saveDrop" data-ui="drop">Loại bỏ</button><button type="button" id="saveYes" class="primary" data-ui="save">Lưu</button></div></div></dialog>
+<dialog id="versionDlg" class="dlg small" aria-labelledby="versionTitle" aria-describedby="versionText"><div class="dlgHead"><h2 id="versionTitle" data-ui="versionT">Đồ thị đã lưu ở cửa sổ khác</h2></div><div class="dlgBody"><p id="versionText"></p><div class="dlgActs"><button type="button" id="versionCancel" data-ui="cancel">Huỷ</button><button type="button" id="versionOther" data-ui="versionOther">Giữ bản kia</button><button type="button" id="versionThis" class="primary" data-ui="versionThis">Thay bằng bản này</button></div></div></dialog>
+<dialog id="clearDlg" class="dlg small" aria-labelledby="clearTitle" aria-describedby="clearText"><div class="dlgHead"><h2 id="clearTitle" data-ui="clearT">Xoá dữ liệu trên máy này?</h2></div><div class="dlgBody"><p id="clearText" data-ui="clearText"></p><div class="dlgActs"><button type="button" id="clearCancel" data-ui="cancel">Huỷ</button><button type="button" id="clearYes" class="primary" data-ui="clearYes">Xoá tất cả</button></div></div></dialog>
 <dialog id="licDlg" class="dlg" aria-labelledby="licTitle"><div class="dlgHead"><h2 id="licTitle" data-ui="lic">Giấy phép thư viện</h2><button type="button" data-close class="iconBtn" aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><pre tabindex="0">@@LICENSES@@</pre></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 

@@ -38,8 +38,24 @@
       ? "windows-1258"
       : "windows-1252";
   }
+  /* pictures, programs, damaged files: control characters that no table has */
+  function refuseBinary(bytes) {
+    if ((bytes[0] === 255 && bytes[1] === 254) || (bytes[0] === 254 && bytes[1] === 255)) return;
+    const part = bytes.subarray(0, 100000);
+    let strange = 0;
+    for (const byte of part) {
+      if (byte < 9 || (byte > 13 && byte < 32 && byte !== 27 && byte !== 26)) strange++;
+    }
+    if (strange > part.length / 500) throw new Error("not a table");
+  }
+  /* Excel files begin with one of these; old systems also write text or HTML into a file named .xls */
+  const isWorkbook = (/** @type {Uint8Array} */ [first, second]) =>
+    (first === 0x50 && second === 0x4b) || (first === 0xd0 && second === 0xcf) || (first === 9 && second < 9);
+
   function fromText(buffer, language) {
-    const text = new TextDecoder(encodingOf(new Uint8Array(buffer), language)).decode(buffer);
+    const bytes = new Uint8Array(buffer);
+    refuseBinary(bytes);
+    const text = new TextDecoder(encodingOf(bytes, language)).decode(buffer);
     return { table: Core.parseDelimited(text), commas: Core.commaColumn(text) };
   }
 
@@ -65,6 +81,8 @@
   const jobs = {
     text: ({ bytes, language }) => fromText(bytes, language),
     workbook: ({ bytes }) => {
+      const content = new Uint8Array(bytes);
+      if (!isWorkbook(content)) refuseBinary(content);
       const workbook = XLSX.read(bytes, { type: "array", cellDates: true });
       workbooks.set(++lastKey, workbook);
       return { key: lastKey, sheets: workbook.SheetNames };

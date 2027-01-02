@@ -2914,3 +2914,11 @@ main:has(#empty:not([hidden])) #paste {
     padding: 20px;
   }
 }
+
+/* high contrast of the system: the lines of the icons follow its text colour */
+@media (forced-colors: active) {
+  .chartIcon {
+    --icInk: CanvasText;
+    --icBlue: LinkText;
+  }
+}

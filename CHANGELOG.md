@@ -2,6 +2,19 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.7.1 – 2027-01-02
+
+- **Sửa lỗi mất thiết lập khi mở app ở hai cửa sổ:** trước đây lưu ở cửa sổ này xoá phần đã lưu ở cửa sổ kia. Nay cả hai được giữ. Nếu cùng một đồ thị được lưu ở hai nơi, app hỏi giữ bản nào.
+- **Điểm ngoài giới hạn là hình thoi lớn hơn**, không chỉ khác màu, nên in đen trắng vẫn thấy.
+- **Xoá dữ liệu trên máy này:** lệnh mới ở trang Tệp, dùng cho máy chung. App báo khi bỏ bớt đồ thị cũ nhất vì quá 200 đồ thị.
+- File không phải bảng số liệu (ảnh, file hỏng) bị từ chối, dữ liệu đang mở được giữ.
+- Khi thư viện đồ thị gặp lỗi, app dựng lại khung và vẽ tiếp; trước đây phải tải lại trang.
+- Báo cáo hiện đúng `p < 0.05`; trước đây là `p ‹ 0.05`.
+- Trình đọc màn hình đọc được các điểm ngoài giới hạn; ảnh trong báo cáo HTML, Word, PowerPoint có mô tả. Icon thấy rõ khi Windows bật tương phản cao.
+- Tên nguồn "Dữ liệu mẫu" đổi theo khi đổi ngôn ngữ.
+- Báo cáo HTML có Content Security Policy, không chạy mã nào.
+- Cho người phát triển: test file dự án trên WebKit đôi khi lỗi trong CI vì không chờ đọc xong file; nay chờ đúng sự kiện.
+
 ## 0.7.0 – 2027-01-02
 
 - **Ba ngôn ngữ mới:** 日本語, 简体中文, 한국어 cho toàn bộ giao diện, kết quả, báo cáo và file xuất. Bài Trợ giúp, công thức và dữ liệu ví dụ vẫn là tiếng Anh khi chọn ba ngôn ngữ này. Bản dịch chưa được người bản ngữ đọc lại.

@@ -90,6 +90,7 @@ npm run mutation
 | **F**  | **Báo cáo, xuất**                                                                            |                                                                                                         |
 | F1–F2  | Thêm, đổi thứ tự, xoá một mục                                                                | Danh sách và số đếm đúng                                                                                |
 | F3     | Tải báo cáo HTML                                                                             | Có ảnh và bảng                                                                                          |
+| F11    | Mở file nhị phân đặt đuôi .csv, .xlsx, .xls, .txt                                            | Từ chối, dữ liệu cũ còn nguyên; UTF-16 và .xls dạng chữ vẫn mở được                                     |
 | F4–F5  | PNG, SVG                                                                                     | Tải được, đúng định dạng                                                                                |
 | F6–F8  | Excel, Word, PowerPoint                                                                      | Tải được, đúng cấu trúc, có ảnh (nội dung: M3)                                                          |
 | F9–F10 | Mã Python; xoá toàn bộ báo cáo                                                               | Mã hiện ra; số đếm về trống                                                                             |
@@ -116,6 +117,7 @@ npm run mutation
 | I4     | Thiết lập đã lưu từ bản 0.0.1                                                                | Giữ nguyên sau khi đổi tên khoá lưu                                                                     |
 | I5     | Lỗi JavaScript                                                                               | 0 trong toàn bộ lần chạy                                                                                |
 | I6     | Kết nối mạng                                                                                 | Không gọi mạng khi dùng thường                                                                          |
+| I7     | Cột tên `__proto__`; thư viện đồ thị gặp lỗi giữa chừng                                      | Đồ thị sau vẫn vẽ được, không phải tải lại trang                                                        |
 | **J**  | **Hình thức đồ thị**                                                                         |                                                                                                         |
 | J1     | 181 loại                                                                                     | Một font, chữ ≥ 12 px, màu trong bảng màu, đường giới hạn không dùng đỏ, nhãn không bị khung gạch ngang |
 | J2     | Pareto                                                                                       | Mốc 100% ngang với tổng số lỗi                                                                          |
@@ -145,6 +147,8 @@ npm run mutation
 | S9     | Mở file khi chưa lưu                                                                         | Hỏi trước; dữ liệu mới bắt đầu sạch                                                                     |
 | S10    | Đóng trang khi chưa lưu                                                                      | Trình duyệt cảnh báo                                                                                    |
 | S11    | Áp dụng mẫu sang đồ thị khác                                                                 | Được tính là thay đổi chưa lưu                                                                          |
+| S12    | Mở app ở hai cửa sổ, lưu đồ thị khác nhau rồi cùng một đồ thị                                | Không mất phần đã lưu; cùng đồ thị thì theo bản mới hoặc hỏi giữ bản nào                                |
+| S13    | Trang Tệp > Xoá dữ liệu trên máy này; lưu đồ thị thứ 201                                     | Hỏi trước; không còn gì trong trình duyệt; việc đang mở còn nguyên; có báo khi bỏ đồ thị cũ nhất        |
 | **U**  | **Unicode**                                                                                  |                                                                                                         |
 | U1     | Gõ ghi chú tiếng Việt bằng bộ gõ; kết thúc bằng Enter, nút Lưu, Ctrl + S                     | Cả ba cách đều giữ nội dung, mở lại vẫn còn                                                             |
 | U2     | Đang gõ ghi chú thì cửa sổ thấp lại (bàn phím ảo)                                            | Hộp ghi chú không đóng                                                                                  |
@@ -167,6 +171,7 @@ npm run mutation
 | R4     | 27 bộ dữ liệu chuẩn NIST StRD: hồi quy, ANOVA, trung bình, độ lệch chuẩn                     | Trùng ≥ 9 chữ số; bộ khó có mức riêng ghi trong `src/app/validation.js`                                 |
 | T1     | Trợ giúp > Kiểm tra độ chính xác: chạy, tải báo cáo                                          | Mọi mục khớp; báo cáo có phiên bản, nguồn; đồ thị đang mở không đổi                                     |
 | T2     | Cố ý làm sai hai công thức rồi chạy lại                                                      | Báo không khớp                                                                                          |
+| T3     | Báo cáo có `p < 0.05`; tên cột chứa thẻ HTML                                                 | Dấu < > hiện đúng; thẻ không thành HTML                                                                 |
 | P1     | Lưu file dự án rồi mở ở trình duyệt khác                                                     | Dữ liệu, cột tính, ô đã sửa, bộ lọc, điểm loại, đồ thị, báo cáo giống hệt; lưu lại ra cùng nội dung     |
 | P2     | Mở file thiếu đuôi, file lạ, phiên bản mới hơn, cấu trúc hỏng, chứa mã HTML, kết quả cũ khác | Từ chối hoặc cảnh báo đúng lý do; không chạy mã; nêu số nào khác                                        |
 | P3     | Đóng trình duyệt khi chưa lưu, mở lại                                                        | Bản nháp trả lại mọi thứ; tắt bản nháp thì không còn gì trong trình duyệt                               |
@@ -179,6 +184,7 @@ npm run mutation
 | O2     | Như trên                                                                                     | Không có lỗi ngoài dự kiến, không hiện NaN, undefined, Infinity                                         |
 | **Y**  | **Trợ năng**                                                                                 |                                                                                                         |
 | Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English                  | Không có lỗi                                                                                            |
+| Y2     | I-MR có điểm ngoài giới hạn; xuất HTML, Word, PowerPoint                                     | Khác hình dạng; có chữ cho trình đọc màn hình; ảnh có mô tả; HTML có CSP                                |
 | **Q**  | **Tìm kiếm**                                                                                 |                                                                                                         |
 | Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                                | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
 | Q2     | Tìm đồ thị                                                                                   | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
@@ -250,9 +256,10 @@ Test tự động luôn chạy toàn bộ.
 | 0.4.2     | 2027-01-01 | Claude     | 129/129            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.5.0     | 2027-01-02 | Claude     | 134/134            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.6.0     | 2027-01-02 | Claude     | 141/141            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.7.1     | 2027-01-02 | Claude     | 155/155            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 
 - Sửa một lỗi thì thêm một điểm kiểm tra cho lỗi đó.
-- Đổi chữ có chủ ý trong kết quả: khai báo ở hàm `norm` của `tests/run.js`, không tạo lại baseline.
+- Đổi chữ có chủ ý trong kết quả: khai báo ở hàm `norm` của `tests/run.js`, không tạo lại baseline. `options-baseline.json` chỉ có mã băm nên `norm` không áp dụng được cho bản cũ: trước khi tạo lại, chạy với cách ghi cũ và chứng minh O1 đạt.
 - Không xoá hoặc nới điểm kiểm tra để có kết quả đạt.

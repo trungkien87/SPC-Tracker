@@ -20,6 +20,9 @@ const norm = (text) =>
     .replace(/số liệu/g, "dữ liệu")
     .replace(/Số liệu/g, "Dữ liệu")
     .replace("Năng lực theo mức sigma (3σ–6σ), chọn phân bố", "Năng lực theo mức sigma")
+    /* until 0.7.0 signs of comparison were written as quotation marks: p ‹ 0.001 */
+    .replace(/‹/g, "<")
+    .replace(/›/g, ">")
     .replace("Xem Cp/Cpk ở mục Phân bố.", "Xem Cp/Cpk ở tab Năng lực."); // declare intended wording changes here
 const CSV = {
   name: "do.csv",
@@ -167,7 +170,12 @@ const pageErrors = [],
       await callback();
       if (process.env.TIME) console.log(value, Math.round((Date.now() - started) / 1000) + " s");
     } catch (error) {
-      check(value, "Scenario stopped before the end", false, error.message.split("\n").slice(0, 4).join(" "));
+      check(
+        value,
+        "Scenario stopped before the end",
+        false,
+        error.message.split("\n").slice(0, 14).join(" "),
+      );
     }
   };
   const see = (page, value) =>
@@ -2685,6 +2693,42 @@ const pageErrors = [],
       fs.rmSync(folder, { recursive: true });
       faultList("P3", "The browser is closed without saving: the draft brings everything back", found);
     });
+  const windows = require("./windows.js");
+  const alone = (id, name, scenario) => () =>
+    suite(id, async () => {
+      const page = await openPage(1440, 900, { realTime: true });
+      faultList(id, name, await scenario(page));
+      await page.context().close();
+    });
+  const reliable = [
+    () =>
+      suite("S12", async () => {
+        const page = await openPage(1440, 900, { realTime: true });
+        const second = await page.context().newPage();
+        second.on("pageerror", (item) => pageErrors.push(item.message));
+        await second.goto(FILE);
+        await second.waitForTimeout(400);
+        faultList(
+          "S12",
+          "Two windows: each keeps what the other saved; the same chart follows or asks",
+          await windows.twoWindows(page, second),
+        );
+        await page.context().close();
+      }),
+    alone(
+      "S13",
+      "Delete the data on this computer: asks, deletes all of it, keeps the open work",
+      windows.forget,
+    ),
+    alone("I7", "An error of the chart library does not stay for the next charts", windows.recovery),
+    alone("F11", "A file that is no table is refused, the old data stay", windows.notTables),
+    alone(
+      "Y2",
+      "Points out of limits: another shape, words for screen readers and in the files",
+      windows.alarms,
+    ),
+    alone("T3", "Signs < and > stay as they are, tags of the user are not tags", windows.signs),
+  ];
   const tables = () =>
     suite("P-tables", async () => {
       const [page, other] = [await openPage(), await openPage()];
@@ -2803,6 +2847,7 @@ const pageErrors = [],
     axisLabels,
     largeTable,
     projects,
+    ...reliable,
     drafts,
     tables,
     independent,

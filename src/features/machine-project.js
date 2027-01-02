@@ -465,21 +465,18 @@
       ],
     ],
   ];
-  const project = Object.assign(
-    {
-      at: "idea",
-      role: "",
-      mc: "",
-      part: "",
-      who: "",
-      lsl: "",
-      usl: "",
-      cyc: "",
-      cgk: "",
-      done: {},
-    },
-    readStored("spc-tracker-project", {}),
-  );
+  const BLANK = {
+    at: "idea",
+    role: "",
+    mc: "",
+    part: "",
+    who: "",
+    lsl: "",
+    usl: "",
+    cyc: "",
+    cgk: "",
+  };
+  const project = Object.assign({ ...BLANK, done: {} }, readStored("spc-tracker-project", {}));
   if (!project.done || typeof project.done != "object") {
     project.done = {};
   }
@@ -487,6 +484,7 @@
     project.at = "idea";
   }
   const saveProject = () => writeStored("spc-tracker-project", project);
+  document.addEventListener("spc:forget", () => Object.assign(project, BLANK, { done: {} }));
   const projectPanel = byId("project");
   const parseNumber = (cell) =>
     String(cell || "").trim() ? Number(String(cell).trim().replace(",", ".")) : NaN;

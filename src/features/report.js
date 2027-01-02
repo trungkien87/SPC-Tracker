@@ -43,6 +43,8 @@
             stats: attachResult.innerHTML,
             source,
             title,
+            /* for a screen reader: the name of the chart and its points out of limits */
+            alt: chartElement.parentElement.getAttribute("aria-label").replace(/<[^>]*>/g, ""),
             lang,
             table: top,
           });
@@ -68,7 +70,12 @@
     const date = new Date().toLocaleDateString(local ? SPCLanguage.ADDED[lang].tag : "vi-VN");
     const styleElement = htmlDocument.createElement("style");
     styleElement.textContent = `body{font:14px/1.4 ${SPCLanguage.sans(lang)};margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #CFCFCF;padding:3px 8px}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}`;
-    htmlDocument.head.prepend(element);
+    /* a report holds text of the user: no script runs in it, whatever it says */
+    const policy = htmlDocument.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content =
+      "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    htmlDocument.head.prepend(element, policy);
     htmlDocument.head.append(styleElement);
     const element2 = htmlDocument.createElement("h1");
     element2.textContent = `SPC Tracker · ${local ? SPCLanguage.one(lang, "Analysis report") : "Báo cáo phân tích / Analysis report"} (${date})`;
@@ -79,7 +86,7 @@
       const container = htmlDocument.createElement("div");
       const paragraph = htmlDocument.createElement("p");
       element2.src = reportItem.image;
-      element2.alt = "chart";
+      element2.alt = reportItem.alt || reportItem.title;
       container.innerHTML = reportItem.stats;
       container.querySelectorAll("button, input, .fixPanel").forEach((fixPanel) => fixPanel.remove());
       const element3 = htmlDocument.createElement("h2");

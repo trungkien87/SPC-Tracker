@@ -134,6 +134,23 @@
       return null;
     }
   }
+  const ALARM = "#CF272D";
+  /* a point out of limits is red and a larger diamond: it is also seen in black and white */
+  function shapeAlarms(trace) {
+    const { color, symbol, size } = trace.marker || {};
+    if (!/^(scatter)?$/.test(trace.type || "") || symbol || !Array.isArray(color) || !color.includes(ALARM)) {
+      return trace;
+    }
+    const pick = (alarm, other) => color.map((value) => (value === ALARM ? alarm : other));
+    const marker = { ...trace.marker, symbol: pick("diamond", "circle") };
+    if (!Array.isArray(size)) {
+      marker.size = pick((size ?? 6) * 1.6, size ?? 6);
+      /* plotly.js fades points of different sizes and gives them a border */
+      marker.opacity ??= 1;
+      marker.line ??= { width: 0 };
+    }
+    return { ...trace, marker };
+  }
   function styleTrace(trace) {
     if (trace.meta === "sheet") {
       return trace;
@@ -298,6 +315,11 @@
     }
     evenText(result);
     values.forEach((trace) => raiseText(trace.textfont));
-    return plotlyReact(value, values.map(styleTrace), result, value2);
+    return plotlyReact(
+      value,
+      values.map((trace) => styleTrace(shapeAlarms(trace))),
+      result,
+      value2,
+    );
   };
 })();
