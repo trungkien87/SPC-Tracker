@@ -43,6 +43,8 @@
     gImg: ["Hình ảnh", "Images"],
     gData: ["Dữ liệu và mã", "Data and code"],
     exit: ["Thoát trình chiếu", "Exit presentation"],
+    busy: ["Đang tính…", "Calculating…"],
+    stop: ["Dừng", "Stop"],
     tData: ["Dữ liệu", "Data"],
     tSet: ["Thiết lập", "Setup"],
     tLook: ["Định dạng", "Format"],

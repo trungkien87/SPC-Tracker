@@ -76,6 +76,11 @@ function quartileBox(trace) {
     if (cell == null) {
       return null;
     }
+    // nearly every cell is a plain number: no need to look for units, spaces and separators
+    if (style === "comma" ? /^[+-]?\d+$/.test(cell) : /^[+-]?\d+(\.\d+)?$/.test(cell)) {
+      const number = Number(cell);
+      return Number.isFinite(number) ? number : null;
+    }
     const text2 = stripUnit(cleanCell(cell)).trim();
     if (style === "comma" ? /\s\.|\.\s/.test(text2) : /\s,|,\s/.test(text2)) {
       return null;
@@ -113,7 +118,10 @@ function quartileBox(trace) {
       if (typeof cell != "string") {
         continue;
       }
-      const text = stripUnit(cell).trim();
+      if (!/[.,]/.test(cell)) {
+        continue;
+      }
+      const text = /^[+-]?\d+\.\d+$/.test(cell) ? cell : stripUnit(cell).trim();
       if (!/^[+-]?[\d.,]+$/.test(text) || !/[.,]/.test(text)) {
         continue;
       }

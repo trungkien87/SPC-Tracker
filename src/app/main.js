@@ -128,28 +128,17 @@
   let dataset = null;
   let columnStyles = [];
   let figureSpec = null;
-  const safe = (text) => String(text).replace(/</g, "‹").replace(/>/g, "›");
-  /* Numbers are shown with five significant digits, which is not enough when the data hardly vary around a
-     large mean: 125000.2 and 125000.4 would both read 125000. A value close to the data of such a column gets
-     as many decimals as the spread of the column needs. Whole numbers and limits typed by the user stay whole. */
-  const SHOWN_DIGITS = 5;
+  const safe = window.ChartContext.safe;
   let columnLevels = null;
   let typedNumbers = null;
   const readColumnLevels = () =>
-    (dataset ? dataset.head : []).flatMap((_, column) => {
-      const values = columnNumbers(column).filter((value) => value !== null);
-      if (!values.length) return [];
-      const level = Core.mean(values);
-      const spread = values.length > 1 ? Core.stdev(values) : 0;
-      if (!level) return [];
-      // no spread: the decimals of the value itself
-      const own = (String(values[0]).split(".")[1] || "").length;
-      const decimals = spread > Math.abs(level) * 1e-12 ? 2 - Math.floor(Math.log10(spread)) : own;
-      const reach = 100 * Math.max(spread, 10 ** -own);
-      return decimals > SHOWN_DIGITS - 1 - Math.floor(Math.log10(Math.abs(level)))
-        ? [{ level, decimals, reach }]
-        : [];
-    });
+    (dataset ? dataset.head : []).flatMap((_, column) =>
+      dataset.excluded?.length
+        ? window.ChartContext.levelOf(columnNumbers(column))
+        : remember(dataset.rows, `level ${column} ${styleOf(column)}`, () =>
+            window.ChartContext.levelOf(keptNumbers(column)),
+          ),
+    );
   const readTypedNumbers = () =>
     new Set(
       [...document.querySelectorAll("#extraCtl input, #lsl, #usl")]
@@ -157,18 +146,12 @@
         .filter(Number.isFinite),
     );
   const needsManyDigits = () => (columnLevels ??= readColumnLevels()).length > 0;
-  const fmt = (value) => {
-    if (value == null || !Number.isFinite(value)) return "—";
-    if (Number.isInteger(value) && Math.abs(value) < 1e15) return String(value);
-    typedNumbers ??= readTypedNumbers();
-    if (typedNumbers.has(value)) return String(Number(value.toPrecision(12)));
-    columnLevels ??= readColumnLevels();
-    const order = Math.floor(Math.log10(Math.abs(value)));
-    const digits = columnLevels
-      .filter(({ level, reach }) => Math.abs(Math.abs(value) - Math.abs(level)) < reach)
-      .reduce((most, { decimals }) => Math.max(most, decimals + order + 1), SHOWN_DIGITS);
-    return String(Number(value.toPrecision(Math.min(digits, 15))));
-  };
+  const fmt = (value) =>
+    window.ChartContext.formatNumber(
+      value,
+      () => (typedNumbers ??= readTypedNumbers()),
+      () => (columnLevels ??= readColumnLevels()),
+    );
   let lastLoad = null;
   let sampleKind = "";
   let sampleType = "";
@@ -405,10 +388,15 @@
       return;
     }
     const style = byId("decimal").value;
-    const plainText = dataset.rows.flat();
+    const { rows } = dataset;
     columnStyles = dataset.head.map((item, index) =>
       style === "auto"
-        ? Core.columnStyle(columnCells(index), plainText)
+        ? remember(rows, `style ${index}`, () =>
+            Core.columnStyle(
+              columnCells(index),
+              remember(rows, "flat", () => rows.flat()),
+            ),
+          )
         : {
             style,
             ambiguous: false,
@@ -481,7 +469,7 @@
       }
       try {
         let thenResult = /\.(xlsx|xls)$/i.test(firstFile.name)
-          ? await readWorkbook(firstFile).then((result) => sheetToTable(result, result.SheetNames[0]))
+          ? await readFirstSheet(firstFile)
           : await readTextFile(firstFile);
         thenResult = thenResult.slice(Core.headerIndex(thenResult));
         if (thenResult.length < 2) {
@@ -570,32 +558,61 @@
       draw();
     }
   };
-  const columnCells = (column) => (dataset ? dataset.rows : []).map((row) => row[column] ?? "");
+  /* One drawing reads the same column many times. What was read stays with the array of rows: a filter, a new
+     column or a correction makes another array, so nothing here can be out of date. */
+  const readings = new WeakMap();
+  const remember = (rows, key, read) => {
+    if (!readings.has(rows)) readings.set(rows, new Map());
+    const known = readings.get(rows);
+    if (!known.has(key)) known.set(key, read());
+    return known.get(key);
+  };
+  const styleOf = (column) => columnStyles[column]?.style;
+  const keptCells = (column) =>
+    dataset
+      ? remember(dataset.rows, `cells ${column}`, () => dataset.rows.map((row) => row[column] ?? ""))
+      : [];
+  const keptNumbers = (column) =>
+    dataset
+      ? remember(dataset.rows, `numbers ${column} ${styleOf(column)}`, () =>
+          keptCells(column).map((item) => Core.toNumber(item, styleOf(column))),
+        )
+      : [];
+  const columnCells = (column) => keptCells(column).slice();
   /* A cell left out of the calculation counts as empty. Each one keeps the reason given by the user. */
   const exclusionOf = (row, column) =>
     ((dataset && dataset.excluded) || []).find((item) => item.row === row && item.column === column);
-  const allNumbers = (column) =>
-    columnCells(column).map((item) => Core.toNumber(item, columnStyles[column].style));
-  const columnNumbers = (column) =>
-    dataset?.excluded?.length
-      ? allNumbers(column).map((value, index) => (exclusionOf(dataset.rows[index], column) ? null : value))
-      : allNumbers(column);
+  const allNumbers = (column) => keptNumbers(column).slice();
+  const columnNumbers = (column) => {
+    const numbers = allNumbers(column);
+    for (const item of dataset?.excluded || []) {
+      if (item.column !== column) continue;
+      const position = dataset.rows.indexOf(item.row);
+      if (position >= 0) numbers[position] = null;
+    }
+    return numbers;
+  };
   const rowNumber = (row) => dataset.all.indexOf(row) + 1;
   const hasNumbers = (column) => columnNumbers(column).some((value) => value !== null);
-  const isNumericColumn = (column) => {
-    const kept = columnCells(column).filter((item) => String(item).trim() !== "");
-    return (
-      kept.length > 0 &&
-      kept.filter((item) => Core.toNumber(item, columnStyles[column].style) !== null).length / kept.length >
-        0.8
-    );
-  };
+  const isNumericColumn = (column) =>
+    !!dataset &&
+    remember(dataset.rows, `numeric ${column} ${styleOf(column)}`, () => {
+      const cells = keptCells(column);
+      const numbers = keptNumbers(column);
+      let filled = 0;
+      let numeric = 0;
+      cells.forEach((cell, index) => {
+        if (String(cell).trim() === "") return;
+        filled++;
+        if (numbers[index] !== null) numeric++;
+      });
+      return filled > 0 && numeric / filled > 0.8;
+    });
   function findDataWarnings(values) {
     const list = [];
     if (!dataset) {
       return list;
     }
-    const rowList = (rows) => rows.slice(0, 5).join(", ") + (rows.length > 5 ? "…" : "");
     const validTotals = dataset.rows
       .map((row, index) =>
         row.length > dataset.head.length &&
@@ -654,6 +671,7 @@
           ),
       });
     }
+    const mergedCellCount = lastLoad && mergedCells.get(lastLoad[0]);
     if (mergedCellCount) {
       list.push({
         hard: false,
@@ -688,72 +706,59 @@
       if (!any) {
         cellFixes.push(index);
       }
-      const mapped = columnCells(index).map((item) => String(item ?? "").trim());
-      const headEntry = dataset.head[index];
-      let difference = mapped.length - 1;
-      while (difference >= 0 && !mapped[difference]) {
-        difference--;
-      }
-      const addWarning = (hard, values, value, amount) => {
-        if (values.length) {
-          list.push({
-            hard,
-            text:
-              "⚠ " +
-              pair(
-                `"${headEntry}": ${value} (row ${rowList(values)}).`,
-                `"${headEntry}": ${amount} (dòng ${rowList(values)}).`,
-              ),
-          });
-        }
-      };
-      const rowsWhere = (callback) =>
-        mapped.map((item, index) => (index <= difference && callback(item) ? index + 1 : 0)).filter(Boolean);
-      addWarning(
-        true,
-        rowsWhere((value) => /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|NULL!|#+)/i.test(value)),
-        "spreadsheet error values",
-        "có ô lỗi công thức Excel",
+      /* the same for every drawing of the same table */
+      const find = () => columnWarnings(index, any, quiet, loose);
+      list.push(
+        ...(dataset.excluded?.length
+          ? find()
+          : remember(
+              dataset.rows,
+              `warnings ${index} ${!!any} ${!!quiet} ${!!loose} ${styleOf(index)} ${language} ${dataset.head[index]}`,
+              find,
+            )),
       );
-      const columnNumbersResult = columnNumbers(index);
-      /* cells left out on purpose are not data errors */
-      const cellNumbers = allNumbers(index);
-      const keptCount = mapped.filter((value) => value !== "").length;
-      const keptCount2 = cellNumbers.filter((value) => value !== null).length;
-      const rowsWhereResult = rowsWhere((value) => value === "");
-      if (any && keptCount > 4 && keptCount2 < keptCount && keptCount2 / keptCount >= 0.9) {
-        addWarning(
-          false,
-          mapped
-            .map((value, index) =>
-              index <= difference && value !== "" && cellNumbers[index] === null && !/^#/.test(value)
-                ? index + 1
-                : 0,
-            )
-            .filter(Boolean),
-          "mostly numbers but some cells are not",
-          "gần hết là số nhưng có ô không phải số",
-        );
+    }
+    return list;
+  }
+  const rowList = (rows) => rows.slice(0, 5).join(", ") + (rows.length > 5 ? "…" : "");
+  function columnWarnings(index, any, quiet, loose) {
+    const list = [];
+    const mapped = columnCells(index).map((item) => String(item ?? "").trim());
+    const headEntry = dataset.head[index];
+    let difference = mapped.length - 1;
+    while (difference >= 0 && !mapped[difference]) {
+      difference--;
+    }
+    const addWarning = (hard, values, value, amount) => {
+      if (values.length) {
+        list.push({
+          hard,
+          text:
+            "⚠ " +
+            pair(
+              `"${headEntry}": ${value} (row ${rowList(values)}).`,
+              `"${headEntry}": ${amount} (dòng ${rowList(values)}).`,
+            ),
+        });
       }
-      if (any || !keptCount || keptCount2 / keptCount < 0.5) {
-        if (!quiet) {
-          addWarning(false, rowsWhereResult, "empty cells", "có ô trống");
-        }
-        continue;
-      }
-      if (!loose) {
-        addWarning(true, rowsWhereResult, "empty cells", "có ô trống");
-      }
-      const style = columnStyles[index].style;
-      const pattern = style === "comma" ? /^[+-]?\d+\.(\d{1,2}|\d{4,})$/ : /^[+-]?\d+,(\d{1,2}|\d{4,})$/;
+    };
+    const rowsWhere = (callback) =>
+      mapped.map((item, index) => (index <= difference && callback(item) ? index + 1 : 0)).filter(Boolean);
+    addWarning(
+      true,
+      rowsWhere((value) => /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|NULL!|#+)/i.test(value)),
+      "spreadsheet error values",
+      "có ô lỗi công thức Excel",
+    );
+    const columnNumbersResult = columnNumbers(index);
+    /* cells left out on purpose are not data errors */
+    const cellNumbers = allNumbers(index);
+    const keptCount = mapped.filter((value) => value !== "").length;
+    const keptCount2 = cellNumbers.filter((value) => value !== null).length;
+    const rowsWhereResult = rowsWhere((value) => value === "");
+    if (any && keptCount > 4 && keptCount2 < keptCount && keptCount2 / keptCount >= 0.9) {
       addWarning(
-        true,
-        rowsWhere((value) => pattern.test(value)),
-        `decimal separator differs from the "${style}" setting, the number would be read wrongly`,
-        "dấu thập phân khác với cài đặt, số sẽ bị đọc sai",
-      );
-      addWarning(
-        true,
+        false,
         mapped
           .map((value, index) =>
             index <= difference && value !== "" && cellNumbers[index] === null && !/^#/.test(value)
@@ -761,50 +766,81 @@
               : 0,
           )
           .filter(Boolean),
-        "not a number",
-        "không phải số",
+        "mostly numbers but some cells are not",
+        "gần hết là số nhưng có ô không phải số",
       );
-      addWarning(
-        true,
+    }
+    if (any || !keptCount || keptCount2 / keptCount < 0.5) {
+      if (!quiet) {
+        addWarning(false, rowsWhereResult, "empty cells", "có ô trống");
+      }
+      return list;
+    }
+    if (!loose) {
+      addWarning(true, rowsWhereResult, "empty cells", "có ô trống");
+    }
+    const style = columnStyles[index].style;
+    const pattern = style === "comma" ? /^[+-]?\d+\.(\d{1,2}|\d{4,})$/ : /^[+-]?\d+,(\d{1,2}|\d{4,})$/;
+    addWarning(
+      true,
+      rowsWhere((value) => pattern.test(value)),
+      `decimal separator differs from the "${style}" setting, the number would be read wrongly`,
+      "dấu thập phân khác với cài đặt, số sẽ bị đọc sai",
+    );
+    addWarning(
+      true,
+      mapped
+        .map((value, index) =>
+          index <= difference && value !== "" && cellNumbers[index] === null && !/^#/.test(value)
+            ? index + 1
+            : 0,
+        )
+        .filter(Boolean),
+      "not a number",
+      "không phải số",
+    );
+    addWarning(
+      true,
+      remember(dataset.rows, `stray ${index} ${style}`, () =>
         Core.strayThousands(mapped, style).map((value) => value + 1),
-        "the other separator in a decimal column, would be read 1000 times too large",
-        "dấu khác với cả cột, sẽ bị đọc lớn gấp 1000 lần",
-      );
-      if (Core.unitsOf(mapped).length > 1) {
-        addWarning(true, [1], "mixes units", "lẫn nhiều đơn vị");
-      }
-      if (loose) {
-        continue;
-      }
-      const sorted = columnNumbersResult
-        .filter((value) => value !== null)
-        .sort((first, second) => first - second);
-      if (sorted.length < 3) {
-        addWarning(false, [sorted.length], "too few values", "quá ít dữ liệu");
-        continue;
-      }
-      const last = sorted[sorted.length >> 1];
-      const lastMagnitude = sorted
-        .map((value) => Math.abs(value - last))
-        .sort((first, second) => first - second)[sorted.length >> 1];
-      addWarning(
-        false,
-        columnNumbersResult
-          .map((value, index) =>
-            value !== null &&
-            ((/^-?(999|9999|99999|999999)(\.0*)?$/.test(String(value)) &&
-              Math.abs(value - last) > lastMagnitude * 5) ||
-              (lastMagnitude > 0 && Math.abs(value - last) > lastMagnitude * 50))
-              ? index + 1
-              : 0,
-          )
-          .filter(Boolean),
-        "suspicious value (instrument error code or typing mistake?)",
-        "giá trị đáng ngờ (mã lỗi máy đo hay gõ nhầm?)",
-      );
-      if (!quiet && sorted[0] === sorted[sorted.length - 1]) {
-        addWarning(false, [1], "every value is the same", "mọi giá trị giống hệt nhau");
-      }
+      ),
+      "the other separator in a decimal column, would be read 1000 times too large",
+      "dấu khác với cả cột, sẽ bị đọc lớn gấp 1000 lần",
+    );
+    if (remember(dataset.rows, `units ${index}`, () => Core.unitsOf(mapped)).length > 1) {
+      addWarning(true, [1], "mixes units", "lẫn nhiều đơn vị");
+    }
+    if (loose) {
+      return list;
+    }
+    const sorted = columnNumbersResult
+      .filter((value) => value !== null)
+      .sort((first, second) => first - second);
+    if (sorted.length < 3) {
+      addWarning(false, [sorted.length], "too few values", "quá ít dữ liệu");
+      return list;
+    }
+    const last = sorted[sorted.length >> 1];
+    const lastMagnitude = sorted
+      .map((value) => Math.abs(value - last))
+      .sort((first, second) => first - second)[sorted.length >> 1];
+    addWarning(
+      false,
+      columnNumbersResult
+        .map((value, index) =>
+          value !== null &&
+          ((/^-?(999|9999|99999|999999)(\.0*)?$/.test(String(value)) &&
+            Math.abs(value - last) > lastMagnitude * 5) ||
+            (lastMagnitude > 0 && Math.abs(value - last) > lastMagnitude * 50))
+            ? index + 1
+            : 0,
+        )
+        .filter(Boolean),
+      "suspicious value (instrument error code or typing mistake?)",
+      "giá trị đáng ngờ (mã lỗi máy đo hay gõ nhầm?)",
+    );
+    if (!quiet && sorted[0] === sorted[sorted.length - 1]) {
+      addWarning(false, [1], "every value is the same", "mọi giá trị giống hệt nhau");
     }
     return list;
   }
@@ -818,7 +854,11 @@
     };
   }
   let cellFixes = [];
-  function findFixableCells(index) {
+  const findFixableCells = (index) =>
+    remember(dataset.all, `fixes ${index} ${styleOf(index)} ${dataset.head[index]}`, () =>
+      listFixableCells(index),
+    );
+  function listFixableCells(index) {
     const set = new Set(
       Core.strayThousands(
         dataset.all.map((row) => row[index]),
@@ -1160,6 +1200,17 @@
         row.insertCell().textContent = part2;
       });
       statsElement.append(table);
+    }
+    const counts = rows.length ? window.SPCPoints.counts() : null;
+    if (counts) {
+      const [shown, all] = counts.map((count) => count.toLocaleString("en-US"));
+      notes = [
+        ...notes,
+        pair(
+          `${shown} of ${all} points are drawn; the others lie under them. All points are used in the calculation. Zoom in to see more.`,
+          `Đồ thị vẽ ${shown} trong ${all} điểm, các điểm khác nằm đè bên dưới. Phép tính dùng đủ mọi điểm. Phóng to để thấy thêm.`,
+        ),
+      ];
     }
     notes.forEach((note) => {
       const paragraph = document.createElement("p");
@@ -1615,8 +1666,10 @@
         !exclusionOf(row, column) &&
         (!xCells || (xCells[index] !== null && xCells[index] !== "")),
     );
-    const row = rows[pointIndex];
-    return rows.length === trace.y.length && row ? { row, column, excluded: false } : null;
+    const row = rows[window.SPCPoints.original(traceIndex, pointIndex)];
+    return rows.length === (window.SPCPoints.total(traceIndex) ?? trace.y.length) && row
+      ? { row, column, excluded: false }
+      : null;
   }
   const pointDetails = (point) => ({
     number: rowNumber(point.row),
@@ -1637,14 +1690,7 @@
   }
   const Extra = window.Extra;
   const chartType = (key) => Extra.types[key];
-  const pair = (english, vietnamese) =>
-    language === "en"
-      ? english
-      : language === "vi"
-        ? vietnamese
-        : english === vietnamese
-          ? english
-          : english + SECOND_START + vietnamese + "⁤";
+  const pair = (english, vietnamese) => window.ChartContext.pairFor(language)(english, vietnamese);
   let extraInputsKey = "";
   function buildExtraInputs(value) {
     const chartTypeResult = chartType(value);
@@ -1776,8 +1822,49 @@
       byId("extraCtl").append(label);
     }
   }
+  /* a large table: the chart is calculated in the background and shown when it is ready */
+  let waitingFor = null;
+  let whenDrawn = Promise.resolve();
+  const isWaiting = (on) => {
+    byId("busy").hidden = !on;
+    document.querySelector(".plot").setAttribute("aria-busy", String(on));
+  };
+  function calculateLater(request, show) {
+    const token = (waitingFor = {});
+    isWaiting(true);
+    whenDrawn = window.SPCBackground.calculate(request).then((answer) => {
+      if (waitingFor !== token) return whenDrawn;
+      waitingFor = null;
+      isWaiting(false);
+      show(answer);
+      finishDrawing();
+    });
+  }
+  byId("busyStop").onclick = () => {
+    waitingFor = null;
+    window.SPCBackground.stop();
+    isWaiting(false);
+    whenDrawn = Promise.resolve();
+    showMessage(
+      pair(
+        "The calculation was stopped. Change an input to start it again.",
+        "Đã dừng tính. Đổi một ô bất kỳ để tính lại.",
+      ),
+    );
+    finishDrawing();
+  };
+  function finishDrawing() {
+    updateSampleBar();
+    drawnType = byId("type").value;
+    document.dispatchEvent(new Event("spc:drawn"));
+  }
   function draw() {
     columnLevels = typedNumbers = null;
+    if (waitingFor) {
+      waitingFor = null;
+      window.SPCBackground.stop();
+      isWaiting(false);
+    }
     (function () {
       cellFixes = [];
       showInputsForType();
@@ -1793,8 +1880,6 @@
           if (!dataset && !chartTypeResult.noData) {
             return;
           }
-          const list2 = [];
-          const list = [];
           const fromEntriesResult = Object.fromEntries(
             [...byId("extraCtl").querySelectorAll("[data-k]")].map((item) => [item.dataset.k, item.value]),
           );
@@ -1803,39 +1888,39 @@
               fromEntriesResult[control.id] = Number(fromEntriesResult[control.id]);
             }
           }
-          class value extends Error {}
+          const { Refusal } = window.ChartContext;
           const decimalStyle = () =>
             dataset && columnStyles[0]
               ? (columnStyles.find((columnStyle) => !columnStyle.ambiguous) || columnStyles[0]).style
               : "dot";
-          const settings2 = {
+          const settings = {
             v: fromEntriesResult,
             head: dataset ? dataset.head : [],
             title: byId("title").value,
             color: byId("color").value,
-            fmt,
-            safe,
-            num: (id) => (id >= 0 ? columnNumbers(id) : []),
-            text: (id) => (id >= 0 ? columnCells(id).map((item) => String(item).trim()) : []),
-            isNum: (column) => isNumericColumn(column),
-            skipped: (column) => {
-              const mapped = columnCells(column).map((item) => String(item ?? "").trim());
-              const columnNumbersResult = columnNumbers(column);
-              let difference = mapped.length - 1;
-              while (difference >= 0 && !mapped[difference]) {
-                difference--;
-              }
-              return columnNumbersResult.filter((value, index) => value === null && index <= difference)
-                .length;
-            },
-            n: (key) => Core.parseLimit(String(fromEntriesResult[key]), decimalStyle()),
-            tr: pair,
-            stat: (labelEn, labelVi, value) => list2.push([pair(labelEn, labelVi), value]),
-            note: (messageEn, messageVi) => list.push(pair(messageEn, messageVi)),
-            fail: (messageEn, messageVi) => {
-              throw new value(pair(messageEn, messageVi));
-            },
+            language,
+            decimal: decimalStyle(),
           };
+          const built = window.ChartContext.build({
+            ...settings,
+            fmt,
+            data: { num: columnNumbers, cells: columnCells, isNum: isNumericColumn },
+          });
+          const settings2 = built.context;
+          const refuse = (error) => {
+            if (!(error instanceof Refusal)) {
+              console.error(error);
+            }
+            showMessage(
+              error instanceof Refusal
+                ? error.message
+                : pair(
+                    `Cannot draw with these columns (${error.message}).`,
+                    `Không vẽ được với các cột này (${error.message}).`,
+                  ),
+            );
+          };
+          const calculateHere = () => chartTypeResult.draw(settings2);
           let drawResult;
           try {
             const dataWarnings = findDataWarnings(
@@ -1870,7 +1955,7 @@
                 "Sửa dữ liệu trước. " + dataWarnings.map((dataWarning) => dataWarning.text).join(" "),
               );
             }
-            dataWarnings.forEach((dataWarning) => list.push(dataWarning.text));
+            dataWarnings.forEach((dataWarning) => built.notes.push(dataWarning.text));
             const entries = chartTypeResult.controls
               .filter((control) => control.kind === "col" && fromEntriesResult[control.id] >= 0)
               .map((validControl) => fromEntriesResult[validControl.id]);
@@ -1906,173 +1991,214 @@
                 );
               }
             }
-            drawResult = chartTypeResult.draw(settings2);
+            const isLarge =
+              !!dataset && dataset.rows.length >= window.SPCBackground.LARGE && !chartTypeResult.noData;
+            if (isLarge && window.SPCBackground.isReady()) {
+              return calculateLater(
+                {
+                  table: dataset.excluded?.length
+                    ? {}
+                    : remember(dataset.rows, `sent ${columnStyles.map(({ style }) => style)}`, () => ({})),
+                  type: typeValue,
+                  settings,
+                  levels: (columnLevels ??= readColumnLevels()),
+                  typed: (typedNumbers ??= readTypedNumbers()),
+                  scale: window.HEATSCALE,
+                  first: entries.flatMap((column) => [
+                    ["cells", column],
+                    ["numbers", column],
+                  ]),
+                  columns: {
+                    numbers: columnNumbers,
+                    cells: columnCells,
+                    numeric: dataset.head.map((_, column) => isNumericColumn(column)),
+                  },
+                },
+                (answer) => {
+                  try {
+                    if (answer.failure) {
+                      const { message, refused } = answer.failure;
+                      throw refused ? new Refusal(message) : new Error(message);
+                    }
+                    if (!answer.inPage) {
+                      built.stats.push(...answer.stats);
+                      built.notes.push(...answer.notes);
+                    }
+                    drawResult = answer.inPage ? calculateHere() : answer.drawing;
+                  } catch (error) {
+                    return refuse(error);
+                  }
+                  showDrawing();
+                },
+              );
+            }
+            drawResult = calculateHere();
           } catch (error) {
-            if (!(error instanceof value)) {
-              console.error(error);
-            }
-            return showMessage(
-              error instanceof value
-                ? error.message
-                : pair(
-                    `Cannot draw with these columns (${error.message}).`,
-                    `Không vẽ được với các cột này (${error.message}).`,
-                  ),
-            );
+            return refuse(error);
           }
-          const titleValue =
-            byId("title").value || shortTitle(drawResult.title || flat(pair(...chartTypeResult.name)));
-          const settings = Object.assign(
-            {
-              margin: {
-                t: 70,
-                r: 60,
-                b: 60,
-                l: 70,
-              },
-              showlegend: drawResult.traces.length > 1 && drawResult.legend !== false,
-              legend: {
-                orientation: "h",
-                y: -0.18,
-              },
-              paper_bgcolor: "#fff",
-              plot_bgcolor: "#fff",
-            },
-            drawResult.layout,
-          );
-          settings.title = {
-            text: drawResult.sheet ? "" : byId("title").value ? safe(titleValue) : bilingualHtml(titleValue),
-          };
-          const xLabelValue = byId("xLabel").value || drawResult.xTitle;
-          const yLabelValue = byId("yLabel").value || drawResult.yTitle;
-          if (xLabelValue) {
-            settings.xaxis = Object.assign(
+          showDrawing();
+          function showDrawing() {
+            const list2 = built.stats;
+            const list = built.notes;
+            const titleValue =
+              byId("title").value || shortTitle(drawResult.title || flat(pair(...chartTypeResult.name)));
+            const settings = Object.assign(
               {
-                automargin: true,
-              },
-              settings.xaxis,
-              {
-                title: {
-                  text: chartText(xLabelValue),
+                margin: {
+                  t: 70,
+                  r: 60,
+                  b: 60,
+                  l: 70,
                 },
-              },
-            );
-          }
-          if (yLabelValue) {
-            settings.yaxis = Object.assign(
-              {
-                automargin: true,
-              },
-              settings.yaxis,
-              {
-                title: {
-                  text: chartText(yLabelValue),
+                showlegend: drawResult.traces.length > 1 && drawResult.legend !== false,
+                legend: {
+                  orientation: "h",
+                  y: -0.18,
                 },
+                paper_bgcolor: "#fff",
+                plot_bgcolor: "#fff",
               },
+              drawResult.layout,
             );
-          }
-          drawResult.traces.forEach((trace) => {
-            if (typeof trace.name == "string") {
-              trace.name = chartText(trace.name);
-            }
-          });
-          for (const key of Object.keys(settings)) {
-            if (/^[xy]axis\d*$/.test(key) && settings[key].title) {
-              settings[key].title.text = stackedHtml(settings[key].title.text);
-            }
-          }
-          (settings.annotations || []).forEach((annotation) => {
-            annotation.text = stackedHtml(annotation.text);
-          });
-          const plainAxes = hasPlainAxes(drawResult.traces, settings);
-          showAxisInputs(plainAxes);
-          const displayOptions = readDisplayOptions(decimalStyle(), list, plainAxes);
-          if (plainAxes) {
-            applyFigureOptions(settings, displayOptions, list);
-          }
-          figureSpec = {
-            type: "extra",
-            code: Extra.pyCode(
-              drawResult,
-              {
-                title: byId("title").value,
-                x: byId("xLabel").value,
-                y: byId("yLabel").value,
-              },
-              flat,
-            ),
-          };
-          byId("chart").style.height = settings.height ? settings.height + "px" : "";
-          const plainTextCounts = drawResult.traces
-            .filter((trace) => trace.name && trace.showlegend !== false)
-            .map((validTrace) => flat(validTrace.name).length);
-          if (!settings.height && settings.showlegend && plainTextCounts.length > 4) {
-            const upper = Math.ceil(
-              plainTextCounts.length /
-                Math.max(
-                  1,
-                  Math.floor(
-                    (byId("chart").parentElement.clientWidth - 150) / (60 + Math.max(...plainTextCounts) * 8),
-                  ),
-                ),
-            );
-            if (upper > 3) {
-              byId("chart").style.height =
-                (window.innerWidth <= 800 ? 380 : 520) + Math.min(upper - 3, 15) * 38 + "px";
-            }
-          }
-          renderChart(drawResult.traces, settings, {
-            responsive: true,
-            displaylogo: false,
-          });
-          fitChartHeight();
-          if (drawResult.after) {
-            drawResult.after(byId("chart"));
-          }
-          showStatistics(list2, list);
-          (function (chartTypeResult, fromEntriesResult) {
-            const types = window.Extra.types;
-            if (
-              !["capreport", "capsummary", "capsigma", "cpkmonth", "capbatch", "cmk"].find(
-                (item) => types[item] === chartTypeResult,
-              )
-            ) {
-              return;
-            }
-            const text = [...byId("stats").querySelectorAll("tr")].map((item) => item.innerText).join("\n");
-            const numbers = [...text.matchAll(/C[pm]k[^\d\n-]*(-?\d+(?:\.\d+)?)/g)].map((item) =>
-              Number(item[1]),
-            );
-            if (!/not capable|chưa đạt|không đạt/i.test(text) && !numbers.some((number) => number < 1.33)) {
-              return;
-            }
-            const button = document.createElement("button");
-            button.type = "button";
-            button.id = "askConcession";
-            button.textContent = "Xin nhân nhượng (concession) · Request a concession";
-            button.onclick = () => {
-              const match = chartTypeResult.controls
-                .filter((control) => control.kind === "col" && fromEntriesResult[control.id] >= 0)
-                .map((validControl) => fromEntriesResult[validControl.id])
-                .find((item) => isNumericColumn(item));
-              open("concession");
-              const setExtraInput = (amount, value) => {
-                const element = byId("extraCtl").querySelector(`[data-k="${amount}"]`);
-                if (element && value !== undefined && value !== "") {
-                  element.value = value;
-                  element.dispatchEvent(
-                    new Event(element.tagName === "SELECT" ? "change" : "input", {
-                      bubbles: true,
-                    }),
-                  );
-                }
-              };
-              setExtraInput("c", match === undefined ? "" : String(match));
-              setExtraInput("lsl", fromEntriesResult.lsl);
-              setExtraInput("usl", fromEntriesResult.usl);
+            settings.title = {
+              text: drawResult.sheet
+                ? ""
+                : byId("title").value
+                  ? safe(titleValue)
+                  : bilingualHtml(titleValue),
             };
-            byId("stats").append(button);
-          })(chartTypeResult, fromEntriesResult);
+            const xLabelValue = byId("xLabel").value || drawResult.xTitle;
+            const yLabelValue = byId("yLabel").value || drawResult.yTitle;
+            if (xLabelValue) {
+              settings.xaxis = Object.assign(
+                {
+                  automargin: true,
+                },
+                settings.xaxis,
+                {
+                  title: {
+                    text: chartText(xLabelValue),
+                  },
+                },
+              );
+            }
+            if (yLabelValue) {
+              settings.yaxis = Object.assign(
+                {
+                  automargin: true,
+                },
+                settings.yaxis,
+                {
+                  title: {
+                    text: chartText(yLabelValue),
+                  },
+                },
+              );
+            }
+            drawResult.traces.forEach((trace) => {
+              if (typeof trace.name == "string") {
+                trace.name = chartText(trace.name);
+              }
+            });
+            for (const key of Object.keys(settings)) {
+              if (/^[xy]axis\d*$/.test(key) && settings[key].title) {
+                settings[key].title.text = stackedHtml(settings[key].title.text);
+              }
+            }
+            (settings.annotations || []).forEach((annotation) => {
+              annotation.text = stackedHtml(annotation.text);
+            });
+            const plainAxes = hasPlainAxes(drawResult.traces, settings);
+            showAxisInputs(plainAxes);
+            const displayOptions = readDisplayOptions(decimalStyle(), list, plainAxes);
+            if (plainAxes) {
+              applyFigureOptions(settings, displayOptions, list);
+            }
+            figureSpec = {
+              type: "extra",
+              code: Extra.pyCode(
+                drawResult,
+                {
+                  title: byId("title").value,
+                  x: byId("xLabel").value,
+                  y: byId("yLabel").value,
+                },
+                flat,
+              ),
+            };
+            byId("chart").style.height = settings.height ? settings.height + "px" : "";
+            const plainTextCounts = drawResult.traces
+              .filter((trace) => trace.name && trace.showlegend !== false)
+              .map((validTrace) => flat(validTrace.name).length);
+            if (!settings.height && settings.showlegend && plainTextCounts.length > 4) {
+              const upper = Math.ceil(
+                plainTextCounts.length /
+                  Math.max(
+                    1,
+                    Math.floor(
+                      (byId("chart").parentElement.clientWidth - 150) /
+                        (60 + Math.max(...plainTextCounts) * 8),
+                    ),
+                  ),
+              );
+              if (upper > 3) {
+                byId("chart").style.height =
+                  (window.innerWidth <= 800 ? 380 : 520) + Math.min(upper - 3, 15) * 38 + "px";
+              }
+            }
+            renderChart(drawResult.traces, settings, {
+              responsive: true,
+              displaylogo: false,
+            });
+            fitChartHeight();
+            if (drawResult.after) {
+              drawResult.after(byId("chart"));
+            }
+            showStatistics(list2, list);
+            (function (chartTypeResult, fromEntriesResult) {
+              const types = window.Extra.types;
+              if (
+                !["capreport", "capsummary", "capsigma", "cpkmonth", "capbatch", "cmk"].find(
+                  (item) => types[item] === chartTypeResult,
+                )
+              ) {
+                return;
+              }
+              const text = [...byId("stats").querySelectorAll("tr")].map((item) => item.innerText).join("\n");
+              const numbers = [...text.matchAll(/C[pm]k[^\d\n-]*(-?\d+(?:\.\d+)?)/g)].map((item) =>
+                Number(item[1]),
+              );
+              if (!/not capable|chưa đạt|không đạt/i.test(text) && !numbers.some((number) => number < 1.33)) {
+                return;
+              }
+              const button = document.createElement("button");
+              button.type = "button";
+              button.id = "askConcession";
+              button.textContent = "Xin nhân nhượng (concession) · Request a concession";
+              button.onclick = () => {
+                const match = chartTypeResult.controls
+                  .filter((control) => control.kind === "col" && fromEntriesResult[control.id] >= 0)
+                  .map((validControl) => fromEntriesResult[validControl.id])
+                  .find((item) => isNumericColumn(item));
+                open("concession");
+                const setExtraInput = (amount, value) => {
+                  const element = byId("extraCtl").querySelector(`[data-k="${amount}"]`);
+                  if (element && value !== undefined && value !== "") {
+                    element.value = value;
+                    element.dispatchEvent(
+                      new Event(element.tagName === "SELECT" ? "change" : "input", {
+                        bubbles: true,
+                      }),
+                    );
+                  }
+                };
+                setExtraInput("c", match === undefined ? "" : String(match));
+                setExtraInput("lsl", fromEntriesResult.lsl);
+                setExtraInput("usl", fromEntriesResult.usl);
+              };
+              byId("stats").append(button);
+            })(chartTypeResult, fromEntriesResult);
+          }
         })(typeValue);
       }
       byId("empty").hidden = !!dataset || byId("type").value === "func";
@@ -3275,9 +3401,10 @@
         })();
       }
     })();
-    updateSampleBar();
-    drawnType = byId("type").value;
-    document.dispatchEvent(new Event("spc:drawn"));
+    if (!waitingFor) {
+      whenDrawn = Promise.resolve();
+      finishDrawing();
+    }
   }
   /* "custom" uses the eight Nelson rules that are ticked */
   const RULE_NAMES = [
@@ -3480,101 +3607,39 @@
     }
   };
   let openWorkbook = null;
-  let mergedCellCount = 0;
-  function sheetToTable(workbook, sheetName) {
-    const sheet = workbook.Sheets[sheetName];
-    for (const [key, entry] of Object.entries(sheet)) {
-      if (key[0] !== "!" && entry && entry.t === "e") {
-        sheet[key] = {
-          t: "s",
-          v: entry.w || "#ERROR",
-        };
-      }
-    }
-    mergedCellCount = (sheet["!merges"] || []).filter((merge) => merge.e.r > merge.s.r).length;
-    const sheetToJsonResult = XLSX.utils.sheet_to_json(sheet, {
-      header: 1,
-      raw: true,
-      defval: "",
-      UTC: true,
-    });
-    const sheetRows = XLSX.utils.sheet_to_json(sheet, {
-      header: 1,
-      raw: false,
-      defval: "",
-    });
-    return sheetToJsonResult
-      .map((row, index) =>
-        row.map((item, position) => Core.excelCell(item, String(sheetRows[index]?.[position] ?? ""))),
-      )
-      .filter((excelCellResult) => excelCellResult.some((item) => String(item).trim() !== ""));
-  }
+  /* how many vertically merged cells the sheet of a table has */
+  const mergedCells = new WeakMap();
+  /* the file is read in the background; a workbook stays open there for the choice of a sheet */
+  const readSheet = async (book, sheet) => {
+    const { table, merged } = await window.SPCBackground.read("sheet", { key: book.key, sheet });
+    mergedCells.set(table, merged);
+    return table;
+  };
   async function readTextFile(file) {
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const decodeResult = new TextDecoder(
-      (function (bytes) {
-        if (bytes[0] === 255 && bytes[1] === 254) {
-          return "utf-16le";
-        }
-        if (bytes[0] === 254 && bytes[1] === 255) {
-          return "utf-16be";
-        }
-        try {
-          new TextDecoder("utf-8", {
-            fatal: true,
-          }).decode(bytes);
-          return "utf-8";
-        } catch (error) {}
-        let counter = 0;
-        let total = 0;
-        for (let index = 0; index < bytes.length; index++) {
-          if (!(bytes[index] < 129)) {
-            if (bytes[index] >= 161 && bytes[index + 1] >= 161) {
-              counter += 2;
-              total += 2;
-              index++;
-            } else {
-              counter++;
-            }
-          }
-        }
-        if (counter && total / counter > 0.9) {
-          return "gb18030";
-        }
-        const set = new Set(
-          [..."aeiouyAEIOUY"]
-            .map((item) => item.charCodeAt(0))
-            .concat([226, 227, 234, 244, 245, 253, 194, 195, 202, 212, 213, 221]),
-        );
-        const set2 = new Set([204, 210, 222, 236, 242]);
-        let counter2 = 0;
-        for (let index = 1; index < bytes.length; index++) {
-          if (set2.has(bytes[index]) && set.has(bytes[index - 1])) {
-            counter2++;
-          }
-        }
-        if ((counter2 >= 3 && counter2 > counter * 0.2) || String(navigator.language).startsWith("vi")) {
-          return "windows-1258";
-        } else {
-          return "windows-1252";
-        }
-      })(bytes),
-    ).decode(buffer);
-    const table = Core.parseDelimited(decodeResult);
-    commaInfo = {
-      table,
-      kind: Core.commaColumn(decodeResult),
-    };
+    const { table, commas } = await window.SPCBackground.read("text", {
+      bytes: await file.arrayBuffer(),
+      language: navigator.language,
+    });
+    commaInfo = { table, kind: commas };
     return table;
   }
   const readWorkbook = async (file) =>
-    XLSX.read(await file.arrayBuffer(), {
-      type: "array",
-      cellDates: true,
-    });
-  function loadSheet(sheetName) {
-    loadTable(sheetToTable(openWorkbook.wb, sheetName), `${openWorkbook.name} (sheet "${sheetName}")`);
+    window.SPCBackground.read("workbook", { bytes: await file.arrayBuffer() });
+  async function readFirstSheet(file) {
+    const book = await readWorkbook(file);
+    const table = await readSheet(book, book.sheets[0]);
+    window.SPCBackground.read("close", { key: book.key });
+    return table;
+  }
+  async function loadSheet(sheetName) {
+    const sequence = ++loadSequence;
+    const book = openWorkbook;
+    try {
+      const table = await readSheet(book, sheetName);
+      if (sequence === loadSequence) loadTable(table, `${book.name} (sheet "${sheetName}")`);
+    } catch (error) {
+      byId("dataInfo").textContent = translate("readFail", error.message);
+    }
   }
   const closeWorkbook = () => {
     openWorkbook = null;
@@ -3610,16 +3675,20 @@
           if (value !== loadSequence) {
             return;
           }
-          openWorkbook = {
-            wb: workbook,
-            name: firstFile.name,
-          };
+          const table = await readSheet(workbook, workbook.sheets[0]);
+          if (value !== loadSequence) {
+            return;
+          }
+          if (openWorkbook && openWorkbook !== savedOwnData?.book) {
+            window.SPCBackground.read("close", { key: openWorkbook.key });
+          }
+          openWorkbook = { ...workbook, name: firstFile.name };
           byId("sheet").replaceChildren(
-            ...workbook.SheetNames.map((sheetName) => new Option(sheetName, sheetName)),
+            ...workbook.sheets.map((sheetName) => new Option(sheetName, sheetName)),
           );
-          byId("sheetWrap").hidden = workbook.SheetNames.length < 2;
-          sheetBefore = workbook.SheetNames[0];
-          loadSheet(sheetBefore);
+          byId("sheetWrap").hidden = workbook.sheets.length < 2;
+          sheetBefore = workbook.sheets[0];
+          loadTable(table, `${firstFile.name} (sheet "${sheetBefore}")`);
         } else {
           const textFile = await readTextFile(firstFile);
           if (value !== loadSequence) {
@@ -4182,6 +4251,7 @@
     showExample,
     sample: (...example) => guarded(() => openSample(...example)),
     fillInputs: presetInputs,
+    whenDrawn: () => whenDrawn,
     isLoading: () => isLoadingSample,
     /* the table that the saved changes belong to */
     sourceTable: () => (dataset ? (sampleKind ? sampleOrigin : lastLoad[0]) : null),
@@ -4231,6 +4301,7 @@
         setInterfaceLanguage("vi");
       }
       try {
+        await whenDrawn;
         return await task(language2 === "en" ? "en" : "vi");
       } finally {
         if (language2 === "both") {

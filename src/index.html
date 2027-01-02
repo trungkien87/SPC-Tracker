@@ -5,7 +5,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://api.deepseek.com https://api.openai.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://api.deepseek.com https://api.openai.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
 <title>SPC Tracker</title>
 <link rel="stylesheet" href="styles/app.css">
 <link rel="stylesheet" href="styles/chart.css">
@@ -196,7 +196,7 @@
     <p id="empty" data-i18n="empty">Chưa có dữ liệu. Mở file, dán bảng từ Excel hoặc xem ví dụ.</p>
     <div id="emptyAct"><button type="button" class="primary" id="emptyOpen" data-ui="open">Mở file</button></div>
     <div id="sampleBar" hidden></div>
-    <div class="result"><div class="plot"><div id="chart"></div></div><div id="stats"></div></div>
+    <div class="result"><div class="plot"><div id="chart"></div><div id="busy" role="status" hidden><span data-ui="busy">Đang tính…</span><button type="button" id="busyStop" data-ui="stop">Dừng</button></div></div><div id="stats"></div></div>
     
     <details id="sources" hidden></details>
     <pre id="code" hidden tabindex="0"></pre>
@@ -235,6 +235,8 @@
 <script src="core/linear.js"></script>
 <script src="core/chart-math.js"></script>
 <script src="core/spc.js"></script>
+<script src="core/read-table.js"></script>
+<script src="charts/context.js"></script>
 <script src="charts/registry.js"></script>
 <script src="charts/control-and-reliability.js"></script>
 <script src="core/distributions.js"></script>
@@ -258,9 +260,11 @@
 <script src="app/storage-migration.js"></script>
 <script src="app/i18n.js"></script>
 <script src="app/chart-look.js"></script>
+<script src="app/thin-points.js"></script>
 <script src="app/chart-editor.js"></script>
 <script src="app/theme.js"></script>
 <script src="features/ai-assistant.js"></script>
+<script src="app/background.js"></script>
 <script src="app/main.js"></script>
 <script src="app/chart-select.js"></script>
 <script src="features/sources.js"></script>

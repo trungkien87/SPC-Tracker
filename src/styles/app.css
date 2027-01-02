@@ -1165,6 +1165,26 @@ details[open] > summary::after {
 .plot {
   min-width: 0;
 }
+#busy {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: #fff;
+  transform: translateX(-50%);
+}
+#busy[hidden] {
+  display: none;
+}
+.plot[aria-busy="true"] #chart {
+  opacity: 0.35;
+}
 .plot:has(#chart.swipe) {
   overflow-x: auto;
   overflow-y: hidden;

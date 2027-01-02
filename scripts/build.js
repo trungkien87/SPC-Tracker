@@ -59,7 +59,8 @@ function inlineScript(_, file) {
   if (file.includes("xlsx")) code = code.replaceAll("<!--", "<\\!--");
   if (/<\/script/i.test(code)) throw new Error(`${file} contains </script`);
   hashes.push(`'sha256-${crypto.createHash("sha256").update(code).digest("base64")}'`);
-  return `<script>${code}</script>`;
+  // app/background.js looks for the scripts of its worker by this name
+  return `<script data-file="${file.replace("../", "")}">${code}</script>`;
 }
 
 let html = read(SRC, "index.html")
