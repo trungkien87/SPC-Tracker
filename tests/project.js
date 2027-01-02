@@ -194,6 +194,54 @@ async function draft(page, reopen) {
   return found;
 }
 
+/* P5: tables with lines above the names, without names, with decimal commas, with uneven rows, merged */
+async function oddTables(page, other) {
+  const lines = (line) => Array.from({ length: 30 }, (_, index) => line(index)).join("\n");
+  const value = (index, sign = ".") => (50 + Math.sin(index) * 2).toFixed(2).replace(".", sign);
+  const tables = {
+    "lines above": ["Báo cáo lô 5\n\nNhóm;Đo\n" + lines((index) => `A${index % 3};${value(index, ",")}`)],
+    "no names": [lines((index) => `${index},${value(index)}`)],
+    "chosen comma": ["n;Đo\n" + lines((index) => `${index};1,${100 + index * 7}`), { decimal: "comma" }],
+    "chosen row": ["x,y\nn,Đo\n" + lines((index) => `${index},${value(index)}`), { headRow: "2" }],
+    uneven: ["a,b,c\n" + lines((index) => `${index},${value(index)}${index % 4 ? "" : ",x"}`)],
+    merged: [
+      "n,Đo\n" + lines((index) => `${index},${value(index)}`),
+      {},
+      "n,B\n" + lines((index) => `${index},${index * 2}`),
+    ],
+  };
+  const csv = (name, text) => ({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+  const state = (target) =>
+    target.evaluate(async () => {
+      SPCApp.open("imr");
+      const column = document.getElementById("y");
+      column.value = "1";
+      column.onchange();
+      await new Promise((done) => setTimeout(done, 100));
+      saveChart.click();
+      return JSON.stringify([stats.innerText, chart.data, SPCApp.table()]);
+    });
+  const found = [];
+  for (const [name, [text, choices = {}, second]] of Object.entries(tables)) {
+    await page.reload();
+    await pause(page);
+    await page.setInputFiles("#file", csv("a.csv", text));
+    await pause(page, 400);
+    await page.evaluate((choices) => {
+      for (const [id, choice] of Object.entries(choices)) {
+        document.getElementById(id).value = choice;
+        document.getElementById(id).onchange();
+      }
+    }, choices);
+    if (second) await page.setInputFiles("#file2", csv("b.csv", second));
+    await pause(page, 300);
+    const before = await state(page);
+    await openProject(other, (await saveProject(page)).text);
+    if ((await state(other)) !== before) found.push(name);
+  }
+  return found;
+}
+
 /* P4: where the browser can write files, Save goes to the same file again */
 async function sameFile(page) {
   return page.evaluate(async () => {
@@ -339,8 +387,13 @@ const inWorker = (page, part, parts) =>
       const found = [];
       let count = 0;
       const nap = () => new Promise((done) => setTimeout(done, 20));
+      /* the line of these two moves by itself, so their figure differs from one moment to the next */
+      const isMoving = () => /^comet/.test(document.getElementById("type").value);
       const shown = () =>
-        JSON.stringify([stats.innerText, chart.data, chart.layout?.annotations, chart.layout?.shapes]);
+        JSON.stringify([
+          stats.innerText,
+          ...(isMoving() ? [] : [chart.data, chart.layout?.annotations, chart.layout?.shapes]),
+        ]);
       const { calculate, LARGE } = SPCBackground;
       const types = Object.keys(Extra.types).filter((type, index) => index % parts === part);
       for (const type of types) {
@@ -371,4 +424,4 @@ const inWorker = (page, part, parts) =>
     [part, parts],
   );
 
-module.exports = { roundTrip, badFiles, draft, sameFile, large, inWorker };
+module.exports = { roundTrip, badFiles, draft, oddTables, sameFile, large, inWorker };

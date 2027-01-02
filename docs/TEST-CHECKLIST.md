@@ -169,6 +169,7 @@ npm run mutation
 | P2     | Mở file thiếu đuôi, file lạ, phiên bản mới hơn, cấu trúc hỏng, chứa mã HTML, kết quả cũ khác | Từ chối hoặc cảnh báo đúng lý do; không chạy mã; nêu số nào khác                                        |
 | P3     | Đóng trình duyệt khi chưa lưu, mở lại                                                        | Bản nháp trả lại mọi thứ; tắt bản nháp thì không còn gì trong trình duyệt                               |
 | P4     | Lưu dự án lần hai                                                                            | Ghi đúng file cũ, không hỏi lại                                                                         |
+| P5     | Dự án với bảng có dòng phía trên, không tên cột, dấu phẩy thập phân, dòng lệch, file ghép    | Mở lại giống hệt                                                                                        |
 | X1     | Mọi đồ thị tính trong Web Worker                                                             | Kết quả và hình giống khi tính trong trang                                                              |
 | X2     | Bảng 30.000 dòng                                                                             | Vẽ ít điểm hơn, giữ điểm cao nhất và thấp nhất; phóng to đủ điểm; dừng được                             |
 | B1     | `npm run test:browsers` (Firefox, WebKit; chạy trong CI)                                     | Mọi đồ thị cho kết quả giống Chromium; P1–P3, X2 đạt; không lỗi JavaScript                              |
@@ -238,7 +239,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.4.1     | 2027-01-01 | Claude     | 127/127            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.2     | 2027-01-01 | Claude     | 129/129            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.5.0     | 2027-01-02 | Claude     | 134/134            | Chưa làm            | Không   | Chờ kiểm thủ công |
-| 0.6.0     | 2027-01-02 | Claude     | 140/140            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.6.0     | 2027-01-02 | Claude     | 141/141            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

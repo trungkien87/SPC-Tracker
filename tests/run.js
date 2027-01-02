@@ -2685,6 +2685,16 @@ const pageErrors = [],
       fs.rmSync(folder, { recursive: true });
       faultList("P3", "The browser is closed without saving: the draft brings everything back", found);
     });
+  const tables = () =>
+    suite("P-tables", async () => {
+      const [page, other] = [await openPage(), await openPage()];
+      faultList(
+        "P5",
+        "Projects with unusual tables: lines above, no names, decimal commas, uneven rows, merged files",
+        await scenarios.oddTables(page, other),
+      );
+      await Promise.all([page, other].map((item) => item.context().close()));
+    });
   const WORKER_PARTS = 2;
   const workerFaults = [];
   let workerCount = 0;
@@ -2715,6 +2725,7 @@ const pageErrors = [],
     largeTable,
     projects,
     drafts,
+    tables,
     independent,
     validation,
     accessible,
