@@ -56,7 +56,7 @@ const walk = async (source) => {
         window.addEventListener("unhandledrejection", ({ reason }) => note("rejected " + reason));
       });
     }
-    let problem = "";
+    let problem;
     try {
       const { found } = await scenarios.roundTrip(...pages);
       problem = found.join(" | ");
