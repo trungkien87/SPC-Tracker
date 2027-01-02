@@ -21,7 +21,9 @@ const pause = (page, time = 300) => page.waitForTimeout(time);
 /* data with a formula column, a corrected cell, a filter and a point left out; two charts and a report */
 async function prepare(page) {
   await page.setInputFiles("#file", LOT);
-  await pause(page, 500);
+  /* a busy computer needs more than a moment to start the browser and read the file */
+  await page.waitForFunction(() => SPCApp.hasData());
+  await pause(page, 200);
   await page.evaluate(async () => {
     const nap = (time = 60) => new Promise((done) => setTimeout(done, time));
     const byId = (id) => document.getElementById(id);
@@ -86,8 +88,11 @@ async function saveProject(page) {
   return { name: file.suggestedFilename(), text: fs.readFileSync(await file.path(), "utf8") };
 }
 async function openProject(page, text, name = "lô.spct") {
+  await page.evaluate(() => (toast.textContent = ""));
   await page.setInputFiles("#file", { name, mimeType: "application/json", buffer: Buffer.from(text) });
-  await pause(page, 900);
+  /* every file ends with a message: opened, or why not */
+  await page.waitForFunction(() => toast.textContent);
+  await pause(page, 600);
   return page.evaluate(() => toast.textContent);
 }
 
