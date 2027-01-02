@@ -2,6 +2,15 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.7.0 – 2027-01-02
+
+- **Ba ngôn ngữ mới:** 日本語, 简体中文, 한국어 cho toàn bộ giao diện, kết quả, báo cáo và file xuất. Bài Trợ giúp, công thức và dữ liệu ví dụ vẫn là tiếng Anh khi chọn ba ngôn ngữ này. Bản dịch chưa được người bản ngữ đọc lại.
+- **Nút Tệp ở đầu ribbon**, như Microsoft Office: mở bảng số đo, mở và lưu dự án, xem dự án đang mở, bật tắt bản nháp. Phím tắt Ctrl + O. Menu File dự án cũ được bỏ.
+- File dự án có báo cáo tiếng Nhật, Trung hoặc Hàn không mở được bằng bản 0.6.0. File cũ vẫn mở được bằng bản này.
+- **plotly.js 4.4.0** thay cho 2.35.2. Đã so ảnh 180 đồ thị giữa hai bản: kết quả tính không đổi, vài màu chữ trên nền màu dễ đọc hơn.
+- Sửa lỗi: tìm kiếm không ra các lệnh của file dự án; danh sách phân bố ở giao diện English lẫn chữ tiếng Việt.
+- Cho người phát triển: ESLint, kiểm tra kiểu của `src/core/`, kiểm tra từ điển; CI kiểm tra lỗ hổng của thư viện nhúng mỗi tuần. Hàm vẽ 1.555 dòng được tách theo loại đồ thị. Mọi phiên bản được lưu ở `releases/`.
+
 ## 0.6.0 – 2027-01-02
 
 - **File dự án (.spct):** lưu số đo, các bước chuẩn bị dữ liệu, mọi đồ thị và báo cáo vào một file; mở lại trên máy khác còn nguyên. Nếu phiên bản mới tính ra số khác lúc lưu, app ghi rõ số nào khác. Định dạng ở [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md).

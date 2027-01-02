@@ -81,6 +81,8 @@ npm run mutation
 | D2     | Thứ tự các ô                                                                                 | Cột → giới hạn → quy tắc                                                                                |
 | D3     | Đổi tiêu đề, tắt lưới                                                                        | Đồ thị đổi theo                                                                                         |
 | D4     | Màu UCL/LCL/CL                                                                               | Xám `#404040`, không dùng đỏ                                                                            |
+| D5     | Trục phải của Pareto                                                                         | 0, 20, 40, 60, 80, 100%                                                                                 |
+| D6     | Đồ thị toạ độ song song                                                                      | Trục nào cũng có tên, kể cả hai trục ngoài cùng                                                         |
 | **E**  | **Ngôn ngữ**                                                                                 |                                                                                                         |
 | E1     | Tiếng Việt, English, song ngữ                                                                | Menu, khung, tiêu đề đổi theo; bản English không còn chữ Việt                                           |
 | E2     | Mở lại trang                                                                                 | Giữ ngôn ngữ đã chọn                                                                                    |
@@ -191,25 +193,33 @@ npm run mutation
 | **N**  | **Tên**                                                                                      |                                                                                                         |
 | N1     | Tên tab, nhóm, đồ thị                                                                        | Không dấu phẩy, dấu hai chấm; tối đa 42 ký tự                                                           |
 | N2     | Tiêu đề trên đồ thị; tìm bằng từ của tên cũ                                                  | Theo ngôn ngữ giao diện; vẫn tìm được                                                                   |
+| **Z**  | **Ngôn ngữ thêm và trang File**                                                              |                                                                                                         |
+| Z1     | Mọi đồ thị với ví dụ, tiếng Nhật, Trung, Hàn                                                 | Không còn chữ chưa dịch, không lẫn tiếng Việt, trang không tràn                                         |
+| Z2     | Như trên                                                                                     | Các con số và hình giống bản English                                                                    |
+| Z3     | Bảng có tên nhóm trùng từ trong từ điển (Mean, Total, Left)                                  | Tên của người dùng giữ nguyên                                                                           |
+| Z4     | Tìm bằng chữ Nhật, Trung, Hàn                                                                | Ra đúng đồ thị                                                                                          |
+| Z5     | Lưu dự án có báo cáo tiếng Nhật, mở ở trình duyệt khác; xuất PowerPoint                      | Báo cáo còn nguyên; file tạo được                                                                       |
+| Z6     | Nút File, Ctrl + O, tìm "mở dự án", Esc                                                      | Mở và đóng đúng; hiện số dòng; lưu được file                                                            |
 
 ## 3. Kiểm tra thủ công
 
-| ID  | Thao tác                                                         | Kết quả mong đợi                                            |
-| --- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| M1  | Mở bằng Firefox và Safari: nạp file, vẽ I-MR, xuất PNG           | Giống Chrome/Edge                                           |
-| M2  | Tải báo cáo 3 đồ thị, in ra PDF khổ A4                           | Không cắt đồ thị hoặc bảng, đọc được khi in đen trắng       |
-| M3  | Mở file Excel, Word, PowerPoint bằng Microsoft Office            | Không báo lỗi; ảnh, bảng, tiếng Việt đúng                   |
-| M4  | Máy tính bảng thật, xoay ngang và dọc                            | Chạm chính xác, không phải phóng to                         |
-| M5  | TV thật, bấm Trình chiếu                                         | Đọc được từ vị trí người xem                                |
-| M6  | Windows đặt Scale 125% và 150%                                   | Không cắt chữ, không che nút                                |
-| M7  | Trợ lý AI với API key của bạn                                    | Đề xuất được áp dụng; nội dung gửi đúng như khung xem trước |
-| M8  | Đọc lại chữ đã sửa ở 3 ngôn ngữ                                  | Đúng thuật ngữ, ngắn gọn, không viết tắt lạ                 |
-| M9  | Dùng toàn bộ bằng bàn phím (Tab, Enter, Esc)                     | Luôn thấy vị trí con trỏ, thoát được mọi cửa sổ             |
-| M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định  | Trùng trong phạm vi làm tròn                                |
-| M11 | File thật lớn nhất đang dùng                                     | Vẽ được, thao tác không bị treo                             |
-| M12 | Chuột phải, nhấn giữ trên máy tính bảng, mở từng lệnh            | Menu đúng phần đã bấm, không che điểm                       |
-| M13 | Lưu, đóng hẳn trình duyệt, mở lại file HTML từ ổ đĩa             | Thay đổi đã lưu còn nguyên (Edge, Chrome trên máy công ty)  |
-| M14 | Gõ ghi chú bằng UniKey, EVKey hoặc bộ gõ của Windows, kiểu Telex | Chữ đúng dấu, lưu và mở lại được                            |
+| ID  | Thao tác                                                                            | Kết quả mong đợi                                            |
+| --- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| M1  | Mở bằng Firefox và Safari: nạp file, vẽ I-MR, xuất PNG                              | Giống Chrome/Edge                                           |
+| M2  | Tải báo cáo 3 đồ thị, in ra PDF khổ A4                                              | Không cắt đồ thị hoặc bảng, đọc được khi in đen trắng       |
+| M3  | Mở file Excel, Word, PowerPoint bằng Microsoft Office                               | Không báo lỗi; ảnh, bảng, tiếng Việt đúng                   |
+| M4  | Máy tính bảng thật, xoay ngang và dọc                                               | Chạm chính xác, không phải phóng to                         |
+| M5  | TV thật, bấm Trình chiếu                                                            | Đọc được từ vị trí người xem                                |
+| M6  | Windows đặt Scale 125% và 150%                                                      | Không cắt chữ, không che nút                                |
+| M7  | Trợ lý AI với API key của bạn                                                       | Đề xuất được áp dụng; nội dung gửi đúng như khung xem trước |
+| M8  | Đọc lại chữ đã sửa ở 3 ngôn ngữ                                                     | Đúng thuật ngữ, ngắn gọn, không viết tắt lạ                 |
+| M9  | Dùng toàn bộ bằng bàn phím (Tab, Enter, Esc)                                        | Luôn thấy vị trí con trỏ, thoát được mọi cửa sổ             |
+| M10 | Kiểm một bộ dữ liệu thật với Minitab hoặc phần mềm đã thẩm định                     | Trùng trong phạm vi làm tròn                                |
+| M11 | File thật lớn nhất đang dùng                                                        | Vẽ được, thao tác không bị treo                             |
+| M12 | Chuột phải, nhấn giữ trên máy tính bảng, mở từng lệnh                               | Menu đúng phần đã bấm, không che điểm                       |
+| M13 | Lưu, đóng hẳn trình duyệt, mở lại file HTML từ ổ đĩa                                | Thay đổi đã lưu còn nguyên (Edge, Chrome trên máy công ty)  |
+| M14 | Gõ ghi chú bằng UniKey, EVKey hoặc bộ gõ của Windows, kiểu Telex                    | Chữ đúng dấu, lưu và mở lại được                            |
+| M15 | Giao diện Nhật, Trung, Hàn trên máy Windows; nhờ người biết tiếng đọc lại thuật ngữ | Chữ hiện đúng phông, đúng thuật ngữ chất lượng của nước đó  |
 
 ## 4. Phạm vi kiểm tra theo loại sửa
 

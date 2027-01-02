@@ -1107,12 +1107,14 @@
           layout: {
             margin: {
               t: 110,
-              r: 60,
+              r: 90,
               b: 90,
-              l: 70,
+              l: 90,
             },
             xaxis: {
               tickvals,
+              /* the first and the last name stand at the corners */
+              ticklabeloverflow: "allow",
               ticktext: matrix.labels.map(
                 (label, index) =>
                   `${context.safe(label)}<br>${context.fmt(items[index][0])} … ${context.fmt(items[index][1])}`,

@@ -7,10 +7,10 @@ Một file JSON, UTF-8. Mỗi dòng dữ liệu, đồ thị, mục báo cáo n�
 | Khoá                             | Ý nghĩa                                                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `format`                         | Luôn là `spc-tracker-project`                                                                                                       |
-| `formatVersion`                  | Phiên bản định dạng, hiện là `1`                                                                                                    |
+| `formatVersion`                  | `1`; là `2` khi báo cáo có mục tiếng Nhật, Trung hoặc Hàn, vì app 0.6.0 không đọc được                                              |
 | `appVersion`, `savedAt`, `title` | Phiên bản app, thời điểm lưu (UTC), tên dự án                                                                                       |
 | `open`                           | Mã đồ thị đang mở; `null` khi chỉ có báo cáo                                                                                        |
-| `data`                           | Tối đa một bảng ở phiên bản 1                                                                                                       |
+| `data`                           | Tối đa một bảng                                                                                                                     |
 | `charts`                         | Các đồ thị của bảng: `type`, `data` (mã bảng), `inputs`, `edits`, `results` (bảng kết quả lúc lưu, nếu đồ thị đã mở trong phiên đó) |
 | `report`                         | `tables` (bảng dùng chung) và `items`: `title`, `language`, `source`, `table`, `results` (HTML), `image` (PNG)                      |
 | `checksum`                       | Mã kiểm của phần còn lại                                                                                                            |

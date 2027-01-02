@@ -2727,6 +2727,39 @@ const pageErrors = [],
       );
       await Promise.all([third, other].map((item) => item.context().close()));
     });
+  const axisLabels = () =>
+    suite("D-axis", async () => {
+      const page = await openPage();
+      const labels = async (type, axis) => {
+        await page.evaluate((type) => {
+          SPCApp.open(type);
+          SPCApp.showExample(type);
+        }, type);
+        await page.waitForTimeout(400);
+        return page.evaluate(
+          (axis) =>
+            [...document.querySelectorAll(`#chart .${axis}tick text`)]
+              .filter((item) => item.textContent && getComputedStyle(item).display !== "none")
+              .map((item) => item.textContent),
+          axis,
+        );
+      };
+      const shares = await labels("pareto", "y2");
+      check(
+        "D5",
+        "Pareto: the share axis has round values",
+        shares.join() === "0%,20%,40%,60%,80%,100%",
+        shares,
+      );
+      const names = await labels("parallel", "x");
+      check(
+        "D6",
+        "Parallel coordinates: every axis has its name, the outer ones too",
+        names.length === 5,
+        names,
+      );
+      await page.context().close();
+    });
   const filePage = () =>
     suite("Z-file", async () => {
       const page = await openPage();
@@ -2767,6 +2800,7 @@ const pageErrors = [],
     ...["en", "ja", "zh", "ko"].flatMap((language) => [0, 1].map((part) => inLanguage(language, part))),
     added,
     filePage,
+    axisLabels,
     largeTable,
     projects,
     drafts,

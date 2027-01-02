@@ -4,17 +4,19 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 ## Thư mục
 
-| Đường dẫn        | Nội dung                                                                                                                                                                                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                                                                                                                                                  |
-| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                                                                                                                                         |
-| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                                                                                                                                                  |
-| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                                                                                                                                               |
-| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                                                                                                                                                    |
-| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn)                                                                                                                          |
-| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                                                                                                                                                     |
-| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                                                                                                                                            |
-| `tests/`         | `run.js`, `options.js` (chạy mọi tuỳ chọn), `project.js` (file dự án, bảng lớn), `browsers.js` (Firefox, WebKit), `baseline.json`, `options-baseline.json`, `reference.json`, `fixtures/data` (dữ liệu cố định), `fixtures/nist` (dữ liệu chuẩn NIST) |
+| Đường dẫn        | Nội dung                                                                                                                                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                                                                                                                                                                                                 |
+| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                                                                                                                                                                                        |
+| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                                                                                                                                                                                                 |
+| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                                                                                                                                                                                              |
+| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                                                                                                                                                                                                   |
+| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn)                                                                                                                                                                         |
+| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                                                                                                                                                                                                    |
+| `src/lang/`      | Từ điển Nhật, Trung, Hàn: câu tiếng Anh → bản dịch                                                                                                                                                                                                                                                   |
+| `types/`         | Kiểu của các tên dùng chung, chỉ dùng cho `npm run types`                                                                                                                                                                                                                                            |
+| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                                                                                                                                                                                           |
+| `tests/`         | `run.js`, `options.js` (chạy mọi tuỳ chọn), `project.js` (file dự án, bảng lớn), `languages.js` (Nhật, Trung, Hàn, trang File), `browsers.js` (Firefox, WebKit), `baseline.json`, `options-baseline.json`, `reference.json`, `fixtures/data` (dữ liệu cố định), `fixtures/nist` (dữ liệu chuẩn NIST) |
 
 ## Luồng xử lý
 
@@ -48,6 +50,8 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 | `SPCChartInfo`                                | `app/chart-info.js`                                            | Câu hỏi mà mỗi đồ thị trả lời                                                     |
 | `SPCProjectFile`, `ProjectFile`               | `app/project.js`, `core/project-file.js`                       | File dự án, bản nháp                                                              |
 | `SPCBackground`, `ChartContext`, `ReadTable`  | `app/background.js`, `charts/context.js`, `core/read-table.js` | Tính và đọc file trong Web Worker                                                 |
+| `SPCLanguage`                                 | `core/language.js`                                             | Từ điển, phông chữ theo ngôn ngữ                                                  |
+| `SPCFilePage`                                 | `app/file-page.js`                                             | Trang File                                                                        |
 | `SPCPoints`                                   | `app/thin-points.js`                                           | Chọn điểm cần vẽ khi có nhiều điểm                                                |
 | `SPCHelp`                                     | `app/help-articles.js`                                         | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
 
@@ -64,6 +68,16 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 | `t.fmt(x)`                | Định dạng số                                      |
 
 `draw` trả về `title`, `traces` (chuỗi dữ liệu Plotly) và `py` (các dòng mã Python tương đương).
+
+## Ngôn ngữ
+
+Mã nguồn chỉ viết chữ Anh và Việt: `pair(en, vi)`, `t.stat(en, vi, …)`. Tiếng Nhật, Trung, Hàn lấy từ `src/lang/<mã>.json` theo câu tiếng Anh, qua `SPCLanguage`.
+
+- Câu có giá trị thay đổi dùng mẫu: `"{0} of {1} lots"`. Khi dịch, `SPCLanguage` tìm mẫu khớp rồi đặt lại giá trị.
+- Thêm hoặc sửa một câu tiếng Anh thì thêm câu đó vào cả ba file. `npm run lint` báo câu thiếu, sai chỗ giá trị, sai số; test Z1 báo câu nào trên màn hình chưa dịch.
+- Tên cột và tên nhóm của người dùng được khai báo bằng `SPCLanguage.keep`, nên không bị dịch.
+- Không đọc ngược chữ trên màn hình để quyết định xử lý. Nếu buộc phải đọc, dùng `SPCLanguage.english(text)`.
+- Bài Trợ giúp, công thức, tài liệu tham khảo và dữ liệu ví dụ hiện tiếng Anh khi chọn ba ngôn ngữ này.
 
 ## Lệnh trên đồ thị
 
@@ -131,6 +145,13 @@ Phép tính là mã của dự án, vì plotly.js và SheetJS không có hàm th
 - `app/validation.js`: bộ kiểm chạy trong Trợ giúp > Kiểm tra độ chính xác. Test R1, R2, R4 dùng cùng hàm so sánh này, nên người dùng và CI kiểm cùng một tiêu chuẩn. `scripts/build.js` đưa `tests/reference.json` và dữ liệu NIST vào `data/validation-cases.js` lúc build; file đó không có trong `src/`.
 - `tests/options.js`: đổi lần lượt từng ô tuỳ chọn, đổi dữ liệu và chạy kịch bản riêng; test O1 so mã băm với `tests/options-baseline.json`. Thêm một lựa chọn cần tham số đi kèm thì thêm kịch bản vào `SCENARIOS`.
 - `scripts/mutate.js` (`npm run mutation`): cố ý làm sai từng công thức rồi đếm số lỗi bị test phát hiện. Không nằm trong `npm test`.
+
+## Kiểm tra mã và thư viện
+
+- `npm run lint`: Prettier, ESLint, `scripts/check.js`. Tên dùng chung qua `window` là danh sách đóng ở `scripts/global-names.json`.
+- `npm run types`: TypeScript đọc JSDoc của `src/core/`. Chưa bao gồm `charts/` và `app/`.
+- `npm run libraries`: file trong `vendor/` đúng mã SHA-256 đã ghi, và npm registry không có cảnh báo cho phiên bản đang dùng. CI chạy ở mỗi lần push và mỗi thứ Hai.
+- Nâng plotly.js: thay file trong `vendor/`, tên trong `index.html`, dòng trong `THIRD-PARTY-NOTICES.md`; chạy `scripts/licences.js`; so ảnh mọi đồ thị giữa hai bản, vì test chỉ so dữ liệu gửi cho Plotly chứ không so hình Plotly vẽ ra.
 
 ## Trợ giúp
 
