@@ -40,6 +40,8 @@ for (const file of [
   "scripts/mutate.js",
   "tests/run.js",
   "tests/options.js",
+  "tests/project.js",
+  "tests/browsers.js",
 ])
   checkNames(file, fs.readFileSync(path.join(__dirname, "..", file), "utf8"));
 console.log(problems.length ? problems.join("\n") : "check: OK");

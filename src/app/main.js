@@ -404,52 +404,64 @@
     );
   }
   byId("fVal").oninput = applyFilter;
+  /* a new column from a formula; returns why it cannot be added. Each added column is kept as a step, so that a
+     project file can build the table again from the data as they were read. */
+  function addFormulaColumn(formula, name) {
+    const compileExprResult = Core.compileExpr(formula, dataset.head.length);
+    if (!compileExprResult) {
+      return translate("badCalc");
+    }
+    dataset.rows = dataset.all;
+    detectColumnStyles();
+    const used = [
+      ...new Set((formula.toLowerCase().match(/\bc\d+/g) || []).map((column) => Number(column.slice(1)) - 1)),
+    ].filter((column) => column >= 0 && column < dataset.head.length);
+    if (used.some((column) => columnStyles[column].ambiguous && hasNumbers(column))) {
+      return translate("chooseDecimal");
+    }
+    const units = [...new Set(used.flatMap((column) => Core.unitsOf(columnCells(column))))];
+    if (units.length > 1) {
+      return translate("mixedUnits", units.map((unit) => unit || "∅").join(", "));
+    }
+    const numbers = dataset.head.map((_, column) => columnNumbers(column));
+    addColumn(
+      { kind: "formula", name: name || flat(translate("colN", dataset.head.length + 1)), formula },
+      (_, index) => {
+        const value = compileExprResult.f(numbers.map((column) => column[index]));
+        return Number.isFinite(value) ? value : "";
+      },
+    );
+    return "";
+  }
+  function addCorrectedColumn(column, cells, name) {
+    const place = dataset.head.length;
+    const corrected = new Map(cells);
+    const { style } = columnStyles[column];
+    addColumn({ kind: "correction", name, column, cells }, (row, index) =>
+      corrected.has(index) ? corrected.get(index) : (row[column] ?? ""),
+    );
+    dataset.fixes = { ...dataset.fixes, [place]: { rows: cells.map(([row]) => row + 1), style } };
+  }
+  function addColumn(step, valueOf) {
+    const previousRows = dataset.all;
+    dataset.all = previousRows.map((row, index) => [
+      ...Array.from({ length: dataset.head.length }, (_, column) => row[column] ?? ""),
+      valueOf(row, index),
+    ]);
+    dataset.rows = dataset.all;
+    (dataset.excluded || []).forEach((item) => (item.row = dataset.all[previousRows.indexOf(item.row)]));
+    dataset.head = dataset.head.concat(step.name);
+    dataset.steps = [...(dataset.steps || []), step];
+  }
   byId("calcAdd").onclick = () => {
     if (!dataset) {
       return (byId("prepInfo").textContent = translate("loadFirst"));
     }
-    const compileExprResult = Core.compileExpr(byId("calcExpr").value, dataset.head.length);
-    if (!compileExprResult) {
-      return (byId("prepInfo").textContent = translate("badCalc"));
-    }
-    dataset.rows = dataset.all;
-    detectColumnStyles();
-    const validItems = [
-      ...new Set(
-        (
-          byId("calcExpr")
-            .value.toLowerCase()
-            .match(/\bc\d+/g) || []
-        ).map((row) => Number(row.slice(1)) - 1),
-      ),
-    ].filter((item) => item >= 0 && item < dataset.head.length);
-    if (validItems.some((validItem) => columnStyles[validItem].ambiguous && hasNumbers(validItem))) {
+    const problem = addFormulaColumn(byId("calcExpr").value, byId("calcName").value.trim());
+    if (problem) {
       applyFilter();
-      return (byId("prepInfo").textContent = translate("chooseDecimal"));
+      return (byId("prepInfo").textContent = problem);
     }
-    const items = [...new Set(validItems.flatMap((validItem) => Core.unitsOf(columnCells(validItem))))];
-    if (items.length > 1) {
-      applyFilter();
-      return (byId("prepInfo").textContent = translate(
-        "mixedUnits",
-        items.map((item) => item || "∅").join(", "),
-      ));
-    }
-    const columnNumbersResults = dataset.head.map((item, index) => columnNumbers(index));
-    const previousRows = dataset.all;
-    dataset.all = dataset.all.map((row, index) => {
-      const value = compileExprResult.f(columnNumbersResults.map((row) => row[index]));
-      return Array.from(
-        {
-          length: dataset.head.length,
-        },
-        (item, index) => row[index] ?? "",
-      ).concat(Number.isFinite(value) ? value : "");
-    });
-    (dataset.excluded || []).forEach((item) => (item.row = dataset.all[previousRows.indexOf(item.row)]));
-    dataset.head = dataset.head.concat(
-      byId("calcName").value.trim() || flat(translate("colN", dataset.head.length + 1)),
-    );
     const showColumn = () => {
       refreshColumnInputs();
       byId("y").value = String(dataset.head.length - 1);
@@ -956,27 +968,15 @@
             return;
           }
           const headCount = dataset.head.length;
-          const map = new Map(rowEntries.map((rowEntry) => [rowEntry.k, rowEntry.value]));
           const keys = [...byId("extraCtl").querySelectorAll("[data-k]")]
             .filter((item) => item.tagName === "SELECT" && item.value === String(value))
             .map((validItem) => validItem.dataset.k);
           const condition = byId("y").value === String(value);
-          const style = columnStyles[value].style;
-          dataset.all = dataset.all.map((row, index) =>
-            Array.from(
-              {
-                length: headCount,
-              },
-              (item, index) => row[index] ?? "",
-            ).concat(map.has(index) ? map.get(index) : (row[value] ?? "")),
+          addCorrectedColumn(
+            value,
+            rowEntries.map((rowEntry) => [rowEntry.k, rowEntry.value]),
+            `${dataset.head[value]} (sửa)`,
           );
-          dataset.head = dataset.head.concat(`${dataset.head[value]} (sửa)`);
-          dataset.fixes = Object.assign({}, dataset.fixes, {
-            [headCount]: {
-              rows: rowEntries.map((rowEntry) => rowEntry.k + 1),
-              style,
-            },
-          });
           refreshColumnInputs();
           if (condition) {
             byId("y").value = String(headCount);
@@ -1858,7 +1858,11 @@
     drawnType = byId("type").value;
     document.dispatchEvent(new Event("spc:drawn"));
   }
+  let isPaused = false;
   function draw() {
+    if (isPaused) {
+      return;
+    }
     columnLevels = typedNumbers = null;
     if (waitingFor) {
       waitingFor = null;
@@ -3670,7 +3674,9 @@
     const value = ++loadSequence;
     if (firstFile) {
       try {
-        if (/\.(xlsx|xls)$/i.test(firstFile.name)) {
+        if (/\.spct$/i.test(firstFile.name)) {
+          await window.SPCProjectFile.openFile(firstFile);
+        } else if (/\.(xlsx|xls)$/i.test(firstFile.name)) {
           const workbook = await readWorkbook(firstFile);
           if (value !== loadSequence) {
             return;
@@ -3842,6 +3848,77 @@
         loadBasicExample();
       }
     });
+  /* ---- the data for a project file: as they were read, and the steps that were applied */
+  function projectData() {
+    const filter = byId("fVal").value.trim();
+    return {
+      source: { name: flat(loadInfo.source) },
+      ...window.ProjectFile.splitTable(lastLoad[0], loadInfo.skipTitle, !loadInfo.noHeader),
+      steps: {
+        decimal: byId("decimal").value,
+        headerRow: byId("headRow").value,
+        columns: dataset.steps || [],
+        filter: filter
+          ? { column: Number(byId("fCol").value), condition: byId("fOp").value, value: filter }
+          : null,
+        leftOut: (dataset.excluded || []).map(({ row, column, reason }) => ({
+          row: dataset.all.indexOf(row),
+          column,
+          reason,
+        })),
+      },
+    };
+  }
+  /* returns the steps that could not be applied; prepare() runs before the first drawing */
+  function loadProjectData(data, prepare) {
+    const { steps } = data;
+    const failed = [];
+    loadSequence++;
+    closeWorkbook();
+    sampleKind = "";
+    savedOwnData = null;
+    hasLoadFailed = false;
+    byId("paste").value = "";
+    byId("paste").readOnly = false;
+    byId("headRow").value = steps.headerRow;
+    byId("decimal").value = steps.decimal;
+    isPaused = true;
+    try {
+      loadTable(window.ProjectFile.joinTable(data), data.source.name, true);
+      if (!dataset) {
+        return [data.source.name];
+      }
+      for (const step of steps.columns) {
+        if (step.kind === "formula") {
+          const problem = addFormulaColumn(step.formula, step.name);
+          if (problem) failed.push(`${step.name}: ${flat(problem)}`);
+        } else if (step.column < dataset.head.length) {
+          detectColumnStyles();
+          addCorrectedColumn(step.column, step.cells, step.name);
+        } else {
+          failed.push(step.name);
+        }
+      }
+      refreshColumnInputs();
+      const isPlace = ({ row, column }) => row < dataset.all.length && column < dataset.head.length;
+      dataset.excluded = steps.leftOut
+        .filter(isPlace)
+        .map(({ row, column, reason }) => ({ row: dataset.all[row], column, reason }));
+      if (steps.filter && steps.filter.column < dataset.head.length) {
+        byId("fCol").value = String(steps.filter.column);
+        byId("fOp").value = steps.filter.condition;
+        byId("fVal").value = steps.filter.value;
+      }
+      if (steps.filter || steps.columns.length || steps.leftOut.length) {
+        byId("prep").open = true;
+      }
+      applyFilter();
+      prepare();
+    } finally {
+      isPaused = false;
+    }
+    return failed;
+  }
   const SAVED_INPUTS = [
     "paste",
     "decimal",
@@ -4252,6 +4329,8 @@
     sample: (...example) => guarded(() => openSample(...example)),
     fillInputs: presetInputs,
     whenDrawn: () => whenDrawn,
+    projectData,
+    loadProjectData,
     isLoading: () => isLoadingSample,
     /* the table that the saved changes belong to */
     sourceTable: () => (dataset ? (sampleKind ? sampleOrigin : lastLoad[0]) : null),
@@ -4271,6 +4350,8 @@
     flat,
     tr: translate,
     pair,
+    /* without the question about unsaved changes: for a project, which brings its own state */
+    show: (type) => open(type),
     open: (type) => guarded(() => open(type), null, type === byId("type").value),
     table: () =>
       dataset

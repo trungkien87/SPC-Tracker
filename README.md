@@ -6,7 +6,7 @@ _Statistical analysis and quality control in a single offline HTML file. Interfa
 
 ## Sử dụng
 
-Tải [`dist/spc-tracker.html`](dist/spc-tracker.html) và mở bằng Chrome hoặc Edge. Hướng dẫn nằm trong nút **Trợ giúp**.
+Tải [`dist/spc-tracker.html`](dist/spc-tracker.html) và mở bằng Chrome, Edge, Firefox hoặc Safari. Hướng dẫn nằm trong nút **Trợ giúp**.
 
 ## Phát triển
 
@@ -24,17 +24,19 @@ npx playwright install chromium
 npm test
 ```
 
-| Lệnh             | Tác dụng                                                                  |
-| ---------------- | ------------------------------------------------------------------------- |
-| `npm run build`  | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/`                        |
-| `npm test`       | Build rồi chạy kiểm tra tự động (khoảng 2–3 phút)                         |
-| `npm run lint`   | Kiểm tra định dạng, cú pháp, file chưa được nạp, tên và comment tiếng Anh |
-| `npm run format` | Định dạng lại mã                                                          |
+| Lệnh                    | Tác dụng                                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `npm run build`         | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/`                        |
+| `npm test`              | Build rồi chạy kiểm tra tự động (khoảng 4 phút)                           |
+| `npm run test:browsers` | Nhóm kiểm tra chính trên Firefox và WebKit                                |
+| `npm run lint`          | Kiểm tra định dạng, cú pháp, file chưa được nạp, tên và comment tiếng Anh |
+| `npm run format`        | Định dạng lại mã                                                          |
 
 Tài liệu:
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): quy trình đóng góp, cách thêm đồ thị
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cấu trúc mã và luồng xử lý
+- [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md): định dạng file dự án `.spct`
 - [docs/TEST-CHECKLIST.md](docs/TEST-CHECKLIST.md): các điểm kiểm tra sau mỗi lần sửa
 - [CHANGELOG.md](CHANGELOG.md): thay đổi theo phiên bản
 

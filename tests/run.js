@@ -37,11 +37,13 @@ require("child_process").execFileSync(process.execPath, [
   "--data",
   path.join(__dirname, "fixtures/data"),
 ]);
+// file names with Vietnamese letters need a UTF-8 system
+const ENV = { ...process.env, LC_ALL: "C.UTF-8" };
 const pageErrors = [],
   net = [];
 (async () => {
   // pages of one browser share one process for drawing; three browsers use the cores of the machine
-  const browsers = await Promise.all([0, 1, 2].map(() => chromium.launch()));
+  const browsers = await Promise.all([0, 1, 2].map(() => chromium.launch({ env: ENV })));
   let opened = 0;
   const openPage = async (width = 1440, height = 900, settings = {}) => {
     const browserContext = await browsers[opened++ % browsers.length].newContext({
@@ -55,7 +57,10 @@ const pageErrors = [],
     page.on("pageerror", (item) => pageErrors.push(item.message));
     page.on("console", (item) => item.type() == "error" && pageErrors.push(item.text()));
     page.on("request", (item) => /^http/.test(item.url()) && net.push(item.url()));
-    await page.clock.setFixedTime(new Date(settings.time || "2026-12-31T10:00:00"));
+    // a fixed clock does not reach the background worker, and some sheets print the date
+    if (!settings.realTime) {
+      await page.clock.setFixedTime(new Date(settings.time || "2026-12-31T10:00:00"));
+    }
     await page.addInitScript(() => {
       // what a figure says, without how it looks: sizes, fonts and single colours are left out. A list of
       // colours marks points, so it is kept as "first colour, second colour…".
@@ -2641,11 +2646,75 @@ const pageErrors = [],
       check("T2", "Accuracy check: a wrong formula is reported", /không khớp/.test(faulty), faulty);
       await page.context().close();
     });
+  // ---- P: project files and drafts; X: large tables and the background worker
+  const scenarios = require("./project.js");
+  const faultList = (id, name, found) => check(id, name, !found.length, found.join(" | "));
+  const projects = () =>
+    suite("P", async () => {
+      const [page, other] = [await openPage(), await openPage()];
+      const { found, text } = await scenarios.roundTrip(page, other);
+      faultList("P1", "A project file brings back data, steps, charts and report in another browser", found);
+      await other.close();
+      const third = await openPage();
+      faultList(
+        "P2",
+        "Damaged, foreign and newer project files are refused; changed ones and other results are reported",
+        await scenarios.badFiles(third, text),
+      );
+      await third.close();
+      faultList("P4", "Saving again writes to the same file without asking", await scenarios.sameFile(page));
+      await page.context().close();
+    });
+  const drafts = () =>
+    suite("P-draft", async () => {
+      const folder = fs.mkdtempSync(path.join(require("os").tmpdir(), "spc-"));
+      let context = null;
+      const start = async () => {
+        context = await chromium.launchPersistentContext(folder, {
+          viewport: { width: 1440, height: 900 },
+          env: ENV,
+        });
+        const [page] = context.pages();
+        page.on("pageerror", (item) => pageErrors.push(item.message));
+        await page.goto(FILE);
+        await page.waitForTimeout(400);
+        return page;
+      };
+      const found = await scenarios.draft(await start(), async () => (await context.close(), start()));
+      await context.close();
+      fs.rmSync(folder, { recursive: true });
+      faultList("P3", "The browser is closed without saving: the draft brings everything back", found);
+    });
+  const WORKER_PARTS = 2;
+  const workerFaults = [];
+  let workerCount = 0;
+  const background = (part) => () =>
+    suite("X", async () => {
+      const page = await openPage(1440, 900, { realTime: true });
+      const { found, count } = await scenarios.inWorker(page, part, WORKER_PARTS);
+      workerFaults.push(...found);
+      workerCount += count;
+      await page.context().close();
+    });
+  const largeTable = () =>
+    suite("X-large", async () => {
+      const page = await openPage();
+      faultList(
+        "X2",
+        "30,000 rows: fewer markers, the same results, all points when zoomed in, the work can be stopped",
+        await scenarios.large(page),
+      );
+      await page.context().close();
+    });
   // independent scenarios, each on pages of its own; the long ones first, so that all workers end together
   const jobs = [
     ...Array.from({ length: PARTS }, (_, part) => () => suite("A", () => calc(part))),
     ...[0, 1, 2].flatMap((part) => ["vi", "en"].map((language) => () => examples(language, part, 3))),
     ...Array.from({ length: 4 }, () => options),
+    ...Array.from({ length: WORKER_PARTS }, (_, part) => background(part)),
+    largeTable,
+    projects,
+    drafts,
     independent,
     validation,
     accessible,
@@ -2687,6 +2756,13 @@ const pageErrors = [],
     "Every chart draws its own example in both languages; answers of the cases match the results",
     !exampleFaults.length,
     exampleFaults.slice(0, 12).join(" | "),
+  );
+
+  check(
+    "X1",
+    "Every chart gives the same results and figure when it is calculated in the background",
+    workerCount > 140 && !workerFaults.length,
+    workerFaults.length ? workerFaults.join(", ") : workerCount + " charts",
   );
 
   const sorted = (entries) =>

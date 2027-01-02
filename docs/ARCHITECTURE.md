@@ -4,17 +4,17 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 ## Thư mục
 
-| Đường dẫn        | Nội dung                                                                                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                                                                            |
-| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                                                                   |
-| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                                                                            |
-| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                                                                         |
-| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                                                                              |
-| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn)                                                    |
-| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                                                                               |
-| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                                                                      |
-| `tests/`         | `run.js`, `options.js` (chạy mọi tuỳ chọn), `baseline.json`, `options-baseline.json`, `reference.json`, `fixtures/data` (dữ liệu cố định), `fixtures/nist` (dữ liệu chuẩn NIST) |
+| Đường dẫn        | Nội dung                                                                                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                                                                                                                                                  |
+| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                                                                                                                                         |
+| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                                                                                                                                                  |
+| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                                                                                                                                               |
+| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                                                                                                                                                    |
+| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn)                                                                                                                          |
+| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                                                                                                                                                     |
+| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                                                                                                                                            |
+| `tests/`         | `run.js`, `options.js` (chạy mọi tuỳ chọn), `project.js` (file dự án, bảng lớn), `browsers.js` (Firefox, WebKit), `baseline.json`, `options-baseline.json`, `reference.json`, `fixtures/data` (dữ liệu cố định), `fixtures/nist` (dữ liệu chuẩn NIST) |
 
 ## Luồng xử lý
 
@@ -30,23 +30,26 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `index.html`.
 
-| Tên                                           | Tạo ở                              | Dùng để                                                                           |
-| --------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
-| `Core`, `Spc`, `Dist`                         | `core/`                            | Phép tính                                                                         |
-| `Extra`                                       | `charts/registry.js`               | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
-| `Extra.sheetKit`                              | `charts/report-machine-release.js` | Bố cục chung cho báo cáo một trang                                                |
-| `I18N`                                        | `app/i18n.js`                      | Chữ giao diện                                                                     |
-| `SPCApp`                                      | `app/main.js`                      | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
-| `SPCUI`                                       | `app/shell.js`                     | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
-| `SPCMenu`                                     | `app/menu.js`                      | Danh mục đồ thị theo tab (`TABS`)                                                 |
-| `SPCReport`                                   | `features/report.js`               | Danh sách đồ thị trong báo cáo                                                    |
-| `SPCDatasets`, `SPCExamples`, `SPCExampleFor` | `data/`                            | Bảng số liệu, ví dụ theo công đoạn, ví dụ của một đồ thị theo ngôn ngữ            |
-| `SPCChartTools`                               | `app/chart-tools.js`               | Tab Đồ thị, menu chuột phải, hộp sửa nhỏ                                          |
-| `SPCEditor`                                   | `app/chart-editor.js`              | Sửa màu, đường, chữ của đồ thị                                                    |
-| `SPCSave`                                     | `app/chart-save.js`                | Lưu thay đổi, hỏi trước khi rời đồ thị                                            |
-| `SPCViews`, `SPCView`                         | `app/chart-view.js`                | Hàng nút xem đồ thị, Esc, nút trả tên ban đầu; công cụ đang chọn                  |
-| `SPCChartInfo`                                | `app/chart-info.js`                | Câu hỏi mà mỗi đồ thị trả lời                                                     |
-| `SPCHelp`                                     | `app/help-articles.js`             | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
+| Tên                                           | Tạo ở                                                          | Dùng để                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Core`, `Spc`, `Dist`                         | `core/`                                                        | Phép tính                                                                         |
+| `Extra`                                       | `charts/registry.js`                                           | `add`, kiểu ô nhập `col`, `num`, `sel`, `text`, và `py` (ghi giá trị dạng Python) |
+| `Extra.sheetKit`                              | `charts/report-machine-release.js`                             | Bố cục chung cho báo cáo một trang                                                |
+| `I18N`                                        | `app/i18n.js`                                                  | Chữ giao diện                                                                     |
+| `SPCApp`                                      | `app/main.js`                                                  | Mở đồ thị, nạp dữ liệu mẫu, lấy bảng dữ liệu                                      |
+| `SPCUI`                                       | `app/shell.js`                                                 | Ngôn ngữ hiện tại, mở công cụ, mở Trợ giúp                                        |
+| `SPCMenu`                                     | `app/menu.js`                                                  | Danh mục đồ thị theo tab (`TABS`)                                                 |
+| `SPCReport`                                   | `features/report.js`                                           | Danh sách đồ thị trong báo cáo                                                    |
+| `SPCDatasets`, `SPCExamples`, `SPCExampleFor` | `data/`                                                        | Bảng số liệu, ví dụ theo công đoạn, ví dụ của một đồ thị theo ngôn ngữ            |
+| `SPCChartTools`                               | `app/chart-tools.js`                                           | Tab Đồ thị, menu chuột phải, hộp sửa nhỏ                                          |
+| `SPCEditor`                                   | `app/chart-editor.js`                                          | Sửa màu, đường, chữ của đồ thị                                                    |
+| `SPCSave`                                     | `app/chart-save.js`                                            | Lưu thay đổi, hỏi trước khi rời đồ thị                                            |
+| `SPCViews`, `SPCView`                         | `app/chart-view.js`                                            | Hàng nút xem đồ thị, Esc, nút trả tên ban đầu; công cụ đang chọn                  |
+| `SPCChartInfo`                                | `app/chart-info.js`                                            | Câu hỏi mà mỗi đồ thị trả lời                                                     |
+| `SPCProjectFile`, `ProjectFile`               | `app/project.js`, `core/project-file.js`                       | File dự án, bản nháp                                                              |
+| `SPCBackground`, `ChartContext`, `ReadTable`  | `app/background.js`, `charts/context.js`, `core/read-table.js` | Tính và đọc file trong Web Worker                                                 |
+| `SPCPoints`                                   | `app/thin-points.js`                                           | Chọn điểm cần vẽ khi có nhiều điểm                                                |
+| `SPCHelp`                                     | `app/help-articles.js`                                         | Nội dung Trợ giúp; `app/help.js` hiển thị                                         |
 
 ## Đối tượng `t` trong `draw(t)`
 
@@ -68,7 +71,7 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 
 ## Lưu thay đổi
 
-`app/chart-save.js` so trạng thái hiện tại (các ô ở tab Thiết lập và Định dạng, sửa đổi trên đồ thị, bảng ví dụ) với trạng thái lúc mở hoặc lúc lưu gần nhất. Khoá lưu là mã đồ thị và dấu vân tay của bảng dữ liệu; nội dung nằm ở `localStorage "spc-saved"`, không chứa số đo của người dùng.
+`app/chart-save.js` so trạng thái hiện tại (các ô ở tab Thiết lập và Định dạng, sửa đổi trên đồ thị, bảng ví dụ) với trạng thái lúc mở hoặc lúc lưu gần nhất. Khoá lưu là mã đồ thị và dấu vân tay của bảng dữ liệu; nội dung nằm ở `localStorage "spc-saved"`, không chứa số đo của người dùng. Nơi duy nhất trong trình duyệt có số đo là bản nháp (mục dưới).
 
 - Lệnh nào thay đồ thị hoặc dữ liệu phải đi qua `SPCSave.guard(action)`.
 - Giá trị do phần mềm tự điền đặt trong `SPCSave.preset(action)` để không bị coi là thay đổi.
@@ -79,6 +82,21 @@ Các file chia sẻ qua `window`, nên phải nạp đúng thứ tự trong `ind
 - `app/chart-save.js` giữ danh sách trạng thái của đồ thị đang mở cho Hoàn tác, Làm lại. Mở đồ thị hoặc dữ liệu khác thì danh sách bắt đầu lại.
 - Phần đã ẩn nằm trong `SPCEditor` với khoá `#title`, `#x`, `#y`, `#limits`, `#lines`, `#notes`. Kết quả tính không phụ thuộc phần này.
 - `SPCChartInfo.title(type, text)` đổi tiêu đề tính sẵn sang chữ hiển thị; `SPCEditor.sourceTitle()` là chữ gốc, dùng để so baseline.
+
+## File dự án và bản nháp
+
+- `core/project-file.js` ghi, đọc, kiểm cấu trúc file `.spct`; không truy cập DOM. Định dạng ở [PROJECT-FILE.md](PROJECT-FILE.md).
+- `app/project.js` gom trạng thái (`SPCApp.projectData`, `SPCSave.chartsOfTable`, `SPCReport`), ghi file, mở file, so kết quả cũ với kết quả mới.
+- Thao tác mới làm đổi dữ liệu phải ghi thành một bước trong `dataset.steps` và dựng lại được trong `SPCApp.loadProjectData`; nếu không, mở dự án sẽ thiếu bước đó.
+- Bản nháp nằm trong IndexedDB `spc-tracker-drafts`: bảng `tables` (số đo và báo cáo, chỉ ghi khi đổi) và `drafts` (phần còn lại). Mỗi tab giữ một Web Lock, nên bản nháp của tab đang mở không hiện ở tab khác.
+
+## Bảng lớn
+
+- Từ 20.000 dòng, `app/background.js` chạy `draw(t)` trong Web Worker. Worker nạp chính các script trong file HTML, nên kết quả giống khi tính trong trang; test X1 so từng đồ thị. `charts/context.js` tạo `t` cho cả hai nơi, vì vậy `draw(t)` không được dùng DOM.
+- 12 loại cơ bản vẫn tính trong trang.
+- `core/read-table.js` đọc CSV và Excel, cũng trong worker.
+- `app/thin-points.js` bọc `Plotly.react`: trên 10.000 điểm thì chọn điểm cần vẽ, phóng to thì chọn lại. Chỉ số điểm trên hình khác chỉ số dòng, nên dùng `SPCApp.rowOfPoint` hoặc `SPCPoints.original`.
+- Code cần kết quả vừa vẽ thì chờ `SPCApp.whenDrawn()`.
 
 ## Định dạng
 

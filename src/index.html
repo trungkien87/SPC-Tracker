@@ -27,9 +27,9 @@
       <button type="button" class="iconBtn" id="sideClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="panel" role="tabpanel" id="pData" aria-labelledby="tabData">
-      <div id="dataCard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></svg><p id="dataInfo" class="info"></p><button type="button" id="dataEdit" data-ui="edit" hidden>Đổi</button></div>
+      <div id="dataCard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></svg><p id="dataInfo" class="info"></p><p id="projectName" class="info" hidden></p><button type="button" id="dataEdit" data-ui="edit" hidden>Đổi</button></div>
       <div id="dataInput"><div class="row two">
-      <label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-ui="open">Mở file</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv"></label>
+      <label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-ui="open">Mở file</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv,.spct"></label>
       <button id="sample" type="button" data-i18n="sample">Dùng dữ liệu mẫu</button>
     </div>
       <textarea id="paste" rows="5" data-i18n-ph="paste" placeholder="Hoặc dán bảng copy từ Excel vào đây (dòng đầu là tên cột)"></textarea></div>
@@ -159,6 +159,13 @@
       <button type="button" class="iconBtn line" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
       <button type="button" class="iconBtn line" id="redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
       <button type="button" id="saveChart" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 4v12H4V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6"/></svg><span data-ui="save">Lưu</span></button>
+      <div class="menu"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="projectMenu"><span data-ui="project">File dự án</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="pop" id="projectMenu" hidden>
+          <button id="projectOpen" type="button" data-ui="pOpen">Mở dự án (.spct)</button>
+          <button id="projectSave" type="button" data-ui="pSave">Lưu dự án (.spct)</button>
+          <button id="projectSaveAs" type="button" data-ui="pSaveAs">Lưu thành file khác</button>
+          <label class="check"><input type="checkbox" id="draftsOn"> <span data-ui="pDraft">Tự lưu bản nháp trên máy này</span></label>
+        </div></div>
       <div class="menu"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="repMenu"><span data-ui="report">Báo cáo</span> <b id="repCount"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="pop" id="repMenu" hidden>
           <button id="repAdd" type="button" data-ui="repAdd">Thêm đồ thị này</button>
@@ -195,7 +202,9 @@
     </div>
     <p id="empty" data-i18n="empty">Chưa có dữ liệu. Mở file, dán bảng từ Excel hoặc xem ví dụ.</p>
     <div id="emptyAct"><button type="button" class="primary" id="emptyOpen" data-ui="open">Mở file</button></div>
+    <p id="projectNote" role="status" hidden></p>
     <div id="sampleBar" hidden></div>
+    <div id="draftBar" hidden></div>
     <div class="result"><div class="plot"><div id="chart"></div><div id="busy" role="status" hidden><span data-ui="busy">Đang tính…</span><button type="button" id="busyStop" data-ui="stop">Dừng</button></div></div><div id="stats"></div></div>
     
     <details id="sources" hidden></details>
@@ -236,6 +245,7 @@
 <script src="core/chart-math.js"></script>
 <script src="core/spc.js"></script>
 <script src="core/read-table.js"></script>
+<script src="core/project-file.js"></script>
 <script src="charts/context.js"></script>
 <script src="charts/registry.js"></script>
 <script src="charts/control-and-reliability.js"></script>
@@ -280,6 +290,7 @@
 <script src="app/chart-info.js"></script>
 <script src="app/chart-tools.js"></script>
 <script src="app/chart-save.js"></script>
+<script src="app/project.js"></script>
 <script src="app/chart-view.js"></script>
 <script src="app/chart-icons.js"></script>
 <script src="app/menu.js"></script>

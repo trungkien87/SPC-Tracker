@@ -16,6 +16,7 @@
   const BOX_ACROSS = 12;
   const CELLS_ACROSS = 200;
   const CELLS_UP = 100;
+  const STROKE_CELLS = 30;
 
   const isScatter = (trace) => /^(scatter)?$/.test(trace.type || "");
   const isRising = (values) =>
@@ -28,8 +29,7 @@
     Array.isArray(trace.x) &&
     Array.isArray(trace.y) &&
     trace.y.length > LIMIT &&
-    trace.x.length === trace.y.length &&
-    (trace.mode === "markers" || isRising(trace.x) || isStems(trace));
+    trace.x.length === trace.y.length;
   /* separate strokes: two points and a gap, again and again */
   const isStems = (trace) =>
     trace.mode === "lines" &&
@@ -79,7 +79,12 @@
 
   /* positions of the points to draw, in order */
   function choose(trace, { xRange, yRange, xLog, yLog, share = 1 } = {}) {
-    if (!xRange && isStems(trace)) return chooseStems(trace);
+    if (trace.mode !== "markers" && !isRising(trace.x))
+      return isStems(trace)
+        ? xRange
+          ? everyIndex(trace)
+          : chooseStems(trace)
+        : chooseStrokes(trace, yRange);
     const across = placesOf(trace.x, xRange, xLog);
     const up = placesOf(trace.y, yRange, yLog);
     const look = looksOf(trace);
@@ -134,6 +139,45 @@
     return [...kept].sort((first, second) => first - second);
   }
 
+  const everyIndex = (trace) => trace.y.map((_, index) => index);
+  const GAP = -1;
+  /* a line that runs to and fro, for example between the names of a few groups: of the strokes between the same
+     two places one is drawn. The strokes are separated by gaps. */
+  function chooseStrokes(trace, yRange) {
+    const cellsOf = (values, range) => {
+      const names = new Map();
+      const numbers = values.filter(Number.isFinite);
+      const [low, high] = range || [
+        numbers.reduce((least, value) => Math.min(least, value), Infinity),
+        numbers.reduce((most, value) => Math.max(most, value), -Infinity),
+      ];
+      return values.map((value) => {
+        if (typeof value === "number") return Math.round(((value - low) / (high - low || 1)) * STROKE_CELLS);
+        return value && (names.get(value) || (names.set(value, "n" + names.size), names.get(value)));
+      });
+    };
+    const isGap = (index) => trace.y[index] === null || trace.y[index] === undefined;
+    const [across, up] = [cellsOf(trace.x), cellsOf(trace.y, yRange)];
+    const [look, seen, ends] = [looksOf(trace), new Set(), {}];
+    for (let index = 0; index < trace.y.length; index++) {
+      if (isGap(index)) continue;
+      if (!("low" in ends) || trace.y[index] < trace.y[ends.low]) ends.low = index;
+      if (!("high" in ends) || trace.y[index] > trace.y[ends.high]) ends.high = index;
+    }
+    const wanted = new Set(Object.values(ends));
+    const place = (index) => `${across[index]}/${up[index]}/${look(index)}`;
+    const chosen = [];
+    for (let index = 1; index < trace.y.length; index++) {
+      if (isGap(index) || isGap(index - 1)) continue;
+      const key = `${place(index - 1)} ${place(index)}`;
+      if (seen.has(key) && !wanted.has(index) && !wanted.has(index - 1)) continue;
+      seen.add(key);
+      if (chosen.at(-1) !== index - 1) chosen.push(GAP, index - 1);
+      chosen.push(index);
+    }
+    return chosen.slice(1);
+  }
+
   /* as many points at each height as can lie side by side */
   function thinBox(values) {
     const numbers = values.filter((value) => typeof value === "number");
@@ -167,7 +211,8 @@
   function pick(part, total, chosen) {
     return Object.fromEntries(
       Object.entries(part).map(([key, value]) => {
-        if (Array.isArray(value) && value.length === total) return [key, chosen.map((index) => value[index])];
+        if (Array.isArray(value) && value.length === total)
+          return [key, chosen.map((index) => (index === GAP ? null : value[index]))];
         const isPlain = value && Object.getPrototypeOf(value) === Object.prototype;
         return [key, isPlain ? pick(value, total, chosen) : value];
       }),
@@ -247,7 +292,9 @@
     /* [drawn, all] for the traces that are not drawn in full; null when every point is shown */
     counts: () => {
       const thinned = chosen.flatMap((list, index) =>
-        list && /markers/.test(full[index].mode) ? [[list.length, full[index].y.length]] : [],
+        list && /markers/.test(full[index].mode)
+          ? [[new Set(list.filter((item) => item !== GAP)).size, full[index].y.length]]
+          : [],
       );
       return thinned.length
         ? thinned.reduce(([shown, all], [some, total]) => [shown + some, all + total], [0, 0])

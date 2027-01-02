@@ -44,6 +44,11 @@
     gData: ["Dữ liệu và mã", "Data and code"],
     exit: ["Thoát trình chiếu", "Exit presentation"],
     busy: ["Đang tính…", "Calculating…"],
+    project: ["File dự án", "Project file"],
+    pOpen: ["Mở dự án (.spct)", "Open a project (.spct)"],
+    pSave: ["Lưu dự án (.spct)", "Save the project (.spct)"],
+    pSaveAs: ["Lưu thành file khác", "Save as another file"],
+    pDraft: ["Tự lưu bản nháp trên máy này", "Keep a draft on this computer"],
     stop: ["Dừng", "Stop"],
     tData: ["Dữ liệu", "Data"],
     tSet: ["Thiết lập", "Setup"],
@@ -272,11 +277,11 @@
     subtree: true,
   });
   let toastTimer = 0;
-  function toast(message) {
+  function toast(message, isLong) {
     byId("toast").textContent = message;
     byId("toast").classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => byId("toast").classList.remove("on"), 3000);
+    toastTimer = setTimeout(() => byId("toast").classList.remove("on"), isLong ? 10000 : 3000);
   }
   /* report list */
   function repItems() {

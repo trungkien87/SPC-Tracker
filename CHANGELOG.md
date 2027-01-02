@@ -2,6 +2,14 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.6.0 – 2027-01-02
+
+- **File dự án (.spct):** lưu số đo, các bước chuẩn bị dữ liệu, mọi đồ thị và báo cáo vào một file; mở lại trên máy khác còn nguyên. Nếu phiên bản mới tính ra số khác lúc lưu, app ghi rõ số nào khác. Định dạng ở [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md).
+- **Bản nháp tự lưu:** lỡ đóng trình duyệt thì mở lại được phần đang làm. Bản nháp chứa số đo và nằm trên máy này tối đa 7 ngày; tắt ở menu File dự án.
+- **Bảng lớn:** tính và đọc file chạy nền, có nút Dừng. Với 100.000 dòng, hồi quy từ 13,5 giây còn khoảng 0,4 giây. Trên 10.000 điểm thì chỉ vẽ các điểm nhìn thấy được, phóng to hiện đủ; kết quả vẫn tính trên mọi dòng.
+- **Sửa lỗi:** cảnh báo ô gộp còn hiện sau khi nạp file khác.
+- Nhóm test chính chạy thêm trên Firefox và WebKit (Safari).
+
 ## 0.5.0 – 2027-01-02
 
 - **Kiểm tra độ chính xác:** mục mới trong Trợ giúp. Ứng dụng tính lại các bộ dữ liệu mẫu ngay trên máy của bạn, so với SciPy, statsmodels, ví dụ in trong AIAG MSA và giá trị chứng nhận của NIST, rồi tải được báo cáo thẩm định theo phiên bản có ô ký duyệt.

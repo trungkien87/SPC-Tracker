@@ -306,7 +306,8 @@
       active.blur();
     }
   }
-  function save() {
+  /* quiet: a project is being saved, which tells the user itself */
+  function save(quiet) {
     commitInput();
     keepZoom();
     if (!isDirty()) {
@@ -321,17 +322,24 @@
         store.tables[dataKey()] = clean.table;
       }
     }
+    const isStored = writeStore();
+    paintButton();
+    if (quiet === true || window.SPCProjectFile?.follow()) return;
     SPCUI.toast(
-      writeStore()
-        ? say("Đã lưu thay đổi", "Changes saved")
+      isStored
+        ? window.SPCProjectFile?.hasFile()
+          ? say(
+              "Đã lưu trong trình duyệt. File dự án chưa đổi, hãy bấm File dự án > Lưu dự án.",
+              "Saved in the browser. The project file is unchanged: use Project file > Save the project.",
+            )
+          : say("Đã lưu thay đổi", "Changes saved")
         : say(
             "Trình duyệt không cho lưu lâu dài. Thay đổi chỉ giữ đến khi đóng trang.",
             "The browser does not allow storage. Changes are kept until the page is closed.",
           ),
     );
-    paintButton();
   }
-  byId("saveChart").onclick = save;
+  byId("saveChart").onclick = () => save();
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "s") {
       event.preventDefault();
@@ -468,5 +476,30 @@
     paintButton();
   }
   SPCUI.onPaint.push(paintButton);
-  window.SPCSave = { undo, redo, guard, then, preset, isDirty, changedParts, save };
+  /* ---- the charts of the table on the screen, for a project file */
+  function chartsOfTable() {
+    const end = "|" + dataKey();
+    const charts = Object.entries(store.charts)
+      .filter(([key]) => key.endsWith(end) && key !== chartKey())
+      .sort(([, first], [, second]) => first.at - second.at)
+      .map(([key, { inputs, edits }]) => ({ type: key.slice(0, -end.length), inputs, edits }));
+    const { inputs, edits } = readState();
+    return [...charts, { type: byId("type").value, inputs, edits }];
+  }
+  /* what the file says replaces what this browser has kept for the same table */
+  function takeCharts(charts) {
+    const end = "|" + dataKey();
+    for (const key of Object.keys(store.charts)) {
+      if (key.endsWith(end)) delete store.charts[key];
+    }
+    charts.forEach(({ type, inputs, edits }, index) => {
+      store.charts[type + end] = { at: Date.now() + index, inputs, edits };
+    });
+    writeStore();
+  }
+
+  window.SPCSave = {
+    ...{ undo, redo, guard, then, preset, isDirty, changedParts, save },
+    ...{ chartsOfTable, takeCharts, commitInput },
+  };
 })();

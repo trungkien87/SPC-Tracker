@@ -1330,6 +1330,22 @@ details[open] > summary::after {
   display: flex;
 }
 
+/* drafts that were not saved to a file, and results that differ from a saved project */
+#draftBar div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+#projectNote {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
 /* Chart commands: context menu and small editors */
 .ctxMenu,
 .edit {

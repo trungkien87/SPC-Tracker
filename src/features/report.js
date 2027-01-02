@@ -12,6 +12,7 @@
   const updateReportCount = () => {
     countBadge.textContent = reportItems.length ? String(reportItems.length) : "";
     saveButton.disabled = clearButton.disabled = !reportItems.length;
+    document.dispatchEvent(new Event("spc:report"));
   };
   addButton.onclick = async () => {
     const chartElement = byId("chart");
@@ -96,6 +97,10 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
   window.SPCReport = () => reportItems.slice();
+  window.SPCReport.replace = (items) => {
+    reportItems.splice(0, reportItems.length, ...items);
+    updateReportCount();
+  };
   window.SPCReport.drop = (index) => {
     reportItems.splice(index, 1);
     updateReportCount();

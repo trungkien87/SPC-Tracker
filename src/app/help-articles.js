@@ -378,11 +378,10 @@ Khi đóng trang, trình duyệt hiện câu hỏi riêng của nó. Trình duy�
 - Khoảng đang phóng to. Chỉ phóng to thì phần mềm không hỏi; muốn giữ thì bấm ‹Lưu›.
 - Bảng ví dụ đã sửa. Nút ‹Về dữ liệu mẫu gốc› trả bảng về ban đầu.
 **Những gì không được lưu**
-- File và bảng số đo của bạn. Lần sau hãy mở lại file đó; thiết lập đã lưu tự trở về.
-- Điểm đã loại, cột tính thêm, bộ lọc và danh sách báo cáo: mất khi đóng trang.
+- File và bảng số đo của bạn, điểm đã loại, cột tính thêm, bộ lọc và danh sách báo cáo. Muốn giữ tất cả, lưu dự án ở nút ‹File dự án›.
 **Lưu theo đồ thị và dữ liệu**
 Mỗi bản lưu thuộc về một loại đồ thị với đúng một bảng dữ liệu, nên ghi chú của lô này không hiện trên lô khác. Muốn dùng lại kiểu trình bày cho dữ liệu mới, dùng ‹Mẫu› ở tab ‹Đồ thị›.
-! Bản lưu nằm trong trình duyệt của máy này. Xoá dữ liệu trình duyệt hoặc đổi máy thì không còn. Kết quả cần giữ lâu dài: xuất báo cáo.`,
+! Bản lưu nằm trong trình duyệt của máy này. Xoá dữ liệu trình duyệt hoặc đổi máy thì không còn. Kết quả cần giữ lâu dài: lưu file dự án hoặc xuất báo cáo.`,
       `Changes on a chart are kept only when you press ‹Save› or Ctrl + S. The button lights up when there are unsaved changes.
 **When you forget to save**
 Opening another chart, file or example asks first and names what was changed:
@@ -397,17 +396,48 @@ When the page is closed, the browser shows its own question. A Save button canno
 - The zoomed range. Zooming alone does not ask; press ‹Save› to keep it.
 - An edited sample table. ‹Back to the original sample› restores the table.
 **What is not saved**
-- Your file and your measurements. Open the same file next time; the saved settings come back.
-- Points left out, added columns, filters and the report list: gone when the page is closed.
+- Your file and your measurements, points left out, added columns, filters and the report list. To keep all of them, save the project under ‹Project file›.
 **Saved per chart and data**
 Each save belongs to one type of chart with exactly one table, so a note on this lot does not appear on another lot. To use a style with new data, take ‹Style› on the ‹Chart› tab.
-! Saves stay in the browser of this computer. They are gone when the browser data is cleared or on another computer. Export a report for results you must keep.`,
+! Saves stay in the browser of this computer. They are gone when the browser data is cleared or on another computer. Save a project file or export a report for results you must keep.`,
+    ],
+    [
+      "projectfile",
+      ["File dự án và bản nháp", "Project file and draft"],
+      `File dự án (đuôi .spct) giữ toàn bộ phần đang làm để mở lại sau này hoặc trên máy khác.
+**Lưu và mở**
+1. Bấm ‹File dự án› → ‹Lưu dự án (.spct)›.
+2. Lần sau bấm ‹Mở dự án (.spct)›, hoặc mở bằng nút ‹Mở file›.
+Trên Edge và Chrome, lần lưu sau ghi đè đúng file đó. Trên Firefox và Safari, mỗi lần lưu tải về một file mới.
+**Trong file có gì**
+- Bảng số đo như lúc nạp, cùng dấu thập phân, cột tính thêm, ô đã sửa, bộ lọc, điểm đã loại và lý do.
+- Thiết lập, định dạng, ghi chú của mọi đồ thị đã lưu với bảng này.
+- Danh sách báo cáo.
+- Kết quả lúc lưu, để so lại. Nếu phiên bản mới tính ra số khác, phần mềm ghi rõ số nào khác.
+Khi ghép hai file, dự án giữ bảng đã ghép.
+**Bản nháp**
+Phần mềm tự giữ bản nháp trong trình duyệt sau mỗi thay đổi. Lỡ đóng trang, mở lại phần mềm rồi bấm “Mở lại” ở giữa màn hình. Bản nháp cũ hơn 7 ngày tự xoá, và chỉ giữ 3 bản gần nhất. Bản nháp không thay cho file dự án.
+! File dự án chứa toàn bộ số đo: gửi file là gửi dữ liệu. Trên máy dùng chung, tắt ‹Tự lưu bản nháp trên máy này›; mọi bản nháp sẽ bị xoá.`,
+      `A project file (.spct) keeps all of your work, to open it later or on another computer.
+**Saving and opening**
+1. Choose ‹Project file› → ‹Save the project (.spct)›.
+2. Next time choose ‹Open a project (.spct)›, or open it with ‹Open file›.
+In Edge and Chrome the next save writes to the same file. In Firefox and Safari each save downloads a new file.
+**What is in the file**
+- The measurements as they were loaded, with the decimal sign, added columns, corrected cells, the filter, and the points left out with their reasons.
+- Setup, format and notes of every chart saved with this table.
+- The report list.
+- The results at that time, for comparison. If a newer version calculates another number, the app names it.
+After two files were merged, the project keeps the merged table.
+**Draft**
+The app keeps a draft in the browser after each change. If the page was closed by mistake, open the app again and press “Open again” in the middle of the screen. Drafts older than 7 days are deleted, and only the 3 newest are kept. A draft does not replace a project file.
+! The project file holds all measurements: sending it is sending the data. On a shared computer, switch off ‹Keep a draft on this computer›; all drafts are then deleted.`,
     ],
     [
       "export",
       ["Báo cáo và xuất file", "Report and export"],
       `**Báo cáo**
-Gom tối đa 30 đồ thị vào một file HTML, mở bằng trình duyệt và in ra PDF. Mục Xem và sắp xếp dùng để đổi thứ tự hoặc xoá. Danh sách mất khi đóng trang.
+Gom tối đa 30 đồ thị vào một file HTML, mở bằng trình duyệt và in ra PDF. Mục Xem và sắp xếp dùng để đổi thứ tự hoặc xoá. Danh sách được giữ trong file dự án.
 **Xuất**
 | Loại | Dùng khi |
 | PNG | Chèn vào văn bản |
@@ -417,7 +447,7 @@ Gom tối đa 30 đồ thị vào một file HTML, mở bằng trình duyệt v�
 | Mã Python | Tính lại bằng matplotlib, numpy |
 Đồ thị trong file Office là ảnh.`,
       `**Report**
-Collects up to 30 charts in one HTML file that opens in a browser and prints to PDF. Use View and reorder to change the order or remove items. The list is lost when the page closes.
+Collects up to 30 charts in one HTML file that opens in a browser and prints to PDF. Use View and reorder to change the order or remove items. The list is kept in the project file.
 **Export**
 | Kind | Use |
 | PNG | Insert in a document |
@@ -458,12 +488,12 @@ Progress is stored only in this browser.`,
     [
       "ai",
       ["Trợ lý AI và riêng tư", "AI assistant and privacy"],
-      `Dữ liệu được xử lý trong trình duyệt, không gửi đến máy chủ nào. Trợ lý AI là tuỳ chọn, cần mạng và API key của bạn.
+      `Dữ liệu được xử lý trong trình duyệt, không gửi đến máy chủ nào. Bản nháp của phần đang làm, gồm cả số đo, nằm trong trình duyệt của máy này tối đa 7 ngày; tắt ở ‹File dự án›. Trợ lý AI là tuỳ chọn, cần mạng và API key của bạn.
 1. Nạp dữ liệu, mở {{ai|Trợ lý AI}}.
 2. Chọn nhà cung cấp, dán API key. Key không được lưu.
 3. Nhập yêu cầu, xem khung nội dung sẽ gửi, rồi bấm Gửi.
 ! Chỉ tên cột, kiểu dữ liệu, số dòng và yêu cầu được gửi; số đo không được gửi. Không đặt tên khách hàng hoặc thông tin mật trong tên cột. Với gói miễn phí của Google Gemini, Google có thể dùng nội dung gửi và người duyệt có thể đọc.`,
-      `Data is processed in the browser and is not sent to any server. The AI assistant is optional and needs an internet connection and your own API key.
+      `Data is processed in the browser and is not sent to any server. A draft of the open work, including the measurements, stays in the browser of this computer for up to 7 days; switch it off under ‹Project file›. The AI assistant is optional and needs an internet connection and your own API key.
 1. Load data and open the {{ai|AI assistant}}.
 2. Choose a provider and paste an API key. The key is not saved.
 3. Enter a request, check the content to be sent, then press Send.
@@ -2335,7 +2365,7 @@ The mean is sensitive to odd points; the median is not.`,
     [["Phương pháp", "Methods"], METHODS.map((method) => method.id)],
     [
       ["Thao tác", "How to"],
-      ["data", "setup", "look", "save", "export", "project", "ai"],
+      ["data", "setup", "look", "save", "projectfile", "export", "project", "ai"],
     ],
     [
       ["Tra cứu", "Reference"],
