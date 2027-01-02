@@ -3,7 +3,7 @@
   "use strict";
 
   const sumOf = (values) => values.reduce((total, sumOf) => total + sumOf, 0);
-  const meanOf = (values) => sumOf(values) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   const deviationOf = (values) => {
     const average = meanOf(values);
     return Math.sqrt(sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1));
@@ -414,7 +414,7 @@
           1000000
         : null,
     cpkInterval: (cpk, count) => {
-      const product = Math.sqrt(1 / (count * 9) + (cpk * cpk) / ((count - 1) * 2)) * 1.96;
+      const product = Math.sqrt(1 / (count * 9) + (cpk * cpk) / ((count - 1) * 2)) * 1.959963984540054;
       return [cpk - product, cpk + product];
     },
     coarse: (values, lsl, usl) => {

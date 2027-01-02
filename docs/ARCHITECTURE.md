@@ -4,17 +4,17 @@ SPC Tracker là một trang HTML dùng JavaScript thuần. `scripts/build.js` gh
 
 ## Thư mục
 
-| Đường dẫn        | Nội dung                                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                         |
-| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                |
-| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                         |
-| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                      |
-| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                           |
-| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn) |
-| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                            |
-| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                   |
-| `tests/`         | `run.js`, `baseline.json`, `fixtures/data` (dữ liệu cố định để so kết quả tính)                                              |
+| Đường dẫn        | Nội dung                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.html` | Khung trang và **thứ tự nạp script**                                                                                                                                            |
+| `src/core/`      | Phép tính: SPC, phân bố xác suất, hồi quy. Không truy cập DOM                                                                                                                   |
+| `src/charts/`    | Định nghĩa từng loại đồ thị, đăng ký qua `Extra.add`                                                                                                                            |
+| `src/app/`       | Nạp dữ liệu, vẽ, menu, trợ giúp, ngôn ngữ, bố cục trang                                                                                                                         |
+| `src/features/`  | Báo cáo, xuất Office, trợ lý AI, dự án máy, gợi ý, nguồn tham khảo                                                                                                              |
+| `src/data/`      | Dữ liệu mẫu: `datasets.js` (bảng số liệu), `chart-examples.js` (đồ thị nào dùng bảng nào), `cases.js` (ví dụ theo công đoạn)                                                    |
+| `src/styles/`    | `app.css` (giao diện), `chart.css` (khung đồ thị)                                                                                                                               |
+| `vendor/`        | plotly.js, SheetJS và giấy phép. Không sửa                                                                                                                                      |
+| `tests/`         | `run.js`, `options.js` (chạy mọi tuỳ chọn), `baseline.json`, `options-baseline.json`, `reference.json`, `fixtures/data` (dữ liệu cố định), `fixtures/nist` (dữ liệu chuẩn NIST) |
 
 ## Luồng xử lý
 
@@ -107,6 +107,12 @@ Mọi số trong kết quả đi qua `context.fmt` (trong `main.js`; file khác 
 ## Độ chính xác
 
 Phép tính là mã của dự án, vì plotly.js và SheetJS không có hàm thống kê. `scripts/reference.py` tính cùng dữ liệu bằng SciPy, statsmodels và ghi `tests/reference.json`; test R1, R2 so ở mỗi lần chạy. Hai thư viện đó chỉ dùng khi phát triển, không nằm trong sản phẩm.
+
+- `core/linear.js`: hồi quy bằng phân rã QR (Householder) kèm một bước tinh chỉnh nghiệm, và trung bình, tổng bình phương có bù sai số làm tròn. Mọi hồi quy tuyến tính dùng chung `Linear.solve`; không tự giải phương trình chuẩn ở nơi khác.
+- `tests/fixtures/nist/`: 27 bộ dữ liệu NIST StRD (<https://www.itl.nist.gov/div898/strd/>), đọc bằng `scripts/nist.js`.
+- `app/validation.js`: bộ kiểm chạy trong Trợ giúp > Kiểm tra độ chính xác. Test R1, R2, R4 dùng cùng hàm so sánh này, nên người dùng và CI kiểm cùng một tiêu chuẩn. `scripts/build.js` đưa `tests/reference.json` và dữ liệu NIST vào `data/validation-cases.js` lúc build; file đó không có trong `src/`.
+- `tests/options.js`: đổi lần lượt từng ô tuỳ chọn, đổi dữ liệu và chạy kịch bản riêng; test O1 so mã băm với `tests/options-baseline.json`. Thêm một lựa chọn cần tham số đi kèm thì thêm kịch bản vào `SCENARIOS`.
+- `scripts/mutate.js` (`npm run mutation`): cố ý làm sai từng công thức rồi đếm số lỗi bị test phát hiện. Không nằm trong `npm test`.
 
 ## Trợ giúp
 

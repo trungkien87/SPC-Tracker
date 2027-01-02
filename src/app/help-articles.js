@@ -661,7 +661,7 @@ Less used charts are behind the arrow in the corner of a group.`,
       `**Quá trình chưa ổn định thì có tính Cpk không?**
 Tính được, nhưng không dùng để dự đoán. Tìm nguyên nhân của các tín hiệu trước.
 **Kết quả tính đã được kiểm chứng thế nào?**
-Các hàm phân bố được so với SciPy ở 355 giá trị, trùng 10 chữ số. Kết quả trên màn hình của 13 phép phân tích (t, ANOVA, Kruskal-Wallis, Levene, tương quan, khi bình phương, hồi quy, Gage R&R, Ppk…) được so với SciPy, statsmodels; hồi quy dùng bộ dữ liệu chuẩn Longley của NIST. Đồ thị khác được so với công thức độc lập hoặc với kết quả của bản trước, chưa so với phần mềm khác. Trước khi dùng cho quyết định quan trọng, nên đối chiếu một bộ dữ liệu với phần mềm đang dùng ở nhà máy.
+Các hàm phân bố được so với SciPy ở 552 giá trị, trùng 10 chữ số. Kết quả trên màn hình của biểu đồ kiểm soát, năng lực quá trình, MSA, lấy mẫu, hồi quy, ANOVA và các kiểm định được so với kết quả tính bằng SciPy, statsmodels và ví dụ in trong sổ tay AIAG MSA. Hồi quy, ANOVA, trung bình và độ lệch chuẩn được so thêm với 27 bộ dữ liệu chuẩn của NIST. Bạn chạy lại toàn bộ phần này ở mục **Kiểm tra độ chính xác** và tải được báo cáo. Đồ thị khác được so với công thức độc lập hoặc với kết quả của bản trước, chưa so với phần mềm khác. Trước khi dùng cho quyết định quan trọng, nên đối chiếu một bộ dữ liệu với phần mềm đang dùng ở nhà máy.
 **Vì sao có nhiều giá trị Cpk?**
 Độ phân tán ngắn hạn có nhiều cách ước lượng. Dùng cách khách hàng hoặc công ty quy định và ghi tên cách tính cạnh con số.
 **Vì sao kết quả khác phần mềm khác?**
@@ -675,7 +675,7 @@ Bản lưu đi theo đúng nội dung bảng. File đã thêm hoặc sửa dòng
       `**Can Cpk be calculated for an unstable process?**
 Yes, but it predicts nothing. Find the cause of the signals first.
 **How were the results checked?**
-The distribution functions were compared with SciPy at 355 values and agree to 10 digits. The results on the screen of 13 analyses (t, ANOVA, Kruskal-Wallis, Levene, correlation, chi-square, regression, Gage R&R, Ppk…) were compared with SciPy and statsmodels; regression uses the Longley reference data of NIST. Other charts were compared with independent formulas or with the previous version, not with other software. Before an important decision, compare one data set with the software your plant already uses.
+The distribution functions were compared with SciPy at 552 values and agree to 10 digits. The results on the screen of control charts, process capability, MSA, sampling, regression, ANOVA and the tests were compared with values calculated with SciPy and statsmodels and with the example printed in the AIAG MSA manual. Regression, ANOVA, mean and standard deviation were also compared with 27 reference data sets of NIST. You can run all of this again under **Accuracy check** and download a report. Other charts were compared with independent formulas or with the previous version, not with other software. Before an important decision, compare one data set with the software your plant already uses.
 **Why are there several Cpk values?**
 Short-term spread can be estimated in several ways. Use the method your customer or company requires and name it next to the number.
 **Why do results differ from other software?**
@@ -2322,7 +2322,7 @@ The mean is sensitive to odd points; the median is not.`,
     },
   ];
 
-  /* parts of the contents list; "chart", "catalog" and "about" are built by the Help window */
+  /* parts of the contents list; "chart", "catalog", "verify" and "about" are built by the Help window */
   const GROUPS = [
     [
       ["Bắt đầu", "Start"],
@@ -2343,7 +2343,7 @@ The mean is sensitive to odd points; the median is not.`,
     ],
     [
       ["Hỗ trợ", "Support"],
-      ["faq", "errors", "about"],
+      ["faq", "errors", "verify", "about"],
     ],
   ];
   const articleOfType = {};

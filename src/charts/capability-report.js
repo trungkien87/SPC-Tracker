@@ -7,7 +7,7 @@
   const Core = window.Core;
   const { col, num, text, sel } = Extra;
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
-  const meanOf = (values) => sumOf(values) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   const D2_FACTORS = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078];
   function within(values, size, method) {
     if (size === 1) {

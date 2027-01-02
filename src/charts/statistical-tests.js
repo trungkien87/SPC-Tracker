@@ -13,11 +13,8 @@
     "Kiểm định giả thuyết, ANOVA, năng lực quá trình",
   );
   const sum = (values) => values.reduce((total, value) => total + value, 0);
-  const meanOf = (values) => sum(values) / values.length;
-  const ssq = (values) => {
-    const average = meanOf(values);
-    return sum(values.map((value) => (value - average) ** 2));
-  };
+  const meanOf = (values) => Linear.moments(values).mean;
+  const ssq = (values) => Linear.moments(values).squares;
   const variance = (values) => ssq(values) / (values.length - 1);
   const median = (values) => {
     const sorted = values.slice().sort((first, second) => first - second);
@@ -95,7 +92,10 @@
     const grand = meanOf(plainText);
     const groupCount = groups.length;
     const plainTextCount = plainText.length;
-    const between = sum(groups.map((group) => group.length * (meanOf(group) - grand) ** 2));
+    // measured from one common value, so that a large mean does not use up the digits of the differences
+    const centers = groups.map((group) => meanOf(group.map((value) => value - plainText[0])));
+    const common = sum(centers.map((center, index) => center * groups[index].length)) / plainTextCount;
+    const between = sum(groups.map((group, index) => group.length * (centers[index] - common) ** 2));
     const within = sum(groups.map(ssq));
     const df1 = groupCount - 1;
     const df2 = plainTextCount - groupCount;
@@ -569,68 +569,32 @@
     if (dfE < 1) {
       return null;
     }
-    const mapped = columns.map(meanOf);
-    const deviations = columns.map((column) => Math.sqrt(variance(column)));
-    const average = meanOf(response);
-    if (deviations.some((deviation) => !(deviation > 0)) || !(ssq(response) > 0)) {
-      return null;
-    }
-    const ratios = columns.map((column, index) =>
-      column.map((value) => (value - mapped[index]) / deviations[index]),
-    );
-    const inverse = invert(
-      ratios.map((ratio) =>
-        ratios.map((ratio2) => sum(ratio.map((value, index) => value * ratio2[index])) / (responseCount - 1)),
-      ),
-    );
-    if (!inverse) {
-      return null;
-    }
-    const ratios3 = ratios.map(
-      (ratio) => sum(ratio.map((value, index) => value * (response[index] - average))) / (responseCount - 1),
-    );
-    const ratios2 = inverse
-      .map((row) => sum(row.map((value, index) => value * ratios3[index])))
-      .map((total, index) => total / deviations[index]);
-    const difference = average - sum(ratios2.map((ratio, index) => ratio * mapped[index]));
-    const fitted = response.map(
-      (item, index) => difference + sum(ratios2.map((ratio, position) => ratio * columns[position][index])),
-    );
-    const resid = response.map((value, index) => value - fitted[index]);
-    const total = sum(resid.map((value) => value * value));
+    const squares = columns.map(ssq);
     const sumOfSquares = ssq(response);
-    const ratio = total / dfE;
-    const ratios4 = inverse.map(
-      (row, index) => Math.sqrt((ratio * row[index]) / (responseCount - 1)) / deviations[index],
-    );
-    let total2 = 0;
-    for (let index = 0; index < columnCount; index++) {
-      for (let index2 = 0; index2 < columnCount; index2++) {
-        total2 +=
-          (mapped[index] / deviations[index]) *
-          inverse[index][index2] *
-          (mapped[index2] / deviations[index2]);
-      }
+    if (squares.some((value) => !(value > 0)) || !(sumOfSquares > 0)) {
+      return null;
     }
-    const root = Math.sqrt(ratio * (1 / responseCount + total2 / (responseCount - 1)));
+    const fit = Linear.solve([response.map(() => 1), ...columns], response);
+    if (!fit) {
+      return null;
+    }
+    const { beta, inv, fitted, resid, sse } = fit;
+    const meanSquare = sse / dfE;
     const coefficientTest = (coef, value) => ({
       coef,
       se: value,
       t: coef / value,
       p: value > 0 ? tail(coef / value, (value) => tCdf(value, dfE), "two") : 0,
     });
-    const fRatio = (sumOfSquares - total) / columnCount / ratio;
+    const fRatio = (sumOfSquares - sse) / columnCount / meanSquare;
     return {
-      terms: [
-        coefficientTest(difference, root),
-        ...ratios2.map((ratio, index) => coefficientTest(ratio, ratios4[index])),
-      ],
-      vif: inverse.map((row, index) => row[index]),
+      terms: beta.map((coef, index) => coefficientTest(coef, Math.sqrt(meanSquare * inv[index][index]))),
+      vif: squares.map((value, index) => inv[index + 1][index + 1] * value),
       fitted,
       resid,
-      s: Math.sqrt(ratio),
-      r2: 1 - total / sumOfSquares,
-      adj: 1 - ratio / (sumOfSquares / (responseCount - 1)),
+      s: Math.sqrt(meanSquare),
+      r2: 1 - sse / sumOfSquares,
+      adj: 1 - meanSquare / (sumOfSquares / (responseCount - 1)),
       f: fRatio,
       p: fTail(fRatio, columnCount, dfE),
       dfE,
@@ -680,6 +644,15 @@
       z,
       p: Math.min(1, (1 - Spc.normCdf(Math.abs(z))) * 2),
     };
+  }
+  /* 1.02 − 0.75 and 0.77 − 0.5 are both 0.27, but not in binary; ranks need them to be equal */
+  function decimalDifference(first, second) {
+    const places = (value) => {
+      const [, decimals = "", power = 0] = String(value).match(/^-?\d*\.?(\d*)(?:e(.+))?$/) || [];
+      return Math.max(0, decimals.length - Number(power));
+    };
+    const needed = Math.max(places(first), places(second));
+    return needed > 15 ? first - second : Number((first - second).toFixed(needed));
   }
   function wilcoxon(differences) {
     const validDifferences = differences.filter((difference) => difference !== 0);
@@ -2896,7 +2869,7 @@
         .map((measurementValue, index) =>
           measurementValue === null || (pairedValues && pairedValues[index] === null)
             ? null
-            : measurementValue - (pairedValues ? pairedValues[index] : number2),
+            : decimalDifference(measurementValue, pairedValues ? pairedValues[index] : number2),
         )
         .filter((difference) => difference !== null);
       if (validDifferences.filter((validDifference) => validDifference !== 0).length < 5) {

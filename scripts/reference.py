@@ -18,7 +18,7 @@ import scipy
 import statsmodels
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
-from scipy import special, stats
+from scipy import optimize, special, stats
 
 functions = []
 
@@ -81,15 +81,121 @@ for name, (parameters, make, points) in DISTRIBUTIONS.items():
         for p in [0.00135, 0.05, 0.5, 0.99]:
             add("quantile:" + name, [p, parameters], law.ppf(p))
 
+for name, (parameters, make, points) in {
+    "exponential": ([3], lambda m: stats.expon(0, m), [0.2, 3, 11]),
+    "uniform": ([2, 7], lambda a, b: stats.uniform(a, b - a), [1, 3, 6.5]),
+    "loguniform": ([1, 10], stats.loguniform, [1.5, 4, 9]),
+    "loglogistic": ([0.4, 0.5], lambda m, s: stats.fisk(1 / s, scale=math.exp(m)), [0.3, 1.6, 9]),
+    "ev": ([2, 1.5], lambda m, s: stats.gumbel_l(m, s), [-4, 2, 4]),
+    "invgauss": ([2, 3], lambda m, k: stats.invgauss(m / k, scale=k), [0.4, 2, 7]),
+    "bs": ([2, 0.6], lambda b, g: stats.fatiguelife(g, scale=b), [0.6, 2, 6]),
+    "rician": ([3, 1.5], lambda a, s: stats.rice(a / s, scale=s), [0.7, 3, 7]),
+    "triangular": ([1, 4, 9], lambda a, b, c: stats.triang((b - a) / (c - a), a, c - a), [2, 4, 8]),
+    "exp2": ([3, 1], lambda m, t: stats.expon(t, m), [1.2, 3, 11]),
+    "gamma3": ([2, 1.5, 1], lambda a, b, t: stats.gamma(a, t, b), [1.3, 4, 11]),
+    "weibull3": ([3, 2, 1], lambda a, b, t: stats.weibull_min(b, t, a), [1.3, 4, 8]),
+    "geometric": ([0.3], lambda p: stats.nbinom(1, p), [0, 2, 9]),
+    "bernoulli": ([0.3], stats.bernoulli, [0, 1]),
+    "hyge": ([50, 10, 12], stats.hypergeom, [0, 2, 6]),
+    "unid": ([6], lambda n: stats.randint(1, n + 1), [1, 4, 6]),
+}.items():
+    law = make(*parameters)
+    discrete = name in ("geometric", "bernoulli", "hyge", "unid")
+    for x in points:
+        add("pdf:" + name, [x, *parameters], law.pmf(x) if discrete else law.pdf(x))
+        add("cdf:" + name, [x, *parameters], law.cdf(x))
+    if not discrete:
+        for p in [0.00135, 0.05, 0.5, 0.99]:
+            add("quantile:" + name, [p, parameters], law.ppf(p))
+# a strong Rician signal and a wide discrete range use other formulas
+add("pdf:rician", [61, 60, 1.5], stats.rice(40, scale=1.5).pdf(61))
+for x in (28, 31, 33):
+    add("cdf:rician", [x, 31, 1], stats.rice(31).cdf(x))
+add("cdf:poisson", [520, 500], stats.poisson(500).cdf(520))
+
+# ---- maximum of the likelihood: the value there, which does not depend on where a search stops
+fixed = np.random.default_rng(20270103)
+
+
+def likelihood(name, law, values, place, free):
+    """free: whether the place is fitted, too"""
+    options = {} if free else {"floc": place}
+    start = law.fit(values, **options)
+    names = [*start[:-2], *([start[-2]] if free else []), start[-1]]
+
+    def loss(numbers):
+        shape = numbers[: len(start) - 2]
+        where = numbers[-2] if free else place
+        if numbers[-1] <= 0:
+            return np.inf
+        total = -law.logpdf(values, *shape, where, numbers[-1]).sum()
+        return total if np.isfinite(total) else np.inf
+
+    for _ in range(4):
+        names = optimize.minimize(
+            loss, names, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 6000}
+        ).x
+    functions.append(["fit:" + name, [np.round(values, 4).tolist()], float(-loss(names))])
+
+
+for name, law, free, make in [
+    ("weibull", stats.weibull_min, False, stats.weibull_min(1.7, scale=3)),
+    ("gamma", stats.gamma, False, stats.gamma(2.5, scale=1.3)),
+    ("logistic", stats.logistic, True, stats.logistic(10, 2)),
+    ("loglogistic", stats.fisk, False, stats.fisk(2.5, scale=2)),
+    ("ev", stats.gumbel_l, True, stats.gumbel_l(5, 1.5)),
+    ("gev", stats.genextreme, True, stats.genextreme(-0.15, 10, 2)),
+    ("invgauss", stats.invgauss, False, stats.invgauss(0.6, scale=3)),
+    ("bs", stats.fatiguelife, False, stats.fatiguelife(0.6, scale=2)),
+    ("nakagami", stats.nakagami, False, stats.nakagami(1.5, scale=2)),
+    ("rician", stats.rice, False, stats.rice(2, scale=1.5)),
+    ("rayleigh", stats.rayleigh, False, stats.rayleigh(scale=2)),
+]:
+    likelihood(name, law, np.round(make.rvs(60, random_state=fixed), 4), 0, free)
+counts = stats.nbinom(3, 0.4).rvs(60, random_state=fixed)
+functions.append(["fit:poisson", [counts.tolist()], float(stats.poisson(counts.mean()).logpmf(counts).sum())])
+share = 1 / (1 + counts.mean())
+functions.append(["fit:geometric", [counts.tolist()], float(stats.nbinom(1, share).logpmf(counts).sum())])
+best = optimize.minimize_scalar(
+    lambda size: -stats.nbinom(size, size / (size + counts.mean())).logpmf(counts).sum(),
+    bounds=(0.05, 200),
+    method="bounded",
+    options={"xatol": 1e-10},
+)
+functions.append(["fit:nbin", [counts.tolist()], float(-best.fun)])
+
 # ---- screens: data, inputs to set, and [pattern of the row, values that row must show]
 screens = {}
 random = np.random.default_rng(20270101)
 
 
-def screen(name, table, rows, **inputs):
+SOURCES = {
+    "anova1": "one-way ANOVA: scipy.stats.f_oneway",
+    "nonpar": "scipy.stats.kruskal",
+    "vartest": "scipy.stats.levene, bartlett",
+    "ttest2": "scipy.stats.ttest_ind",
+    "ttest1": "scipy.stats.ttest_1samp",
+    "paired": "scipy.stats.ttest_rel",
+    "corr": "scipy.stats.pearsonr, spearmanr",
+    "chisq": "scipy.stats.chi2_contingency",
+    "regress": "NIST StRD Longley; statsmodels OLS",
+    "describe": "scipy.stats.skew, kurtosis; statsmodels normal_ad",
+    "capreport": "ISO 22514-2, calculated with NumPy and SciPy",
+    "anova2": "two-way ANOVA: statsmodels anova_lm",
+    "gage": "AIAG MSA 4th ed., ANOVA method; statsmodels anova_lm",
+}
+
+
+def screen(name, table, rows, /, source="", **inputs):
+    """name is the chart, or chart:variant. A text among the values must stand on the screen as it is."""
     if not isinstance(table, str):
         table = pd.DataFrame(table).to_csv(index=False)
-    screens[name] = {"csv": table, "set": inputs, "rows": [[a, [float(v) for v in b]] for a, b in rows]}
+    screens[name] = {
+        "csv": table,
+        "set": inputs,
+        "rows": [[a, [v if isinstance(v, str) else float(v) for v in b]] for a, b in rows],
+        "source": source or SOURCES[name.split(":")[0]],
+    }
 
 
 group = np.repeat(["A", "B", "C"], 12)
@@ -209,6 +315,10 @@ operator = max(0, (mean[1] - mean[2]) / 20)
 part = max(0, (mean[0] - mean[2]) / 6)
 gage = repeatability + interaction + operator
 screen("gage", table, [["^Gage R&R tổng", [100 * math.sqrt(gage / (gage + part))]]], y="2", part="0", op="1")
+
+from reference_quality import add_quality_screens  # noqa: E402
+
+add_quality_screens(screen)
 
 target = pathlib.Path(__file__).parent.parent / "tests" / "reference.json"
 made_by = f"SciPy {scipy.__version__}, statsmodels {statsmodels.__version__}"

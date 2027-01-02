@@ -239,7 +239,7 @@ function quartileBox(trace) {
     log: Math.log10,
   };
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
-  const mean = (values) => sumOf(values) / values.length;
+  const mean = (values) => Linear.moments(values).mean;
   function stdev(values) {
     if (values.length < 2) {
       return NaN;
@@ -301,56 +301,15 @@ function quartileBox(trace) {
     const center = mean(x);
     const stdevResult = stdev(x) || 1;
     const ratios = x.map((value) => (value - center) / stdevResult);
-    const length = degree + 1;
-    const values = (function (list2, list) {
-      const listCount = list.length;
-      const combineds = list2.map((row, index) => row.concat(list[index]));
-      for (let index = 0; index < listCount; index++) {
-        let index2 = index;
-        for (let index3 = index + 1; index3 < listCount; index3++) {
-          if (Math.abs(combineds[index3][index]) > Math.abs(combineds[index2][index])) {
-            index2 = index3;
-          }
-        }
-        if (Math.abs(combineds[index2][index]) < 1e-12) {
-          return null;
-        }
-        [combineds[index], combineds[index2]] = [combineds[index2], combineds[index]];
-        for (let index2 = 0; index2 < listCount; index2++) {
-          if (index2 === index) {
-            continue;
-          }
-          const ratio = combineds[index2][index] / combineds[index][index];
-          for (let index3 = index; index3 <= listCount; index3++) {
-            combineds[index2][index3] -= ratio * combineds[index][index3];
-          }
-        }
-      }
-      return combineds.map((combined, index) => combined[listCount] / combined[index]);
-    })(
-      Array.from(
-        {
-          length,
-        },
-        (item, index) =>
-          Array.from(
-            {
-              length,
-            },
-            (item, position) => sumOf(ratios.map((ratio) => ratio ** (index + position))),
-          ),
-      ),
-      Array.from(
-        {
-          length,
-        },
-        (item, index) => sumOf(ratios.map((ratio, position) => y[position] * ratio ** index)),
-      ),
+    const fit = Linear.solve(
+      Array.from({ length: degree + 1 }, (_, power) => ratios.map((ratio) => ratio ** power)),
+      y,
     );
-    if (!values) {
+    if (!fit) {
       return null;
     }
-    const coef = new Array(length).fill(0);
+    const values = fit.beta;
+    const coef = new Array(degree + 1).fill(0);
     values.forEach((amount, index) => {
       let value = 1;
       for (let index2 = 0; index2 <= index; index2++) {

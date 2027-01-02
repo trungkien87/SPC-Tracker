@@ -30,6 +30,7 @@
   const TITLES = {
     chart: ["Đồ thị đang mở", "This chart"],
     catalog: ["Danh mục đồ thị", "Chart catalogue"],
+    verify: ["Kiểm tra độ chính xác", "Accuracy check"],
     about: ["Giới thiệu", "About"],
   };
   const ORDER = GROUPS.flatMap((group) => group[1]);
@@ -453,9 +454,11 @@
         ? catalog()
         : topic === "about"
           ? about()
-          : methodOf(topic)
-            ? text(articleHtml(methodOf(topic)), articleHtml(methodOf(topic), true))
-            : text(pageHtml(pageOf(topic)), pageHtml(pageOf(topic), true));
+          : topic === "verify"
+            ? window.SPCValidation.page()
+            : methodOf(topic)
+              ? text(articleHtml(methodOf(topic)), articleHtml(methodOf(topic), true))
+              : text(pageHtml(pageOf(topic)), pageHtml(pageOf(topic), true));
   function show(topic, keep) {
     cur = topic;
     byId("helpText").replaceChildren(

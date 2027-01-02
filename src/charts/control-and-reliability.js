@@ -2608,7 +2608,7 @@
       };
     },
   });
-  const meanOf = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   function readFactorData(context, values) {
     const numbers = context.num(context.v.y);
     const labels = values.map((value) => context.text(context.v[value]));
@@ -2676,7 +2676,7 @@
     ) {
       return null;
     }
-    const meanOf = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+    const meanOf = (values) => Linear.moments(values).mean;
     const average = meanOf(values);
     const averages = items.map((item) => meanOf(values.filter((value, index) => values2[index] === item)));
     const averages2 = items2.map((item) => meanOf(values.filter((value, index) => values3[index] === item)));
@@ -2949,7 +2949,7 @@
             ) {
               return null;
             }
-            const meanOf = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+            const meanOf = (values) => Linear.moments(values).mean;
             const average = meanOf(keepRowsResult);
             let total = 0;
             let total2 = 0;

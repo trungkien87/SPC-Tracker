@@ -4,7 +4,7 @@
 
   const { PI: pi, exp, log, sqrt, abs, min, max, pow, floor } = Math;
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
-  const meanOf = (values) => sumOf(values) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   const varianceOf = (values) => {
     const average = meanOf(values);
     return sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1);
@@ -461,6 +461,23 @@
       return [meanOf(products) ** 2 / varianceOf(products), meanOf(products)];
     },
   });
+  /* the sum behind ncx2 gets too long for a strong signal; the density is smooth there, so Simpson's rule gives
+     10 digits */
+  const strongSignalCdf = (x, noncentrality, scale) => {
+    const from = noncentrality - scale * 12;
+    const until = Math.min(x, noncentrality + scale * 12);
+    if (until <= from) {
+      return 0;
+    }
+    const steps = 2400;
+    const width = (until - from) / steps;
+    let total = 0;
+    for (let step = 0; step <= steps; step++) {
+      const weight = step === 0 || step === steps ? 1 : step % 2 ? 4 : 2;
+      total += weight * DISTRIBUTIONS.rician.pdf(from + step * width, noncentrality, scale);
+    }
+    return Math.min(1, (total * width) / 3);
+  };
   defineDistribution("rician", "Rician", "Rician", ["s", "sigma"], "+ +", {
     d: [1, 1],
     lo: 0,
@@ -492,7 +509,7 @@
         : 0,
     cdf: (x, noncentrality, scale) =>
       noncentrality / scale > 30
-        ? Phi((x - sqrt(noncentrality * noncentrality + scale * scale)) / scale)
+        ? strongSignalCdf(x, noncentrality, scale)
         : x > 0
           ? DISTRIBUTIONS.ncx2.cdf((x / scale) ** 2, 2, (noncentrality / scale) ** 2)
           : 0,

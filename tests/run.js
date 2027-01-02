@@ -1,4 +1,5 @@
-/* Automatic checks; IDs match docs/TEST-CHECKLIST.md. Usage: node tests/run.js <file.html> [--baseline] */
+/* Automatic checks; IDs match docs/TEST-CHECKLIST.md. Usage:
+   node tests/run.js <file.html> [--baseline | --options-baseline] */
 const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path");
@@ -6,7 +7,10 @@ const FILE = "file://" + path.resolve(process.argv[2]),
   // calculations are compared on example data that never changes, so new examples cannot hide a wrong formula
   FIXED = path.join(__dirname, ".tmp/fixed-data.html"),
   BASE = path.join(__dirname, "baseline.json"),
-  MAKE = process.argv.includes("--baseline");
+  MAKE = process.argv.includes("--baseline"),
+  OPTIONS = path.join(__dirname, "options-baseline.json"),
+  // rewrites options-baseline.json with the answers of this build; A1 and A2 are still compared
+  MAKE_OPTIONS = process.argv.includes("--options-baseline");
 const list = [];
 const check = (id, name, pass, note = "") => {
   list.push({ id, name, pass: !!pass, note: String(note).slice(0, 400) });
@@ -269,6 +273,42 @@ const pageErrors = [],
     await Promise.all(browsers.map((browser) => browser.close()));
     return;
   }
+  // ---- O: every other value of every input, other data, and several inputs at once (tests/options.js)
+  const visit = require("./options.js");
+  const MIXES = require("./option-mixes.json");
+  const answered = {};
+  const broken = [];
+  const short = ([stats, figure]) => hash(norm(stats)).slice(0, 8) + hash(norm(figure)).slice(0, 8);
+  const keep = (type, name, answer) => {
+    (answered[type] ||= {})[name] = short(answer);
+    if (/Không vẽ được với các cột này|\bNaN\b|undefined|Infinity/.test(answer[0])) {
+      broken.push(`${type} ${name}: ${answer[0].slice(0, 80)}`);
+    }
+  };
+  let waiting = null;
+  const options = () =>
+    suite("O", async () => {
+      const page = await openPage(1366, 768, { file: "file://" + FIXED });
+      // function plots and surfaces have inputs for the look only; A2 covers them
+      // in both languages at once: the numbers in the English and in the Vietnamese texts are calculated apart
+      await page.evaluate(() => document.querySelector("[data-lang=both]").click());
+      await page.waitForTimeout(300);
+      waiting ||= await page.evaluate(() =>
+        [...document.querySelectorAll("#type option")]
+          .map((option) => option.value)
+          .filter((id) => id === "func" || SPCMenu.place[id][0][0] !== "plots"),
+      );
+      // the slowest first, so that all workers end together
+      waiting.sort((first) => (/linesim|runtest|procreport|anova1/.test(first) ? 1 : -1));
+      while (waiting.length) {
+        const type = waiting.pop();
+        const answers = await page.evaluate(
+          `(${visit})(${JSON.stringify(type)}, false, ${JSON.stringify(MIXES[type])})`,
+        );
+        for (const [name, answer] of Object.entries(answers)) keep(type, name, answer);
+      }
+      await page.context().close();
+    });
   const known = async () => {
     await suite("A3", async () => {
       const page = await openPage();
@@ -1730,26 +1770,12 @@ const pageErrors = [],
       const page = await openPage(1366, 768);
       const wrong = await page.evaluate((cases) => {
         const bad = [];
-        const near = (value, expected, share) =>
-          Math.abs(value - expected) <= Math.max(1e-14, Math.abs(expected) * share);
         for (const [name, parameters, expected] of cases) {
-          if (name === "weibull") {
-            // both sides search for a maximum, so the last digits depend on where the search stops
-            const fit = Spc.weibull(...parameters);
-            if (!near(fit.beta, expected[0], 1e-5) || !near(fit.eta, expected[1], 1e-5)) bad.push(name);
-            continue;
+          if (!SPCValidation.functionFits(name, parameters, expected)) {
+            bad.push(
+              [name, parameters, SPCValidation.valueOf(name, parameters), expected].join(" ").slice(0, 200),
+            );
           }
-          const [kind, law] = name.split(":");
-          const value = !law
-            ? name.split(".").reduce((place, part) => place[part], window)(...parameters)
-            : kind === "quantile"
-              ? Dist.quantile(law, ...parameters)
-              : Dist.D[law][kind](...parameters);
-          // ptukey is an integral used as 1 − value, so what counts is its absolute error
-          const fits =
-            near(value, expected, 1e-10) ||
-            (name === "Extra.stats.ptukey" && Math.abs(value - expected) < 1e-11);
-          if (!fits) bad.push([name, parameters, value, expected].join(" "));
         }
         return bad;
       }, reference.functions);
@@ -1761,44 +1787,55 @@ const pageErrors = [],
       );
       const different = [];
       let count = 0;
-      for (const [type, { csv, set, rows }] of Object.entries(reference.screens)) {
-        await page.evaluate(() => localStorage.clear());
-        await page.reload();
-        await page.waitForTimeout(300);
-        await page.setInputFiles("#file", {
-          name: type + ".csv",
-          mimeType: "text/csv",
-          buffer: Buffer.from(csv),
-        });
-        await page.waitForTimeout(300);
-        await page.evaluate((name) => SPCMenu.go(name), type);
-        await page.waitForTimeout(200);
-        await setInputs(page, set);
-        await page.waitForTimeout(250);
-        const lines = (await page.innerText("#stats")).split(/\n+/);
-        for (const [pattern, values] of rows) {
-          const at = lines.findIndex((line) => new RegExp(pattern).test(line));
-          const text = at < 0 ? "" : lines[at] + (lines[at].includes("\t") ? "" : " " + lines[at + 1]);
-          const numbers = text.match(/-?\d+(\.\d+)?/g) || [];
-          // a shown number may differ from the reference by half of its last digit
-          const shows = (value) =>
-            (value < 0.001 && value > 0 && text.includes("< 0.001")) ||
-            numbers.some((number) => {
-              const decimals = (number.split(".")[1] || "").length;
-              const unit = decimals ? 10 ** -decimals : 10 ** Math.max(0, number.replace("-", "").length - 5);
-              return Math.abs(Number(number) - value) <= unit * 0.505;
-            });
-          for (const value of values) {
-            count++;
-            if (!shows(value)) different.push(`${type} ${pattern}: ${value} in "${text}"`);
-          }
+      const screens = Object.entries(reference.screens);
+      const compare = async (page) => {
+        while (screens.length) {
+          const [name, { csv, set, rows }] = screens.shift();
+          await page.evaluate(() => localStorage.clear());
+          await page.reload();
+          await page.waitForTimeout(300);
+          await page.setInputFiles("#file", {
+            name: "data.csv",
+            mimeType: "text/csv",
+            buffer: Buffer.from(csv),
+          });
+          await page.waitForTimeout(300);
+          await page.evaluate((type) => SPCMenu.go(type), name.split(":")[0]);
+          await page.waitForTimeout(200);
+          await setInputs(page, set);
+          await page.waitForTimeout(250);
+          const shown = await page.innerText("#stats");
+          const result = await page.evaluate(
+            ([text, expected]) => SPCValidation.compare(text, expected),
+            [shown, rows],
+          );
+          count += result.count;
+          keep("reference", name, await page.evaluate(`(${visit})("", true)`));
+          different.push(...result.different.map((text) => `${name} ${text}`));
         }
-      }
+      };
+      const others = await Promise.all([openPage(1366, 768), openPage(1366, 768)]);
+      await Promise.all([page, ...others].map(compare));
+      await Promise.all(others.map((other) => other.context().close()));
       check(
         "R2",
         "Results on the screen equal SciPy and statsmodels, also on the Longley data of NIST",
         count > 60 && !different.length,
         different.length ? different : count + " values, " + reference.madeBy,
+      );
+      const digits = await page.evaluate(() =>
+        SPCValidationCases.nist.map((set) => [
+          set.name,
+          SPCValidation.nistDigits(set),
+          SPCValidation.digitsAsked(set),
+        ]),
+      );
+      const poor = digits.filter(([, reached, asked]) => !(reached >= asked));
+      check(
+        "R4",
+        "Regression, ANOVA, mean and deviation equal the certified values of NIST",
+        digits.length > 25 && !poor.length,
+        (poor.length ? poor : digits).map(([name, reached]) => `${name} ${reached.toFixed(1)}`),
       );
       // R3: data that hardly vary around a large mean; five digits would show 125000 for every limit
       const measured = Array.from({ length: 50 }, (_, index) => 125000 + ((index * 37) % 23) / 50);
@@ -2558,11 +2595,59 @@ const pageErrors = [],
       }
       check("Y1", "No WCAG 2.2 A or AA fault found by axe-core", !faults.length, faults);
     });
+  // ---- T: the accuracy check in the Help window
+  const validation = () =>
+    suite("T", async () => {
+      const page = await openPage(1366, 768);
+      await page.setInputFiles("#file", CSV);
+      await page.waitForTimeout(300);
+      const before = await page.innerText("#stats");
+      const openCheck = async () => {
+        await page.evaluate(() => SPCUI.help("verify"));
+        await page.click("#validationRun");
+        await page.waitForSelector("#validationSave:not([hidden])", { timeout: 60000 });
+        return page.textContent("#validationState");
+      };
+      const verdict = await openCheck();
+      const [file] = await Promise.all([page.waitForEvent("download"), page.click("#validationSave")]);
+      const report = fs.readFileSync(await file.path(), "utf8");
+      await page.evaluate(() => helpDlg.close());
+      const { version } = require("../package.json");
+      check(
+        "T1",
+        "Accuracy check: every item matches, the report names version and sources, the open chart stays",
+        /^Khớp: \d{3} mục/.test(verdict) &&
+          report.includes(version) &&
+          /NIST StRD/.test(report) &&
+          /AIAG MSA/.test(report) &&
+          !/Không khớp/.test(report) &&
+          (await page.innerText("#stats")) === before,
+        verdict,
+      );
+      // a wrong formula must be reported
+      await page.evaluate(() => {
+        const { xbar } = Spc;
+        Spc.xbar = (...parameters) => {
+          const result = xbar(...parameters);
+          for (const key of Object.keys(result)) {
+            if (typeof result[key] === "number") result[key] *= 1.001;
+          }
+          return result;
+        };
+        const { anova } = Extra.stats;
+        Extra.stats.anova = (groups) => ({ ...anova(groups), f: anova(groups).f * (1 + 1e-6) });
+      });
+      const faulty = await openCheck();
+      check("T2", "Accuracy check: a wrong formula is reported", /không khớp/.test(faulty), faulty);
+      await page.context().close();
+    });
   // independent scenarios, each on pages of its own; the long ones first, so that all workers end together
   const jobs = [
     ...Array.from({ length: PARTS }, (_, part) => () => suite("A", () => calc(part))),
     ...[0, 1, 2].flatMap((part) => ["vi", "en"].map((language) => () => examples(language, part, 3))),
+    ...Array.from({ length: 4 }, () => options),
     independent,
+    validation,
     accessible,
     direct,
     saving,
@@ -2602,6 +2687,38 @@ const pageErrors = [],
     "Every chart draws its own example in both languages; answers of the cases match the results",
     !exampleFaults.length,
     exampleFaults.slice(0, 12).join(" | "),
+  );
+
+  const sorted = (entries) =>
+    Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1)));
+  // an incomplete run must not become the baseline
+  if (MAKE_OPTIONS && list.every((item) => item.id !== "O")) {
+    fs.writeFileSync(OPTIONS, JSON.stringify(sorted(answered), null, 1) + "\n");
+    console.log("options baseline", Object.values(answered).flatMap(Object.keys).length);
+  }
+  const expectedAnswers = fs.existsSync(OPTIONS) ? JSON.parse(fs.readFileSync(OPTIONS, "utf8")) : {};
+  const otherAnswers = [];
+  let answerCount = 0;
+  for (const type of new Set([...Object.keys(expectedAnswers), ...Object.keys(answered)])) {
+    const [expected, found] = [expectedAnswers[type] || {}, answered[type] || {}];
+    for (const name of new Set([...Object.keys(expected), ...Object.keys(found)])) {
+      answerCount++;
+      if (expected[name] === found[name]) continue;
+      const same = (from) => expected[name]?.slice(from, from + 8) === found[name]?.slice(from, from + 8);
+      otherAnswers.push(`${type} ${name}: ${same(0) ? "figure" : "statistics"}`);
+    }
+  }
+  check(
+    "O1",
+    "Every value of every option gives the known result",
+    answerCount > 1500 && !otherAnswers.length,
+    otherAnswers.length ? `${otherAnswers.length}: ${otherAnswers.join(", ")}` : answerCount + " results",
+  );
+  check(
+    "O2",
+    "No option ends in an unexpected error or shows NaN, undefined or Infinity",
+    !broken.length,
+    broken,
   );
 
   const ids = Object.keys(out),

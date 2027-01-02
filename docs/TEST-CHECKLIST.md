@@ -29,143 +29,160 @@ Nhóm A dùng dữ liệu cố định ở `tests/fixtures/data`, nên đổi v�
 npm run baseline
 ```
 
+`tests/options-baseline.json` giữ mã băm kết quả của từng tuỳ chọn. Tạo lại theo cùng quy tắc, sau khi đã giải thích được từng mục khác biệt mà O1 liệt kê:
+
+```bash
+npm run baseline:options
+```
+
 `tests/reference.json` giữ kết quả do SciPy và statsmodels tính. Chỉ cần tạo lại khi thêm phép đối chiếu:
 
 ```bash
 pip install scipy statsmodels && python scripts/reference.py
 ```
 
+Đo chất lượng của test sau khi thêm công thức mới (khoảng 5 phút, in ra các lỗi cố ý không bị phát hiện):
+
+```bash
+npm run mutation
+```
+
 ## 2. Kiểm tra tự động
 
-| ID     | Điểm kiểm tra                                                                     | Kết quả mong đợi                                                                                        |
-| ------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **A**  | **Tính toán**                                                                     |                                                                                                         |
-| A1     | Mở lần lượt 181 loại với dữ liệu mẫu                                              | Loại nào cũng có đồ thị hoặc bảng kết quả                                                               |
-| A2     | So kết quả, ghi chú, tiêu đề, dữ liệu vẽ, mã Python, nguồn tham khảo với baseline | Trùng 181/181                                                                                           |
-| A3     | I-MR so với công thức tính độc lập                                                | Trung bình, UCL, LCL, UCL của MR lệch < 0,1%                                                            |
-| A4     | Cpk so với công thức tính độc lập                                                 | Lệch < 0,002                                                                                            |
-| **B**  | **Nạp dữ liệu**                                                                   |                                                                                                         |
-| B1     | Mở CSV 40 dòng                                                                    | Vẽ được, ô nhập thu gọn, chuyển sang tab Thiết lập                                                      |
-| B2     | Excel 2 sheet                                                                     | Hiện ô chọn sheet, đổi sheet thì đổi đồ thị                                                             |
-| B3     | Dán bảng từ Excel                                                                 | Đọc đủ số dòng                                                                                          |
-| B4     | Số kiểu 10.123 (mơ hồ)                                                            | Hỏi dấu thập phân; chọn xong mới vẽ, giá trị đúng                                                       |
-| B5     | Tạo cột `c2*2`                                                                    | Cột mới đúng giá trị                                                                                    |
-| B6     | Lọc `STT > 20`                                                                    | Còn 20/40 dòng                                                                                          |
-| **C**  | **Thanh menu**                                                                    |                                                                                                         |
-| C1     | Danh sách đồ thị ở 7 tab phân tích                                                | 181 loại, không thiếu, không trùng                                                                      |
-| C2     | Mở từng tab                                                                       | Nút nào cũng có nhãn và biểu tượng                                                                      |
-| C3     | Mũi tên ở góc nhóm                                                                | Mở thư viện đồ thị, chọn được; không tự nạp ví dụ                                                       |
-| C4     | Tìm không dấu, Enter                                                              | Mở đúng đồ thị, menu sang đúng tab                                                                      |
-| C5     | Tìm từ không có                                                                   | Báo không tìm thấy                                                                                      |
-| C6     | Phím mũi tên                                                                      | Chuyển tab                                                                                              |
-| C8     | Vị trí nút mở rộng                                                                | Nhóm nào cũng mở thư viện bằng nút ở góc phải                                                           |
-| C9     | Căn lề                                                                            | Logo, lệnh đầu tiên và khung trái thẳng một đường; tên nhóm cùng hàng                                   |
-| C10    | Bấm biểu tượng SPC Tracker                                                        | Về Trang chủ                                                                                            |
-| C11    | Mở tìm kiếm                                                                       | Giãn trên hàng tab, không che dải lệnh; Esc đóng                                                        |
-| C12    | Bấm nút thư viện lần hai                                                          | Thư viện đóng                                                                                           |
-| C13    | So từng cặp icon đồ thị ở cỡ 24 × 18 px                                           | Không thiếu icon; cặp giống nhau nhất vẫn khác ít nhất 30% điểm ảnh có nét                              |
-| **D**  | **Thiết lập, trình bày**                                                          |                                                                                                         |
-| D1     | Đổi số điểm tính giới hạn                                                         | Kết quả cập nhật ngay                                                                                   |
-| D2     | Thứ tự các ô                                                                      | Cột → giới hạn → quy tắc                                                                                |
-| D3     | Đổi tiêu đề, tắt lưới                                                             | Đồ thị đổi theo                                                                                         |
-| D4     | Màu UCL/LCL/CL                                                                    | Xám `#404040`, không dùng đỏ                                                                            |
-| **E**  | **Ngôn ngữ**                                                                      |                                                                                                         |
-| E1     | Tiếng Việt, English, song ngữ                                                     | Menu, khung, tiêu đề đổi theo; bản English không còn chữ Việt                                           |
-| E2     | Mở lại trang                                                                      | Giữ ngôn ngữ đã chọn                                                                                    |
-| E3     | English và song ngữ ở 1366 px                                                     | Menu không bị cắt                                                                                       |
-| **F**  | **Báo cáo, xuất**                                                                 |                                                                                                         |
-| F1–F2  | Thêm, đổi thứ tự, xoá một mục                                                     | Danh sách và số đếm đúng                                                                                |
-| F3     | Tải báo cáo HTML                                                                  | Có ảnh và bảng                                                                                          |
-| F4–F5  | PNG, SVG                                                                          | Tải được, đúng định dạng                                                                                |
-| F6–F8  | Excel, Word, PowerPoint                                                           | Tải được, đúng cấu trúc, có ảnh (nội dung: M3)                                                          |
-| F9–F10 | Mã Python; xoá toàn bộ báo cáo                                                    | Mã hiện ra; số đếm về trống                                                                             |
-| **G**  | **Trợ giúp**                                                                      |                                                                                                         |
-| G1     | Mọi mục × 3 ngôn ngữ                                                              | Mục nào cũng có nội dung                                                                                |
-| G2     | F1 ở 3 tab và nút ? của đồ thị                                                    | Mở đúng mục                                                                                             |
-| G3     | Hướng dẫn theo đồ thị                                                             | Có nội dung cho 181 loại                                                                                |
-| G4     | Tìm trong Trợ giúp                                                                | Ra đúng mục                                                                                             |
-| G5     | Giới thiệu                                                                        | Phiên bản khớp `package.json`; có bảng thư viện và toàn văn giấy phép                                   |
-| G6     | AI, Công việc, Dự án, Ví dụ theo công đoạn                                        | Mở được, chọn xong về màn chính                                                                         |
-| G7     | Mục lục, liên kết, nguồn, hai ngôn ngữ của bài                                    | Không có liên kết hỏng; bản English cùng cấu trúc, không còn chữ Việt                                   |
-| G8     | Nút Tải ví dụ trong từng bài phương pháp                                          | Mở đúng đồ thị; số trong bài khớp số trên màn hình                                                      |
-| G9     | Tên nút, tên ô viết trong Trợ giúp (Việt, English)                                | Đều có trên màn hình                                                                                    |
-| **H**  | **Màn hình**                                                                      |                                                                                                         |
-| H1     | 1280×720, 1366×768, 1920×1080, 2560×1440, 3840×2160, 1280×800, 800×1280, 390×844  | Không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm                                                  |
-| H2     | Màn hình cảm ứng                                                                  | Vùng chạm ≥ 44 px                                                                                       |
-| H3     | 800 px và 390 px                                                                  | Khung thiết lập mở, đóng được                                                                           |
-| H4     | Trình chiếu ở 1920×1080 và 3840×2160                                              | Chỉ còn đồ thị và kết quả, chữ ≥ 20 px, thoát được                                                      |
-| H5     | 181 loại ở 1440 px                                                                | Trang không tràn ngang                                                                                  |
-| **I**  | **Phát hành**                                                                     |                                                                                                         |
-| I1     | Cấu trúc file                                                                     | Một file HTML, không gọi file ngoài                                                                     |
-| I2     | Thông tin liên hệ, link GitHub cá nhân                                            | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)                                      |
-| I3     | Đặt ngày máy là năm 2040                                                          | Dùng được mọi chức năng, không có thông báo dùng thử                                                    |
-| I4     | Thiết lập đã lưu từ bản 0.0.1                                                     | Giữ nguyên sau khi đổi tên khoá lưu                                                                     |
-| I5     | Lỗi JavaScript                                                                    | 0 trong toàn bộ lần chạy                                                                                |
-| I6     | Kết nối mạng                                                                      | Không gọi mạng khi dùng thường                                                                          |
-| **J**  | **Hình thức đồ thị**                                                              |                                                                                                         |
-| J1     | 181 loại                                                                          | Một font, chữ ≥ 12 px, màu trong bảng màu, đường giới hạn không dùng đỏ, nhãn không bị khung gạch ngang |
-| J2     | Pareto                                                                            | Mốc 100% ngang với tổng số lỗi                                                                          |
-| **K**  | **Lệnh trên đồ thị**                                                              |                                                                                                         |
-| K1     | Tab khung trái và đầu khung đồ thị                                                | Hai đường ngang thẳng hàng                                                                              |
-| K2–K3  | Loại điểm, khôi phục                                                              | Bắt buộc có lý do, tính lại, điểm vẫn hiện, báo cáo có ghi; khôi phục thì về kết quả đầu                |
-| K4–K5  | Đường tham chiếu, khoảng trục                                                     | Từ chối số sai, lưu một chỗ, xoá được                                                                   |
-| K6     | Bàn phím                                                                          | Mũi tên chọn điểm, Shift+F10 mở menu, Esc quay lại                                                      |
-| K7     | Tab Đồ thị                                                                        | Nút ghi vào đúng ô ở khung trái; Định dạng mở đúng phần; bật tắt từng quy tắc                           |
-| K8     | Menu của 181 loại                                                                 | ≤ 12 lệnh, ≤ 28 ký tự, chỉ lệnh dùng được                                                               |
-| K9     | Đồ thị 3D                                                                         | Kéo xoay không mở menu, bấm thì mở                                                                      |
-| K10    | Thêm ghi chú từ chuột phải                                                        | Chỉ cần gõ nội dung; vị trí là chỗ đã bấm                                                               |
-| K11    | Tab Định dạng                                                                     | Hiện đúng giá trị đồ thị đang dùng                                                                      |
-| K12    | Chỉ nhập Max của trục                                                             | Max áp dụng, Min vẫn tự động                                                                            |
-| K13    | Menu nền đồ thị, menu Xuất                                                        | Hai lớp, lớp đầu ít lệnh                                                                                |
-| **L**  | **Ví dụ sản xuất mạch in**                                                        |                                                                                                         |
-| L1     | Ví dụ của từng đồ thị, Việt và English                                            | Vẽ được, tiêu đề ≤ 50 ký tự, số trong lời giải khớp kết quả                                             |
-| **S**  | **Lưu thay đổi**                                                                  |                                                                                                         |
-| S1     | 181 loại với ví dụ, chưa sửa gì                                                   | Không loại nào bị coi là đã thay đổi                                                                    |
-| S2     | Đổi đồ thị khi chưa lưu, chọn Huỷ                                                 | Hỏi, nêu đúng phần đã đổi; ở lại, giữ nguyên                                                            |
-| S3     | Lưu, sang đồ thị khác, quay lại                                                   | Trục, tên, ghi chú, chuỗi còn đủ; không lan sang đồ thị khác                                            |
-| S4     | Loại bỏ                                                                           | Về đúng lần lưu gần nhất                                                                                |
-| S5     | Đóng rồi mở lại trang                                                             | Còn thay đổi đã lưu                                                                                     |
-| S6     | Kéo ghi chú, Ctrl + S                                                             | Giữ vị trí mới                                                                                          |
-| S7     | Phóng to rồi Lưu                                                                  | Giữ khoảng đang xem; chỉ phóng to thì không hỏi                                                         |
-| S8     | Sửa bảng ví dụ                                                                    | Giữ cách trình bày; bảng đã sửa được lưu                                                                |
-| S9     | Mở file khi chưa lưu                                                              | Hỏi trước; dữ liệu mới bắt đầu sạch                                                                     |
-| S10    | Đóng trang khi chưa lưu                                                           | Trình duyệt cảnh báo                                                                                    |
-| S11    | Áp dụng mẫu sang đồ thị khác                                                      | Được tính là thay đổi chưa lưu                                                                          |
-| **U**  | **Unicode**                                                                       |                                                                                                         |
-| U1     | Gõ ghi chú tiếng Việt bằng bộ gõ; kết thúc bằng Enter, nút Lưu, Ctrl + S          | Cả ba cách đều giữ nội dung, mở lại vẫn còn                                                             |
-| U2     | Đang gõ ghi chú thì cửa sổ thấp lại (bàn phím ảo)                                 | Hộp ghi chú không đóng                                                                                  |
-| U3     | Ghi chú trên trục Y là tên nhóm                                                   | Được nhận                                                                                               |
-| U4     | File UTF-8, UTF-16; chữ dựng sẵn và tổ hợp                                        | Cùng tên là một nhóm                                                                                    |
-| U5     | Đồ thị vẽ lại trong lúc đang gõ ở tab Định dạng                                   | Chữ đang gõ không bị xoá                                                                                |
-| U6     | Đang gõ tìm kiếm thì đồ thị vẽ xong hoặc bàn phím ảo mở                           | Ô tìm kiếm không đóng                                                                                   |
-| **V**  | **Xem, hoàn tác, thành phần**                                                     |                                                                                                         |
-| V1     | Kéo khi chưa chọn công cụ; Esc khi đang kéo                                       | Đồ thị không đổi; thoát công cụ                                                                         |
-| V2     | Phóng vùng, Esc, khung nhìn sau, phóng to, khung nhìn trước, xem toàn bộ          | Đúng từng khung nhìn                                                                                    |
-| V3     | Đổi tiêu đề; hoàn tác, làm lại, nút trả về                                        | Đúng chữ ở từng bước                                                                                    |
-| V4     | Ctrl + Z hai lần                                                                  | Bỏ ghi chú rồi tới giới hạn trục                                                                        |
-| V5     | Bấm vào điểm, vào ghi chú; phím Delete                                            | Hiện lệnh; sửa và xoá được ghi chú                                                                      |
-| V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                    | Đúng trạng thái; kết quả tính không đổi                                                                 |
-| V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                | Chuỗi vẫn ẩn                                                                                            |
-| **R**  | **Đối chiếu phần mềm độc lập**                                                    |                                                                                                         |
-| R1     | 391 giá trị của các hàm phân bố so với SciPy                                      | Trùng 10 chữ số (ước lượng Weibull: lệch < 10⁻⁵)                                                        |
-| R2     | 13 màn phân tích so với SciPy, statsmodels, dữ liệu Longley của NIST              | Trùng tới chữ số hiển thị cuối                                                                          |
-| R3     | I-MR với số đo quanh 125000, dao động 0,44                                        | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel; trục ghi đủ số                         |
-| **Y**  | **Trợ năng**                                                                      |                                                                                                         |
-| Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English       | Không có lỗi                                                                                            |
-| **Q**  | **Tìm kiếm**                                                                      |                                                                                                         |
-| Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                     | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
-| Q2     | Tìm đồ thị                                                                        | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
-| Q3     | Tìm mục trong Trợ giúp                                                            | Mở đúng bài, cuộn tới đúng mục                                                                          |
-| Q4     | Từ "ghi chu", "màu"; tìm lệnh khi chưa có đồ thị                                  | Không có kết quả lạc; báo cần mở đồ thị                                                                 |
-| **W**  | **Định dạng**                                                                     |                                                                                                         |
-| W1     | Ghi chú và đường tham chiếu có định dạng                                          | Đúng cỡ, màu, kiểu chữ, nền, đường                                                                      |
-| W2     | Chữ, trục, giới hạn, chú giải, một chuỗi, tất cả chuỗi                            | Đúng giá trị; điểm vi phạm vẫn đỏ; kết quả tính không đổi                                               |
-| W3     | Hoàn tác, làm lại, lưu, mở lại trang                                              | Định dạng còn nguyên                                                                                    |
-| W4     | Bước chia quá nhỏ; về tự động; danh sách ghi chú                                  | Không treo; sửa, xoá được                                                                               |
-| W5     | Một kiểu định dạng trên 181 đồ thị                                                | Đồ thị nào cũng vẽ; kết quả không đổi                                                                   |
-| **N**  | **Tên**                                                                           |                                                                                                         |
-| N1     | Tên tab, nhóm, đồ thị                                                             | Không dấu phẩy, dấu hai chấm; tối đa 42 ký tự                                                           |
-| N2     | Tiêu đề trên đồ thị; tìm bằng từ của tên cũ                                       | Theo ngôn ngữ giao diện; vẫn tìm được                                                                   |
+| ID     | Điểm kiểm tra                                                                              | Kết quả mong đợi                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| **A**  | **Tính toán**                                                                              |                                                                                                         |
+| A1     | Mở lần lượt 181 loại với dữ liệu mẫu                                                       | Loại nào cũng có đồ thị hoặc bảng kết quả                                                               |
+| A2     | So kết quả, ghi chú, tiêu đề, dữ liệu vẽ, mã Python, nguồn tham khảo với baseline          | Trùng 181/181                                                                                           |
+| A3     | I-MR so với công thức tính độc lập                                                         | Trung bình, UCL, LCL, UCL của MR lệch < 0,1%                                                            |
+| A4     | Cpk so với công thức tính độc lập                                                          | Lệch < 0,002                                                                                            |
+| **B**  | **Nạp dữ liệu**                                                                            |                                                                                                         |
+| B1     | Mở CSV 40 dòng                                                                             | Vẽ được, ô nhập thu gọn, chuyển sang tab Thiết lập                                                      |
+| B2     | Excel 2 sheet                                                                              | Hiện ô chọn sheet, đổi sheet thì đổi đồ thị                                                             |
+| B3     | Dán bảng từ Excel                                                                          | Đọc đủ số dòng                                                                                          |
+| B4     | Số kiểu 10.123 (mơ hồ)                                                                     | Hỏi dấu thập phân; chọn xong mới vẽ, giá trị đúng                                                       |
+| B5     | Tạo cột `c2*2`                                                                             | Cột mới đúng giá trị                                                                                    |
+| B6     | Lọc `STT > 20`                                                                             | Còn 20/40 dòng                                                                                          |
+| **C**  | **Thanh menu**                                                                             |                                                                                                         |
+| C1     | Danh sách đồ thị ở 7 tab phân tích                                                         | 181 loại, không thiếu, không trùng                                                                      |
+| C2     | Mở từng tab                                                                                | Nút nào cũng có nhãn và biểu tượng                                                                      |
+| C3     | Mũi tên ở góc nhóm                                                                         | Mở thư viện đồ thị, chọn được; không tự nạp ví dụ                                                       |
+| C4     | Tìm không dấu, Enter                                                                       | Mở đúng đồ thị, menu sang đúng tab                                                                      |
+| C5     | Tìm từ không có                                                                            | Báo không tìm thấy                                                                                      |
+| C6     | Phím mũi tên                                                                               | Chuyển tab                                                                                              |
+| C8     | Vị trí nút mở rộng                                                                         | Nhóm nào cũng mở thư viện bằng nút ở góc phải                                                           |
+| C9     | Căn lề                                                                                     | Logo, lệnh đầu tiên và khung trái thẳng một đường; tên nhóm cùng hàng                                   |
+| C10    | Bấm biểu tượng SPC Tracker                                                                 | Về Trang chủ                                                                                            |
+| C11    | Mở tìm kiếm                                                                                | Giãn trên hàng tab, không che dải lệnh; Esc đóng                                                        |
+| C12    | Bấm nút thư viện lần hai                                                                   | Thư viện đóng                                                                                           |
+| C13    | So từng cặp icon đồ thị ở cỡ 24 × 18 px                                                    | Không thiếu icon; cặp giống nhau nhất vẫn khác ít nhất 30% điểm ảnh có nét                              |
+| **D**  | **Thiết lập, trình bày**                                                                   |                                                                                                         |
+| D1     | Đổi số điểm tính giới hạn                                                                  | Kết quả cập nhật ngay                                                                                   |
+| D2     | Thứ tự các ô                                                                               | Cột → giới hạn → quy tắc                                                                                |
+| D3     | Đổi tiêu đề, tắt lưới                                                                      | Đồ thị đổi theo                                                                                         |
+| D4     | Màu UCL/LCL/CL                                                                             | Xám `#404040`, không dùng đỏ                                                                            |
+| **E**  | **Ngôn ngữ**                                                                               |                                                                                                         |
+| E1     | Tiếng Việt, English, song ngữ                                                              | Menu, khung, tiêu đề đổi theo; bản English không còn chữ Việt                                           |
+| E2     | Mở lại trang                                                                               | Giữ ngôn ngữ đã chọn                                                                                    |
+| E3     | English và song ngữ ở 1366 px                                                              | Menu không bị cắt                                                                                       |
+| **F**  | **Báo cáo, xuất**                                                                          |                                                                                                         |
+| F1–F2  | Thêm, đổi thứ tự, xoá một mục                                                              | Danh sách và số đếm đúng                                                                                |
+| F3     | Tải báo cáo HTML                                                                           | Có ảnh và bảng                                                                                          |
+| F4–F5  | PNG, SVG                                                                                   | Tải được, đúng định dạng                                                                                |
+| F6–F8  | Excel, Word, PowerPoint                                                                    | Tải được, đúng cấu trúc, có ảnh (nội dung: M3)                                                          |
+| F9–F10 | Mã Python; xoá toàn bộ báo cáo                                                             | Mã hiện ra; số đếm về trống                                                                             |
+| **G**  | **Trợ giúp**                                                                               |                                                                                                         |
+| G1     | Mọi mục × 3 ngôn ngữ                                                                       | Mục nào cũng có nội dung                                                                                |
+| G2     | F1 ở 3 tab và nút ? của đồ thị                                                             | Mở đúng mục                                                                                             |
+| G3     | Hướng dẫn theo đồ thị                                                                      | Có nội dung cho 181 loại                                                                                |
+| G4     | Tìm trong Trợ giúp                                                                         | Ra đúng mục                                                                                             |
+| G5     | Giới thiệu                                                                                 | Phiên bản khớp `package.json`; có bảng thư viện và toàn văn giấy phép                                   |
+| G6     | AI, Công việc, Dự án, Ví dụ theo công đoạn                                                 | Mở được, chọn xong về màn chính                                                                         |
+| G7     | Mục lục, liên kết, nguồn, hai ngôn ngữ của bài                                             | Không có liên kết hỏng; bản English cùng cấu trúc, không còn chữ Việt                                   |
+| G8     | Nút Tải ví dụ trong từng bài phương pháp                                                   | Mở đúng đồ thị; số trong bài khớp số trên màn hình                                                      |
+| G9     | Tên nút, tên ô viết trong Trợ giúp (Việt, English)                                         | Đều có trên màn hình                                                                                    |
+| **H**  | **Màn hình**                                                                               |                                                                                                         |
+| H1     | 1280×720, 1366×768, 1920×1080, 2560×1440, 3840×2160, 1280×800, 800×1280, 390×844           | Không tràn ngang, đồ thị vừa khung, rê chuột đúng điểm                                                  |
+| H2     | Màn hình cảm ứng                                                                           | Vùng chạm ≥ 44 px                                                                                       |
+| H3     | 800 px và 390 px                                                                           | Khung thiết lập mở, đóng được                                                                           |
+| H4     | Trình chiếu ở 1920×1080 và 3840×2160                                                       | Chỉ còn đồ thị và kết quả, chữ ≥ 20 px, thoát được                                                      |
+| H5     | 181 loại ở 1440 px                                                                         | Trang không tràn ngang                                                                                  |
+| **I**  | **Phát hành**                                                                              |                                                                                                         |
+| I1     | Cấu trúc file                                                                              | Một file HTML, không gọi file ngoài                                                                     |
+| I2     | Thông tin liên hệ, link GitHub cá nhân                                                     | Không còn (trừ tên tác giả trong giấy phép thư viện, bắt buộc giữ)                                      |
+| I3     | Đặt ngày máy là năm 2040                                                                   | Dùng được mọi chức năng, không có thông báo dùng thử                                                    |
+| I4     | Thiết lập đã lưu từ bản 0.0.1                                                              | Giữ nguyên sau khi đổi tên khoá lưu                                                                     |
+| I5     | Lỗi JavaScript                                                                             | 0 trong toàn bộ lần chạy                                                                                |
+| I6     | Kết nối mạng                                                                               | Không gọi mạng khi dùng thường                                                                          |
+| **J**  | **Hình thức đồ thị**                                                                       |                                                                                                         |
+| J1     | 181 loại                                                                                   | Một font, chữ ≥ 12 px, màu trong bảng màu, đường giới hạn không dùng đỏ, nhãn không bị khung gạch ngang |
+| J2     | Pareto                                                                                     | Mốc 100% ngang với tổng số lỗi                                                                          |
+| **K**  | **Lệnh trên đồ thị**                                                                       |                                                                                                         |
+| K1     | Tab khung trái và đầu khung đồ thị                                                         | Hai đường ngang thẳng hàng                                                                              |
+| K2–K3  | Loại điểm, khôi phục                                                                       | Bắt buộc có lý do, tính lại, điểm vẫn hiện, báo cáo có ghi; khôi phục thì về kết quả đầu                |
+| K4–K5  | Đường tham chiếu, khoảng trục                                                              | Từ chối số sai, lưu một chỗ, xoá được                                                                   |
+| K6     | Bàn phím                                                                                   | Mũi tên chọn điểm, Shift+F10 mở menu, Esc quay lại                                                      |
+| K7     | Tab Đồ thị                                                                                 | Nút ghi vào đúng ô ở khung trái; Định dạng mở đúng phần; bật tắt từng quy tắc                           |
+| K8     | Menu của 181 loại                                                                          | ≤ 12 lệnh, ≤ 28 ký tự, chỉ lệnh dùng được                                                               |
+| K9     | Đồ thị 3D                                                                                  | Kéo xoay không mở menu, bấm thì mở                                                                      |
+| K10    | Thêm ghi chú từ chuột phải                                                                 | Chỉ cần gõ nội dung; vị trí là chỗ đã bấm                                                               |
+| K11    | Tab Định dạng                                                                              | Hiện đúng giá trị đồ thị đang dùng                                                                      |
+| K12    | Chỉ nhập Max của trục                                                                      | Max áp dụng, Min vẫn tự động                                                                            |
+| K13    | Menu nền đồ thị, menu Xuất                                                                 | Hai lớp, lớp đầu ít lệnh                                                                                |
+| **L**  | **Ví dụ sản xuất mạch in**                                                                 |                                                                                                         |
+| L1     | Ví dụ của từng đồ thị, Việt và English                                                     | Vẽ được, tiêu đề ≤ 50 ký tự, số trong lời giải khớp kết quả                                             |
+| **S**  | **Lưu thay đổi**                                                                           |                                                                                                         |
+| S1     | 181 loại với ví dụ, chưa sửa gì                                                            | Không loại nào bị coi là đã thay đổi                                                                    |
+| S2     | Đổi đồ thị khi chưa lưu, chọn Huỷ                                                          | Hỏi, nêu đúng phần đã đổi; ở lại, giữ nguyên                                                            |
+| S3     | Lưu, sang đồ thị khác, quay lại                                                            | Trục, tên, ghi chú, chuỗi còn đủ; không lan sang đồ thị khác                                            |
+| S4     | Loại bỏ                                                                                    | Về đúng lần lưu gần nhất                                                                                |
+| S5     | Đóng rồi mở lại trang                                                                      | Còn thay đổi đã lưu                                                                                     |
+| S6     | Kéo ghi chú, Ctrl + S                                                                      | Giữ vị trí mới                                                                                          |
+| S7     | Phóng to rồi Lưu                                                                           | Giữ khoảng đang xem; chỉ phóng to thì không hỏi                                                         |
+| S8     | Sửa bảng ví dụ                                                                             | Giữ cách trình bày; bảng đã sửa được lưu                                                                |
+| S9     | Mở file khi chưa lưu                                                                       | Hỏi trước; dữ liệu mới bắt đầu sạch                                                                     |
+| S10    | Đóng trang khi chưa lưu                                                                    | Trình duyệt cảnh báo                                                                                    |
+| S11    | Áp dụng mẫu sang đồ thị khác                                                               | Được tính là thay đổi chưa lưu                                                                          |
+| **U**  | **Unicode**                                                                                |                                                                                                         |
+| U1     | Gõ ghi chú tiếng Việt bằng bộ gõ; kết thúc bằng Enter, nút Lưu, Ctrl + S                   | Cả ba cách đều giữ nội dung, mở lại vẫn còn                                                             |
+| U2     | Đang gõ ghi chú thì cửa sổ thấp lại (bàn phím ảo)                                          | Hộp ghi chú không đóng                                                                                  |
+| U3     | Ghi chú trên trục Y là tên nhóm                                                            | Được nhận                                                                                               |
+| U4     | File UTF-8, UTF-16; chữ dựng sẵn và tổ hợp                                                 | Cùng tên là một nhóm                                                                                    |
+| U5     | Đồ thị vẽ lại trong lúc đang gõ ở tab Định dạng                                            | Chữ đang gõ không bị xoá                                                                                |
+| U6     | Đang gõ tìm kiếm thì đồ thị vẽ xong hoặc bàn phím ảo mở                                    | Ô tìm kiếm không đóng                                                                                   |
+| **V**  | **Xem, hoàn tác, thành phần**                                                              |                                                                                                         |
+| V1     | Kéo khi chưa chọn công cụ; Esc khi đang kéo                                                | Đồ thị không đổi; thoát công cụ                                                                         |
+| V2     | Phóng vùng, Esc, khung nhìn sau, phóng to, khung nhìn trước, xem toàn bộ                   | Đúng từng khung nhìn                                                                                    |
+| V3     | Đổi tiêu đề; hoàn tác, làm lại, nút trả về                                                 | Đúng chữ ở từng bước                                                                                    |
+| V4     | Ctrl + Z hai lần                                                                           | Bỏ ghi chú rồi tới giới hạn trục                                                                        |
+| V5     | Bấm vào điểm, vào ghi chú; phím Delete                                                     | Hiện lệnh; sửa và xoá được ghi chú                                                                      |
+| V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                             | Đúng trạng thái; kết quả tính không đổi                                                                 |
+| V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                         | Chuỗi vẫn ẩn                                                                                            |
+| **R**  | **Đối chiếu phần mềm độc lập**                                                             |                                                                                                         |
+| R1     | 552 giá trị của các hàm phân bố và ước lượng tham số so với SciPy                          | Trùng 10 chữ số (ước lượng tham số: log-likelihood trùng 8 chữ số; Weibull: lệch < 10⁻⁵)                |
+| R2     | 103 màn phân tích so với SciPy, statsmodels, ví dụ in trong AIAG MSA                       | Trùng tới chữ số hiển thị cuối                                                                          |
+| R3     | I-MR với số đo quanh 125000, dao động 0,44                                                 | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel; trục ghi đủ số                         |
+| R4     | 27 bộ dữ liệu chuẩn NIST StRD: hồi quy, ANOVA, trung bình, độ lệch chuẩn                   | Trùng ≥ 9 chữ số; bộ khó có mức riêng ghi trong `src/app/validation.js`                                 |
+| T1     | Trợ giúp > Kiểm tra độ chính xác: chạy, tải báo cáo                                        | Mọi mục khớp; báo cáo có phiên bản, nguồn; đồ thị đang mở không đổi                                     |
+| T2     | Cố ý làm sai hai công thức rồi chạy lại                                                    | Báo không khớp                                                                                          |
+| O1     | Từng giá trị của từng ô tuỳ chọn, 7 kiểu dữ liệu, 8 tổ hợp, kịch bản riêng cho từng đồ thị | Kết quả và hình trùng `tests/options-baseline.json`                                                     |
+| O2     | Như trên                                                                                   | Không có lỗi ngoài dự kiến, không hiện NaN, undefined, Infinity                                         |
+| **Y**  | **Trợ năng**                                                                               |                                                                                                         |
+| Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English                | Không có lỗi                                                                                            |
+| **Q**  | **Tìm kiếm**                                                                               |                                                                                                         |
+| Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                              | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
+| Q2     | Tìm đồ thị                                                                                 | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
+| Q3     | Tìm mục trong Trợ giúp                                                                     | Mở đúng bài, cuộn tới đúng mục                                                                          |
+| Q4     | Từ "ghi chu", "màu"; tìm lệnh khi chưa có đồ thị                                           | Không có kết quả lạc; báo cần mở đồ thị                                                                 |
+| **W**  | **Định dạng**                                                                              |                                                                                                         |
+| W1     | Ghi chú và đường tham chiếu có định dạng                                                   | Đúng cỡ, màu, kiểu chữ, nền, đường                                                                      |
+| W2     | Chữ, trục, giới hạn, chú giải, một chuỗi, tất cả chuỗi                                     | Đúng giá trị; điểm vi phạm vẫn đỏ; kết quả tính không đổi                                               |
+| W3     | Hoàn tác, làm lại, lưu, mở lại trang                                                       | Định dạng còn nguyên                                                                                    |
+| W4     | Bước chia quá nhỏ; về tự động; danh sách ghi chú                                           | Không treo; sửa, xoá được                                                                               |
+| W5     | Một kiểu định dạng trên 181 đồ thị                                                         | Đồ thị nào cũng vẽ; kết quả không đổi                                                                   |
+| **N**  | **Tên**                                                                                    |                                                                                                         |
+| N1     | Tên tab, nhóm, đồ thị                                                                      | Không dấu phẩy, dấu hai chấm; tối đa 42 ký tự                                                           |
+| N2     | Tiêu đề trên đồ thị; tìm bằng từ của tên cũ                                                | Theo ngôn ngữ giao diện; vẫn tìm được                                                                   |
 
 ## 3. Kiểm tra thủ công
 
@@ -213,6 +230,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.4.0     | 2027-01-01 | Claude     | 126/126            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.1     | 2027-01-01 | Claude     | 127/127            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.2     | 2027-01-01 | Claude     | 129/129            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.5.0     | 2027-01-02 | Claude     | 134/134            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

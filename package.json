@@ -1,6 +1,6 @@
 {
   "name": "spc-tracker",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "private": true,
   "description": "Statistical analysis and quality control charts in a single offline HTML file",
   "license": "UNLICENSED",
@@ -11,10 +11,14 @@
     "build": "node scripts/build.js",
     "test": "npm run build && node tests/run.js dist/spc-tracker.html",
     "baseline": "npm run build && node tests/run.js dist/spc-tracker.html --baseline",
+    "baseline:options": "npm run build && node tests/run.js dist/spc-tracker.html --options-baseline",
+    "mutation": "node scripts/mutate.js",
     "format": "prettier --write .",
     "lint": "prettier --check . && node scripts/check.js"
   },
   "devDependencies": {
+    "acorn": "8.19.2",
+    "acorn-walk": "8.3.5",
     "axe-core": "4.14.1",
     "playwright": "1.63.0",
     "prettier": "3.10.3"

@@ -3068,7 +3068,10 @@
           return {
             w: uniqueValue,
             c: rowEntries[index],
-            ci: [Math.max(-1, cohenResult - root * 1.96), Math.min(1, cohenResult + root * 1.96)],
+            ci: [
+              Math.max(-1, cohenResult - root * 1.959963984540054),
+              Math.min(1, cohenResult + root * 1.959963984540054),
+            ],
             self:
               (rowEntries[index].filter((row) => row.every((value) => value === row[0])).length * 100) /
               uniqueValues.length,

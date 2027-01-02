@@ -6,7 +6,7 @@
   const Dist = window.Dist;
   const { col, num, sel, text, py: callback } = Extra;
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
-  const meanOf = (values) => sumOf(values) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   const deviationOf = (values) => {
     const average = meanOf(values);
     return Math.sqrt(sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1));

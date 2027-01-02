@@ -33,7 +33,14 @@ for (const name of fs.readdirSync(SRC, { recursive: true })) {
     problems.push(`${file}: ${error.message}`);
   }
 }
-for (const file of ["scripts/build.js", "scripts/check.js", "tests/run.js"])
+for (const file of [
+  "scripts/build.js",
+  "scripts/check.js",
+  "scripts/nist.js",
+  "scripts/mutate.js",
+  "tests/run.js",
+  "tests/options.js",
+])
   checkNames(file, fs.readFileSync(path.join(__dirname, "..", file), "utf8"));
 console.log(problems.length ? problems.join("\n") : "check: OK");
 process.exitCode = problems.length ? 1 : 0;

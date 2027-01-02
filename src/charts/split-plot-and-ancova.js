@@ -17,23 +17,6 @@
     f: errorRow ? sumOfSquares / degrees / errorRow.ms : null,
     p: errorRow ? fTail(sumOfSquares / degrees / errorRow.ms, degrees, errorRow.df) : null,
   });
-  function leastSquares(columns, response) {
-    const inv = invert(columns.map((column) => columns.map((column2) => dotProduct(column, column2))));
-    if (!inv) {
-      return null;
-    }
-    const products = columns.map((column) => dotProduct(column, response));
-    const beta = inv.map((item) => dotProduct(item, products));
-    const fitted = response.map((item, index) =>
-      sum(beta.map((value, position) => value * columns[position][index])),
-    );
-    return {
-      inv,
-      beta,
-      fitted,
-      sse: sum(response.map((value, index) => (value - fitted[index]) ** 2)),
-    };
-  }
   const effectColumns = (lines, values) =>
     values
       .slice(0, -1)
@@ -168,7 +151,7 @@
     const lines2 = (uniqueGroupCount > 1 ? effectColumns(lines4, uniqueGroups) : []).flatMap((row) =>
       effectColumnsResult.map((row2) => row.map((value, index) => value * row2[index])),
     );
-    const leastSquaresResult = leastSquares([...effectColumnsResult, ...lines2], lines);
+    const leastSquaresResult = Linear.solve([...effectColumnsResult, ...lines2], lines);
     if (!leastSquaresResult) {
       return null;
     }
@@ -216,7 +199,7 @@
     const testEffect = (value, values2, values) => {
       const anovaRowResult = anovaRow(
         value,
-        (values.length ? leastSquares(values, lines).sse : sum(lines.map((value) => value * value))) -
+        (values.length ? Linear.solve(values, lines).sse : sum(lines.map((value) => value * value))) -
           leastSquaresResult.sse,
         values2.length,
         err,
@@ -282,14 +265,14 @@
     const ratios = covariate.map((value) => (value - average) / root);
     const mapped = response.map(() => 1);
     const effectColumnsResult = effectColumns(groups, uniqueGroups);
-    const leastSquaresResult = leastSquares([mapped, ratios, ...effectColumnsResult], response);
+    const leastSquaresResult = Linear.solve([mapped, ratios, ...effectColumnsResult], response);
     if (!leastSquaresResult || !(leastSquaresResult.sse > ssq(response) * 1e-12)) {
       return null;
     }
     const err = anovaRow("Error", leastSquaresResult.sse, difference);
-    const sse = leastSquares([mapped, ratios], response).sse;
-    const sse2 = leastSquares([mapped, ...effectColumnsResult], response).sse;
-    const leastSquaresResult2 = leastSquares(
+    const sse = Linear.solve([mapped, ratios], response).sse;
+    const sse2 = Linear.solve([mapped, ...effectColumnsResult], response).sse;
+    const leastSquaresResult2 = Linear.solve(
       [
         mapped,
         ratios,

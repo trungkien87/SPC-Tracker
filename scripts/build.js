@@ -42,10 +42,19 @@ const notices = [
   read(ROOT, "vendor/SheetJS-LICENSE.txt"),
 ].join("\n");
 
+/* reference values for the accuracy check in the Help window; there is no such file in src/ */
+function validationCases() {
+  const cases = JSON.parse(read(ROOT, "tests/reference.json"));
+  const nist = require("./nist.js");
+  cases.nist = nist.names().map(nist.read);
+  return `window.SPCValidationCases = ${JSON.stringify(cases)};`;
+}
+
 const hashes = [];
 function inlineScript(_, file) {
   const source = file.startsWith("data/") ? path.join(DATA, file.slice(5)) : path.join(SRC, file);
-  let code = read(source).replaceAll("@@VERSION@@", version);
+  let code =
+    file === "data/validation-cases.js" ? validationCases() : read(source).replaceAll("@@VERSION@@", version);
   // "<!--" inside a script changes how HTML parses it
   if (file.includes("xlsx")) code = code.replaceAll("<!--", "<\\!--");
   if (/<\/script/i.test(code)) throw new Error(`${file} contains </script`);

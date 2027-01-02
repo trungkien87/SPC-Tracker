@@ -7,7 +7,7 @@
   const Spc = window.Spc;
   const { col, num, sel, text, py: callback } = Extra;
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
-  const meanOf = (values) => sumOf(values) / values.length;
+  const meanOf = (values) => Linear.moments(values).mean;
   const deviationOf = (values) =>
     Math.sqrt(
       ((values) => {

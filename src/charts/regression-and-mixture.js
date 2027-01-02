@@ -11,23 +11,6 @@
   const { sum, mean, ssq, variance, invert, fTail, tail, tCdf, pText, number, conf, CONF, tablePy, add } =
     statsUtil;
   const dotProduct = (left, right) => sum(left.map((value, index) => value * right[index]));
-  function lsq(columns, response) {
-    const inv = invert(columns.map((column) => columns.map((column2) => dotProduct(column, column2))));
-    if (!inv) {
-      return null;
-    }
-    const products = columns.map((column) => dotProduct(column, response));
-    const beta = inv.map((item) => dotProduct(item, products));
-    const fitted = response.map((item, index) =>
-      sum(beta.map((value, position) => value * columns[position][index])),
-    );
-    return {
-      beta,
-      inv,
-      fitted,
-      sse: sum(response.map((value, index) => (value - fitted[index]) ** 2)),
-    };
-  }
   function logistic(outcomes, columns) {
     const outcomeCount = outcomes.length;
     const meanMapped = columns.map(mean);
@@ -154,7 +137,7 @@
     if (response.length - items.length < 1) {
       return null;
     }
-    const lsqResult = lsq(items, response);
+    const lsqResult = Linear.solve(items, response);
     if (!lsqResult) {
       return null;
     }
@@ -168,7 +151,7 @@
       r2: 1 - lsqResult.sse / ssq(response),
       terms: records.map((record) => {
         const sumOfSquares =
-          lsq(
+          Linear.solve(
             [
               mapped2,
               ...records.filter((record2) => record2 !== record).flatMap((validRecord) => validRecord.cols),
@@ -347,7 +330,7 @@
     if (response.length <= names.length) {
       return null;
     }
-    const lsqResult = lsq(totals, response);
+    const lsqResult = Linear.solve(totals, response);
     if (!lsqResult) {
       return null;
     }
@@ -383,7 +366,6 @@
     }
   };
   Object.assign(Extra.stats, {
-    lsq,
     logistic,
     glm,
     gageNested,
@@ -514,7 +496,7 @@
         context.stat(
           `${items[index]}: coef / SE / z / p${index ? " / odds ratio (95% CI)" : ""}`,
           `${items[index]}: hệ số / SE / z / p${index ? " / tỉ số odds (KTC 95%)" : ""}`,
-          `${context.fmt(value)} / ${context.fmt(logisticResult.se[index])} / ${context.fmt(logisticResult.z[index])} / ${pText(logisticResult.p[index])}${index ? ` / ${context.fmt(Math.exp(value))} (${context.fmt(Math.exp(value - logisticResult.se[index] * 1.96))} … ${context.fmt(Math.exp(value + logisticResult.se[index] * 1.96))})` : ""}`,
+          `${context.fmt(value)} / ${context.fmt(logisticResult.se[index])} / ${context.fmt(logisticResult.z[index])} / ${pText(logisticResult.p[index])}${index ? ` / ${context.fmt(Math.exp(value))} (${context.fmt(Math.exp(value - logisticResult.se[index] * 1.959963984540054))} … ${context.fmt(Math.exp(value + logisticResult.se[index] * 1.959963984540054))})` : ""}`,
         ),
       );
       context.stat(

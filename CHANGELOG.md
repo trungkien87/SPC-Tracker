@@ -2,6 +2,15 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.5.0 – 2027-01-02
+
+- **Kiểm tra độ chính xác:** mục mới trong Trợ giúp. Ứng dụng tính lại các bộ dữ liệu mẫu ngay trên máy của bạn, so với SciPy, statsmodels, ví dụ in trong AIAG MSA và giá trị chứng nhận của NIST, rồi tải được báo cáo thẩm định theo phiên bản có ô ký duyệt.
+- **Sửa lỗi Wilcoxon:** hai chênh lệch bằng nhau (ví dụ 1,02 − 0,75 và 0,77 − 0,5) bị coi là khác nhau do cách lưu số thập phân, nên hạng và p lệch nhẹ. Một trường hợp trong test đổi từ p = 0,151 thành 0,156.
+- **Sửa phân bố Rice:** khi tín hiệu lớn hơn 30 lần nhiễu, xác suất tích luỹ sai tới 0,3% ở phần đuôi; nay trùng SciPy 10 chữ số.
+- **Hồi quy** tính bằng phân rã QR. Bộ khó của NIST (đa thức bậc 10 Filip) trước đây không giải được, nay đúng 8 chữ số. Trung bình, độ lệch chuẩn, ANOVA chính xác hơn khi số đo lớn mà dao động ít.
+- Khoảng tin cậy của Cpk, kappa và odds ratio dùng hệ số 1,959964 thay cho 1,96; chữ số thứ tư hoặc thứ năm có thể đổi.
+- Đối chiếu độc lập tăng từ 13 lên 103 màn phân tích. Mọi lựa chọn trong các ô chọn và vài giá trị của từng ô số được kiểm ở mỗi lần sửa.
+
 ## 0.4.2 – 2027-01-01
 
 - **Sửa lỗi số liệu:** kết quả bị cắt còn 5 chữ số có nghĩa, nên khi số đo lớn mà dao động ít (ví dụ 125000,00 tới 125000,44) thì trung bình, UCL và LCL hiện cùng một số, cả trên màn hình lẫn trong file xuất. Nay app thêm chữ số theo độ phân tán của dữ liệu. Số nguyên và giới hạn bạn nhập được giữ nguyên. Trục đồ thị ghi 125000.5 thay vì 125.0005k.

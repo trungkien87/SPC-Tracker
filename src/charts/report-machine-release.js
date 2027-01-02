@@ -19,7 +19,7 @@
   /* narrowest width at which a one-page report is drawn, in px */
   const SHEET_WIDTH = 900;
   const sum = (values) => values.reduce((total, value) => total + value, 0);
-  const mean = (values) => sum(values) / values.length;
+  const mean = (values) => Linear.moments(values).mean;
   const deviationOf = (values) => {
     const average = mean(values);
     return Math.sqrt(sum(values.map((value) => (value - average) ** 2)) / (values.length - 1));
