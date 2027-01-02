@@ -2,7 +2,8 @@
    node tests/run.js <file.html> [--baseline | --options-baseline] */
 const { chromium } = require("playwright"),
   fs = require("fs"),
-  path = require("path");
+  path = require("path"),
+  { AsyncLocalStorage } = require("async_hooks");
 const FILE = "file://" + path.resolve(process.argv[2]),
   // calculations are compared on example data that never changes, so new examples cannot hide a wrong formula
   FIXED = path.join(__dirname, ".tmp/fixed-data.html"),
@@ -45,11 +46,11 @@ const ENV = { ...process.env, LC_ALL: "C.UTF-8" };
 const pageErrors = [],
   net = [];
 (async () => {
-  // pages of one browser share one process for drawing; three browsers use the cores of the machine
-  const browsers = await Promise.all([0, 1, 2].map(() => chromium.launch({ env: ENV })));
-  let opened = 0;
+  // pages of one browser share one process for drawing: a heavy page then stops the frames of the others, and
+  // a click that waits for a frame runs out of time. So each scenario has its own browser, closed at its end.
+  const scenario = new AsyncLocalStorage();
   const openPage = async (width = 1440, height = 900, settings = {}) => {
-    const browserContext = await browsers[opened++ % browsers.length].newContext({
+    const browserContext = await scenario.getStore().newContext({
       viewport: { width, height },
       hasTouch: !!settings.touch,
       bypassCSP: !!settings.bypassCSP,
@@ -166,8 +167,9 @@ const pageErrors = [],
   const suite = async (value, callback) => {
     if (process.env.ONLY && !value.startsWith(process.env.ONLY)) return;
     const started = Date.now();
+    const browser = await chromium.launch({ env: ENV });
     try {
-      await callback();
+      await scenario.run(browser, callback);
       if (process.env.TIME) console.log(value, Math.round((Date.now() - started) / 1000) + " s");
     } catch (error) {
       check(
@@ -176,6 +178,8 @@ const pageErrors = [],
         false,
         error.message.split("\n").slice(0, 14).join(" "),
       );
+    } finally {
+      await browser.close();
     }
   };
   const see = (page, value) =>
@@ -283,7 +287,6 @@ const pageErrors = [],
     }
     fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + "\n");
     console.log("baseline", Object.keys(out).length);
-    await Promise.all(browsers.map((browser) => browser.close()));
     return;
   }
   // ---- O: every other value of every input, other data, and several inputs at once (tests/options.js)
@@ -377,7 +380,8 @@ const pageErrors = [],
     suite("B", async () => {
       const page = await openPage();
       await page.setInputFiles("#file", CSV);
-      await page.waitForTimeout(600);
+      await page.waitForFunction(() => SPCApp.hasData());
+      await page.waitForTimeout(300);
       check(
         "B1",
         "Open CSV: chart drawn, input folded, Setup tab shown",
@@ -2885,7 +2889,9 @@ const pageErrors = [],
   const worker = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) await job();
   };
-  await Promise.all(Array.from({ length: 6 }, worker));
+  // more scenarios at once than cores gives no speed, only pages that stand still for many seconds
+  const workers = Math.max(2, Math.min(6, require("os").availableParallelism()));
+  await Promise.all(Array.from({ length: workers }, worker));
   check(
     "L1",
     "Every chart draws its own example in both languages; answers of the cases match the results",
@@ -3024,6 +3030,5 @@ const pageErrors = [],
     );
   const failedCount = list.filter((item) => !item.pass).length;
   console.log(`\nTotal: ${list.length} checks, passed ${list.length - failedCount}, failed ${failedCount}`);
-  await Promise.all(browsers.map((browser) => browser.close()));
   process.exitCode = failedCount ? 1 : 0;
 })();
