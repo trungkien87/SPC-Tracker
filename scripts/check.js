@@ -34,6 +34,7 @@ for (const name of fs.readdirSync(SRC, { recursive: true })) {
   }
 }
 for (const file of [
+  "scripts/archive.js",
   "scripts/build.js",
   "scripts/check.js",
   "scripts/nist.js",

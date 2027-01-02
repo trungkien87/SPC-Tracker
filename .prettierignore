@@ -9,3 +9,4 @@ src/index.html
 tests/.tmp/
 tests/fixtures/
 tests/options-baseline.json
+releases/v*
