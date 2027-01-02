@@ -185,7 +185,24 @@ async function start(page) {
     for (const key of keys) await page.keyboard.press(key);
     return active();
   };
-  if ((await press("Tab")) !== "skip") found.push("the first stop is " + (await active()));
+  const trail = await page.evaluateHandle(() => {
+    const seen = [
+      `${document.activeElement.tagName} ${document.readyState} ${Math.round(performance.now())}`,
+    ];
+    for (const name of ["focusin", "focusout", "keydown", "resize"]) {
+      window.addEventListener(
+        name,
+        ({ target, key = "" }) =>
+          seen.push([name, target.id || target.className || "", key].join(" ").trim()),
+        true,
+      );
+    }
+    return seen;
+  });
+  const first = await press("Tab");
+  if (first !== "skip") {
+    found.push(`the first stop is ${first}, after ${(await trail.jsonValue()).join(", ")}`);
+  }
   if ((await press("Enter")) !== "stage") found.push("the link does not lead to the chart");
   /* each question opens its chart and says what it needs */
   for (const type of ["gage", "imr", "capreport"]) {
