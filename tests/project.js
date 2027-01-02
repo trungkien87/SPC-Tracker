@@ -109,10 +109,15 @@ async function roundTrip(page, other) {
   if (!(await other.isHidden("#projectNote"))) found.push("note about other results");
   const again = (await saveProject(other)).text;
   const plain = (source) => {
-    const { savedAt: _1, title: _2, checksum: _3, charts, report: _4, ...rest } = JSON.parse(source);
+    const { savedAt: _1, title: _2, checksum: _3, charts, report: _4, log: _5, ...rest } = JSON.parse(source);
     return JSON.stringify([rest, charts.map(({ type, inputs, edits }) => [type, inputs, edits]).sort()]);
   };
   if (plain(again) !== plain(text)) found.push("saved again: another content");
+  /* the log goes on: all earlier entries, and one more for this save */
+  const [logged, longer] = [text, again].map((source) => JSON.parse(source).log || []);
+  if (!logged.length || JSON.stringify(longer.slice(0, -1)) !== JSON.stringify(logged)) {
+    found.push(`log of ${logged.length} entries became ${longer.length}`);
+  }
   return { found, text };
 }
 

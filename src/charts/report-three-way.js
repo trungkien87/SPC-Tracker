@@ -276,7 +276,7 @@
           .join(", ") + (unique(part).length > 6 ? "…" : "");
       const uniqueItems = unique([...pointsWithRuleResult2, ...pointsWithRuleResult3]);
       const uniqueItems2 = unique([...uniqueItems, ...validIndexes, ...validIndexes2]);
-      const formatP = (pValue) => (pValue < 0.001 ? "< 0.001" : "= " + pValue.toFixed(3));
+      const formatP = Spc.pEquals;
       const level = validFlattenedCount
         ? "bad"
         : uniqueItems2.length || recordCountCondition || pointsWithRuleResult.length || condition

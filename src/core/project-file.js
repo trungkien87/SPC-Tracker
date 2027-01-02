@@ -9,7 +9,7 @@
   const VERSION = 2;
   const versionOf = ({ report }) =>
     report.items.some(({ language }) => !["vi", "en"].includes(language)) ? 2 : 1;
-  const LIMITS = { columns: 2000, rows: 2000000, charts: 400, report: 30, text: 100000 };
+  const LIMITS = { columns: 2000, rows: 2000000, charts: 400, report: 30, text: 100000, log: 5000 };
 
   /* finds a damaged or shortened file. It is no protection against a deliberate change. */
   function checksumOf(content) {
@@ -48,6 +48,7 @@
             tables: (items) => list(items, "    "),
             items: (items) => list(items, "    "),
           }),
+        log: (items) => list(items, "  "),
       }) + "\n"
     );
   }
@@ -153,6 +154,20 @@
     });
   }
 
+  /* the change log; older versions have none */
+  function checkLog(log) {
+    need(Array.isArray(log) && log.length <= LIMITS.log, "log");
+    log.forEach((entry, index) => {
+      const at = `log[${index}]`;
+      need(isObject(entry) && isText(entry.at, 30) && !Number.isNaN(Date.parse(entry.at)), at + ".at");
+      need(["data", "setup", "format", "file", "cut"].includes(entry.kind), at + ".kind");
+      need(entry.chart === null || /^[\w-]{1,40}$/.test(entry.chart), at + ".chart");
+      for (const key of ["by", "item", "before", "after", "reason"]) {
+        need(isText(entry[key], 1000), `${at}.${key}`);
+      }
+    });
+  }
+
   /* the checked project, and whether its text was changed outside the app */
   function read(text) {
     let content;
@@ -186,6 +201,7 @@
     content.charts.forEach((chart, index) => checkChart(chart, `charts[${index}]`, ids));
     need(content.open === null || /^[\w-]{1,40}$/.test(content.open), "open");
     checkReport(content.report);
+    if (content.log !== undefined) checkLog(content.log);
     return { project: content, isChanged: checksum !== checksumOf(rest) };
   }
 

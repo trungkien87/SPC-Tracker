@@ -19,6 +19,7 @@ import statsmodels
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from scipy import optimize, special, stats
+from statsmodels.stats.proportion import confint_proportions_2indep
 
 functions = []
 
@@ -46,6 +47,276 @@ for k, x in itertools.product([1, 4, 20, 100], [0.5, 3.84, 20, 90]):
 
 for q, k, v in itertools.product([1, 3.5, 6], [2, 3, 5, 10], [10, 57, 300]):
     add("Extra.stats.ptukey", [q, k, v], stats.studentized_range.cdf(q, k, v))
+
+# exact rank tests; the differences have no ties. 1…n with some signs turned gives the wanted rank sum.
+for n, negative in [(5, []), (7, [2]), (10, [3, 5]), (13, [8, 9]), (18, [18, 17, 5]), (30, [30, 29, 28]), (50, [*range(3, 30)])]:
+    change = [-v if v in negative else v for v in range(1, n + 1)]
+    add("Extra.stats.wilcoxon#p", [change], stats.wilcoxon(change, method="exact").pvalue)
+for one, two in [(3, 4), (5, 9), (12, 12), (30, 41), (50, 50)]:
+    first = [round(1.37 * k + 0.1, 2) for k in range(one)]
+    second = [round(1.11 * k + 2.53, 2) for k in range(two)]
+    assert len({*first, *second}) == one + two
+    add("Extra.stats.mannWhitney#p", [first, second], stats.mannwhitneyu(first, second, method="exact").pvalue)
+# Newcombe's interval, also without any event in a sample
+for counts in [(0, 100, 4, 100), (1, 100, 5, 100), (46, 1200, 21, 1150), (0, 12, 12, 12), (7, 30, 2, 55)]:
+    for level in [0.9, 0.95, 0.99]:
+        low, high = confint_proportions_2indep(*counts, method="newcomb", alpha=1 - level)
+        add("Extra.stats.prop2#lo", [*counts, level], low)
+        add("Extra.stats.prop2#hi", [*counts, level], high)
+
+
+def parts(name, arguments, **values):
+    for part, value in values.items():
+        add(f"{name}#{part.replace('__', '.')}", arguments, value)
+
+
+# ---- the tests behind the charts, with samples that give large, middle and small p-values
+samples = np.random.default_rng(80)
+close = [np.round(samples.normal(50 + move, 2, size), 3).tolist() for move, size in [(0, 9), (1, 14), (2.5, 11)]]
+tied = [[3, 4, 4, 5, 6, 6, 7], [4, 5, 6, 7, 7, 8, 9, 9], [5, 5, 6, 8, 9, 10]]
+for target in [49, 50.5, 53]:
+    for side, other in [("two", "two-sided"), ("less", "less"), ("greater", "greater")]:
+        test = stats.ttest_1samp(close[1], target, alternative=other)
+        add("Extra.stats.ttest1#p", [close[1], target, side], test.pvalue)
+test = stats.ttest_1samp(close[1], 50)
+band = test.confidence_interval(0.9)
+parts("Extra.stats.ttest1", [close[1], 50, "two", 0.9], t=test.statistic, lo=band.low, hi=band.high)
+for first, second in [(0, 1), (0, 2), (1, 2)]:
+    for pooled in [True, False]:
+        test = stats.ttest_ind(close[first], close[second], equal_var=pooled)
+        band = test.confidence_interval(0.99)
+        parts(
+            "Extra.stats.ttest2",
+            [close[first], close[second], pooled, "two", 0.99],
+            **{"t": test.statistic, "df": test.df, "p": test.pvalue, "lo": band.low, "hi": band.high},
+        )
+for groups in [close, close[:2], tied]:
+    for name, test in [
+        ("anova#f anova#p", stats.f_oneway(*groups)),
+        ("levene#f levene#p", stats.levene(*groups, center="median")),
+        ("bartlett#stat bartlett#p", stats.bartlett(*[np.array(group, dtype=float) for group in groups])),
+        ("kruskal#h kruskal#p", stats.kruskal(*groups)),
+    ]:
+        for path, value in zip(name.split(), [test.statistic, test.pvalue]):
+            add("Extra.stats." + path, [groups], value)
+for table in [[[12, 30], [25, 21]], [[8, 14, 5], [9, 3, 11], [20, 18, 6]], [[40, 44], [41, 39]]]:
+    test = stats.chi2_contingency(table, correction=False)
+    parts("Extra.stats.chisq", [table], stat=test.statistic, df=test.dof, p=test.pvalue)
+for events, size, target in [(3, 40, 0.1), (9, 20, 0.5), (14, 20, 0.5), (0, 50, 0.02), (30, 30, 0.9), (7, 60, 0.05)]:
+    test = stats.binomtest(events, size, target)
+    band = test.proportion_ci(0.95, method="exact")
+    parts("Extra.stats.prop1", [events, size, target], p=test.pvalue)
+    # bounds are searched by halving; both of them are away from 0 and 1 here
+    if 0 < events < size:
+        parts("Extra.stats.prop1", [events, size, target], lo=band.low, hi=band.high)
+# ties, and samples that are too large for the exact way
+long = np.round(samples.normal(51, 2, 60), 4).tolist()
+for first, second in [(tied[0], tied[1]), (tied[1], tied[2]), (close[0], long), (long, close[2])]:
+    test = stats.mannwhitneyu(first, second, method="asymptotic")
+    parts("Extra.stats.mannWhitney", [first, second], u=test.statistic, p=test.pvalue)
+for moves in [[1, -2, 2, 3, 3, -1, 4, 5, 5, 6], [round(value - 50.6, 4) for value in long]]:
+    test = stats.wilcoxon(moves, method="asymptotic", correction=True)
+    parts("Extra.stats.wilcoxon", [moves], p=test.pvalue)
+# the studentized range is an integral: slow, so a few values only, compared with fewer digits (functionFits)
+test = stats.tukey_hsd(*close)
+parts("Extra.stats.tukey", [close], pairs__1__p=test.pvalue[0][2], pairs__1__lo=test.confidence_interval(0.95).low[0][2])
+parts("Extra.stats.tukey", [tied], pairs__2__p=stats.tukey_hsd(*tied).pvalue[1][2])
+# regression with two factors that depend on each other
+first = np.round(samples.uniform(0, 10, 18), 3)
+second = np.round(first * 0.6 + samples.normal(0, 2, 18), 3)
+answer = np.round(3 + 0.8 * first - 0.3 * second + samples.normal(0, 1, 18), 3)
+model = sm.OLS(answer, sm.add_constant(np.column_stack([first, second]))).fit()
+arguments = [answer.tolist(), [first.tolist(), second.tolist()]]
+for place in range(3):
+    add(f"Extra.stats.regress#terms.{place}.coef", arguments, model.params[place])
+    add(f"Extra.stats.regress#terms.{place}.se", arguments, model.bse[place])
+    add(f"Extra.stats.regress#terms.{place}.p", arguments, model.pvalues[place])
+parts(
+    "Extra.stats.regress",
+    arguments,
+    r2=model.rsquared,
+    adj=model.rsquared_adj,
+    f=model.fvalue,
+    p=model.f_pvalue,
+    s=math.sqrt(model.mse_resid),
+    vif__0=1 / (1 - np.corrcoef(first, second)[0, 1] ** 2),
+)
+for move, sigma, size, pair in [(1, 2, 20, True), (1, 2, 20, False), (0.5, 1, 60, True), (3, 2, 5, True)]:
+    degrees = 2 * size - 2 if pair else size - 1
+    shift = move / sigma * math.sqrt(size / 2 if pair else size)
+    limit = stats.t.ppf(0.975, degrees)
+    law = stats.nct(degrees, shift)
+    add("Extra.stats.powerT", [move, sigma, size, pair], law.sf(limit) + law.cdf(-limit))
+for one, two, size in [(0.1, 0.2, 100), (0.02, 0.05, 400), (0.5, 0.45, 50)]:
+    middle = (one + two) / 2
+    none = math.sqrt(2 * middle * (1 - middle) / size)
+    real = math.sqrt((one * (1 - one) + two * (1 - two)) / size)
+    limit = stats.norm.ppf(0.975) * none
+    law = stats.norm(one - two, real)
+    add("Extra.stats.powerP", [one, two, size], law.sf(limit) + law.cdf(-limit))
+# a moving average that leaves out empty cells, one point more before than after
+course = [4, 6, None, 5, 9, 8, 7, 3, 2, 6]
+for width in [2, 3, 4, 5]:
+    kept = [float("nan") if value is None else value for value in course]
+    before, after = width // 2, math.ceil(width / 2) - 1
+    for place in [0, 2, 5, 9]:
+        window = kept[max(0, place - before) : place + after + 1]
+        add(f"Core.movmean#{place}", [course, width], np.nanmean(window))
+
+# tests for special causes, written here from their definitions (Nelson 1984; Western Electric 1956)
+def signals(x, center, sigma):
+    z = (np.array(x) - center) / sigma
+    side = np.sign(z)
+    step = np.sign(np.diff(x))
+
+    def last(i, n):
+        return z[i - n + 1 : i + 1] if i + 1 >= n else None
+
+    def in_a_row(i, n):
+        part = last(i, n)
+        return part is not None and side[i] != 0 and bool(np.all(np.sign(part) == side[i]))
+
+    def steady(i, n):
+        part = step[i - n + 1 : i] if i + 1 >= n else []
+        return len(part) == n - 1 and abs(part.sum()) == n - 1
+
+    def far(i, needed, of, limit):
+        part = z[max(0, i - of + 1) : i + 1] * side[i]
+        return bool(part[-1] > limit and np.sum(part > limit) >= needed)
+
+    def zigzag(i, n):
+        part = step[i - n + 1 : i] if i + 1 >= n else []
+        return len(part) == n - 1 and bool(np.all(part[1:] * part[:-1] == -1))
+
+    def near_or_far(i, n, near):
+        part = last(i, n)
+        return part is not None and bool(np.all(abs(part) < 1) if near else np.all(abs(part) > 1))
+
+    return {
+        "beyond": lambda i: abs(z[i]) > 3,
+        "seven": lambda i: in_a_row(i, 7),
+        "eight": lambda i: in_a_row(i, 8),
+        "nine": lambda i: in_a_row(i, 9),
+        "trend6": lambda i: steady(i, 6),
+        "trend7": lambda i: steady(i, 7),
+        "zigzag": lambda i: zigzag(i, 14),
+        "two of three": lambda i: far(i, 2, 3, 2),
+        "four of five": lambda i: far(i, 4, 5, 1),
+        "near": lambda i: near_or_far(i, 15, True),
+        "far": lambda i: near_or_far(i, 8, False),
+    }
+
+
+RULE_SETS = {
+    "basic": ["beyond", "eight"],
+    "seven": ["beyond", "seven", "trend7"],
+    "we": ["beyond", "two of three", "four of five", "eight"],
+    "nelson": ["beyond", "nine", "trend6", "zigzag", "two of three", "four of five", "near", "far"],
+}
+drawn = np.random.default_rng(5)
+# noise, a slow rise and fall, a zigzag, hardly any variation, two levels, and noise again
+pieces = [
+    drawn.normal(0, 1.2, 40),
+    [3.4, 0.2, -3.2],
+    np.linspace(-2, 2.5, 9) + drawn.normal(0, 0.05, 9),
+    np.linspace(2.4, -1, 8) + drawn.normal(0, 0.05, 8),
+    np.tile([0.5, -0.5], 9) + drawn.normal(0, 0.2, 18),
+    drawn.normal(0, 0.3, 18),
+    np.where(drawn.random(14) < 0.5, 1.6, -1.6) + drawn.normal(0, 0.3, 14),
+    drawn.normal(0.9, 0.9, 30),
+]
+series = np.round(50 + 2 * np.concatenate(pieces), 3).tolist()
+found = signals(series, 50, 2)
+for name, rules in RULE_SETS.items():
+    hits = [[place + 1 for place, rule in enumerate(rules) if found[rule](i)] for i in range(len(series))]
+    assert {number for hit in hits for number in hit} == set(range(1, len(rules) + 1)), name
+    answer = [{"i": i, "rules": hit} for i, hit in enumerate(hits) if hit]
+    functions.append(["Spc.checkRules", [series, 50, 2, name], json.dumps(answer, separators=(",", ":"))])
+
+# the limit of two laws when their shape is 0
+for name, law in {"gev": stats.gumbel_r(1, 1.5), "gp": stats.expon(1, 1.5)}.items():
+    for x in [1.2, 3, 7]:
+        add("pdf:" + name, [x, 0, 1.5, 1], law.pdf(x))
+        add("cdf:" + name, [x, 0, 1.5, 1], law.cdf(x))
+    for p in [0.05, 0.99]:
+        add("quantile:" + name, [p, [0, 1.5, 1]], law.ppf(p))
+
+# accelerated life with censored units: maximum likelihood from the gradient, written here on its own
+stress = np.repeat([0.0, 1.0, 2.5], 9)
+drawn = np.random.default_rng(31)
+spread = {"lognormal": drawn.normal(0, 0.6, 27), "weibull": np.log(drawn.weibull(1.7, 27))}
+for law, noise in spread.items():
+    life = np.minimum(np.round(np.exp(6.5 - 0.7 * stress + noise), 1), 700)
+    hit = life < 700
+    logs = np.log(life)
+    design = np.column_stack([np.ones(27), stress])
+
+    def gradient(x, law=law, hit=hit, logs=logs, design=design):
+        z = (logs - design @ x[:2]) / math.exp(x[2])
+        if law == "weibull":
+            pull = np.exp(z) - hit
+        else:
+            pull = np.where(hit, z, np.exp(stats.norm.logpdf(z) - stats.norm.logsf(z)))
+        return np.append(design.T @ pull / math.exp(x[2]), np.sum(pull * z - hit))
+
+    best = optimize.root(gradient, [6.5, -0.7, -0.5], tol=1e-13).x
+    bend = np.column_stack(
+        [(gradient(best + step) - gradient(best - step)) / 2e-5 for step in np.eye(3) * 1e-5]
+    )
+    error = np.sqrt(np.diag(np.linalg.inv(-bend)))
+    z = (logs - design @ best[:2]) / math.exp(best[2])
+    of_failed = z - np.exp(z) if law == "weibull" else stats.norm.logpdf(z)
+    of_running = -np.exp(z) if law == "weibull" else stats.norm.logsf(z)
+    likelihood = np.sum(np.where(hit, of_failed - best[2] - logs, of_running))
+    wide = stats.norm.ppf(0.975) * error
+    values = {
+        "slope": best[1],
+        "slopeRange.0": best[1] - wide[1],
+        "slopeRange.1": best[1] + wide[1],
+        "logLik": likelihood,
+    }
+    if law == "weibull":
+        values |= {"beta": math.exp(-best[2]), "intercept": best[0]}
+        values |= {"betaRange.0": math.exp(-best[2] - wide[2]), "betaRange.1": math.exp(-best[2] + wide[2])}
+    else:
+        values |= {"sigma": math.exp(best[2]), "mu": best[0] + best[1] * stress.mean()}
+        values |= {"sigmaRange.0": math.exp(best[2] - wide[2]), "sigmaRange.1": math.exp(best[2] + wide[2])}
+    sent = [life.tolist(), hit.tolist(), stress.tolist()]
+    if law == "weibull":
+        sent = [sent[0], sent[2], sent[1]]
+    for part, value in values.items():
+        add(f"Spc.{'alt' if law == 'weibull' else 'lognormal'}#{part}", sent, value)
+
+# Lenth's pseudo standard error: the filtration rate example of Montgomery, 2^4 without replicates
+rate = [45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96]
+signs = [[1 if run >> factor & 1 else -1 for run in range(16)] for factor in range(4)]
+effects = []
+for term in range(1, 16):
+    column = np.prod([signs[factor] for factor in range(4) if term >> factor & 1], axis=0)
+    effects.append(abs(np.dot(column, rate)) / 8)
+effects = np.array(effects)
+first_guess = 1.5 * np.median(effects)
+pse = 1.5 * np.median(effects[effects < 2.5 * first_guess])
+functions.append(["Extra.stats.factorial#pse", [rate, signs], float(pse)])
+functions.append(["Extra.stats.factorial#limit", [rate, signs], float(stats.t.ppf(0.975, 5) * pse)])
+
+# how a p-value is written, at the edge as well
+for p, text in [(0.0009999, "< 0.001"), (0.001, "0.001"), (0.0010049, "0.001"), (0.04996, "0.050"), (0.0494, "0.049")]:
+    functions.append(["Spc.pText", [p], text])
+    functions.append(["Spc.pEquals", [p], text if text[0] == "<" else "= " + text])
+
+# interval of Cpk with the degrees of freedom of the deviation in use: 20 x 5 pooled, 50 x 2 pooled, overall
+for cpk, n, degrees in [(1.5, 100, 80), (1.5, 100, 50), (0.9, 60, 35.695), (1.5, 100, 99)]:
+    half = stats.norm.ppf(0.975) * math.sqrt(1 / (9 * n) + cpk**2 / (2 * degrees))
+    add("Spc.cpkInterval#0", [cpk, n, degrees], cpk - half)
+    add("Spc.cpkInterval#1", [cpk, n, degrees], cpk + half)
+for n, size, degrees in [(100, 5, 80), (103, 5, 80), (100, 2, 50), (100, 1, 59.895)]:
+    add("Spc.withinDf", [n, size, "pooled"], degrees)
+# the range of n values: 1 / (relative variance of the mean of k ranges) / 2, with the exact factors
+for n, size in [(100, 5), (100, 2), (80, 10)]:
+    d2 = {2: 1.128, 5: 2.326, 10: 3.078}[size]
+    d3 = {2: 0.8525, 5: 0.86408, 10: 0.79705}[size]
+    add("Spc.withinDf", [n, size, "rbar"], n // size / (2 * (d3 / d2) ** 2))
 
 DISTRIBUTIONS = {
     "normal": ([10, 2], lambda m, s: stats.norm(m, s), [4, 10, 13.7]),

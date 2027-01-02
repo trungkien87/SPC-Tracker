@@ -2,6 +2,30 @@
 
 Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Số phiên bản nằm ở `package.json`.
 
+## 0.8.0 – 2027-01-02
+
+**Kết quả tính thay đổi.** Nếu báo cáo cũ dùng các số dưới đây, hãy tính lại.
+
+- **Khoảng tin cậy của Cpk rộng hơn trước.** Độ tự do nay theo đúng cách ước lượng σ trong nhóm (gộp, R̄/d₂, MR̄) thay vì n − 1. Với 50 nhóm 2 giá trị, khoảng "95%" cũ chỉ đạt khoảng 82%; nay khoảng 95% (mô phỏng). Cpk không đổi, nhưng cận dưới thấp hơn, nên kết luận "đạt chắc chắn" có thể đổi.
+- **So sánh hai tỷ lệ** dùng khoảng Newcombe thay cho khoảng xấp xỉ chuẩn. Ví dụ 0/100 so với 4/100: khoảng cũ không chứa 0 dù mẫu có 0 lỗi, khoảng mới là −9,8% … 0,4%.
+- **Wilcoxon và Mann-Whitney** dùng p chính xác khi không có giá trị trùng và mỗi mẫu tối đa 50 giá trị; nhãn ghi rõ "chính xác" hoặc "xấp xỉ chuẩn". Wilcoxon thêm tâm của chênh lệch (Hodges-Lehmann).
+- **Giới hạn của biểu đồ R dùng một bảng d₂, d₃ duy nhất.** Giới hạn của R đổi tối đa 0,17%, D₃ và D₄ trùng bảng in.
+
+Mới:
+
+- **Nhật ký thay đổi** trong file dự án: lúc nào, mục nào, giá trị trước và sau, lý do, người sửa (chỉ khi bạn gõ tên). Xem ở trang Tệp, tải CSV, hoặc đưa vào báo cáo HTML, Word. Nhật ký không thay cho chữ ký điện tử. Bản 0.6.0–0.7.1 mở được file này nhưng bỏ nhật ký khi lưu lại.
+- **Màn hình mở đầu hỏi ba câu:** hệ thống đo có tin được không, quá trình có ổn định không, có đạt giới hạn kỹ thuật không. Mỗi câu mở đúng đồ thị và nói dữ liệu cần có.
+- **Bàn phím:** nút "Tới đồ thị" ở đầu trang; trong ribbon, Tab đi từng nhóm, phím mũi tên đi trong nhóm. Thứ tự tiêu đề đúng cấp cho trình đọc màn hình.
+- Nút trong ribbon giãn theo chữ khi người dùng đặt khoảng cách chữ rộng hơn (WCAG 1.4.12).
+- Thêm [LICENSE.md](LICENSE.md).
+
+Cho người phát triển:
+
+- 797 giá trị hàm so với SciPy và statsmodels (trước là 552), gồm mọi kiểm định chính, 8 quy tắc Nelson, phương pháp Lenth của DOE không lặp và mô hình thử gia tốc có mẫu chưa hỏng. Script tham chiếu cũ dùng cùng giả định n − 1 cho Cpk nên không phát hiện lỗi; đã sửa.
+- Test O1 chạy thêm ba bộ dữ liệu cho mỗi đồ thị và so cả vị trí ghi chú trên đồ thị. O2 báo kịch bản không làm đồ thị đổi: có 11 kịch bản cũ như vậy hoặc chỉ ra thông báo lỗi, đã sửa.
+- `npm run mutation`: test phát hiện 87,8% của 1.200 lỗi cố ý. Mục tiêu 90% chưa đạt; phần lớn lỗi còn lọt là vị trí vẽ, ngưỡng lệch 1% và điểm bắt đầu của phép lặp.
+- Lệnh tạo lại baseline (`--baseline`) hỏng từ 0.7.1, đã sửa.
+
 ## 0.7.1 – 2027-01-02
 
 - **Sửa lỗi mất thiết lập khi mở app ở hai cửa sổ:** trước đây lưu ở cửa sổ này xoá phần đã lưu ở cửa sổ kia. Nay cả hai được giữ. Nếu cùng một đồ thị được lưu ở hai nơi, app hỏi giữ bản nào.

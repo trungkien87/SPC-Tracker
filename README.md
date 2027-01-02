@@ -29,7 +29,7 @@ npm test
 | Lệnh                    | Tác dụng                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------ |
 | `npm run build`         | Tạo `dist/spc-tracker.html` từ `src/` và `vendor/`                             |
-| `npm test`              | Build rồi chạy kiểm tra tự động (khoảng 6 phút)                                |
+| `npm test`              | Build rồi chạy kiểm tra tự động (khoảng 8 phút)                                |
 | `npm run test:browsers` | Nhóm kiểm tra chính trên Firefox và WebKit                                     |
 | `npm run lint`          | Kiểm tra định dạng, cú pháp, tên dùng chung, tên và comment tiếng Anh, từ điển |
 | `npm run types`         | Kiểm tra kiểu của `src/core/`                                                  |
@@ -47,8 +47,8 @@ Tài liệu:
 
 ## Bản quyền
 
-© 2026 SPC Tracker authors. All rights reserved.
+© 2026–2027 SPC Tracker authors. All rights reserved.
 
-Mã nguồn được công bố để đọc và trao đổi.
+Mã nguồn được công bố để đọc và trao đổi, không phải giấy phép nguồn mở. Người quản lý repository xác nhận có quyền sửa đổi và phát hành phần mềm này. Xem [LICENSE.md](LICENSE.md).
 
 Thư viện sử dụng: plotly.js 4.4.0 (MIT) và SheetJS Community Edition 0.20.3 (Apache-2.0). Xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) và thư mục `vendor/`.

@@ -266,7 +266,10 @@
           );
         }
         const capability = cap(kept, contextLimits);
-        const keptCapability = cap(kept, contextLimits, withinResult);
+        const degrees = condition2
+          ? Spc.withinDf(kept.length, 1)
+          : sum(values.map((value) => value.v.length - 1));
+        const keptCapability = cap(kept, contextLimits, withinResult, degrees);
         return {
           g: uniqueValue,
           v: kept,
@@ -608,10 +611,7 @@
           ],
           [
             ["5. " + say("Normal distribution", "Phân bố chuẩn"), null, true],
-            lastMapped.ad
-              ? "Anderson–Darling p " +
-                (lastMapped.ad.p < 0.001 ? "< 0.001" : "= " + lastMapped.ad.p.toFixed(3))
-              : "—",
+            lastMapped.ad ? "Anderson–Darling p " + Spc.pEquals(lastMapped.ad.p) : "—",
             "p ≥ 0.005",
             lastMapped.ad
               ? lastMapped.skew
@@ -2330,8 +2330,8 @@
       );
       const averages2 = gageResult.O.map((item) => gageResult.P.map((entry) => mean(cellOf(item, entry))));
       const average = mean(differences.flat());
-      const item = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078][gageResult.r];
-      const item2 = [0, 0, 0.853, 0.888, 0.88, 0.864, 0.848, 0.833, 0.82, 0.808, 0.797][gageResult.r];
+      const item = Spc.d2(gageResult.r);
+      const item2 = Spc.d3(gageResult.r);
       if (!item) {
         context.fail("At most 10 repeats.", "Tối đa 10 lần lặp.");
       }
@@ -2523,7 +2523,7 @@
           say("Operators agree on every part", "Mọi người đo giống nhau trên từng chi tiết"),
           gageResult.pInter === null
             ? "—"
-            : `${say("interaction", "tương tác")} p ${gageResult.pInter < 0.001 ? "< 0.001" : "= " + pText(gageResult.pInter)}`,
+            : `${say("interaction", "tương tác")} p ${Spc.pEquals(gageResult.pInter)}`,
           `p ≥ ${alphaToRemoveInteraction}`,
           gageResult.pInter === null
             ? judge("none", "—")

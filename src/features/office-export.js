@@ -358,13 +358,19 @@
         return paragraphXmlResult + item.notes.map((note) => paragraphXml(note, false, 18)).join("");
       })
       .join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+    const changes = window.SPCLog.table(document);
+    const logXml = changes
+      ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' +
+        paragraphXml(window.SPCLog.title(), true, 28) +
+        `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borderXml("top", 12)}${borderXml("bottom", 12)}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol w:w="1170"/>'.repeat(8)}</w:tblGrid>${[...changes.rows].map((row, index) => `<w:tr>${[...row.cells].map((cell) => `<w:tc><w:tcPr><w:tcW w:w="625" w:type="pct"/></w:tcPr>${paragraphXml(cell.textContent, !index, 14)}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl><w:p/>`
+      : "";
     const validItems = items2.filter((item) => item.png);
     return zip([
       ["[Content_Types].xml", contentTypesXml([["/word/document.xml", "wordprocessingml.document.main"]])],
       ["_rels/.rels", relationshipsXml([["officeDocument", "word/document.xml"]])],
       [
         "word/document.xml",
-        `${XML_HEADER}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${RELATIONSHIP_BASE}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${text}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`,
+        `${XML_HEADER}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${RELATIONSHIP_BASE}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${text}${logXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`,
       ],
       [
         "word/_rels/document.xml.rels",

@@ -41,7 +41,7 @@ npm run baseline:options
 pip install scipy statsmodels && python scripts/reference.py
 ```
 
-Đo chất lượng của test sau khi thêm công thức mới (khoảng 5 phút, in ra các lỗi cố ý không bị phát hiện):
+Đo chất lượng của test sau khi thêm công thức mới (khoảng 10 phút, in ra các lỗi cố ý không bị phát hiện):
 
 ```bash
 npm run mutation
@@ -149,6 +149,8 @@ npm run mutation
 | S11    | Áp dụng mẫu sang đồ thị khác                                                                 | Được tính là thay đổi chưa lưu                                                                          |
 | S12    | Mở app ở hai cửa sổ, lưu đồ thị khác nhau rồi cùng một đồ thị                                | Không mất phần đã lưu; cùng đồ thị thì theo bản mới hoặc hỏi giữ bản nào                                |
 | S13    | Trang Tệp > Xoá dữ liệu trên máy này; lưu đồ thị thứ 201                                     | Hỏi trước; không còn gì trong trình duyệt; việc đang mở còn nguyên; có báo khi bỏ đồ thị cũ nhất        |
+| S14    | Nhật ký thay đổi: mở bảng, lọc, loại điểm, lưu giới hạn; dữ liệu ví dụ; chỉ xem đồ thị       | Ghi đúng giá trị trước và sau; không ghi ví dụ và việc xem                                              |
+| S15    | Nhật ký trong file dự án, CSV, báo cáo HTML, Word; file cũ; nhật ký hỏng                     | Mở lại và ghi tiếp được; báo cáo chỉ có khi chọn; CSV không chứa công thức; nhật ký hỏng bị từ chối     |
 | **U**  | **Unicode**                                                                                  |                                                                                                         |
 | U1     | Gõ ghi chú tiếng Việt bằng bộ gõ; kết thúc bằng Enter, nút Lưu, Ctrl + S                     | Cả ba cách đều giữ nội dung, mở lại vẫn còn                                                             |
 | U2     | Đang gõ ghi chú thì cửa sổ thấp lại (bàn phím ảo)                                            | Hộp ghi chú không đóng                                                                                  |
@@ -156,6 +158,7 @@ npm run mutation
 | U4     | File UTF-8, UTF-16; chữ dựng sẵn và tổ hợp                                                   | Cùng tên là một nhóm                                                                                    |
 | U5     | Đồ thị vẽ lại trong lúc đang gõ ở tab Định dạng                                              | Chữ đang gõ không bị xoá                                                                                |
 | U6     | Đang gõ tìm kiếm thì đồ thị vẽ xong hoặc bàn phím ảo mở                                      | Ô tìm kiếm không đóng                                                                                   |
+| U7     | Giãn chữ, từ, dòng theo WCAG 1.4.12                                                          | Không chữ nào bị cắt hoặc tràn khỏi nút; đủ các tab                                                     |
 | **V**  | **Xem, hoàn tác, thành phần**                                                                |                                                                                                         |
 | V1     | Kéo khi chưa chọn công cụ; Esc khi đang kéo                                                  | Đồ thị không đổi; thoát công cụ                                                                         |
 | V2     | Phóng vùng, Esc, khung nhìn sau, phóng to, khung nhìn trước, xem toàn bộ                     | Đúng từng khung nhìn                                                                                    |
@@ -165,7 +168,7 @@ npm run mutation
 | V6     | Thành phần: ẩn 4 phần, lưu, quay lại, hiện lại                                               | Đúng trạng thái; kết quả tính không đổi                                                                 |
 | V7     | Ẩn chuỗi bằng ký hiệu trong chú giải, rồi đổi lưới                                           | Chuỗi vẫn ẩn                                                                                            |
 | **R**  | **Đối chiếu phần mềm độc lập**                                                               |                                                                                                         |
-| R1     | 552 giá trị của các hàm phân bố và ước lượng tham số so với SciPy                            | Trùng 10 chữ số (ước lượng tham số: log-likelihood trùng 8 chữ số; Weibull: lệch < 10⁻⁵)                |
+| R1     | 797 giá trị của các hàm phân bố và ước lượng tham số so với SciPy                            | Trùng 10 chữ số (ước lượng tham số: log-likelihood trùng 8 chữ số; Weibull: lệch < 10⁻⁵)                |
 | R2     | 103 màn phân tích so với SciPy, statsmodels, ví dụ in trong AIAG MSA                         | Trùng tới chữ số hiển thị cuối                                                                          |
 | R3     | I-MR với số đo quanh 125000, dao động 0,44                                                   | Trung bình, UCL, LCL đúng tới 0,01 trên màn hình và trong Excel; trục ghi đủ số                         |
 | R4     | 27 bộ dữ liệu chuẩn NIST StRD: hồi quy, ANOVA, trung bình, độ lệch chuẩn                     | Trùng ≥ 9 chữ số; bộ khó có mức riêng ghi trong `src/app/validation.js`                                 |
@@ -180,11 +183,12 @@ npm run mutation
 | X1     | Mọi đồ thị tính trong Web Worker                                                             | Kết quả và hình giống khi tính trong trang                                                              |
 | X2     | Bảng 30.000 dòng                                                                             | Vẽ ít điểm hơn, giữ điểm cao nhất và thấp nhất; phóng to đủ điểm; dừng được                             |
 | B1     | `npm run test:browsers` (Firefox, WebKit; chạy trong CI)                                     | Mọi đồ thị cho kết quả giống Chromium; P1–P3, X2 đạt; không lỗi JavaScript                              |
-| O1     | Từng giá trị của từng ô tuỳ chọn, 7 kiểu dữ liệu, 8 tổ hợp, kịch bản riêng cho từng đồ thị   | Kết quả và hình trùng `tests/options-baseline.json`                                                     |
-| O2     | Như trên                                                                                     | Không có lỗi ngoài dự kiến, không hiện NaN, undefined, Infinity                                         |
+| O1     | Từng giá trị của từng ô tuỳ chọn, 10 kiểu dữ liệu, 8 tổ hợp, kịch bản riêng cho từng đồ thị  | Kết quả và hình trùng `tests/options-baseline.json`                                                     |
+| O2     | Như trên                                                                                     | Không có lỗi ngoài dự kiến, không hiện NaN, undefined, Infinity; mỗi kịch bản riêng phải làm đồ thị đổi |
 | **Y**  | **Trợ năng**                                                                                 |                                                                                                         |
 | Y1     | axe-core, WCAG 2.2 A và AA: 11 màn, máy tính và điện thoại, Việt và English                  | Không có lỗi                                                                                            |
 | Y2     | I-MR có điểm ngoài giới hạn; xuất HTML, Word, PowerPoint                                     | Khác hình dạng; có chữ cho trình đọc màn hình; ảnh có mô tả; HTML có CSP                                |
+| Y3     | Ba câu hỏi lúc chưa có dữ liệu; đi bằng Tab và phím mũi tên; thứ tự tiêu đề                  | Mở đúng đồ thị, nói dữ liệu cần có; mỗi nhóm ribbon một điểm dừng; không nhảy cấp tiêu đề               |
 | **Q**  | **Tìm kiếm**                                                                                 |                                                                                                         |
 | Q1     | Tìm 12 lệnh, ô nhập, mục menu                                                                | Mở đúng tab; nơi cần tìm được đánh dấu, không tự bật tắt                                                |
 | Q2     | Tìm đồ thị                                                                                   | Mở đồ thị, đúng tab, nút được đánh dấu                                                                  |
@@ -257,6 +261,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.5.0     | 2027-01-02 | Claude     | 134/134            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.6.0     | 2027-01-02 | Claude     | 141/141            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.7.1     | 2027-01-02 | Claude     | 155/155            | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.8.0     | 2027-01-02 | Claude     | 159/159            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

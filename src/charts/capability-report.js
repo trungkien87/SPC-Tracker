@@ -8,7 +8,6 @@
   const { col, num, text, sel } = Extra;
   const sumOf = (values) => values.reduce((total, value) => total + value, 0);
   const meanOf = (values) => Linear.moments(values).mean;
-  const D2_FACTORS = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078];
   function within(values, size, method) {
     if (size === 1) {
       return Core.imr(values).sigma;
@@ -23,7 +22,7 @@
       },
       (item, index) => values.slice(index * size, (index + 1) * size),
     );
-    return meanOf(list.map((row) => Math.max(...row) - Math.min(...row))) / D2_FACTORS[size];
+    return meanOf(list.map((row) => Math.max(...row) - Math.min(...row))) / Spc.d2(size);
   }
   function indices(mean, sigma, lsl, usl) {
     const lower = lsl === null ? null : (mean - lsl) / (sigma * 3);
@@ -171,7 +170,10 @@
       const andersonDarlingP = normality ? (normality.p < 0.005 ? "< 0.005" : normality.p.toFixed(3)) : "—";
       const chartLimits = Core.imr(kept);
       const size = number === 1 ? new Set(chartLimits.out.concat(chartLimits.mrOut)).size : 0;
-      const cpkIntervalResult = indicesResult.k === null ? null : Spc.cpkInterval(indicesResult.k, keptCount);
+      const cpkIntervalResult =
+        indicesResult.k === null
+          ? null
+          : Spc.cpkInterval(indicesResult.k, keptCount, Spc.withinDf(keptCount, number, withinSubgroup));
       const conclusion = condition && indicesResult.k >= requiredCpk;
       context.stat("N / mean", "N / trung bình", `${keptCount} / ${fmt(average)}`);
       context.stat(

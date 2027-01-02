@@ -25,7 +25,7 @@ const FILES = [
 const TARGETS = FILES.filter((file) => !/gallery|registry/.test(file));
 /* what only changes the look of a figure, or the Python code that is written out */
 const LOOK =
-  /^(py|layout|margin|legend|font|size|width|height|domain|marker|line|range|tickvals|dtick|offset|pad|xshift|yshift|ax|ay|columnwidth|cells|header|annotations|hovertemplate|customdata|nticks|opacity|autoexpand)$/i;
+  /^(py|layout|margin|legend|font|size|width|height|domain|marker|line|range|tickvals|dtick|offset|pad|xshift|yshift|ax|ay|arrowsize|arrowwidth|columnwidth|cells|header|annotations|hovertemplate|customdata|nticks|opacity|autoexpand)$/i;
 
 /* compares with the reference values */
 const VALIDATION = "app/validation.js";
@@ -71,7 +71,7 @@ function findFaults() {
               (item) => /^[xy]ref$/.test(item.key?.name) && item.value.value === "paper",
             )) ||
           (node.type === "CallExpression" &&
-            node.callee.object?.name === "report" &&
+            /^(report|settings)$/.test(node.callee.object?.name) &&
             !/Function/.test(ancestors[index + 1]?.type)) ||
           (sheet && node.type === "ArrayExpression") ||
           (node.type === "BinaryExpression" &&
@@ -225,7 +225,8 @@ function replay({ records, calls, reference, faults }) {
         if (!fault) for (const id of Object.keys(sandbox.Extra?.types || {})) ownerOf[id] ||= file;
       }
       input.runInContext(sandbox);
-      return runner.runInContext(sandbox, { timeout: 30000 });
+      // the original code is replayed whole; a fault that makes an endless loop is stopped sooner
+      return runner.runInContext(sandbox, { timeout: fault ? 30000 : 180000 });
     } catch (error) {
       return { found: "stops: " + String(error.message).slice(0, 60) };
     }
@@ -277,7 +278,11 @@ function drawn(record) {
       [title, xTitle, yTitle],
       traces,
       layout.shapes || [],
-      (layout.annotations || []).map((item) => item.text),
+      (layout.annotations || []).map((item) => [
+        item.text,
+        item.xref === "paper" ? null : item.x,
+        item.yref === "paper" ? null : item.y,
+      ]),
     ];
   });
 }
@@ -312,7 +317,7 @@ function runAll({ records, calls, reference }) {
   const shared = !globalThis.file || /^(core|app)|statistical/.test(globalThis.file);
   for (const [name, parameters, wanted] of shared ? functions : []) {
     // slow, and in this file only
-    if (/ptukey/.test(name) && !/statistical/.test(globalThis.file)) continue;
+    if (/tukey/.test(name) && !/statistical/.test(globalThis.file)) continue;
     let fits = false;
     try {
       fits = SPCValidation.functionFits(name, parameters, wanted);

@@ -415,6 +415,9 @@ Trên Edge và Chrome, lần lưu sau ghi đè đúng file đó. Trên Firefox v
 - Danh sách báo cáo.
 - Kết quả lúc lưu, để so lại. Nếu phiên bản mới tính ra số khác, phần mềm ghi rõ số nào khác.
 Khi ghép hai file, dự án giữ bảng đã ghép.
+**Nhật ký thay đổi**
+Khi bạn đổi số liệu (mở bảng, lọc, loại điểm, sửa ô, thêm cột) hoặc lưu đồ thị, phần mềm ghi lại thời điểm, mục đã đổi, giá trị trước và sau. Xem ở ‹Tệp› → ‹Xem nhật ký›; tại đó gõ thêm lý do hoặc tải CSV. Gõ tên vào ô ‹Người sửa (không bắt buộc)› nếu muốn ghi ai đổi. Nhật ký nằm trong file dự án và đưa được vào báo cáo HTML, Word. Thay đổi trên dữ liệu ví dụ không được ghi.
+! Ai sửa được file cũng sửa được nhật ký. Nó giúp tìm lại thay đổi, không thay cho chữ ký hoặc hệ thống có kiểm soát truy cập.
 **Bản nháp**
 Phần mềm tự giữ bản nháp trong trình duyệt sau mỗi thay đổi. Lỡ đóng trang, mở lại phần mềm rồi bấm “Mở lại” ở giữa màn hình. Bản nháp cũ hơn 7 ngày tự xoá, và chỉ giữ 3 bản gần nhất. Bản nháp không thay cho file dự án.
 **Dữ liệu trong trình duyệt**
@@ -431,6 +434,9 @@ In Edge and Chrome the next save writes to the same file. In Firefox and Safari 
 - The report list.
 - The results at that time, for comparison. If a newer version calculates another number, the app names it.
 After two files were merged, the project keeps the merged table.
+**Change log**
+When you change the data (open a table, filter, leave out a point, correct a cell, add a column) or save a chart, the app writes down the time, the item and the value before and after. See it under ‹File› → ‹Show the log›; there you can add a reason or download a CSV file. Type a name into ‹Changed by (optional)› if the log should tell who made a change. The log is part of the project file and can be added to the HTML and Word report. Changes of example data are not logged.
+! Who can edit the file can edit the log. It helps to find a change; it does not replace a signature or a system with access control.
 **Draft**
 The app keeps a draft in the browser after each change. If the page was closed by mistake, open the app again and press “Open again” in the middle of the screen. Drafts older than 7 days are deleted, and only the 3 newest are kept. A draft does not replace a project file.
 **Data in the browser**
@@ -1127,8 +1133,8 @@ Cp and Cpk use σ within: what the process can reach. Pp and Ppk use σ overall:
         ["Ppk", "Ppk", "1.65", "(60 − 50.517) / (3 × 1.9174)"],
       ],
       lesson: [
-        "Cpk 1.86 đạt mức 1.33. Khoảng tin cậy 95% là 1.62 … 2.10, cận dưới vẫn trên 1.33 nên kết luận chắc chắn. Ppk thấp hơn Cpk vì có dao động giữa các nhóm.",
-        "Cpk 1.86 passes 1.33. The 95% confidence interval is 1.62 … 2.10; its lower end is still above 1.33, so the conclusion is firm. Ppk is lower than Cpk because subgroups differ from each other.",
+        "Cpk 1.86 đạt mức 1.33. Khoảng tin cậy 95% là 1.59 … 2.12, cận dưới vẫn trên 1.33 nên kết luận chắc chắn. Ppk thấp hơn Cpk vì có dao động giữa các nhóm.",
+        "Cpk 1.86 passes 1.33. The 95% confidence interval is 1.59 … 2.12; its lower end is still above 1.33, so the conclusion is firm. Ppk is lower than Cpk because subgroups differ from each other.",
       ],
       steps: [
         `1. Kiểm tra độ ổn định bằng I-MR hoặc Xbar trước.

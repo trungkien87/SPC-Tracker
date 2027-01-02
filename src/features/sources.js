@@ -259,6 +259,16 @@
       "https://doi.org/10.1098/rspa.1937.0109",
       "t",
     ],
+    newcombe: [
+      "Newcombe (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine",
+      "https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I",
+      "t",
+    ],
+    hodges: [
+      "Hodges, Lehmann (1963). Estimates of Location Based on Rank Tests. The Annals of Mathematical Statistics",
+      "https://doi.org/10.1214/aoms/1177704172",
+      "t",
+    ],
     bissell: [
       "Bissell (1990). How Reliable is Your Capability Index? Applied Statistics",
       "https://doi.org/10.2307/2347383",
@@ -912,19 +922,19 @@
     ],
     gof: ["χ² = Σ(O−E)²/E, df = k−1", "χ² = Σ(O−E)²/E, bậc tự do k−1", ["pearsonchi", "n:gof"]],
     prop: [
-      "1 sample: exact binomial (Blaker), mid-p also shown; 2 samples: z = (p₁−p₂)/√(p₁q₁/n₁+p₂q₂/n₂), Fisher exact",
-      "1 mẫu: nhị thức chính xác (Blaker), kèm mid-p; 2 mẫu: z = (p₁−p₂)/√(p₁q₁/n₁+p₂q₂/n₂), Fisher chính xác",
-      ["blaker", "clopper", "n:propci", "n:prop2"],
+      "1 sample: exact binomial (Blaker), mid-p also shown; 2 samples: z = (p₁−p₂)/√(p₁q₁/n₁+p₂q₂/n₂), Fisher exact; interval of the difference: Newcombe, from two Wilson intervals without continuity correction",
+      "1 mẫu: nhị thức chính xác (Blaker), kèm mid-p; 2 mẫu: z = (p₁−p₂)/√(p₁q₁/n₁+p₂q₂/n₂), Fisher chính xác; khoảng của hiệu: Newcombe, ghép từ hai khoảng Wilson không hiệu chỉnh liên tục",
+      ["blaker", "clopper", "newcombe", "n:propci", "n:prop2"],
     ],
     nonpar: [
-      "Rank sums with tie correction, continuity correction and normal approximation (2 groups); Kruskal-Wallis H ~ χ² (3+)",
-      "Tổng hạng, hiệu chỉnh trùng hạng và liên tục, xấp xỉ chuẩn (2 nhóm); H Kruskal-Wallis ~ χ² (từ 3 nhóm)",
+      "2 groups: rank sum, exact p up to 50 values each without ties, otherwise normal approximation with tie and continuity correction; Kruskal-Wallis H ~ χ² (3+)",
+      "2 nhóm: tổng hạng, p chính xác khi mỗi nhóm tối đa 50 số và không trùng hạng, còn lại xấp xỉ chuẩn có hiệu chỉnh trùng hạng và liên tục; H Kruskal-Wallis ~ χ² (từ 3 nhóm)",
       ["mw", "kw", "n:mw", "n:kw"],
     ],
     wilcoxon: [
-      "W⁺ = sum of positive ranks; normal approximation with tie and continuity correction",
-      "W⁺ = tổng hạng dương; xấp xỉ chuẩn có hiệu chỉnh trùng hạng và liên tục",
-      ["wilcoxon"],
+      "W⁺ = sum of positive ranks; exact p up to 50 differences without ties, otherwise normal approximation with tie and continuity correction; centre: median of the means of all pairs (Hodges-Lehmann)",
+      "W⁺ = tổng hạng dương; p chính xác khi có tối đa 50 chênh lệch và không trùng hạng, còn lại xấp xỉ chuẩn có hiệu chỉnh trùng hạng và liên tục; tâm: trung vị của trung bình mọi cặp (Hodges-Lehmann)",
+      ["wilcoxon", "hodges"],
     ],
     power: [
       "t tests: noncentral t with δ√n/σ (δ√(n/2)/σ for 2 samples); proportions: normal approximation; smallest n reaching the power",
@@ -1032,8 +1042,8 @@
       ["n:lasp", "n:oc"],
     ],
     procreport: [
-      "Per period: Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ, σ pooled within subgroups/c₄ (MR̄/1.128 when n = 1); Ppk with overall s; 95% as Bissell. Off centre = (x̄ − middle)/(half tolerance). Signals: subgroup mean beyond ±3σ, 9 on one side, 6 rising/falling; spread above UCL (s: c₄σ + 3σ√(1−c₄²); MR: 3.267·MR̄). Anderson-Darling p < 0.005 = not normal",
-      "Từng kỳ: Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ, σ gộp trong nhóm/c₄ (MR̄/1,128 khi n = 1); Ppk dùng s toàn bộ; khoảng 95% theo Bissell. Lệch tâm = (x̄ − điểm giữa)/(nửa dung sai). Tín hiệu: trung bình nhóm ngoài ±3σ, 9 điểm một phía, 6 điểm tăng/giảm liền; phân tán vượt UCL (s: c₄σ + 3σ√(1−c₄²); MR: 3,267·MR̄). Anderson-Darling p < 0,005 = không chuẩn",
+      "Per period: Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ, σ pooled within subgroups/c₄ (MR̄/1.128 when n = 1); Ppk with overall s; 95% as Bissell with the degrees of freedom of σ within: Σ(nᵢ−1), or 0.605(n−1) for MR̄. Off centre = (x̄ − middle)/(half tolerance). Signals: subgroup mean beyond ±3σ, 9 on one side, 6 rising/falling; spread above UCL (s: c₄σ + 3σ√(1−c₄²); MR: 3.267·MR̄). Anderson-Darling p < 0.005 = not normal",
+      "Từng kỳ: Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ, σ gộp trong nhóm/c₄ (MR̄/1,128 khi n = 1); Ppk dùng s toàn bộ; khoảng 95% theo Bissell, dùng bậc tự do của σ trong nhóm: Σ(nᵢ−1), hoặc 0,605(n−1) với MR̄. Lệch tâm = (x̄ − điểm giữa)/(nửa dung sai). Tín hiệu: trung bình nhóm ngoài ±3σ, 9 điểm một phía, 6 điểm tăng/giảm liền; phân tán vượt UCL (s: c₄σ + 3σ√(1−c₄²); MR: 3,267·MR̄). Anderson-Darling p < 0,005 = không chuẩn",
       ["cpk", "bissell", "n:capa", "benkova", "ad", "nelson"],
     ],
     relreport: [
@@ -1152,8 +1162,8 @@
       ["barlow"],
     ],
     capreport: [
-      "Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ with σ within (MR̄/1.128, or pooled/c₄, or R̄/d₂); Pp, Ppk with σ overall; PPM from normal tails; 95% Cpk ± 1.96√(1/9n + Cpk²/2(n−1))",
-      "Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ với σ trong nhóm (MR̄/1,128, hoặc gộp/c₄, hoặc R̄/d₂); Pp, Ppk dùng σ toàn bộ; PPM từ đuôi chuẩn; 95% của Cpk ± 1,96√(1/9n + Cpk²/2(n−1))",
+      "Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ with σ within (MR̄/1.128, or pooled/c₄, or R̄/d₂); Pp, Ppk with σ overall; PPM from normal tails; 95% Cpk ± 1.96√(1/9n + Cpk²/2ν), ν of σ within: k(m−1) pooled, k·d₂²/2d₃² for R̄, 0.605(n−1) for MR̄ (k subgroups of m)",
+      "Cp = (USL−LSL)/6σ, Cpk = min(USL−x̄, x̄−LSL)/3σ với σ trong nhóm (MR̄/1,128, hoặc gộp/c₄, hoặc R̄/d₂); Pp, Ppk dùng σ toàn bộ; PPM từ đuôi chuẩn; 95% của Cpk ± 1,96√(1/9n + Cpk²/2ν), ν của σ trong nhóm: k(m−1) khi gộp, k·d₂²/2d₃² với R̄, 0,605(n−1) với MR̄ (k nhóm cỡ m)",
       ["cpk", "bissell", "n:capa", "benkova", "ad"],
     ],
     capsummary: [

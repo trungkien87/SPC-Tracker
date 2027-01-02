@@ -277,7 +277,9 @@ const pageErrors = [],
     await page.context().close();
   };
   if (MAKE) {
-    await Promise.all(Array.from({ length: PARTS }, (_, part) => calc(part)));
+    const browser = await chromium.launch({ env: ENV });
+    await scenario.run(browser, () => Promise.all(Array.from({ length: PARTS }, (_, part) => calc(part))));
+    await browser.close();
     for (const key in out) {
       delete out[key].ov;
       delete out[key].look;
@@ -296,6 +298,7 @@ const pageErrors = [],
   const broken = [];
   const short = ([stats, figure]) => hash(norm(stats)).slice(0, 8) + hash(norm(figure)).slice(0, 8);
   const keep = (type, name, answer) => {
+    if (answer[2]) broken.push(`${type} ${name}: ${answer[2]}`);
     (answered[type] ||= {})[name] = short(answer);
     if (/Không vẽ được với các cột này|\bNaN\b|undefined|Infinity/.test(answer[0])) {
       broken.push(`${type} ${name}: ${answer[0].slice(0, 80)}`);
@@ -2698,6 +2701,7 @@ const pageErrors = [],
       faultList("P3", "The browser is closed without saving: the draft brings everything back", found);
     });
   const windows = require("./windows.js");
+  const trace = require("./trace.js");
   const alone = (id, name, scenario) => () =>
     suite(id, async () => {
       const page = await openPage(1440, 900, { realTime: true });
@@ -2731,6 +2735,19 @@ const pageErrors = [],
       "Points out of limits: another shape, words for screen readers and in the files",
       windows.alarms,
     ),
+    alone("S14", "Change log: data and saved charts with both values; not examples, not looking", trace.log),
+    () =>
+      suite("S15", async () => {
+        const [page, other] = [await openPage(), await openPage()];
+        faultList(
+          "S15",
+          "The change log is in the project file, goes on there, and comes into CSV, HTML and Word",
+          await trace.logInFiles(page, other),
+        );
+        await Promise.all([page, other].map((item) => item.context().close()));
+      }),
+    alone("Y3", "The start asks three questions; the ribbon works with the arrow keys", trace.start),
+    alone("U7", "Letters, words and lines further apart: nothing is cut off", trace.wideText),
     alone("T3", "Signs < and > stay as they are, tags of the user are not tags", windows.signs),
   ];
   const tables = () =>
@@ -2949,7 +2966,7 @@ const pageErrors = [],
   );
   check(
     "O2",
-    "No option ends in an unexpected error or shows NaN, undefined or Infinity",
+    "No option ends in an unexpected error or shows NaN, undefined or Infinity, and every scenario changes the chart",
     !broken.length,
     broken,
   );

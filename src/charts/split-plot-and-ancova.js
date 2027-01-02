@@ -94,9 +94,6 @@
       A: Math.sqrt((errA.ms * 2) / (uniqueBlockCount * uniqueSubFactorCount)),
       B: Math.sqrt((errB.ms * 2) / (uniqueBlockCount * uniqueWholeFactorCount)),
       BinA: Math.sqrt((errB.ms * 2) / uniqueBlockCount),
-      AinB: Math.sqrt(
-        (((uniqueSubFactorCount - 1) * errB.ms + errA.ms) * 2) / (uniqueBlockCount * uniqueSubFactorCount),
-      ),
     };
     return {
       a: uniqueWholeFactor,
@@ -351,7 +348,6 @@
       slope: leastSquaresResult.beta[1] / root,
       group: anovaRow("Group", sse - leastSquaresResult.sse, uniqueGroupCount - 1, err),
       cov: anovaRow("Covariate", sse2 - leastSquaresResult.sse, 1, err),
-      covFirst: ssq(response) - sse,
       err,
       r2: 1 - leastSquaresResult.sse / ssq(response),
       slopes,
@@ -851,7 +847,7 @@
           context.stat(
             `${headEntries[pair.t]} − ${headEntries[pair.s]}`,
             `${headEntries[pair.t]} − ${headEntries[pair.s]}`,
-            `${fmt(pair.d)}, p (Bonferroni) ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
+            `${fmt(pair.d)}, p (Bonferroni) ${Spc.pEquals(pair.p)}`,
           ),
         );
       } else {
@@ -973,7 +969,7 @@
           context.stat(
             `${ancovaResult.G[pair.i]} − ${ancovaResult.G[pair.j]} (adjusted)`,
             `${ancovaResult.G[pair.i]} − ${ancovaResult.G[pair.j]} (đã hiệu chỉnh)`,
-            `${fmt(pair.d)}, p (Bonferroni) ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
+            `${fmt(pair.d)}, p (Bonferroni) ${Spc.pEquals(pair.p)}`,
           ),
         );
       }

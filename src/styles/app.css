@@ -357,6 +357,9 @@ pre {
   font-size: 13px;
   white-space: nowrap;
 }
+#ribbonTabs.close button {
+  padding: 0 5px;
+}
 #ribbonTabs button:hover {
   background: var(--hover);
 }
@@ -1061,7 +1064,7 @@ details[open] > summary::after {
   color: var(--ink);
 }
 #empty {
-  margin: 96px auto 16px;
+  margin: 24px auto 16px;
   max-width: 480px;
   text-align: center;
   color: var(--ink2);
@@ -1323,11 +1326,106 @@ details[open] > summary::after {
 }
 #emptyAct {
   display: none;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: center;
   margin-bottom: 8px;
 }
 .noChart #empty:not([hidden]) + #emptyAct {
   display: flex;
+}
+
+/* the three questions of the start */
+#startAsk {
+  max-width: 880px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+#startAsk h3 {
+  margin: 0 0 16px;
+  font: 600 18px/1.4 var(--ui);
+}
+#startList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ask;
+}
+#startList li {
+  display: grid;
+  counter-increment: ask;
+}
+#startList button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-content: start;
+  align-items: center;
+  height: auto;
+  padding: 16px;
+  text-align: left;
+  white-space: normal;
+}
+#startList button::after {
+  content: counter(ask);
+  grid-area: 1 / 1;
+  justify-self: start;
+  color: var(--ink2);
+  font: 600 14px/1.4 var(--ui);
+}
+#startList svg {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: 40px;
+  height: 32px;
+  stroke: none;
+  stroke-width: 1.8;
+}
+#startList :is(b, span) {
+  grid-column: 1 / -1;
+}
+#startList span {
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#startList button[aria-pressed="true"] {
+  border-color: var(--act);
+  background: var(--sel);
+}
+#startList button[aria-pressed="true"] span {
+  color: var(--ink);
+}
+#startNeeds {
+  margin: 16px 0 0;
+  min-height: 1.5em;
+}
+.hiddenText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* seen only with the keyboard */
+#skip {
+  position: fixed;
+  top: 4px;
+  left: 4px;
+  z-index: 60;
+}
+#skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#stage:focus {
+  outline: 2px solid var(--act);
+  outline-offset: -2px;
 }
 
 /* drafts that were not saved to a file, and results that differ from a saved project */
@@ -2039,16 +2137,16 @@ header.app {
 #ribbon .rr > button {
   justify-content: flex-start;
   gap: 0;
-  width: 56px;
+  width: max-content;
   min-width: 56px;
   height: 56px;
   padding: 3px 1px 0;
 }
 #ribbon .rr > button.wide {
-  width: 80px;
+  min-width: 80px;
 }
 #ribbon .rr > button.widest {
-  width: 104px;
+  min-width: 104px;
 }
 #ribbon .rr > button span {
   line-height: 16px;
@@ -2773,12 +2871,12 @@ main:has(#empty:not([hidden])) #paste {
 .edit .optColor input[type="color"] {
   width: 40px;
 }
-.fmt h4 {
+.panel .fmt h3 {
   margin: 8px 0 0;
   font-size: 13px;
   font-weight: 600;
 }
-.fmt h4:first-child {
+.panel .fmt h3:first-child {
   margin-top: 0;
 }
 .itemList {
@@ -2901,6 +2999,45 @@ main:has(#empty:not([hidden])) #paste {
 #fileFacts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+#logCount {
+  margin: 8px 0;
+}
+#filePage .field + p {
+  margin-top: 12px;
+}
+#filePage .field {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+}
+#logTable {
+  max-height: 60vh;
+  overflow: auto;
+}
+#logTable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+#logTable :is(th, td) {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+#logTable :is(th, td):first-child {
+  white-space: nowrap;
+}
+#logTable th {
+  position: sticky;
+  top: 0;
+  background: var(--bg, #fff);
+}
+#logTable input {
+  width: 100%;
+  min-width: 120px;
 }
 @media (max-width: 700px) {
   #fileTab {

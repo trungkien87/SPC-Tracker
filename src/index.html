@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles/chart.css">
 </head>
 <body>
+<button type="button" id="skip" data-ui="skip">Tới đồ thị</button>
 <header class="app">
   <h1><button type="button" id="brand"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6"/><path d="M5 8h18M5 20h18" stroke-dasharray="2.500 2.500" opacity=".7"/><path d="m5 16 4.500-4 4 5 4.500-7 2.500 3 2.500-2"/></svg><span>SPC Tracker</span></button></h1>
   <div class="menu" id="langBox"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="langMenu"><span id="langNow"></span></button>
@@ -19,7 +20,8 @@
   <button id="lang" type="button" hidden>EN</button>
 </header>
 <main>
-  <section class="side">
+  <section class="side" aria-labelledby="sideTitle">
+    <h2 id="sideTitle" class="hiddenText" data-ui="panel">Dữ liệu và thiết lập</h2>
     <div class="tabs">
       <div role="tablist" id="sideTabs"><button type="button" role="tab" id="tabData" aria-controls="pData" aria-selected="true" data-ui="tData">Dữ liệu</button>
       <button type="button" role="tab" id="tabSet" aria-controls="pSet" aria-selected="false" data-ui="tSet">Thiết lập</button>
@@ -128,11 +130,11 @@
 <section class="fmt" data-part="x"><label><span data-i18n="xlabel">Tên trục X</span> <input id="xLabel"></label><div class="row range"><label>Min <input id="xmin" inputmode="decimal"></label><label>Max <input id="xmax" inputmode="decimal"></label></div></section>
 <section class="fmt" data-part="y"><label><span data-i18n="ylabel">Tên trục Y</span> <input id="yLabel"></label><div class="row range"><label>Min <input id="ymin" inputmode="decimal"></label><label>Max <input id="ymax" inputmode="decimal"></label></div></section>
 <section class="fmt" data-part="series"><select id="edSeries" hidden></select>
-<h4 data-ui="fLine">Đường</h4>
+<h3 data-ui="fLine">Đường</h3>
 <div class="row"><label><span data-i18n="color">Màu</span> <input type="color" id="edColor" value="#2F6CB6" list="swatches"></label><label><span data-ui="fWidth">Độ dày (px)</span> <input id="edWidth" inputmode="decimal"></label></div>
 <div class="row"><label><span data-i18n="style">Kiểu đường</span> <select id="edDash"><option value="">—</option><option value="solid">———</option><option value="dash">– – –</option><option value="dot">· · · ·</option><option value="dashdot">– · –</option><option value="longdash">—— ——</option></select></label><label><span data-ui="fShape">Cách nối</span> <select id="edShape"><option value="">—</option><option value="linear" data-ui="fStraight">Thẳng</option><option value="spline" data-ui="fSmooth">Cong mềm</option><option value="hv" data-ui="fStep">Bậc thang</option></select></label></div>
 <label><span data-ui="fMode">Hiển thị</span> <select id="edMode"><option value="">—</option><option value="lines+markers" data-ui="fBoth">Đường và điểm</option><option value="lines" data-i18n="stLine">Chỉ đường</option><option value="markers" data-i18n="stMarker">Chỉ điểm</option></select></label>
-<h4 data-ui="fMark">Điểm và nền</h4>
+<h3 data-ui="fMark">Điểm và nền</h3>
 <div class="row"><label><span data-i18n="edSymbol">Kiểu điểm</span> <select id="edSymbol"><option value="">—</option><option value="circle">●</option><option value="circle-open">○</option><option value="square">■</option><option value="square-open">□</option><option value="diamond">◆</option><option value="triangle-up">▲</option><option value="x-thin-open">×</option><option value="cross-thin-open">+</option></select></label><label><span data-i18n="edSize">Cỡ điểm</span> <input id="edSize" inputmode="decimal"></label></div>
 <div class="row"><label><span data-ui="fFill">Màu nền</span> <input type="color" id="edFill" value="#2F6CB6" list="swatches"></label><label><span data-ui="fOpacity">Độ đậm (%)</span> <input id="edOpacity" inputmode="numeric"></label></div>
 <div class="row"><label><span data-ui="fEdge">Màu viền</span> <input type="color" id="edEdge" value="#1C1C1C" list="swatches"></label><label><span data-ui="fEdgeWidth">Độ dày viền (px)</span> <input id="edEdgeWidth" inputmode="decimal"></label></div>
@@ -152,7 +154,7 @@
   </section>
 
 
-  <section class="stage">
+  <section class="stage" id="stage" aria-labelledby="stageTitle" tabindex="-1">
     <div class="bar">
       <button type="button" id="sideOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg><span data-ui="panel">Dữ liệu và thiết lập</span></button>
       <div class="ttl"><h2 id="stageTitle"></h2><button type="button" class="iconBtn" id="chartHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button></div>
@@ -193,8 +195,13 @@
       <button type="button" class="iconBtn line" id="present"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button type="button" id="presentExit" data-ui="exit">Thoát trình chiếu</button>
     </div>
+    <div id="startAsk" hidden>
+      <h3 id="startTitle"></h3>
+      <ol id="startList"></ol>
+      <p id="startNeeds" role="status"></p>
+    </div>
     <p id="empty" data-i18n="empty">Chưa có dữ liệu. Mở file, dán bảng từ Excel hoặc xem ví dụ.</p>
-    <div id="emptyAct"><button type="button" class="primary" id="emptyOpen" data-ui="open">Mở file</button></div>
+    <div id="emptyAct"><button type="button" class="primary" id="emptyOpen" data-ui="open">Mở file</button><button type="button" id="startTasks"></button></div>
     <p id="projectNote" role="status" hidden></p>
     <div id="sampleBar" hidden></div>
     <div id="draftBar" hidden></div>
@@ -217,6 +224,11 @@
   <section>
     <h2 id="fileTitle" data-ui="fTitle">Dự án đang mở</h2>
     <dl id="fileFacts"></dl>
+    <h3 data-ui="fLog">Nhật ký thay đổi</h3>
+    <p class="info" data-ui="fLogNote"></p>
+    <p id="logCount"></p>
+    <label class="field"><span data-ui="fLogBy">Người sửa (không bắt buộc)</span> <input id="logBy" maxlength="100" autocomplete="off"></label>
+    <p><button type="button" id="logOpen" data-ui="fLogOpen">Xem nhật ký</button></p>
     <h3 data-ui="fDraft">Bản nháp</h3>
     <label class="check"><input type="checkbox" id="draftsOn"> <span data-ui="pDraft">Tự lưu bản nháp trên máy này</span></label>
     <p class="info" data-ui="fDraftNote"></p>
@@ -247,10 +259,11 @@
       <p id="answer" class="info"></p>
     </details>
 </div></dialog>
-<dialog id="repDlg" class="dlg" aria-labelledby="repTitle"><div class="dlgHead"><h2 id="repTitle" data-ui="repT">Đồ thị trong báo cáo</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><ol id="repItems"></ol></div></dialog>
+<dialog id="repDlg" class="dlg" aria-labelledby="repTitle"><div class="dlgHead"><h2 id="repTitle" data-ui="repT">Đồ thị trong báo cáo</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><ol id="repItems"></ol><label class="check"><input type="checkbox" id="repLog"> <span data-ui="repLog">Kèm nhật ký thay đổi (HTML, Word)</span></label></div></dialog>
 <dialog id="saveDlg" class="dlg small" aria-labelledby="saveTitle" aria-describedby="saveText"><div class="dlgHead"><h2 id="saveTitle" data-ui="saveT">Lưu thay đổi?</h2></div><div class="dlgBody"><p id="saveText"></p><div class="dlgActs"><button type="button" id="saveCancel" data-ui="cancel">Huỷ</button><button type="button" id="saveDrop" data-ui="drop">Loại bỏ</button><button type="button" id="saveYes" class="primary" data-ui="save">Lưu</button></div></div></dialog>
 <dialog id="versionDlg" class="dlg small" aria-labelledby="versionTitle" aria-describedby="versionText"><div class="dlgHead"><h2 id="versionTitle" data-ui="versionT">Đồ thị đã lưu ở cửa sổ khác</h2></div><div class="dlgBody"><p id="versionText"></p><div class="dlgActs"><button type="button" id="versionCancel" data-ui="cancel">Huỷ</button><button type="button" id="versionOther" data-ui="versionOther">Giữ bản kia</button><button type="button" id="versionThis" class="primary" data-ui="versionThis">Thay bằng bản này</button></div></div></dialog>
 <dialog id="clearDlg" class="dlg small" aria-labelledby="clearTitle" aria-describedby="clearText"><div class="dlgHead"><h2 id="clearTitle" data-ui="clearT">Xoá dữ liệu trên máy này?</h2></div><div class="dlgBody"><p id="clearText" data-ui="clearText"></p><div class="dlgActs"><button type="button" id="clearCancel" data-ui="cancel">Huỷ</button><button type="button" id="clearYes" class="primary" data-ui="clearYes">Xoá tất cả</button></div></div></dialog>
+<dialog id="logDlg" class="dlg wide" aria-labelledby="logTitle"><div class="dlgHead"><h2 id="logTitle" data-ui="fLog">Nhật ký thay đổi</h2><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><p id="logNote" class="info"></p><div id="logTable" tabindex="0" role="region" aria-labelledby="logTitle"></div><div class="dlgActs"><button type="button" id="logCsv" data-ui="fLogCsv">Tải CSV</button></div></div></dialog>
 <dialog id="licDlg" class="dlg" aria-labelledby="licTitle"><div class="dlgHead"><h2 id="licTitle" data-ui="lic">Giấy phép thư viện</h2><button type="button" data-close class="iconBtn" aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody"><pre tabindex="0">@@LICENSES@@</pre></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -306,10 +319,12 @@
 <script src="app/chart-info.js"></script>
 <script src="app/chart-tools.js"></script>
 <script src="app/chart-save.js"></script>
+<script src="app/change-log.js"></script>
 <script src="app/project.js"></script>
 <script src="app/chart-view.js"></script>
 <script src="app/chart-icons.js"></script>
 <script src="app/menu.js"></script>
+<script src="app/start.js"></script>
 <script src="app/file-page.js"></script>
 <script src="data/validation-cases.js"></script>
 <script src="app/validation.js"></script>

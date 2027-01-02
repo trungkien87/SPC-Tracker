@@ -22,7 +22,7 @@
   };
   const medianOf = (values) => quantileOf(values, 0.5);
   const normalCdf = (z) => Dist.D.normal.cdf(z, 0, 1);
-  const formatP = (pValue) => (pValue < 0.001 ? "< 0.001" : pValue.toFixed(3));
+  const formatP = Spc.pText;
   const readColumn = (context, key, minimum) => {
     const validNumbers = context.num(context.v[key]).filter((number) => number !== null);
     if (validNumbers.length < minimum) {

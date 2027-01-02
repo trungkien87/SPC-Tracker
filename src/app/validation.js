@@ -44,17 +44,27 @@
     if (kind === "fit") return Dist.fit(law, ...parameters).logLik;
     if (kind === "quantile") return Dist.quantile(law, ...parameters);
     if (law) return Dist.D[law][kind](...parameters);
-    return name.split(".").reduce((place, part) => place[part], window)(...parameters);
+    // "Extra.stats.wilcoxon#p": one part of the answer, also deeper as in "#terms.0.se"
+    const [path, part] = name.split("#");
+    const answer = path.split(".").reduce((place, step) => place[step], window)(...parameters);
+    return part ? part.split(".").reduce((place, step) => place[step], answer) : answer;
   }
   const near = (value, expected, share) =>
     Math.abs(value - expected) <= Math.max(1e-14, Math.abs(expected) * share);
   function functionFits(name, parameters, expected) {
     const value = valueOf(name, parameters);
+    if (typeof expected === "string") return [value, JSON.stringify(value)].includes(expected);
     // both sides search for a maximum, so the last digits depend on where the search stops
     if (name === "weibull") return value.every((part, index) => near(part, expected[index], 1e-5));
+    // the intervals of the lognormal law come from differences of the likelihood
+    if (/^Spc\.(alt|lognormal)#/.test(name)) {
+      return near(value, expected, name.includes("Range") ? 1e-5 : 1e-8);
+    }
     if (name.startsWith("fit:")) return near(value, expected, 1e-8);
     // ptukey is an integral used as 1 − value, so what counts is its absolute error
     if (name === "Extra.stats.ptukey" && Math.abs(value - expected) < 1e-11) return true;
+    // its interval is found by a search, and p is a small difference of such integrals
+    if (name.startsWith("Extra.stats.tukey#")) return Math.abs(value - expected) < 1e-6;
     return near(value, expected, 1e-10);
   }
 

@@ -16,9 +16,11 @@ from statsmodels.stats import anova as sm_anova
 from statsmodels.stats import inter_rater, proportion
 from statsmodels.stats.power import TTestIndPower, TTestPower
 
-# factors of ASTM E2587 for the range of n normal values, as printed (three decimals)
+# factors of ASTM E2587 for the range of n normal values: d2 as printed (three decimals), d3 with five
 D2 = {2: 1.128, 3: 1.693, 4: 2.059, 5: 2.326, 6: 2.534, 7: 2.704, 8: 2.847, 9: 2.970, 10: 3.078}
-D3 = {2: 0.853, 3: 0.888, 4: 0.880, 5: 0.864, 6: 0.848, 7: 0.833, 8: 0.820, 9: 0.808, 10: 0.797}
+D3 = {
+    2: 0.85250, 3: 0.88837, 4: 0.87981, 5: 0.86408, 6: 0.84804, 7: 0.83321, 8: 0.81983, 9: 0.80783, 10: 0.79705,
+}
 
 
 def check_factors():
@@ -274,7 +276,11 @@ def capability(screen, random):
     limits = {"lsl": str(low), "usl": str(high)}
     weight = 20 * 4
     pooled = math.sqrt(subgroups.var(axis=1, ddof=1).mean()) / c4(weight + 1)
-    for how, within in [("pooled", pooled), ("rbar", np.ptp(subgroups, axis=1).mean() / D2[5])]:
+    # the interval needs the degrees of freedom of the within-subgroup deviation, not n - 1
+    for how, within, freedom in [
+        ("pooled", pooled, weight),
+        ("rbar", np.ptp(subgroups, axis=1).mean() / D2[5], 20 * D2[5] ** 2 / (2 * D3[5] ** 2)),
+    ]:
 
         def index(sigma):
             return (high - low) / 6 / sigma, min(high - mean, mean - low) / 3 / sigma
@@ -283,7 +289,7 @@ def capability(screen, random):
             return 1e6 * (stats.norm.cdf(low, mean, sigma) + stats.norm.sf(high, mean, sigma))
 
         cpk = index(within)[1]
-        error = stats.norm.ppf(0.975) * math.sqrt(1 / 900 + cpk**2 / 2 / 99)
+        error = stats.norm.ppf(0.975) * math.sqrt(1 / 900 + cpk**2 / 2 / freedom)
         cpm = (high - low) / 6 / math.sqrt(overall**2 + (mean - target) ** 2)
         screen(
             "capreport:" + how,
@@ -627,18 +633,18 @@ def sampling(screen, random):
     first, second = k1 / n1, k2 / n2
     # the variance is not pooled, the usual default of statistical packages
     test = proportion.test_proportions_2indep(k1, n1, k2, n2, method="wald", correction=False)
-    error = stats.norm.ppf(0.975) * math.sqrt(first * (1 - first) / n1 + second * (1 - second) / n2)
+    low, high = proportion.confint_proportions_2indep(k1, n1, k2, n2, method="newcomb")
     exact = stats.fisher_exact([[k1, n1 - k1], [k2, n2 - k2]]).pvalue
     screen(
         "prop",
         some,
         [
             ["^Tỉ lệ 1", [first, second]],
-            ["^Chênh lệch", [first - second, first - second - error, first - second + error]],
+            ["^Chênh lệch", [first - second, low, high]],
             ["^Z / p", [test.statistic, test.pvalue]],
             ["^p chính xác", [exact]],
         ],
-        source="two proportions: statsmodels test_proportions_2indep (wald), scipy fisher_exact",
+        source="two proportions: statsmodels test_proportions_2indep (wald), confint_proportions_2indep (newcomb), scipy fisher_exact",
         k1=str(k1),
         n1=str(n1),
         k2=str(k2),

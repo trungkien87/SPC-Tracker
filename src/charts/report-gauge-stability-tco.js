@@ -191,7 +191,7 @@
         [
           say("Drift per check", "Trôi mỗi lần kiểm"),
           condition ? formatSigned(driftPerCheck) : "—",
-          "p " + (driftPerCheck2 < 0.001 ? "< 0.001" : "= " + driftPerCheck2.toFixed(3)),
+          "p " + Spc.pEquals(driftPerCheck2),
           condition ? "warn" : "ok",
         ],
         [
@@ -371,8 +371,8 @@
                 `Trôi ${formatSigned(driftPerCheck)} mỗi lần kiểm. Nếu cứ tiếp tục, khoảng ${Math.floor(_)} lần kiểm nữa sẽ chạm giới hạn: hiệu chuẩn trước lúc đó và rút ngắn chu kỳ.`,
               )
             : say(
-                `Drift ${formatSigned(driftPerCheck)} per check is real (p ${driftPerCheck2 < 0.001 ? "< 0.001" : "= " + driftPerCheck2.toFixed(3)}): look for tip wear, temperature or a loose fixture.`,
-                `Trôi ${formatSigned(driftPerCheck)} mỗi lần kiểm là có thật (p ${driftPerCheck2 < 0.001 ? "< 0.001" : "= " + driftPerCheck2.toFixed(3)}): kiểm mòn đầu đo, nhiệt độ, đồ gá lỏng.`,
+                `Drift ${formatSigned(driftPerCheck)} per check is real (p ${Spc.pEquals(driftPerCheck2)}): look for tip wear, temperature or a loose fixture.`,
+                `Trôi ${formatSigned(driftPerCheck)} mỗi lần kiểm là có thật (p ${Spc.pEquals(driftPerCheck2)}): kiểm mòn đầu đo, nhiệt độ, đồ gá lỏng.`,
               ),
         );
       }

@@ -44,8 +44,7 @@
         }),
       ),
     );
-  const pText = (pValue) =>
-    pValue != null && Number.isFinite(pValue) ? (pValue < 0.001 ? "< 0.001" : pValue.toFixed(3)) : "—";
+  const pText = (pValue) => (pValue != null && Number.isFinite(pValue) ? Spc.pText(pValue) : "—");
   const rgba = (color, opacity) =>
     `rgba(${[1, 3, 5].map((item) => parseInt(color.slice(item, item + 2), 16)).join(",")},${opacity})`;
   const wrap = (text, limit) => {
@@ -558,7 +557,8 @@
       : limits.usl === null
         ? `≥ ${limits.tl || limits.lsl}`
         : `${limits.tl || limits.lsl} … ${limits.tu || limits.usl}`;
-  const cap = (values, limits, withinSigma) => {
+  /* withinSigma comes with its degrees of freedom; without it the overall deviation is used */
+  const cap = (values, limits, withinSigma, degrees) => {
     const average = mean(values);
     const deviation = deviationOf(values);
     const indicesResult = Extra.cap.indices(average, withinSigma || deviation, limits.lsl, limits.usl);
@@ -569,7 +569,7 @@
       sw: withinSigma || deviation,
       min: Math.min(...values),
       max: Math.max(...values),
-      ci: indicesResult.k === null ? null : Spc.cpkInterval(indicesResult.k, values.length),
+      ci: indicesResult.k === null ? null : Spc.cpkInterval(indicesResult.k, values.length, degrees),
     });
   };
   const specLines = (sheet, axes, limits, direction) =>
@@ -1154,9 +1154,7 @@
             lastMapped.n < 20
               ? say("fewer than 20 parts", "chưa đủ 20 chi tiết")
               : condition2
-                ? say("moves one way", "đi dần một chiều") +
-                  ", p " +
-                  (pValue < 0.001 ? "< 0.001" : "= " + pText(pValue))
+                ? say("moves one way", "đi dần một chiều") + ", p " + Spc.pEquals(pValue)
                 : condition3
                   ? `${say("neighbours alike", "liền nhau giống nhau")}, r = ${ratio3.toFixed(2)}`
                   : say("no signal", "không có bất thường"),
@@ -1169,9 +1167,7 @@
           ],
           [
             say("Normal distribution", "Phân bố chuẩn"),
-            lastMapped.ad
-              ? "Anderson–Darling p " + (lastMapped.ad.p < 0.001 ? "< 0.001" : "= " + pText(lastMapped.ad.p))
-              : "—",
+            lastMapped.ad ? "Anderson–Darling p " + Spc.pEquals(lastMapped.ad.p) : "—",
             "p ≥ 0.05",
             lastMapped.ad
               ? booleanResult
@@ -1523,8 +1519,8 @@
       if (condition2) {
         list.push(
           say(
-            `The values move steadily: about ${ratio2 > 0 ? "+" : ""}${formatValue(ratio2 * (lastMapped.n - 1), placesResult + 1)} from the first part to the last (p ${pValue < 0.001 ? "< 0.001" : "= " + pText(pValue)}). Look for warm-up or tool wear, and repeat the run at another time before release.`,
-            `Số đo đi dần một chiều: khoảng ${ratio2 > 0 ? "+" : ""}${formatValue(ratio2 * (lastMapped.n - 1), placesResult + 1)} từ chi tiết đầu đến chi tiết cuối (p ${pValue < 0.001 ? "< 0.001" : "= " + pText(pValue)}). Kiểm làm nóng máy, mòn dao, và chạy lại vào lúc khác trước khi release.`,
+            `The values move steadily: about ${ratio2 > 0 ? "+" : ""}${formatValue(ratio2 * (lastMapped.n - 1), placesResult + 1)} from the first part to the last (p ${Spc.pEquals(pValue)}). Look for warm-up or tool wear, and repeat the run at another time before release.`,
+            `Số đo đi dần một chiều: khoảng ${ratio2 > 0 ? "+" : ""}${formatValue(ratio2 * (lastMapped.n - 1), placesResult + 1)} từ chi tiết đầu đến chi tiết cuối (p ${Spc.pEquals(pValue)}). Kiểm làm nóng máy, mòn dao, và chạy lại vào lúc khác trước khi release.`,
           ),
         );
       } else if (condition3) {
@@ -1562,8 +1558,8 @@
         if (ttest2Result.p < 0.05) {
           list.push(
             say(
-              `Mean moved ${lastMapped.m - lastMapped2.m > 0 ? "+" : ""}${formatValue(lastMapped.m - lastMapped2.m, placesResult + 1)} from ${lastMapped2.g} to ${lastMapped.g} (p ${ttest2Result.p < 0.001 ? "< 0.001" : "= " + pText(ttest2Result.p)}): compare offset, warm-up, clamping, material and measuring device.`,
-              `Trung bình dịch ${lastMapped.m - lastMapped2.m > 0 ? "+" : ""}${formatValue(lastMapped.m - lastMapped2.m, placesResult + 1)} từ ${lastMapped2.g} sang ${lastMapped.g} (p ${ttest2Result.p < 0.001 ? "< 0.001" : "= " + pText(ttest2Result.p)}): so lại offset, thời gian làm nóng máy, gá kẹp, vật liệu và thiết bị đo.`,
+              `Mean moved ${lastMapped.m - lastMapped2.m > 0 ? "+" : ""}${formatValue(lastMapped.m - lastMapped2.m, placesResult + 1)} from ${lastMapped2.g} to ${lastMapped.g} (p ${Spc.pEquals(ttest2Result.p)}): compare offset, warm-up, clamping, material and measuring device.`,
+              `Trung bình dịch ${lastMapped.m - lastMapped2.m > 0 ? "+" : ""}${formatValue(lastMapped.m - lastMapped2.m, placesResult + 1)} từ ${lastMapped2.g} sang ${lastMapped.g} (p ${Spc.pEquals(ttest2Result.p)}): so lại offset, thời gian làm nóng máy, gá kẹp, vật liệu và thiết bị đo.`,
             ),
           );
         }

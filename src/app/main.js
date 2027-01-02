@@ -3179,7 +3179,7 @@
       }
       if (lower >= 2 && lower <= 10 && !condition && pooledSigmaResult > 0) {
         const lower2 = Math.floor(kept.length / lower);
-        const item = [1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078][lower - 2];
+        const item = Spc.d2(lower);
         let total = 0;
         for (let step = 0; step < lower2; step++) {
           const part = kept.slice(step * lower, (step + 1) * lower);
@@ -3201,7 +3201,7 @@
       }
       if (pooledSigmaResult > 0) {
         const cpkForResult = cpkFor(pooledSigmaResult);
-        const [part, part2] = Spc.cpkInterval(cpkForResult, kept.length);
+        const [part, part2] = Spc.cpkInterval(cpkForResult, kept.length, Spc.withinDf(kept.length, lower));
         stats.push(
           [pair("Cpk 95% interval", "Khoảng tin cậy 95% của Cpk"), `${fmt(part)} … ${fmt(part2)}`],
           [

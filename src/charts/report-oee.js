@@ -185,7 +185,7 @@
           condition
             ? `${driftPerSubgroup > 0 ? "+" : ""}${driftPerSubgroup.toFixed(placesResult + 2)}`
             : say("none", "không rõ"),
-          "p " + (tailResult < 0.001 ? "< 0.001" : "= " + tailResult.toFixed(3)),
+          "p " + Spc.pEquals(tailResult),
           condition ? "warn" : "ok",
         ],
         [

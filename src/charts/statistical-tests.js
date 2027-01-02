@@ -199,22 +199,31 @@
       hi: bisectResult2,
     };
   }
+  /* Newcombe (1998), method 10: two Wilson intervals put together, without continuity correction. The simple
+     interval p ± z·s has no width where a sample has no events, and then says "different" too early. */
+  function wilson(events, size, z) {
+    const share = events / size;
+    const scale = 1 + (z * z) / size;
+    const middle = (share + (z * z) / (2 * size)) / scale;
+    const half = (z * Math.sqrt((share * (1 - share)) / size + (z * z) / (4 * size * size))) / scale;
+    return [middle - half, middle + half];
+  }
   function prop2(events1, size1, events2, size2, confidence = 0.95) {
     const ratio = events1 / size1;
     const events2Ratio = events2 / size2;
     const root = Math.sqrt((ratio * (1 - ratio)) / size1 + (events2Ratio * (1 - events2Ratio)) / size2);
     const z = root > 0 ? (ratio - events2Ratio) / root : null;
-    const product =
-      Spc.normInv(1 - (1 - confidence) / 2) *
-      Math.sqrt((ratio * (1 - ratio)) / size1 + (events2Ratio * (1 - events2Ratio)) / size2);
+    const quantile = Spc.normInv(1 - (1 - confidence) / 2);
+    const [low1, high1] = wilson(events1, size1, quantile);
+    const [low2, high2] = wilson(events2, size2, quantile);
     return {
       p1: ratio,
       p2: events2Ratio,
       diff: ratio - events2Ratio,
       z,
       p: z === null ? null : (1 - Spc.normCdf(Math.abs(z))) * 2,
-      lo: ratio - events2Ratio - product,
-      hi: ratio - events2Ratio + product,
+      lo: ratio - events2Ratio - Math.hypot(ratio - low1, high2 - events2Ratio),
+      hi: ratio - events2Ratio + Math.hypot(high1 - ratio, events2Ratio - low2),
     };
   }
   /* Simpson nodes of the inner integral of the studentized range: position, weight × density, normal CDF */
@@ -627,6 +636,43 @@
       ties,
     };
   }
+  /* The exact two-sided p of a rank sum: twice the share of the smaller tail. ways[u] counts the equally likely
+     orders that give the statistic u; it is symmetric around the middle. */
+  function exactRankP(ways, statistic) {
+    const total = sum(ways);
+    const smaller = Math.min(statistic, ways.length - 1 - statistic);
+    return Math.min(1, (2 * sum(ways.slice(0, smaller + 1))) / total);
+  }
+  /* signed ranks: how many subsets of 1…n have the sum u */
+  function signedRankWays(count) {
+    const ways = Array((count * (count + 1)) / 2 + 1).fill(0);
+    ways[0] = 1;
+    for (let rank = 1; rank <= count; rank++) {
+      for (let total = ways.length - 1; total >= rank; total--) ways[total] += ways[total - rank];
+    }
+    return ways;
+  }
+  /* two samples: how many of the orders have u pairs with the first value larger (Mann and Whitney 1947) */
+  function rankSumWays(firstCount, secondCount) {
+    const ways = Array(firstCount * secondCount + 1).fill(0);
+    ways[0] = 1;
+    for (let step = 1; step <= firstCount; step++) {
+      for (let total = ways.length - 1; total >= secondCount + step; total--) {
+        ways[total] -= ways[total - secondCount - step];
+      }
+      for (let total = step; total < ways.length; total++) ways[total] += ways[total - step];
+    }
+    return ways;
+  }
+  /* above this size the normal approximation is as good; equal values have no fixed set of ranks */
+  const EXACT_RANKS = 50;
+  /* Hodges and Lehmann: the median of the means of all pairs, each value with itself as well */
+  function pseudoMedian(values) {
+    if (values.length > 1000) return null;
+    return median(
+      values.flatMap((first, index) => values.slice(index).map((second) => (first + second) / 2)),
+    );
+  }
   function mannWhitney(first, second) {
     const firstCount = first.length;
     const secondCount = second.length;
@@ -638,11 +684,15 @@
     const root = Math.sqrt(((firstCount * secondCount) / 12) * (total + 1 - ties / (total * (total - 1))));
     const z =
       root > 0 ? (Math.sign(statistic - ratio) * Math.max(0, Math.abs(statistic - ratio) - 0.5)) / root : 0;
+    const exact = !ties && Math.max(firstCount, secondCount) <= EXACT_RANKS;
     return {
       u: statistic,
       w: partStatistic,
       z,
-      p: Math.min(1, (1 - Spc.normCdf(Math.abs(z))) * 2),
+      exact,
+      p: exact
+        ? exactRankP(rankSumWays(firstCount, secondCount), statistic)
+        : Math.min(1, (1 - Spc.normCdf(Math.abs(z))) * 2),
     };
   }
   /* 1.02 − 0.75 and 0.77 − 0.5 are both 0.27, but not in binary; ranks need them to be equal */
@@ -664,11 +714,16 @@
       (validDifferenceCount * (validDifferenceCount + 1) * (validDifferenceCount * 2 + 1)) / 24 - ties / 48,
     );
     const z = (Math.sign(plus - ratio) * Math.max(0, Math.abs(plus - ratio) - 0.5)) / root;
+    const exact = !ties && validDifferenceCount <= EXACT_RANKS;
     return {
       n: validDifferenceCount,
       plus,
       z,
-      p: Math.min(1, (1 - Spc.normCdf(Math.abs(z))) * 2),
+      exact,
+      center: pseudoMedian(validDifferences),
+      p: exact
+        ? exactRankP(signedRankWays(validDifferenceCount), plus)
+        : Math.min(1, (1 - Spc.normCdf(Math.abs(z))) * 2),
     };
   }
   function kruskal(groups) {
@@ -1054,7 +1109,7 @@
     ["greater", "Greater than >", "Lớn hơn >"],
   ]);
   const CONF = num("conf", "Confidence level %", "Độ tin cậy %", 95);
-  const pText = (pValue) => (pValue < 0.001 ? "< 0.001" : pValue.toFixed(3));
+  const pText = Spc.pText;
   function conf(context) {
     const number = Number(String(context.v.conf).replace(",", "."));
     if (!(number > 50) || !(number < 100)) {
@@ -1535,7 +1590,7 @@
             context.stat(
               `Games-Howell: ${names[pair.i]} − ${names[pair.j]}`,
               `Games-Howell: ${names[pair.i]} − ${names[pair.j]}`,
-              `${context.fmt(pair.d)}, p ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
+              `${context.fmt(pair.d)}, p ${Spc.pEquals(pair.p)}`,
             ),
           );
         }
@@ -1545,7 +1600,7 @@
           context.stat(
             `Tukey: ${names[pair.i]} − ${names[pair.j]}`,
             `Tukey: ${names[pair.i]} − ${names[pair.j]}`,
-            `${context.fmt(pair.diff)} (${context.fmt(pair.lo)} … ${context.fmt(pair.hi)}), p ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}${pair.p < 1 - confResult ? context.tr(" · different", " · khác nhau") : ""}`,
+            `${context.fmt(pair.diff)} (${context.fmt(pair.lo)} … ${context.fmt(pair.hi)}), p ${Spc.pEquals(pair.p)}${pair.p < 1 - confResult ? context.tr(" · different", " · khác nhau") : ""}`,
           ),
         );
       } else if (groups.length > 10) {
@@ -1777,11 +1832,9 @@
           `${context.fmt(prop2Result.p1)} / ${context.fmt(prop2Result.p2)}`,
         );
         context.stat(
-          `Difference, ${confResult * 100}% CI`,
-          `Chênh lệch, KTC ${confResult * 100}%`,
-          prop2Result.z === null
-            ? `${context.fmt(prop2Result.diff)} (—)`
-            : `${context.fmt(prop2Result.diff)} (${context.fmt(prop2Result.lo)} … ${context.fmt(prop2Result.hi)})`,
+          `Difference, ${confResult * 100}% CI (Newcombe)`,
+          `Chênh lệch, KTC ${confResult * 100}% (Newcombe)`,
+          `${context.fmt(prop2Result.diff)} (${context.fmt(prop2Result.lo)} … ${context.fmt(prop2Result.hi)})`,
         );
         context.stat(
           "Z / p-value (normal approximation)",
@@ -2784,8 +2837,9 @@
         const mannWhitneyResult = mannWhitney(groups[0], groups[1]);
         pValue = mannWhitneyResult.p;
         context.stat(
-          "Mann-Whitney: W / p (normal approximation)",
-          "Mann-Whitney: W / p (xấp xỉ chuẩn)",
+          ...(mannWhitneyResult.exact
+            ? ["Mann-Whitney: W / p (exact)", "Mann-Whitney: W / p (chính xác)"]
+            : ["Mann-Whitney: W / p (normal approximation)", "Mann-Whitney: W / p (xấp xỉ chuẩn)"]),
           `${context.fmt(mannWhitneyResult.w)} / ${pText(mannWhitneyResult.p)}`,
         );
       } else {
@@ -2884,9 +2938,17 @@
         "N dùng / trung vị chênh lệch",
         `${wilcoxonResult.n} / ${context.fmt(median(validDifferences))}`,
       );
+      if (wilcoxonResult.center !== null) {
+        context.stat(
+          "Centre of the differences (Hodges-Lehmann)",
+          "Tâm của chênh lệch (Hodges-Lehmann)",
+          context.fmt(wilcoxonResult.center),
+        );
+      }
       context.stat(
-        "Sum of positive ranks / p (normal approximation)",
-        "Tổng hạng dương / p (xấp xỉ chuẩn)",
+        ...(wilcoxonResult.exact
+          ? ["Sum of positive ranks / p (exact)", "Tổng hạng dương / p (chính xác)"]
+          : ["Sum of positive ranks / p (normal approximation)", "Tổng hạng dương / p (xấp xỉ chuẩn)"]),
         `${context.fmt(wilcoxonResult.plus)} / ${pText(wilcoxonResult.p)}`,
       );
       showConclusion(context, wilcoxonResult.p, confResult);
@@ -3681,7 +3743,7 @@
         );
       const formatIndex = (value) => (value === null ? "—" : value.toFixed(2));
       const cpkForResult = cpkFor(sigma);
-      const cpkIntervalResult = Spc.cpkInterval(cpkForResult, y.length);
+      const cpkIntervalResult = Spc.cpkInterval(cpkForResult, y.length, Spc.withinDf(y.length, number));
       const observedPpm =
         (y.filter((value) => (limit !== null && value < limit) || (limit2 !== null && value > limit2))
           .length *

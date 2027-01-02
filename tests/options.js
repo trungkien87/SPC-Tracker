@@ -6,7 +6,7 @@ module.exports = async (type, onlyRead, mixes = []) => {
   const each = (rows, work) => rows.map((row, index) => (index ? work([...row], index) : row));
   const scaled =
     (index, factor, from = 1, until = Infinity) =>
-    (row, at) => {
+    (row, at = from) => {
       if (at >= from && at < until && typeof row[index] === "number") {
         row[index] = Number((row[index] * factor).toPrecision(6));
       }
@@ -19,14 +19,65 @@ module.exports = async (type, onlyRead, mixes = []) => {
       { expr: "exp(-x/2) * sqrt(abs(x)) + log(x + 5)", x0: "-3", x1: "7" },
     ],
     oee: [
-      { rows: (rows, column) => each(rows, scaled(column("t"), 0.6)) },
-      { rows: (rows, column) => each(rows, scaled(column("s"), 0.5)) },
+      // pieces that were worked again
+      {
+        rows: (rows, column) =>
+          rows.map((row, index) =>
+            index ? [...row, Math.floor((row[column("t")] - row[column("k")]) / 2)] : [...row, "Rework"],
+          ),
+        w: "last",
+      },
+      // by machine
+      {
+        rows: (rows, column) =>
+          rows.map((row, index) =>
+            index
+              ? [
+                  ...(index % 3 ? row : scaled(column("t"), 0.9)(scaled(column("k"), 0.85)([...row]))),
+                  "M" + (index % 3),
+                ]
+              : [...row, "Machine"],
+          ),
+        g: "last",
+      },
+      { rows: (rows, column) => each(rows, scaled(column("s"), 0.5)), h1: "-1", h2: "-1" },
+      // pieces made and good pieces together; good pieces only
+      {
+        rows: (rows, column) => each(rows, (row) => scaled(column("t"), 0.6)(scaled(column("k"), 0.6)(row))),
+      },
+      { rows: (rows, column) => each(rows, scaled(column("k"), 0.6)) },
+    ],
+    // two groups of different size
+    rmanova: [
+      {
+        rows: (rows, column) => {
+          const people = [...new Set(rows.slice(1).map((row) => row[column("s")]))];
+          const groupOf = (row) => (people.indexOf(row[column("s")]) % 3 ? "P" : "Q");
+          return [[...rows[0], "Team"], ...rows.slice(1).map((row) => [...row, groupOf(row)])];
+        },
+        g: "last",
+      },
+      // times that are numbers, not in order
+      {
+        rows: (rows, column) => {
+          const times = [...new Set(rows.slice(1).map((row) => row[column("t")]))];
+          return each(rows, (row) =>
+            row.with(column("t"), [8, 2, 10, 4, 6][times.indexOf(row[column("t")])]),
+          );
+        },
+      },
     ],
     shiftreport: [{ rows: (rows, column) => each(rows, scaled(column("a") + 1, 1.5, 2, 4)) }],
     trainsheet: [
       { rows: (rows, column) => each(rows, (row, at) => (at === 2 ? row.with(column("n"), "") : row)) },
     ],
-    vendorscore: [{ rows: (rows, column) => each(rows, scaled(column("v1"), 0.5)) }],
+    vendorscore: [
+      { rows: (rows, column) => each(rows, scaled(column("v1"), 0.5)) },
+      // two suppliers with the same scores
+      { rows: (rows, column) => each(rows, (row) => row.with(column("v2"), row[column("v1")])) },
+    ],
+    // one reading of each setting: Lenth's method
+    doe: [{ rows: (rows) => rows.filter((_, index) => !index || index % 3 === 1) }],
     punchlist: [{ at: "2027-03-20" }, { at: "2027-06-01" }],
     runchart: [
       {
@@ -36,6 +87,14 @@ module.exports = async (type, onlyRead, mixes = []) => {
     ],
     xbar: [{ base: "10" }, { base: "1" }],
     tolstack: [
+      // off the middle, with a dimension that counts twice
+      {
+        rows: (rows, column) => rows.map((row, at) => (at === 3 ? row.with(column("d"), 2) : row)),
+        lsl: "0.0005",
+        usl: "0.03",
+      },
+      // the worst combination just fits
+      { lsl: "-0.0035", usl: "0.0185" },
       {
         rows: (rows, column) => each(rows, (row) => scaled(column("l"), 1.5)(scaled(column("u"), 1.5)(row))),
       },
@@ -47,8 +106,12 @@ module.exports = async (type, onlyRead, mixes = []) => {
       },
     ],
     guardband: [
-      { rows: (rows) => rows, U: "1.5" },
-      { U: "0.3", r: "1" },
+      { U: "0.06", r: "1" },
+      // both limits close: the guard band is made wider, or there is no room for it
+      { U: "0.087", r: "1" },
+      { U: "0.08", r: "0.8224" },
+      { U: "0.095", r: "1", message: true },
+      { U: "0.3", r: "1", message: true },
     ],
     gaugesheet: [
       // a gauge that repeats badly
@@ -63,8 +126,28 @@ module.exports = async (type, onlyRead, mixes = []) => {
       },
     ],
     relreport: [
+      // the second stage is higher and drifts
+      {
+        rows: (rows, column) => {
+          const spread = Core.stdev(rows.slice(1).map((row) => row[column("c")]));
+          const moved = (row, at) =>
+            row.with(
+              column("c"),
+              Number((row[column("c")] + spread * (0.5 + (2 * at) / rows.length)).toFixed(5)),
+            );
+          return [
+            [...rows[0], "Stage"],
+            ...rows.slice(1).map((row) => [...row, "FAT"]),
+            ...rows.slice(1).map((row, index) => [...moved(row, index), "SAT"]),
+          ];
+        },
+        g: "last",
+      },
       { grr: "0.2" },
       { grr: "45", cgk: "1.1" },
+      { cgk: "1.33" },
+      // good enough in spread, but off the middle
+      { lsl: "11.980", usl: "11.997" },
       // an earlier stage with half the spread
       {
         rows: (rows, column) => {
@@ -107,7 +190,11 @@ module.exports = async (type, onlyRead, mixes = []) => {
       { f: "A:1:3 ; B:10:20 ; C:0:4 ; D:5:9", alpha: "rot", c: "6" },
     ],
     mixplan: [{ n: "A ; B ; C ; D", m: "3" }],
+    johnson: [{ lsl: "11.997", usl: "12.015" }],
     sprtplan: [
+      // rejected at the third failure, and accepted in spite of one
+      { seq: "0 1" + " 0".repeat(21) + " 1 0 1" },
+      { seq: "0 1" + " 0".repeat(48) },
       { seq: "0 1 1 0 1" },
       { seq: "0 0 0 1 0" },
       { seq: Array(30).fill("0").join(" ") },
@@ -117,10 +204,10 @@ module.exports = async (type, onlyRead, mixes = []) => {
       { k: "2", n: "40", f: "1", have: "60" },
       { r: "95", cl: "95", m: "2", beta: "1.5" },
     ],
-    capbatch: [{ small: "table", table: "25:1.9 ; 50:1.6 ; 125:1.33", usl: "99" }, { usl: "99" }],
+    capbatch: [{ small: "table", table: "5:2.5 ; 25:1.9 ; 50:1.6 ; 125:1.33", usl: "99" }, { usl: "99" }],
     optimizer: [
-      { g1: "target", l1: "1.2 ; 1.6 ; 2", g2: "min", l2: "24 ; 25" },
-      { g1: "max", l1: "1.2 ; 1.9" },
+      { g1: "target", l1: "1.4 ; 2.2 ; 1.65", g2: "min", l2: "24.3 ; 25" },
+      { g1: "max", l1: "1.5 ; 2" },
     ],
     copula: [
       { kind: "t", th: "0.5" },
@@ -134,11 +221,21 @@ module.exports = async (type, onlyRead, mixes = []) => {
       { mode: "pct", y: "20", k: "t95" },
       { y: "20", k: "t9545" },
     ],
-    aql: [{ lot: "500" }, { lot: "1200", aql: "0.65", rql: "4" }],
-    sumtest: [{ rows: (rows) => rows.slice(0, 2), mu: "249.5" }, { rows: (rows) => rows.slice(0, 3) }],
+    aql: [{ aql: "0.1", rql: "0.5" }, { lot: "500" }, { lot: "1200", aql: "0.65", rql: "4" }],
+    sumtest: [
+      { rows: (rows) => rows.slice(0, 2), mu: "249.5" },
+      { rows: (rows) => rows.slice(0, 3), conf: "90" },
+      { rows: (rows) => rows.slice(0, 3) },
+    ],
     zscore: [{ sp: "" }],
-    cpkmonth: [{ need: "" }, { need: "", index: "cmk" }],
+    cpkmonth: [{ need: "1.67" }, { need: "", index: "cmk" }],
+    acceptchart: [{ usl: "" }, { lsl: "11.994", usl: "11.996", message: true }],
+    wilcoxon: [
+      { a: "4", b: "3" },
+      { b: "-1", mu: "1" },
+    ],
     prop: [
+      { k1: "1200", k2: "1150", message: true },
       { k2: "", n2: "", p0: "0.03" },
       { k2: "", n2: "", k1: "9", n1: "20" },
     ],
@@ -181,7 +278,12 @@ module.exports = async (type, onlyRead, mixes = []) => {
       ? [
           chart.data,
           chart.layout?.shapes || [],
-          (chart.layout?.annotations || []).map((item) => item.text),
+          // where a note points to belongs to the result; its place on the paper does not
+          (chart.layout?.annotations || []).map((item) => [
+            item.text,
+            item.xref === "paper" ? null : item.x,
+            item.yref === "paper" ? null : item.y,
+          ]),
           ["title", "xaxis", "yaxis"].map(
             (name) => (name === "title" ? chart.layout?.title : chart.layout?.[name]?.title)?.text,
           ),
@@ -262,6 +364,7 @@ module.exports = async (type, onlyRead, mixes = []) => {
   const answers = {};
   const useTable = (rows) => SPCApp.setSampleTable(rows.map((row) => row.join("\t")).join("\n"));
   window.afterOption?.(type, "");
+  const example = JSON.stringify(SCENARIOS[type] ? await said() : 0);
   const start = inputs().map((element) => [nameOf(element), element.value]);
   const reset = () => {
     for (const [name, first] of start) {
@@ -279,7 +382,7 @@ module.exports = async (type, onlyRead, mixes = []) => {
   }
   for (const [index, scenario] of (SCENARIOS[type] || []).entries()) {
     reset();
-    const { rows, ...values } = scenario;
+    const { rows, message, ...values } = scenario;
     const original = SPCApp.table();
     if (rows) {
       const column = (name) => Number(find(name).value);
@@ -288,12 +391,20 @@ module.exports = async (type, onlyRead, mixes = []) => {
       reset();
       SPCApp.draw();
     }
+    const unknown = [];
     for (const [name, value] of Object.entries(values)) {
       const element = find(name);
-      write(element, value === "last" ? [...element.options].at(-1).value : value);
+      const wanted = value === "last" ? [...element.options].at(-1).value : value;
+      write(element, wanted);
+      if (element.value !== wanted) unknown.push(name);
     }
     await pause(5);
-    answers["scenario " + (index + 1)] = await said();
+    const answer = await said();
+    // a scenario that changes nothing, or ends in a message, tests nothing
+    if (JSON.stringify(answer) === example) answer.push("is the same as the example");
+    if (!chart.data !== Boolean(message)) answer.push(message ? "gives no message" : "is not drawn");
+    if (unknown.length) answer.push("has no such choice: " + unknown);
+    answers["scenario " + (index + 1)] = answer;
     window.afterOption?.(type, "scenario " + (index + 1));
     if (rows) {
       useTable(original);
@@ -318,6 +429,13 @@ module.exports = async (type, onlyRead, mixes = []) => {
           .filter(isNumber),
       ),
     );
+    const typicalSpread = table[0].map((_, column) => {
+      const values = table
+        .slice(1)
+        .map((row) => row[column])
+        .filter(isNumber);
+      return values.length > 1 ? Core.stdev(values) : 0;
+    });
     const half = Math.ceil(table.length * 0.6);
     const datasets = {
       "fewer rows": table.slice(0, half),
@@ -344,6 +462,18 @@ module.exports = async (type, onlyRead, mixes = []) => {
           ? Number((value * (1 + 0.02 * Math.sin(index * 1.7 + column))).toPrecision(6))
           : value,
       ),
+      "a hundred times larger": change((value) =>
+        isNumber(value) && !Number.isInteger(value) ? Number((value * 100).toPrecision(8)) : value,
+      ),
+      // each label moves three rows on, so that the groups hold other values
+      "other groups": change((value, index, column) =>
+        isNumber(value) ? value : table[1 + ((index + 2) % (table.length - 1))][column],
+      ),
+      "second half higher": change((value, index, column) =>
+        column === last && isNumber(value) && index > table.length / 2
+          ? Number((value + typicalSpread[column] * 0.7).toPrecision(7))
+          : value,
+      ),
       "an empty cell": change((value, index, column) => (index === 6 && column === last ? "" : value)),
     };
     for (const [name, rows] of Object.entries(datasets)) {
@@ -354,7 +484,8 @@ module.exports = async (type, onlyRead, mixes = []) => {
       answers[name] = await said();
       window.afterOption?.(type, name);
     }
-    tables.push(...Object.values(datasets).slice(0, -1));
+    // the mixes were chosen with these six
+    tables.push(...Object.values(datasets).slice(0, 6));
   }
   /* several inputs at once, on one of these tables. The number of a mix decides its values; the mixes that reach
      more of the code were chosen from many by "node scripts/mutate.js --choose". */

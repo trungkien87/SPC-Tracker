@@ -7,6 +7,7 @@
   const KEY = "spc-tracker-lang";
   const TEXTS = {
     open: ["Mở file", "Open file"],
+    skip: ["Tới đồ thị", "Skip to the chart"],
     cases: ["Ví dụ theo công đoạn", "Examples by process"],
     panel: ["Dữ liệu và thiết lập", "Data and setup"],
     repAdd: ["Thêm đồ thị này", "Add this chart"],
@@ -46,6 +47,15 @@
     busy: ["Đang tính…", "Calculating…"],
     fData: ["Mở bảng số liệu", "Open a data table"],
     fTitle: ["Dự án đang mở", "Open project"],
+    fLog: ["Nhật ký thay đổi", "Change log"],
+    fLogNote: [
+      "Ghi lại khi bạn đổi số liệu hoặc lưu đồ thị: lúc nào, từ giá trị nào sang giá trị nào. Nhật ký nằm trong file dự án. Ai sửa được file cũng sửa được nhật ký, nên nó không thay cho chữ ký.",
+      "Changes of the data and of saved charts, with the time and both values. The log is part of the project file. Who can edit the file can edit the log, so it does not replace a signature.",
+    ],
+    fLogBy: ["Người sửa (không bắt buộc)", "Changed by (optional)"],
+    fLogOpen: ["Xem nhật ký", "Show the log"],
+    fLogCsv: ["Tải CSV", "Download CSV"],
+    repLog: ["Kèm nhật ký thay đổi (HTML, Word)", "Add the change log (HTML, Word)"],
     fDraft: ["Bản nháp", "Draft"],
     fDraftNote: [
       "Bản nháp chứa số đo, nằm trong trình duyệt của máy này tối đa 7 ngày. Tắt là xoá mọi bản nháp.",
@@ -575,6 +585,8 @@
     characterData: true,
     subtree: true,
   });
+  /* past the tabs and the ribbon, to the chart */
+  byId("skip").onclick = () => byId("stage").focus();
   byId("emptyOpen").onclick = () => byId("file").click();
   /* narrow screens: the panel is a drawer */
   const narrow = matchMedia("(max-width: 1000px)");

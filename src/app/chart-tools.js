@@ -1769,7 +1769,7 @@
       const section = document.querySelector(`.fmt[data-part="${name}"]`);
       for (const { title, fields } of groups) {
         if (title) {
-          const heading = element("h4", {});
+          const heading = element("h3", {});
           LABELS.push([heading, title]);
           section.append(heading);
         }

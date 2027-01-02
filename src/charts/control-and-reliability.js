@@ -1975,7 +1975,7 @@
         context.stat(
           "Model fit, likelihood-ratio p",
           "Độ phù hợp mô hình, p (tỉ số hợp lý)",
-          chiSqTailResult < 0.001 ? "< 0.001" : chiSqTailResult.toFixed(3),
+          Spc.pText(chiSqTailResult),
         );
         if (chiSqTailResult < 0.05) {
           context.note(
@@ -2515,11 +2515,7 @@
         `${fmt(mean)} / ${fmt(deviation)}`,
       );
       context.stat("Bias (mean − reference)", "Độ chệch (trung bình − chuẩn)", fmt(bias));
-      context.stat(
-        "t test of bias, p",
-        "Kiểm định t độ chệch, p",
-        ttest1Result.p < 0.001 ? "< 0.001" : ttest1Result.p.toFixed(3),
-      );
+      context.stat("t test of bias, p", "Kiểm định t độ chệch, p", Spc.pText(ttest1Result.p));
       context.stat(
         "%Var repeatability / with bias",
         "%Var lặp lại / gồm độ chệch",

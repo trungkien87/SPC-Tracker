@@ -373,6 +373,9 @@
     const { table } = clean;
     const write = () => {
       seen.set(key, entry.at);
+      document.dispatchEvent(
+        new CustomEvent("spc:saved", { detail: { chart: key.split("|")[0], before, after: entry } }),
+      );
       return change(() => {
         store.charts[key] = entry;
         if (tableKey === null) return;

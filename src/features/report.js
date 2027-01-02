@@ -69,7 +69,7 @@
     htmlDocument.documentElement.lang = local ? SPCLanguage.ADDED[lang].tag : lang;
     const date = new Date().toLocaleDateString(local ? SPCLanguage.ADDED[lang].tag : "vi-VN");
     const styleElement = htmlDocument.createElement("style");
-    styleElement.textContent = `body{font:14px/1.4 ${SPCLanguage.sans(lang)};margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td{border:1px solid #CFCFCF;padding:3px 8px}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}`;
+    styleElement.textContent = `body{font:14px/1.4 ${SPCLanguage.sans(lang)};margin:24px auto;max-width:1000px;color:#1C1C1C}section{break-inside:avoid;margin:0 0 32px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #CFCFCF;padding:3px 8px}th{text-align:left}.vi{color:#666666;font-size:calc(1em - 3px)}.vi::before{content:" · "}.src{color:#666666;font-size:12px}`;
     /* a report holds text of the user: no script runs in it, whatever it says */
     const policy = htmlDocument.createElement("meta");
     policy.httpEquiv = "Content-Security-Policy";
@@ -96,6 +96,12 @@
       paragraph.textContent = reportItem.source;
       element.append(element2, container, paragraph);
       htmlDocument.body.append(element);
+    }
+    const changes = window.SPCLog.table(htmlDocument);
+    if (changes) {
+      const element = htmlDocument.createElement("h2");
+      element.textContent = window.SPCLog.title();
+      htmlDocument.body.append(element, changes);
     }
     const link = document.createElement("a");
     link.href = URL.createObjectURL(

@@ -8,8 +8,11 @@
     const average = meanOf(values);
     return Math.sqrt(sumOf(values.map((value) => (value - average) ** 2)) / (values.length - 1));
   };
+  /* Mean and standard deviation of the range of n standard normal values. d2 has the 3 decimals of the printed
+     tables, as σ = R̄/d2 is checked by hand with them. d3 is not printed beside it, so it has 5: D3 = 1 − 3·d3/d2
+     and D4 = 1 + 3·d3/d2 then round to the printed values for every size (with 3 decimals D4 of 2 was 3.269). */
   const D2_FACTORS = [0, 0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078];
-  const D3_FACTORS = [0, 0, 0.853, 0.888, 0.88, 0.864, 0.848, 0.833, 0.82, 0.808, 0.797];
+  const D3_FACTORS = [0, 0, 0.8525, 0.88837, 0.87981, 0.86408, 0.84804, 0.83321, 0.81983, 0.80783, 0.79705];
   function logGamma(x) {
     x -= 1;
     let total = 0.9999999999998099;
@@ -183,6 +186,8 @@
       };
     },
     c4: c4Factor,
+    d2: (size) => D2_FACTORS[size],
+    d3: (size) => D3_FACTORS[size],
     SETS,
     checkRules: function (values, center, sigma, ruleSet) {
       if (!(sigma > 0)) {
@@ -413,9 +418,23 @@
             (usl === null ? 0 : normCdf((mean - usl) / sigma))) *
           1000000
         : null,
-    cpkInterval: (cpk, count) => {
-      const product = Math.sqrt(1 / (count * 9) + (cpk * cpk) / ((count - 1) * 2)) * 1.959963984540054;
+    /* a p-value as it is shown, and after the letter p */
+    pText: (p) => (p < 0.001 ? "< 0.001" : p.toFixed(3)),
+    pEquals: (p) => (p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)),
+    /* Bissell: the mean has all values, the deviation only its own degrees of freedom. They are count − 1 for the
+       overall deviation and fewer for σ within subgroups, see withinDf. */
+    cpkInterval: (cpk, count, degrees = count - 1) => {
+      const product = Math.sqrt(1 / (count * 9) + (cpk * cpk) / (degrees * 2)) * 1.959963984540054;
       return [cpk - product, cpk + product];
+    },
+    /* Degrees of freedom of σ within subgroups. Pooled: n − 1 for each subgroup. R̄/d2: those of a χ² variable with
+       the same relative variance. Moving range: neighbours share a value, so 0.605 for each step (large samples). */
+    withinDf: (count, size, method) => {
+      if (size < 2) return (count - 1) * 0.605;
+      const groups = Math.floor(count / size);
+      return method === "rbar"
+        ? (groups * D2_FACTORS[size] ** 2) / (2 * D3_FACTORS[size] ** 2)
+        : groups * (size - 1);
     },
     coarse: (values, lsl, usl) => {
       if (values.length < 20 || lsl === null || usl === null) {

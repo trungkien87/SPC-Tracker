@@ -598,10 +598,11 @@
   const bar = createElement("div", {
     className: "rtop",
   });
+  wrap.setAttribute("role", "navigation");
   const list = createElement("div", {
     id: "ribbonTabs",
   });
-  const nav = createElement("nav", {
+  const nav = createElement("div", {
     id: "ribbon",
   });
   const pop = createElement("div", {
@@ -658,8 +659,14 @@
   const CHART_TAB = ["chart", "Chart", "Đồ thị"];
   const hasChartTab = () => SPCChartTools.hasChart() && SPCChartTools.ribbonGroups().length > 0;
   const shownTabs = () => (hasChartTab() ? [...TABS, CHART_TAB] : TABS);
+  let tabsFrame = 0;
+  const tabsWatch = new ResizeObserver(() => {
+    cancelAnimationFrame(tabsFrame);
+    tabsFrame = requestAnimationFrame(fitTabs);
+  });
   function tabs() {
     list.setAttribute("aria-label", bilingual("Chart groups", "Nhóm đồ thị"));
+    wrap.setAttribute("aria-label", bilingual("Ribbon", "Ribbon"));
     list.replaceChildren(
       ...shownTabs().map((tab) => {
         const button = createElement("button", {
@@ -675,6 +682,15 @@
         return button;
       }),
     );
+    fitTabs();
+    tabsWatch.disconnect();
+    for (const tab of list.children) tabsWatch.observe(tab);
+    tabsWatch.observe(list);
+  }
+  /* wider letters, as some readers set them: the tabs give up their space before one is cut off */
+  function fitTabs() {
+    list.classList.remove("close");
+    list.classList.toggle("close", list.scrollWidth > list.clientWidth + 1);
   }
   list.addEventListener("keydown", (event) => {
     const setting = {
@@ -888,6 +904,38 @@
       }
     });
   }
+  /* Tab goes from group to group, the arrow keys go through the commands of one group */
+  const commandsOf = (group) => [...group.querySelectorAll("button:not([disabled])")];
+  function setStops() {
+    for (const group of nav.children) {
+      group.setAttribute("role", "toolbar");
+      group.setAttribute("aria-label", group.querySelector(".rc")?.textContent || "");
+      const commands = commandsOf(group);
+      const first = commands.find((button) => button.getAttribute("aria-pressed") === "true") || commands[0];
+      for (const button of commands) button.tabIndex = button === first ? 0 : -1;
+    }
+  }
+  nav.addEventListener("focusin", ({ target }) => {
+    if (target.tagName !== "BUTTON") return;
+    for (const button of commandsOf(target.closest(".rg"))) button.tabIndex = button === target ? 0 : -1;
+  });
+  nav.addEventListener("keydown", (event) => {
+    if (event.target.tagName !== "BUTTON" || event.ctrlKey || event.altKey || event.metaKey) return;
+    const commands = commandsOf(event.target.closest(".rg"));
+    const { length } = commands;
+    const place = commands.indexOf(event.target);
+    const next = {
+      ArrowRight: place + 1,
+      ArrowDown: place + 1,
+      ArrowLeft: place - 1,
+      ArrowUp: place - 1,
+      Home: 0,
+      End: length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    commands[(next + length) % length].focus();
+  });
   /* a narrow window shows fewer buttons in the fullest groups; the launcher still holds all of them */
   function fitRibbon(rows) {
     const counts = rows.map((row) => row[2].length);
@@ -928,6 +976,7 @@
       fitRibbon(match[3]);
     }
     nav.scrollLeft = 0;
+    setStops();
     mark();
     list.querySelector("[aria-selected=true]")?.scrollIntoView({
       block: "nearest",
@@ -953,6 +1002,7 @@
     const value = key && active.dataset[key];
     nav.replaceChildren(...SPCChartTools.ribbonGroups());
     sizeButtons();
+    setStops();
     if (value) {
       nav.querySelector(`[data-${key}="${value}"]`)?.focus();
     }

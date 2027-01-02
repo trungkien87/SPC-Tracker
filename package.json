@@ -1,9 +1,9 @@
 {
   "name": "spc-tracker",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "description": "Statistical analysis and quality control charts in a single offline HTML file",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE.md",
   "engines": {
     "node": ">=20"
   },

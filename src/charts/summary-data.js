@@ -663,7 +663,7 @@
               context.stat(
                 `Games-Howell: ${mapped[pair.i]} − ${mapped[pair.j]}`,
                 `Games-Howell: ${mapped[pair.i]} − ${mapped[pair.j]}`,
-                `${fmt(pair.d)}, p ${pair.p < 0.001 ? "< 0.001" : "= " + pair.p.toFixed(3)}`,
+                `${fmt(pair.d)}, p ${Spc.pEquals(pair.p)}`,
               ),
             );
           } else {

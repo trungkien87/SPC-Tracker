@@ -4,7 +4,7 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
-  const { SPCApp, SPCSave, SPCReport, SPCUI, ProjectFile } = window;
+  const { SPCApp, SPCSave, SPCReport, SPCUI, SPCLog, ProjectFile } = window;
   const say = (vietnamese, english) => SPCUI.say([vietnamese, english]);
   const APP_VERSION = "@@VERSION@@";
   const EXTENSION = ".spct";
@@ -95,19 +95,28 @@
           }))
         : [],
       report,
+      ...(SPCLog.entries().length ? { log: SPCLog.entries() } : {}),
     };
   }
   /* what makes two moments different; the table itself is compared by identity */
   let lastTable = null;
   let tableNumber = 0;
   function signature() {
-    if (!SPCApp.hasData()) return "report " + reportMark();
+    const log = SPCLog.entries().map(({ at, item, reason }) => at + item + reason);
+    if (!SPCApp.hasData()) return "report " + reportMark() + log;
     const { steps, rows } = SPCApp.projectData();
     if (lastTable !== rows[0]) {
       lastTable = rows[0];
       tableNumber++;
     }
-    return JSON.stringify([tableNumber, steps, byId("type").value, SPCSave.chartsOfTable(), reportMark()]);
+    return JSON.stringify([
+      tableNumber,
+      steps,
+      byId("type").value,
+      SPCSave.chartsOfTable(),
+      reportMark(),
+      log,
+    ]);
   }
   const reportKeys = new WeakMap();
   let lastReportKey = 0;
@@ -161,11 +170,13 @@
       }
     }
     const name = target ? target.name : suggestedName();
+    const entry = SPCLog.add("file", ["Lưu dự án", "Project saved"], "", name);
     const text = ProjectFile.write(content(cleanName(name)));
     /* a file that could not be opened again must never replace a good one */
     try {
       if (ProjectFile.read(text).isChanged) throw new Error("checksum");
     } catch (error) {
+      SPCLog.drop(entry);
       return SPCUI.toast(
         say(
           `Chưa lưu: dự án không đọc lại được (${error.message}). File cũ còn nguyên.`,
@@ -180,6 +191,7 @@
         await stream.write(text);
         await stream.close();
       } catch (error) {
+        SPCLog.drop(entry);
         return SPCUI.toast(
           say(
             `Không ghi được file (${error.message}). Hãy dùng Lưu thành file khác.`,
@@ -293,6 +305,17 @@
     );
     return problems;
   }
+  /* opens it, and goes on with its log */
+  async function take(project) {
+    SPCLog.pause();
+    try {
+      const problems = apply(project);
+      await SPCApp.whenDrawn();
+      return problems;
+    } finally {
+      SPCLog.resume(project.log || []);
+    }
+  }
   async function openFile(file, newHandle = null) {
     let result;
     try {
@@ -302,10 +325,16 @@
       byId("dataInfo").textContent = explain(error);
       return;
     }
-    const problems = apply(result.project);
+    const problems = await take(result.project);
     handle = newHandle;
     fileName = file.name;
-    await SPCApp.whenDrawn();
+    if (result.isChanged)
+      SPCLog.add(
+        "file",
+        ["File bị đổi ngoài SPC Tracker", "File changed outside SPC Tracker"],
+        "",
+        file.name,
+      );
     savedState = signature();
     paintTitle();
     if (result.isChanged)
@@ -423,7 +452,7 @@
       keepDraft();
     }, 1000);
   };
-  for (const name of ["spc:drawn", "spc:plot", "spc:report", "change"])
+  for (const name of ["spc:drawn", "spc:plot", "spc:report", "spc:log", "change"])
     document.addEventListener(name, changed);
   document.addEventListener("visibilitychange", () => document.hidden && keepDraft());
 
@@ -458,11 +487,10 @@
     project.report = report;
     /* the same checks as for a file */
     const text = ProjectFile.write(project);
-    const problems = apply(ProjectFile.read(text).project);
+    const problems = await take(ProjectFile.read(text).project);
     fileName = name;
     handle = null;
     savedState = null;
-    await SPCApp.whenDrawn();
     paintTitle();
     keepDraft();
     await writing;
