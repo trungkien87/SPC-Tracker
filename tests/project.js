@@ -123,7 +123,7 @@ async function badFiles(page, text) {
   const cases = [
     ["cut", text.slice(0, -300), /thiếu phần cuối/, false],
     ["other", '{"a":1}', /không phải file dự án/, false],
-    ["newer", change((project) => (project.formatVersion = 2)), /phiên bản mới hơn/, false],
+    ["newer", change((project) => (project.formatVersion = 99)), /phiên bản mới hơn/, false],
     [
       "key",
       text.replace('"edits":{"series":{}', '"edits":{"series":{"0":{"__proto__":{"a":1}}}'),

@@ -3,13 +3,12 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
-  const isEnglish = () => document.documentElement.lang === "en";
-  const localized = (vietnamese, english) =>
-    isEnglish()
-      ? byId("lang").textContent === "VI" && vietnamese !== english
-        ? english + " · " + vietnamese
-        : english
-      : vietnamese;
+  const localized = (vietnamese, english) => {
+    const language = window.SPCApp?.language() ?? "both";
+    return language === "both" && vietnamese !== english
+      ? english + " · " + vietnamese
+      : window.SPCLanguage.one(language, english, vietnamese);
+  };
   const note = ["Tính tiền theo lượng dùng vào tài khoản của bạn.", "Usage is billed to your own account."];
   const PROVIDERS = {
     gemini: {
@@ -74,9 +73,7 @@
     const aiWhoElement = byId("aiWho");
     const aiWhoValue = aiWhoElement.value || "gemini";
     aiWhoElement.replaceChildren(
-      ...providerIds.map(
-        (providerId) => new Option(PROVIDERS[providerId].name[isEnglish() ? 1 : 0], providerId),
-      ),
+      ...providerIds.map((providerId) => new Option(localized(...PROVIDERS[providerId].name), providerId)),
     );
     aiWhoElement.value = aiWhoValue;
     const provider = PROVIDERS[byId("aiWho").value] || PROVIDERS.gemini;

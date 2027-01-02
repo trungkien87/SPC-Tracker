@@ -14,7 +14,7 @@
 <header class="app">
   <h1><button type="button" id="brand"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6"/><path d="M5 8h18M5 20h18" stroke-dasharray="2.500 2.500" opacity=".7"/><path d="m5 16 4.500-4 4 5 4.500-7 2.500 3 2.500-2"/></svg><span>SPC Tracker</span></button></h1>
   <div class="menu" id="langBox"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="langMenu"><span id="langNow"></span></button>
-    <div class="pop" id="langMenu" hidden><button type="button" data-lang="vi" lang="vi">Tiếng Việt</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="both">Song ngữ · Bilingual</button></div></div>
+    <div class="pop" id="langMenu" hidden><button type="button" data-lang="vi" lang="vi">Tiếng Việt</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="zh" lang="zh-CN">简体中文</button><button type="button" data-lang="ko" lang="ko">한국어</button><button type="button" data-lang="both">Song ngữ · Bilingual</button></div></div>
   <button type="button" id="helpOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg><span data-ui="help">Trợ giúp</span></button>
   <button id="lang" type="button" hidden>EN</button>
 </header>
@@ -159,13 +159,6 @@
       <button type="button" class="iconBtn line" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
       <button type="button" class="iconBtn line" id="redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
       <button type="button" id="saveChart" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 4v12H4V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6"/></svg><span data-ui="save">Lưu</span></button>
-      <div class="menu"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="projectMenu"><span data-ui="project">File dự án</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="pop" id="projectMenu" hidden>
-          <button id="projectOpen" type="button" data-ui="pOpen">Mở dự án (.spct)</button>
-          <button id="projectSave" type="button" data-ui="pSave">Lưu dự án (.spct)</button>
-          <button id="projectSaveAs" type="button" data-ui="pSaveAs">Lưu thành file khác</button>
-          <label class="check"><input type="checkbox" id="draftsOn"> <span data-ui="pDraft">Tự lưu bản nháp trên máy này</span></label>
-        </div></div>
       <div class="menu"><button type="button" class="menuBtn" aria-expanded="false" aria-controls="repMenu"><span data-ui="report">Báo cáo</span> <b id="repCount"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="pop" id="repMenu" hidden>
           <button id="repAdd" type="button" data-ui="repAdd">Thêm đồ thị này</button>
@@ -212,6 +205,23 @@
   </section>
 </main>
 <div id="sideBack"></div>
+<dialog id="filePage" aria-labelledby="fileTitle">
+  <nav>
+    <button type="button" id="fileBack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button type="button" id="fileData"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg><span data-ui="fData">Mở bảng số liệu</span></button>
+    <button type="button" id="projectOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 2h8v3M3 19l3-9h16l-3 9z"/></svg><span data-ui="pOpen">Mở dự án (.spct)</span></button>
+    <hr>
+    <button type="button" id="projectSave"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 4v12H4V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6"/></svg><span data-ui="pSave">Lưu dự án (.spct)</span></button>
+    <button type="button" id="projectSaveAs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20H4V4h9l4 4v3M8 4v4h5V4M15 20l1-4 5-5 3 3-5 5z"/></svg><span data-ui="pSaveAs">Lưu thành file khác</span></button>
+  </nav>
+  <section>
+    <h2 id="fileTitle" data-ui="fTitle">Dự án đang mở</h2>
+    <dl id="fileFacts"></dl>
+    <h3 data-ui="fDraft">Bản nháp</h3>
+    <label class="check"><input type="checkbox" id="draftsOn"> <span data-ui="pDraft">Tự lưu bản nháp trên máy này</span></label>
+    <p class="info" data-ui="fDraftNote"></p>
+  </section>
+</dialog>
 <dialog id="helpDlg" class="dlg wide" aria-labelledby="helpTitle"><div class="dlgHead"><h2 id="helpTitle" data-ui="help">Trợ giúp</h2><input id="helpFind" type="search" autocomplete="off"><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="helpBody"><nav id="helpNav"></nav><div id="helpText" tabindex="0" role="region" aria-labelledby="helpTitle"></div></div></dialog>
 <dialog id="toolDlg" class="dlg" aria-labelledby="toolTitle"><div class="dlgHead"><h2 id="toolTitle"></h2><button type="button" class="iconBtn" id="toolHelp"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5v.1"/></svg></button><button type="button" class="iconBtn" data-close aria-label="Đóng · Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="dlgBody" id="help">
 <details id="tasks"></details>
@@ -244,6 +254,7 @@
 <script src="core/linear.js"></script>
 <script src="core/chart-math.js"></script>
 <script src="core/spc.js"></script>
+<script src="core/language.js"></script>
 <script src="core/read-table.js"></script>
 <script src="core/project-file.js"></script>
 <script src="charts/context.js"></script>
@@ -294,10 +305,12 @@
 <script src="app/chart-view.js"></script>
 <script src="app/chart-icons.js"></script>
 <script src="app/menu.js"></script>
+<script src="app/file-page.js"></script>
 <script src="data/validation-cases.js"></script>
 <script src="app/validation.js"></script>
 <script src="app/help-articles.js"></script>
 <script src="app/help.js"></script>
 <script src="app/search.js"></script>
+<script type="application/json" id="languages">{}</script>
 </body>
 </html>

@@ -3,7 +3,10 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
-  const localized = (vietnamese, english) => (document.documentElement.lang === "en" ? english : vietnamese);
+  const localized = (vietnamese, english) =>
+    window.SPCApp.language() === "both"
+      ? english
+      : window.SPCLanguage.one(window.SPCApp.language(), english, vietnamese);
   const storageKey = "spc-tracker-core-charts";
   const panel = byId("profile");
   const AGE_BANDS = [

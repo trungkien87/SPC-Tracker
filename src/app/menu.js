@@ -559,13 +559,11 @@
       } else {
         return english + " · " + vietnamese;
       }
-    } else if (nowResult === "en") {
-      return english;
     } else {
-      return vietnamese;
+      return one(english, vietnamese);
     }
   };
-  const one = (value, amount) => (SPCUI.now() === "en" ? value : amount);
+  const one = (english, vietnamese) => window.SPCLanguage.one(SPCUI.now(), english, vietnamese);
   const createElement = (tag, properties, ...children) => {
     const element = Object.assign(document.createElement(tag), properties);
     element.append(...children);

@@ -5,7 +5,10 @@
   "use strict";
 
   const FORMAT = "spc-tracker-project";
-  const VERSION = 1;
+  /* 2: reports in Japanese, Chinese and Korean. Other projects are still written as 1, for older versions. */
+  const VERSION = 2;
+  const versionOf = ({ report }) =>
+    report.items.some(({ language }) => !["vi", "en"].includes(language)) ? 2 : 1;
   const LIMITS = { columns: 2000, rows: 2000000, charts: 400, report: 30, text: 100000 };
 
   /* finds a damaged or shortened file. It is no protection against a deliberate change. */
@@ -24,7 +27,7 @@
 
   /* one line for each row of data, chart and report item, so that two files can be compared line by line */
   function write(project) {
-    const content = { format: FORMAT, formatVersion: VERSION, ...project };
+    const content = { format: FORMAT, formatVersion: versionOf(project), ...project };
     content.checksum = checksumOf(content);
     const list = (items, space) =>
       items.length
@@ -144,7 +147,7 @@
         isObject(item) && isText(item.title, 1000) && isText(item.source) && isText(item.results, 2e6),
         at,
       );
-      need(item.language === "vi" || item.language === "en", at + ".language");
+      need(["vi", "en", "ja", "zh", "ko"].includes(item.language), at + ".language");
       need(item.table === null || isCount(item.table, report.tables.length), at + ".table");
       need(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(item.image), at + ".image");
     });

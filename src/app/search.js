@@ -252,6 +252,16 @@
         go: () => goMenu(button),
       }));
     });
+  const fileEntries = () =>
+    [...document.querySelectorAll("#filePage nav button:not(#fileBack), #draftsOn")].map((element) => ({
+      name: textOf(element.id === "draftsOn" ? element.parentElement : element),
+      place: say("Tệp", "File"),
+      also: ALSO[element.id],
+      go: () => {
+        window.SPCFilePage.open();
+        mark(element);
+      },
+    }));
   const headerEntries = () =>
     [
       ...["undo", "redo", "saveChart", "present", "chartMore"].map(byId),

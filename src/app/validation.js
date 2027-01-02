@@ -356,7 +356,7 @@
     const page = document.implementation.createHTMLDocument(
       `SPC Tracker ${VERSION} – ${say("báo cáo thẩm định", "validation report")}`,
     );
-    page.documentElement.lang = say("vi", "en");
+    page.documentElement.lang = SPCUI.locale();
     const style = page.createElement("style");
     style.textContent =
       "body{font:14px/1.5 Segoe UI,Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1c1c1c}" +
@@ -369,7 +369,7 @@
     page.head.append(style);
     const facts = [
       [say("Phiên bản", "Version"), VERSION],
-      [say("Thời điểm chạy", "Time of the run"), when.toLocaleString(say("vi-VN", "en-GB"))],
+      [say("Thời điểm chạy", "Time of the run"), when.toLocaleString(SPCUI.locale())],
       [say("Trình duyệt", "Browser"), navigator.userAgent],
       [say("Kết quả", "Result"), verdict(results)],
     ];

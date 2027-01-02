@@ -8,12 +8,17 @@
   let language = "both";
   const SECOND_START = "⁣";
   const SECOND_PATTERN = /\u2063([^\u2063\u2064]*)\u2064/g;
+  const SPCLanguage = window.SPCLanguage;
+  const textOf = (code, key) =>
+    window.I18N[code]
+      ? (window.I18N[code][key] ?? key)
+      : SPCLanguage.translate(code, window.I18N.en[key] ?? key);
   const translateTo = (code, key, args) =>
-    (window.I18N[code][key] ?? key).replace(/\{(\d)\}/g, (match, group) =>
+    textOf(code, key).replace(/\{(\d)\}/g, (match, group) =>
       ((arg, code) => {
         const text = String(arg);
         if (text.includes(SECOND_START)) {
-          if (code === "en") {
+          if (code !== "vi") {
             return text.replace(SECOND_PATTERN, "");
           } else {
             return [...text.matchAll(SECOND_PATTERN)].map((item) => item[1]).join(" ");
@@ -3598,8 +3603,8 @@
               .map(([key, entry]) => `${key}: ${entry.name[0]}`)
               .join("; ") +
             "." +
-            (language === "en"
-              ? ' Write "explain" and "title" in English.'
+            (language === "en" || SPCLanguage.ADDED[language]
+              ? ` Write "explain" and "title" in ${{ ja: "Japanese", zh: "Simplified Chinese", ko: "Korean" }[language] || "English"}.`
               : ' Viết "explain" và "title" bằng tiếng Việt.'),
           buildAiSummary(),
         ),
@@ -4212,20 +4217,35 @@
   for (const item of ["lineStyle", "lineWidth", "layoutMode", "imgScale", "rules"]) {
     byId(item).onchange = draw;
   }
+  /* the dictionaries are text in the page until their language is chosen */
+  const dictionaries = {};
+  function useDictionary(code) {
+    if (!SPCLanguage.ADDED[code] || dictionaries[code]) return;
+    const { codes = [], table = {} } = JSON.parse(byId("languages").textContent);
+    const place = codes.indexOf(code);
+    dictionaries[code] = Object.fromEntries(
+      Object.entries(table).flatMap(([english, list]) => (list[place] ? [[english, list[place]]] : [])),
+    );
+    SPCLanguage.load(code, dictionaries[code]);
+  }
   function setInterfaceLanguage(code) {
+    useDictionary(code);
     language = code;
-    document.documentElement.lang = code === "vi" ? "vi" : "en";
+    const added = SPCLanguage.ADDED[code];
+    document.documentElement.lang = added ? added.tag : code === "vi" ? "vi" : "en";
+    document.documentElement.style.setProperty("--local", added ? added.fonts : "Arial");
     document
       .querySelectorAll("[data-i18n]")
       .forEach((element) => (element.textContent = translate(element.dataset.i18n)));
     document
       .querySelectorAll("[data-i18n-ph]")
       .forEach((element) => (element.placeholder = flat(translate(element.dataset.i18nPh))));
-    byId("lang").textContent = {
-      both: "VI",
-      vi: "EN",
-      en: "EN+VI",
-    }[code];
+    byId("lang").textContent =
+      {
+        both: "VI",
+        vi: "EN",
+        en: "EN+VI",
+      }[code] || code.toUpperCase();
     window.AskAI.show();
     paintRules();
     (function () {
@@ -4266,7 +4286,7 @@
         both: "vi",
         vi: "en",
         en: "both",
-      }[language],
+      }[language] || "both",
     );
   setInterfaceLanguage("both");
   const fillInputs = (inputs) => {
@@ -4329,6 +4349,9 @@
     sample: (...example) => guarded(() => openSample(...example)),
     fillInputs: presetInputs,
     whenDrawn: () => whenDrawn,
+    language: () => language,
+    setLanguage: setInterfaceLanguage,
+    dictionary: (code) => dictionaries[code],
     projectData,
     loadProjectData,
     isLoading: () => isLoadingSample,
@@ -4383,7 +4406,7 @@
       }
       try {
         await whenDrawn;
-        return await task(language2 === "en" ? "en" : "vi");
+        return await task(language2 === "both" ? "vi" : language2);
       } finally {
         if (language2 === "both") {
           setInterfaceLanguage("both");

@@ -10,7 +10,7 @@
   const SPCLook = window.SPCLook;
   const words = (vietnamese, english) => SPCUI.say([vietnamese, english]);
   /* ribbon buttons have room for one language only */
-  const short = (vietnamese, english) => (SPCUI.now() === "en" ? english : vietnamese);
+  const short = (vietnamese, english) => window.SPCLanguage.one(SPCUI.now(), english, vietnamese);
   const element = (tag, properties, ...children) => {
     const created = Object.assign(document.createElement(tag), properties);
     created.append(...children);
@@ -1938,7 +1938,7 @@
         const limit = ["imr", "xbar"].includes(typeNow()) && LIMITS[key];
         const hint = limit ? [limit, limit] : HINTS[key];
         control.placeholder = hint
-          ? words("ví dụ: ", "e.g. ") + (SPCUI.now() === "en" ? hint[1] : hint[0])
+          ? words("ví dụ: ", "e.g. ") + short(hint[0], hint[1])
           : words("Không bắt buộc", "Optional");
         control.dataset.hint = "1";
       }

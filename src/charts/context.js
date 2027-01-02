@@ -13,9 +13,11 @@
       ? english
       : language === "vi"
         ? vietnamese
-        : english === vietnamese
-          ? english
-          : `${english}${SECOND_START}${vietnamese}\u2064`;
+        : language !== "both"
+          ? SPCLanguage.translate(language, english)
+          : english === vietnamese
+            ? english
+            : `${english}${SECOND_START}${vietnamese}\u2064`;
 
   /* Numbers are shown with five significant digits, which is not enough when the data hardly vary around a
      large mean: 125000.2 and 125000.4 would both read 125000. A value close to the data of such a column gets

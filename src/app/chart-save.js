@@ -8,6 +8,8 @@
   const SPCUI = window.SPCUI;
   const SPCEditor = window.SPCEditor;
   const say = (vietnamese, english) => SPCUI.say([vietnamese, english]);
+  /* one language, also where the page shows two */
+  const single = (vietnamese, english) => window.SPCLanguage.one(SPCUI.now(), english, vietnamese);
   const STORE = "spc-saved";
   const MAX_CHARTS = 200;
 
@@ -329,8 +331,8 @@
       isStored
         ? window.SPCProjectFile?.hasFile()
           ? say(
-              "Đã lưu trong trình duyệt. File dự án chưa đổi, hãy bấm File dự án > Lưu dự án.",
-              "Saved in the browser. The project file is unchanged: use Project file > Save the project.",
+              "Đã lưu trong trình duyệt. File dự án chưa đổi, hãy bấm Tệp > Lưu dự án.",
+              "Saved in the browser. The project file is unchanged: use File > Save the project.",
             )
           : say("Đã lưu thay đổi", "Changes saved")
         : say(
@@ -372,25 +374,24 @@
     for (const key of Object.keys({ ...clean.inputs, ...now.inputs })) {
       if (!same(clean.inputs[key], now.inputs[key])) {
         const [, vietnamese, english] = PARTS.find(([pattern]) => pattern.test(key));
-        names.add(SPCUI.now() === "en" ? english : vietnamese);
+        names.add(single(vietnamese, english));
       }
     }
-    const english = SPCUI.now() === "en";
     if (!same(clean.edits.series, now.edits.series)) {
-      names.add(english ? "series" : "chuỗi dữ liệu");
+      names.add(single("chuỗi dữ liệu", "series"));
     }
     if (!same(clean.edits.layout, now.edits.layout)) {
       const others = (layout) => Object.entries(layout).filter(([key]) => !key.startsWith("@"));
       const looks = (layout) => Object.entries(layout).filter(([key]) => key.startsWith("@"));
       if (!same(others(clean.edits.layout), others(now.edits.layout))) {
-        names.add(english ? "position of texts and hidden parts" : "vị trí chữ và phần ẩn");
+        names.add(single("vị trí chữ và phần ẩn", "position of texts and hidden parts"));
       }
       if (!same(looks(clean.edits.layout), looks(now.edits.layout))) {
-        names.add(english ? "general format" : "định dạng chung");
+        names.add(single("định dạng chung", "general format"));
       }
     }
     if (clean.table !== now.table) {
-      names.add(english ? "sample table" : "bảng dữ liệu mẫu");
+      names.add(single("bảng dữ liệu mẫu", "sample table"));
     }
     return [...names].join(", ");
   }
@@ -426,10 +427,10 @@
     waiting = [action];
     onCancel = cancel;
     const name = byId("stageTitle").textContent;
-    byId("saveText").textContent =
-      SPCUI.now() === "en"
-        ? `"${name}" has unsaved changes: ${changedParts()}.`
-        : `"${name}" có thay đổi chưa lưu: ${changedParts()}.`;
+    byId("saveText").textContent = single(
+      `"${name}" có thay đổi chưa lưu: ${changedParts()}.`,
+      `"${name}" has unsaved changes: ${changedParts()}.`,
+    );
     dialog.returnValue = "";
     dialog.showModal();
     byId("saveYes").focus();

@@ -487,7 +487,7 @@
       ...drafts.map((draft) => {
         const row = document.createElement("div");
         const label = document.createElement("span");
-        const time = new Date(draft.at).toLocaleString(SPCUI.now() === "en" ? "en-GB" : "vi-VN", {
+        const time = new Date(draft.at).toLocaleString(SPCUI.locale(), {
           dateStyle: "short",
           timeStyle: "short",
         });

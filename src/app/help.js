@@ -52,7 +52,8 @@
   const text = (innerHTML, labelEn) => {
     const nowResult = SPCUI.now();
     const container = createElement("div", {});
-    if (nowResult !== "en") {
+    const added = window.SPCLanguage.ADDED[nowResult];
+    if (nowResult !== "en" && !added) {
       container.append(
         createElement("div", {
           innerHTML,
@@ -64,7 +65,7 @@
       container.append(
         createElement("div", {
           innerHTML: labelEn,
-          lang: "en",
+          lang: added ? added.tag : "en",
           className: nowResult === "both" ? "second" : "",
         }),
       );
@@ -107,7 +108,16 @@
     ["note", /^! /],
     ["heading", /^\*\*[^*]+\*\*$/],
   ];
-  function markup(text, comma, heading = "h4") {
+  function markup(source, comma, heading = "h4") {
+    /* in an added language each line of the English text has its translation */
+    const code = SPCUI.now();
+    const text =
+      !comma && window.SPCLanguage.ADDED[code]
+        ? source
+            .split("\n")
+            .map((line) => window.SPCLanguage.translate(code, line))
+            .join("\n")
+        : source;
     const blocks = [];
     text.split("\n").forEach((line) => {
       const kind = (KINDS.find((entry) => entry[1].test(line)) || ["p"])[0];

@@ -37,7 +37,8 @@
         }
         columns.numeric = message.numeric;
       }
-      const { id, type, settings, levels, typed, scale } = message;
+      const { id, type, settings, levels, typed, scale, book } = message;
+      if (book) SPCLanguage.load(settings.language, book);
       self.HEATSCALE = scale;
       self.SPCApp = { flat: ChartContext.flat };
       const { context, stats, notes } = ChartContext.build({
@@ -101,6 +102,12 @@
   let running = null;
   let sent = { table: null, keys: new Set() };
   let lastId = 0;
+  /* the dictionary of a language goes to each worker once */
+  const bookFor = (language) => {
+    if (sent.languages?.has(language) || !SPCLanguage.has(language)) return null;
+    (sent.languages ??= new Set()).add(language);
+    return window.SPCApp.dictionary(language);
+  };
   function stop() {
     if (!running) return;
     const { answer } = running;
@@ -125,7 +132,7 @@
       running = { id, answer };
       const ask = (wanted) => {
         const fresh = sent.table !== request.table;
-        if (fresh) sent = { table: request.table, keys: new Set() };
+        if (fresh) sent = { ...sent, table: request.table, keys: new Set() };
         const columns = wanted
           .filter((item) => !sent.keys.has(item.join()))
           .map(([kind, column]) => {
@@ -145,6 +152,7 @@
           levels,
           typed,
           scale,
+          book: bookFor(settings.language),
           fresh,
           columns,
           numeric: request.columns.numeric,

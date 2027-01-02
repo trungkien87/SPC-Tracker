@@ -50,6 +50,15 @@ function validationCases() {
   return `window.SPCValidationCases = ${JSON.stringify(cases)};`;
 }
 
+/* src/lang/<code>.json: { English: translation }. The page gets one table { English: [ja, zh, ko] }. */
+function dictionaries() {
+  const codes = ["ja", "zh", "ko"];
+  const books = codes.map((code) => JSON.parse(read(SRC, `lang/${code}.json`)));
+  const table = {};
+  for (const key of new Set(books.flatMap(Object.keys))) table[key] = books.map((book) => book[key] ?? 0);
+  return JSON.stringify({ codes, table }).replaceAll("<", "\\u003c");
+}
+
 const hashes = [];
 function inlineScript(_, file) {
   const source = file.startsWith("data/") ? path.join(DATA, file.slice(5)) : path.join(SRC, file);
@@ -70,7 +79,8 @@ let html = read(SRC, "index.html")
     (_, file) =>
       `<style>\n${file.endsWith("app.css") ? pxToRem(read(SRC, file)) : read(SRC, file)}</style>\n`,
   )
-  .replace(/<script src="([^"]+)"><\/script>/g, inlineScript);
+  .replace(/<script src="([^"]+)"><\/script>/g, inlineScript)
+  .replace('id="languages">{}', () => `id="languages">${dictionaries()}`);
 
 /* the file may only run its own scripts */
 html = html

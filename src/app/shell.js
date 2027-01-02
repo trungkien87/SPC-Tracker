@@ -44,7 +44,13 @@
     gData: ["Dữ liệu và mã", "Data and code"],
     exit: ["Thoát trình chiếu", "Exit presentation"],
     busy: ["Đang tính…", "Calculating…"],
-    project: ["File dự án", "Project file"],
+    fData: ["Mở bảng số liệu", "Open a data table"],
+    fTitle: ["Dự án đang mở", "Open project"],
+    fDraft: ["Bản nháp", "Draft"],
+    fDraftNote: [
+      "Bản nháp chứa số đo, nằm trong trình duyệt của máy này tối đa 7 ngày. Tắt là xoá mọi bản nháp.",
+      "A draft holds your measurements and stays in the browser of this computer for up to 7 days. Switching it off deletes all drafts.",
+    ],
     pOpen: ["Mở dự án (.spct)", "Open a project (.spct)"],
     pSave: ["Lưu dự án (.spct)", "Save the project (.spct)"],
     pSaveAs: ["Lưu thành file khác", "Save as another file"],
@@ -87,16 +93,10 @@
   };
   /* the app cycles both -> vi -> en; its button text names the next step */
   byId("file").title = "Excel, CSV, TXT, TSV";
-  const now = () =>
-    ({
-      VI: "both",
-      EN: "vi",
-      "EN+VI": "en",
-    })[byId("lang").textContent];
+  const now = () => window.SPCApp.language();
+  const { ADDED, one } = window.SPCLanguage;
   function setLang(code) {
-    for (let step = 0; step < 3 && now() !== code; step++) {
-      byId("lang").click();
-    }
+    window.SPCApp.setLanguage(code);
     try {
       localStorage.setItem(KEY, code);
     } catch (error) {}
@@ -111,6 +111,9 @@
       vi: "VI",
       en: "EN",
       both: "VI + EN",
+      ja: "日本語",
+      zh: "中文",
+      ko: "한국어",
     }[nowResult];
     document
       .querySelector("#langBox .menuBtn")
@@ -136,7 +139,7 @@
     if (nowResult === "both" && left[0] !== left[1]) {
       return `${left[1]} · ${left[0]}`;
     } else {
-      return left[nowResult === "en" ? 1 : 0];
+      return one(nowResult, left[1], left[0]);
     }
   };
   const translate = (key) => say(TEXTS[key]);
@@ -763,6 +766,8 @@
     },
     tr: translate,
     say,
+    /* dates and numbers of the browser */
+    locale: () => ADDED[now()]?.tag || (now() === "en" ? "en-GB" : "vi-VN"),
     onPaint,
     toSetup,
     tool,
@@ -785,8 +790,11 @@
   let reportLanguage = "vi";
   try {
     const stored = localStorage.getItem(KEY);
-    if (["vi", "en", "both"].includes(stored)) {
+    if (["vi", "en", "both"].includes(stored) || ADDED[stored]) {
       reportLanguage = stored;
+    } else if (!stored) {
+      const own = navigator.language.slice(0, 2);
+      reportLanguage = ADDED[own] ? own : reportLanguage;
     }
   } catch (error) {}
   fit();

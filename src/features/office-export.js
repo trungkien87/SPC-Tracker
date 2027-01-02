@@ -329,7 +329,10 @@
   }
   let headerCells = ["Chỉ số", "Giá trị"];
   const tableHeader = (values) =>
-    (headerCells = values[0] && values[0].lang === "en" ? ["Statistic", "Value"] : ["Chỉ số", "Giá trị"]);
+    (headerCells = [
+      ["Statistic", "Chỉ số"],
+      ["Value", "Giá trị"],
+    ].map(([english, vietnamese]) => window.SPCLanguage.one(values[0]?.lang, english, vietnamese)));
   function docx(items, isFull) {
     tableHeader(items);
     const items2 = isFull ? items : items.map(brief);
@@ -729,7 +732,7 @@
     const settings2 = Object.assign(
       {
         title: chartTitle(),
-        lang: byId("lang").textContent === "EN+VI" ? "en" : "vi",
+        lang: window.SPCApp.language() === "both" ? "vi" : window.SPCApp.language(),
       },
       readStatistics(byId("stats")),
     );

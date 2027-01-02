@@ -20,8 +20,8 @@
   --err: #cf272d;
   --okInk: #15803d;
   --ui:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial,
-    "Liberation Sans", sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", var(--local, Arial),
+    Arial, "Liberation Sans", sans-serif;
   --mono: ui-monospace, Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
   color-scheme: light;
   accent-color: var(--act);
@@ -2810,4 +2810,104 @@ main:has(#empty:not([hidden])) #paste {
 .pop button.found,
 .fmt label.found {
   box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* ---- 0.7.0: File tab and its page */
+#fileTab {
+  flex: none;
+  padding: 0 16px;
+  font: 600 14px/1.3 var(--ui);
+  color: #fff;
+  background: var(--act);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+#fileTab:hover {
+  background: var(--act2);
+}
+#filePage {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+}
+#filePage[open] {
+  display: grid;
+  grid-template-columns: 264px 1fr;
+}
+#filePage nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  background: var(--act2);
+}
+#filePage nav button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  color: #fff;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+#filePage nav button:hover {
+  background: var(--act3);
+}
+#filePage nav button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+#filePage nav svg {
+  flex: none;
+  color: #fff;
+  stroke: #fff;
+}
+#filePage hr {
+  width: calc(100% - 40px);
+  margin: 8px 20px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+#filePage section {
+  max-width: 760px;
+  padding: 32px 40px;
+  overflow: auto;
+}
+#filePage h2 {
+  margin: 0 0 16px;
+  font: 600 24px/1.3 var(--ui);
+}
+#filePage h3 {
+  margin: 32px 0 8px;
+  font: 600 16px/1.3 var(--ui);
+}
+#fileFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0;
+}
+#fileFacts dt {
+  color: var(--ink2);
+}
+#fileFacts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #filePage[open] {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr;
+  }
+  #filePage section {
+    padding: 20px;
+  }
 }
