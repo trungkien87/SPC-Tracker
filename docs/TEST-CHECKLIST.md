@@ -238,7 +238,7 @@ Test tự động luôn chạy toàn bộ.
 | 0.4.1     | 2027-01-01 | Claude     | 127/127            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.4.2     | 2027-01-01 | Claude     | 129/129            | Chưa làm            | Không   | Chờ kiểm thủ công |
 | 0.5.0     | 2027-01-02 | Claude     | 134/134            | Chưa làm            | Không   | Chờ kiểm thủ công |
-| 0.6.0     | 2027-01-02 | Claude     | 140/140              | Chưa làm            | Không   | Chờ kiểm thủ công |
+| 0.6.0     | 2027-01-02 | Claude     | 140/140            | Chưa làm            | Không   | Chờ kiểm thủ công |
 
 ## 6. Quy tắc duy trì
 

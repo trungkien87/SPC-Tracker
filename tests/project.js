@@ -98,7 +98,8 @@ async function roundTrip(page, other) {
   const { name, text } = await saveProject(page);
   const message = await openProject(other, text);
   const found = differences(before, await describe(other));
-  if (name !== "lô 2611.spct") found.push("name " + name);
+  /* WebKit writes an underscore for the space */
+  if (!/^lô[ _]2611\.spct$/.test(name)) found.push("name " + name);
   if (!message.startsWith("Đã mở lô.spct")) found.push(message);
   if (!(await other.isHidden("#projectNote"))) found.push("note about other results");
   const again = (await saveProject(other)).text;
@@ -210,8 +211,16 @@ async function sameFile(page) {
       };
     };
     const nap = (time) => new Promise((done) => setTimeout(done, time));
+    const { read } = ProjectFile;
+    ProjectFile.read = () => {
+      throw new Error("unreadable");
+    };
     SPCApp.open("imr");
     await nap(100);
+    await SPCProjectFile.save(false);
+    const isRefused = !written.length && /Chưa lưu/.test(toast.textContent);
+    ProjectFile.read = read;
+    asked = 0;
     await SPCProjectFile.save(false);
     const clean = !SPCProjectFile.isChanged();
     const usl = document.getElementById("usl");
@@ -220,7 +229,7 @@ async function sameFile(page) {
     const changed = SPCProjectFile.isChanged();
     document.getElementById("saveChart").click();
     await nap(300);
-    const found = [];
+    const found = isRefused ? [] : ["an unreadable project was written"];
     if (asked !== 1) found.push(`asked ${asked} times`);
     if (written.length !== 2) found.push(`written ${written.length} times`);
     if (!clean || !changed || SPCProjectFile.isChanged()) found.push("wrong sign of unsaved changes");

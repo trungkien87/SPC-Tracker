@@ -162,6 +162,18 @@
     }
     const name = target ? target.name : suggestedName();
     const text = ProjectFile.write(content(cleanName(name)));
+    /* a file that could not be opened again must never replace a good one */
+    try {
+      if (ProjectFile.read(text).isChanged) throw new Error("checksum");
+    } catch (error) {
+      return SPCUI.toast(
+        say(
+          `Chưa lưu: dự án không đọc lại được (${error.message}). File cũ còn nguyên.`,
+          `Not saved: the project could not be read back (${error.message}). The old file is unchanged.`,
+        ),
+        true,
+      );
+    }
     if (target) {
       try {
         const stream = await target.createWritable();
