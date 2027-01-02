@@ -978,10 +978,11 @@
     nav.scrollLeft = 0;
     setStops();
     mark();
-    list.querySelector("[aria-selected=true]")?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
+    /* not scrollIntoView: since Chrome 153 the next Tab key goes on from there, past the link to the chart */
+    const selected = list.querySelector("[aria-selected=true]")?.getBoundingClientRect();
+    const shown = list.getBoundingClientRect();
+    if (selected?.left < shown.left) list.scrollLeft += selected.left - shown.left;
+    else if (selected?.right > shown.right) list.scrollLeft += selected.right - shown.right;
   }
   /* after each drawing: show or remove the chart tab, refresh its buttons, keep the focus */
   function refreshChartTab() {
